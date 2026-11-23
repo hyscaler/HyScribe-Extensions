@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The port's fuzz target. Needs nightly:
+#   cargo +nightly fuzz run version_compare
+[package]
+name = "hyscribe-theme-hello-elementor-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+hyscribe-theme-hello-elementor = { path = ".." }
+
+[[bin]]
+name = "version_compare"
+path = "fuzz_targets/version_compare.rs"
+test = false
+doc = false
+bench = false

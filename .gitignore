@@ -1,0 +1,4 @@
+/target
+/hello-elementor/fuzz/target/
+/hello-elementor/fuzz/corpus/
+/hello-elementor/fuzz/artifacts/
