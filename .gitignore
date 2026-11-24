@@ -1,4 +1,4 @@
 /target
-/hello-elementor/fuzz/target/
-/hello-elementor/fuzz/corpus/
-/hello-elementor/fuzz/artifacts/
+/ports/themes/hello-elementor/fuzz/target/
+/ports/themes/hello-elementor/fuzz/corpus/
+/ports/themes/hello-elementor/fuzz/artifacts/

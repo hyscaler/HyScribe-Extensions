@@ -9,11 +9,11 @@
 # package's path. Needs the wasm32-wasip2 target, curl, unzip, zip and
 # sha256sum:
 #   rustup target add wasm32-wasip2
-#   hello-elementor/build.sh [out folder]   (target/packages by default)
+#   ports/themes/hello-elementor/build.sh [out folder]   (target/packages by default)
 # HELLO_ZIP=<file> reads the archive from there instead of downloading it.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-root=$(cd "$here/.." && pwd)
+root=$(cd "$here/../../.." && pwd)
 slug=hello-elementor
 version=3.5.2
 sha=f3f8b0f8503c46af264bfe5a1079836ee9d8eb18c34ddef47ed7b053e2b1d4c8
@@ -27,7 +27,7 @@ env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" \
   ${RUSTUP_HOME:+RUSTUP_HOME="$RUSTUP_HOME"} ${CARGO_HOME:+CARGO_HOME="$CARGO_HOME"} \
   ${RUSTUP_TOOLCHAIN:+RUSTUP_TOOLCHAIN="$RUSTUP_TOOLCHAIN"} \
   ${SOURCE_DATE_EPOCH:+SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH"} \
-  RUSTFLAGS="--remap-path-prefix=$root=/hyscribe-ports --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo" \
+  RUSTFLAGS="--remap-path-prefix=$root=/hyscribe-extensions --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo" \
   cargo build --quiet --release --locked --target wasm32-wasip2 \
   --manifest-path "$root/Cargo.toml" --target-dir "$root/target" \
   -p hyscribe-theme-hello-elementor >&2

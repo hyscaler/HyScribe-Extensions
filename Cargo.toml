@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Ports of WordPress themes and plugins to HyScribe's extension runtime,
-# one crate per port, each built into its own `.hyx` package.
+# HyScribe extensions: native plugins and themes written for HyScribe
+# (native/) and ports of WordPress plugins and themes (ports/), one crate
+# per extension, each built into its own `.hyx` package.
 [workspace]
 resolver = "3"
-members = ["hello-elementor"]
-exclude = ["hello-elementor/fuzz"]
+members = ["ports/themes/hello-elementor"]
+exclude = ["ports/themes/hello-elementor/fuzz"]
 
 [workspace.package]
 edition = "2024"

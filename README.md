@@ -1,31 +1,47 @@
-# HyScribe ports
+# HyScribe Extensions
 
-Ports of WordPress themes and plugins to HyScribe's extension runtime. Each port is a Rust crate built into a WebAssembly component and packaged as a `.hyx` file, built and shipped separately from HyScribe: HyScribe's release binary carries no third-party theme or plugin.
+Plugins and themes for HyScribe's extension runtime: native ones written for HyScribe, and ports of WordPress plugins and themes. Each extension is a Rust crate built into a WebAssembly component and packaged as a `.hyx` file, built and shipped separately from HyScribe: HyScribe's release binary carries no third-party theme or plugin.
 
 ADR numbers in comments (ADR 0022, ADR 0023 and so on) are HyScribe's architecture decisions, in its `docs/adr/` folder.
 
+## Layout
+
+One folder per extension, each a crate in this workspace built into its own `.hyx` package:
+
+- `native/plugins/`, `native/themes/`: plugins and themes written for HyScribe on its extension SDK, with no WordPress original (none yet)
+- `ports/plugins/`, `ports/themes/`: ports of WordPress plugins and themes, each naming the original and version it ports and keeping its PHP oracle's goldens beside it
+
 ## What it holds
 
-- `hello-elementor/`: Hello Elementor 3.5.2 as a classic theme component (`hyscribe-theme-hello-elementor`): `functions.php`'s callbacks and its eleven templates as askama templates, its `version_compare()` port with 3,481 PHP cases, a fuzz target, the build script for its package and its write oracle
+- `ports/themes/hello-elementor/`: Hello Elementor 3.5.2 as a classic theme component (`hyscribe-theme-hello-elementor`): `functions.php`'s callbacks and its eleven templates as askama templates, its `version_compare()` port with 3,481 PHP cases, a fuzz target, the build script for its package and its write oracle
 
 ## Licence
 
-AGPL-3.0-or-later (`LICENSE`), as every file's SPDX header states. Hello Elementor's own code is GPL-3.0-or-later, which allows the port's licence. HyScribe's extension SDK, which the ports build on, is Apache-2.0 OR MIT.
+AGPL-3.0-or-later (`LICENSE`), as every file's SPDX header states. HyScribe's extension SDK, which every extension builds on, is Apache-2.0 OR MIT, and the crates the workspace depends on are MIT, Apache-2.0, Zlib, Unlicense or Unicode-3.0 licensed.
+
+A port is a derived work of its original, so its original's licence must allow AGPL-3.0-or-later:
+
+- Allowed: GPL-3.0-or-later and GPL-2.0-or-later (taken as version 3 or later, which GPLv3 section 13 lets be combined with the AGPL), LGPL-2.1-or-later and LGPL-3.0-or-later, and permissive licences such as MIT, BSD, Apache-2.0 and ISC
+- Not ported: GPL-2.0-only code (a GPL-2.0-only plugin or theme, or a GPL-2.0-only library it bundles), code with no licence, and non-free code; such a part is left out or written anew from its behaviour, not its source
+- Before a port starts, its README or `Cargo.toml` names the original, its version and its licence, and lists what the original bundles with each part's licence and whether the port takes it
+- A package ships only the original's files whose licence allows redistribution, with their notices; the original's own credits (its `readme.txt` and licence notices) go into the package beside them
+
+Hello Elementor 3.5.2: its own PHP, CSS, `theme.json` and front end scripts are GPL-3.0-or-later; its `screenshot.png` is a CC0 photograph with Font Awesome icons (SIL OFL 1.1), as its `readme.txt` lists. Its Composer autoloader (MIT), its notifications package and its admin app bundles (MIT parts with their notices stripped) are not ported and not packaged.
 
 ## Building
 
-The ports depend on `hyscribe-sdk` by a path to a HyScribe checkout beside this repository (`../HyScribe/crates/hyscribe-sdk`) until the SDK is published; then the path becomes a version.
+The ports depend on `hyscribe-sdk` by a path to a HyScribe checkout beside this repository (`../HyScribe/crates/hyscribe-sdk` from the repository root) until the SDK is published; then the path becomes a version.
 
 - Check and test natively, against the SDK's test host: `cargo test --workspace`
-- Build Hello's package: `hello-elementor/build.sh [out folder]` (needs `rustup target add wasm32-wasip2`, curl, unzip, zip and sha256sum; prints the path of `hello-elementor-3.5.2.hyx`, under `target/packages/` by default; `HELLO_ZIP=<file>` reads the pinned archive from a file instead of downloading it)
+- Build Hello's package: `ports/themes/hello-elementor/build.sh [out folder]` (needs `rustup target add wasm32-wasip2`, curl, unzip, zip and sha256sum; prints the path of `hello-elementor-3.5.2.hyx`, under `target/packages/` by default; `HELLO_ZIP=<file>` reads the pinned archive from a file instead of downloading it)
 - Install it into a HyScribe site with HyScribe's command line once it installs themes; its package is unpacked into `hyscribe/themes/hello-elementor/`
-- Fuzz `version_compare()`: `cd hello-elementor/fuzz && cargo +nightly fuzz run version_compare`
+- Fuzz `version_compare()`: `cd ports/themes/hello-elementor/fuzz && cargo +nightly fuzz run version_compare`
 
 ## PHP oracles
 
 The goldens come from PHP WordPress 7.1.3 with HyScribe's reference tooling:
 
-- `version_compare()`: from `hello-elementor/`, `php reference/version-golden.php > tests/golden/version-compare.tsv`
-- The version write: copy `hello-elementor/reference/writes/actions-hello.php` beside HyScribe's `reference/writes/actions.php`, run `reference/themes/pin.sh hello-elementor` there, start its PHP oracle over a fresh fixture database and run `reference/writes/golden.sh hello-version-missing hello-version-older`; the rows it records go to `hello-elementor/reference/writes/golden/`. A host test that checks the component's write against them waits for a harness here that runs a package against HyScribe
+- `version_compare()`: from `ports/themes/hello-elementor/`, `php reference/version-golden.php > tests/golden/version-compare.tsv`
+- The version write: copy `ports/themes/hello-elementor/reference/writes/actions-hello.php` beside HyScribe's `reference/writes/actions.php`, run `reference/themes/pin.sh hello-elementor` there, start its PHP oracle over a fresh fixture database and run `reference/writes/golden.sh hello-version-missing hello-version-older`; the rows it records go to `ports/themes/hello-elementor/reference/writes/golden/`. A host test that checks the component's write against them waits for a harness here that runs a package against HyScribe
 
 The head, footer and template tag goldens recorded with Hello active (`classic-head-hello-elementor.tsv`, `theme-tags-hello-elementor.tsv`) stay in HyScribe, which tests its host against them with a stand-in playing Hello's callbacks.

@@ -20,7 +20,7 @@ crate-type = ["cdylib", "rlib"]
 # `config` reads askama.toml, where the SDK's escaper is named (ADR 0023).
 askama = { version = "=0.16.1", default-features = false, features = ["alloc", "derive", "config"] }
 # Until the SDK is published, a checkout of HyScribe beside this repository.
-hyscribe-sdk = { path = "../../HyScribe/crates/hyscribe-sdk", features = ["theme"] }
+hyscribe-sdk = { path = "../../../../HyScribe/crates/hyscribe-sdk", features = ["theme"] }
 
 # The workspace's lints, with `unsafe_code` denied rather than forbidden:
 # the component's exports, which the SDK's `theme!` writes for wasm32 only,

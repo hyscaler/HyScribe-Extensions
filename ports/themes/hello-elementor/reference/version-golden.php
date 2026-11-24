@@ -3,7 +3,7 @@
 //
 // version_compare( $a, $b ) over pairs of versions, as Hello Elementor's
 // version write asks it of the stored hello_theme_version, from
-// hello-elementor/:
+// ports/themes/hello-elementor/:
 //   php reference/version-golden.php > tests/golden/version-compare.tsv
 // Each line: a, b (hex), and -1, 0 or 1.
 
