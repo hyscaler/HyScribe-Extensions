@@ -1,0 +1,158 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# URLs sitemaps.sh sends through the renderer's escaping, one a line.
+http://127.0.0.1:8081/hello-world/
+http://127.0.0.1:8081/?p=1
+http://127.0.0.1:8081/?page_id=2&x=1
+http://127.0.0.1:8081/it's/
+http://127.0.0.1:8081/a&b/
+http://127.0.0.1:8081/a b/
+http://127.0.0.1:8081/привет/
+http://127.0.0.1:8081/%d0%bf/
+http://127.0.0.1:8081/a%20b/c%2Fd/
+http://127.0.0.1:8081/a+b/
+http://127.0.0.1:8081/p/?q=a b&r=ü
+http://127.0.0.1:8081/p/?q=a+b&q=c&d
+http://127.0.0.1:8081/p/?a=1&amp;b=2
+http://127.0.0.1:8081/p/?q=%41%zz&r=
+http://127.0.0.1:8081/p/?x[]=1&x[]=2
+http://127.0.0.1:8081/p/?a.b=1
+http://127.0.0.1:8081/p/ ?x=1#frag ment
+http://127.0.0.1:8081/p/#frag
+http://127.0.0.1:8081/p/?
+http://127.0.0.1:8081
+http://127.0.0.1:8081/
+http://127.0.0.1
+http://localhost/x
+http://example.org/a b
+https://example.org:8443/a b?x=y z
+http://user:pw@example.org/a b
+http://user@example.org/a b
+http://us er@example.org/a b
+http://example.org:99999/a b
+http://example.org:80/a b
+http://example.org:/a b
+http://-bad.example.org/a b
+http://exa_mple.org/a b
+http://example..org/a b
+http://example.org./a b
+http://example.org/ü/ü
+http://exämple.org/a
+http:///a b
+http://
+ftp://example.org/a b
+ftp://example.org/ab
+mailto:me@example.org
+mailto:me@example.org?subject=a b
+/wp-content/uploads/a.png
+/wp-content/uploads/a b.png
+/wp-content/uploads/a.png?x=1&y=2
+//cdn.example.org/a.png
+//cdn.example.org/a b.png
+wp-content/uploads/a.png
+wp-content/uploads/a b.png?x=a b
+a b
+a
+?x=1
+?x=a b
+#frag
+foo:80
+foo:bar
+HTTP://EXAMPLE.ORG/A B
+http://example.org/a b/a b?a b=1
+http://example.org/a b?p=/a b
+http://example.org/a'b?x='
+http://example.org/"quoted"
+http://example.org/<tag>
+http://example.org/a\b
+http://example.org/{a}|^~`[]
+http://[::1]/a b
+http://[::1]/ab
+http://example.org/a%/b
+http://example.org/%
+https://us:pw@host.test:8080/a/b?x=1#f
+http://h
+http://h?
+http://h/p#f
+http://u@h/
+http://h:80/
+http://h:/
+http://h:+80/
+http://h: 80/
+http://h:0080/
+http://h:-0/
+http://[::1]:80/
+a.test:80/p
+//a.test/p
+//a.test:81/p
+x:/p
+file:///etc/p
+file:///c:/dir
+file://host/p
+a+b:c
+a_b:c/d
+a_b:c?d:e
+a_b:80/x
+//host/a_b:c
+a_b://h
+a:80x
+a:123456/x
+a:b
+a_b:x:80
+//
+//:80
+:80
+:
+http://h:99999/
+http://h:123456/
+http://h:-1/
+http://h:x/
+a:99999/
+a_b:99999/x
+http://:80/
+a_b:
+https://a-b.test:8080/p?q#f
+http://a.test.
+http://u:p%41@a.test/
+http://u:p%4@a.test/
+http://u:p%@a.test/
+http://u:p%4g@a.test/
+http://u@/
+ftp:///x
+mailto
+http:
+http:/x
+x://a/
+news:a.b
+file:///x
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/
+http://h.test/blog/a
+http://h.test/other
+http://127.0.0.1:8081/blog/a
+http://127.0.0.1:8081/other
+http://other.example/a
+ftp://127.0.0.1:8081/
+https://127.0.0.1:8081/
+/a?b=1&a=2&b=3
+/a?  a b.c=d+e&=x&%20=y
+/a?a=1&&b
+/ /a/ 
+/a%20 b/%C3%BC/
+/a%2fb%zz%4/
+//host/p?x:y
+//host:
+a_b:123456/x
+http://h:65535/
+http://h:000080/
+http://-a.test/
+http://a-.test/
+http://a.-b.test/
+http://ab%41^@a.test/
+http://u:ab%41^@a.test/
+http://[a.test/
+http://a.test]/
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/
+

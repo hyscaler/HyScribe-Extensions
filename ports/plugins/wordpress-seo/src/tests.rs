@@ -66,6 +66,24 @@ impl Wp for TestWp {
     }
 }
 
+/// A field as the recording scripts escape it, unescaped.
+pub(crate) fn unescape(field: &str) -> String {
+    let mut out = String::new();
+    let mut chars = field.chars();
+    while let Some(c) = chars.next() {
+        match (c, c == '\\') {
+            (_, true) => match chars.next().unwrap() {
+                't' => out.push('\t'),
+                'n' => out.push('\n'),
+                'r' => out.push('\r'),
+                other => out.push(other),
+            },
+            (c, false) => out.push(c),
+        }
+    }
+    out
+}
+
 #[test]
 fn the_plugin_registers_nothing_and_refuses_activation() {
     assert_eq!(Yoast::init(), Ok(()));

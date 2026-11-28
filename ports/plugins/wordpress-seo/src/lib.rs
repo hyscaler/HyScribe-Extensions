@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! Yoast SEO 28.9 ported to HyScribe (ADR 0022): its front end head with
-//! default settings ([`head`]), checked against PHP's pages. The component
+//! default settings ([`head`]) and its XML sitemaps ([`sitemap`]), checked
+//! against PHP's pages and sitemaps. The component
 //! registers nothing yet: the plugin world has no conditional tags, no
 //! queried object and no way to replace core's title, robots and
 //! canonical, and Yoast's activation needs tables of its own and the clock,
@@ -18,7 +19,9 @@ use hyscribe_sdk::{Plugin, Value};
 
 pub mod head;
 pub mod json;
+pub mod sitemap;
 pub mod text;
+pub mod url;
 
 /// The plugin.
 pub struct Yoast;
