@@ -288,6 +288,22 @@ fn quiet_singles_print_no_author_and_no_labels() {
 }
 
 #[test]
+fn noindex_pages_and_empty_urls_print_no_link() {
+    let author = Page::Author(User {
+        archive: "http://x.test/?author=2".into(),
+        ..User::default()
+    });
+    let block = head(&site(), &author, 1, &TestWp).unwrap().block;
+    assert!(!block.contains("canonical") && block.contains("og:url"));
+    let search = Page::Search {
+        phrase: "a".into(),
+        link: String::new(),
+    };
+    let block = head(&site(), &search, 1, &TestWp).unwrap().block;
+    assert!(!block.contains("og:url"));
+}
+
+#[test]
 fn robots_follow_the_page_and_core_s_directives() {
     let author = |posts| {
         Page::Author(User {
@@ -313,6 +329,16 @@ fn robots_follow_the_page_and_core_s_directives() {
         ("empty".to_string(), text("0")),
         ("off".to_string(), Robot::Flag(false)),
     ];
+    let follow_only = [("nofollow".to_string(), Robot::Flag(true))];
+    assert!(
+        robots(&author(1), &follow_only)
+            .contains(&("max-image-preview".to_string(), text("large")))
+    );
+    let ranked = [
+        ("x".to_string(), Robot::Flag(true)),
+        ("nofollow".to_string(), Robot::Flag(true)),
+    ];
+    assert_eq!(keys(&author(1), &ranked)[..3], ["index", "nofollow", "x"]);
     let answer = robots(&author(1), &core);
     assert_eq!(answer[0], ("index".to_string(), Robot::Flag(true)));
     assert!(answer.contains(&("max-image-preview".to_string(), text("none"))));

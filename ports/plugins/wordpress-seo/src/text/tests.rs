@@ -92,3 +92,13 @@ fn reading_time_rounds_as_php_rounds() {
     assert_eq!(reading_minutes(&words(100), &wp), 1);
     assert_eq!(reading_minutes(&format!("<p>{}</p>", words(300)), &wp), 2);
 }
+
+#[test]
+fn tag_patterns_match_as_php_s() {
+    let wp = TestWp;
+    assert_eq!(smart_strip_tags("a<br   >abc", &wp), "a abc");
+    assert_eq!(smart_strip_tags("a</hx>b</h1x>c", &wp), "abc");
+    assert_eq!(article_word_count("<pre>abc</pre>defg hij", "", &wp), Ok(2));
+    let sep = |name: &str| Ok(Some(if name == "sep" { "--" } else { "x" }.into()));
+    assert_eq!(replace("abcd-- %%sep%%w", sep, &wp), Ok("abcd--w".into()));
+}

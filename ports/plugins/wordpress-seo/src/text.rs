@@ -256,7 +256,8 @@ fn without_code(text: &str) -> String {
             }
             let Some(open) = from.find('>') else { continue };
             let close = format!("</{name}>");
-            let body = from.get(open + 1..).unwrap_or_default();
+            // From the tag's `>`, where its closing tag cannot start.
+            let body = from.get(open..).unwrap_or_default();
             let lower = body.to_ascii_lowercase();
             if let Some(end) = lower.find(&close) {
                 out.push_str(rest.get(..at).unwrap_or_default());

@@ -419,11 +419,9 @@ fn add_robots(core: &[(String, Robot)], noindex: bool) -> Vec<(String, Robot)> {
     for (no, yes) in pairs {
         if on(&robots, no) {
             set(&mut robots, yes, Robot::Null);
-            if no == "noimageindex"
-                && robots
-                    .iter()
-                    .any(|(k, v)| k == "max-image-preview" && *v != Robot::Null)
-            {
+            // Yoast's own `max-image-preview` is always set here, or is
+            // dropped below with `noindex`, so `isset()` always holds.
+            if no == "noimageindex" {
                 set(&mut robots, "max-image-preview", Robot::Text("none".into()));
             }
         }
@@ -525,7 +523,7 @@ pub fn head(site: &Site, page: &Page, paged: u64, wp: &dyn Wp) -> Result<Head, S
         Page::Search { link, .. } => urldecode(link),
         _ => urldecode(&canonical),
     };
-    if found && !og_url.is_empty() {
+    if !og_url.is_empty() {
         tags.push(tag("property", "og:url", &wp.esc_attr(&og_url)));
     }
     let site_name = request.site_name();
