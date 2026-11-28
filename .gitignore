@@ -3,3 +3,6 @@
 /ports/themes/hello-elementor/fuzz/corpus/
 /ports/themes/hello-elementor/fuzz/artifacts/
 /.claude/
+/ports/plugins/contact-form-7/fuzz/target/
+/ports/plugins/contact-form-7/fuzz/corpus/
+/ports/plugins/contact-form-7/fuzz/artifacts/

@@ -4,8 +4,8 @@
 # per extension, each built into its own `.hyx` package.
 [workspace]
 resolver = "3"
-members = ["ports/themes/hello-elementor"]
-exclude = ["ports/themes/hello-elementor/fuzz"]
+members = ["ports/plugins/contact-form-7", "ports/themes/hello-elementor"]
+exclude = ["ports/plugins/contact-form-7/fuzz", "ports/themes/hello-elementor/fuzz"]
 
 [workspace.package]
 edition = "2024"
