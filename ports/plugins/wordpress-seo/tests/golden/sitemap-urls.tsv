@@ -1,0 +1,154 @@
+http://127.0.0.1:8081/hello-world/	http://127.0.0.1:8081/hello-world/	http://127.0.0.1:8081/hello-world/	http://127.0.0.1:8081/hello-world/	internal	external
+http://127.0.0.1:8081/?p=1	http://127.0.0.1:8081/?p=1	http://127.0.0.1:8081/?p=1	http://127.0.0.1:8081/?p=1	internal	external
+http://127.0.0.1:8081/?page_id=2&x=1	http://127.0.0.1:8081/?page_id=2&x=1	http://127.0.0.1:8081/?page_id=2&#038;x=1	http://127.0.0.1:8081/?page_id=2&amp;x=1	internal	external
+http://127.0.0.1:8081/it's/	http://127.0.0.1:8081/it's/	http://127.0.0.1:8081/it&#039;s/	http://127.0.0.1:8081/it&apos;s/	internal	external
+http://127.0.0.1:8081/a&b/	http://127.0.0.1:8081/a&b/	http://127.0.0.1:8081/a&#038;b/	http://127.0.0.1:8081/a&amp;b/	internal	external
+http://127.0.0.1:8081/a b/	http://127.0.0.1:8081/a%20b/	http://127.0.0.1:8081/a%20b/	http://127.0.0.1:8081/a%20b/	internal	external
+http://127.0.0.1:8081/привет/	http://127.0.0.1:8081/%D0%BF%D1%80%D0%B8%D0%B2%D0%B5%D1%82/	http://127.0.0.1:8081/%D0%BF%D1%80%D0%B8%D0%B2%D0%B5%D1%82/	http://127.0.0.1:8081/%D0%BF%D1%80%D0%B8%D0%B2%D0%B5%D1%82/	internal	external
+http://127.0.0.1:8081/%d0%bf/	http://127.0.0.1:8081/%d0%bf/	http://127.0.0.1:8081/%d0%bf/	http://127.0.0.1:8081/%d0%bf/	internal	external
+http://127.0.0.1:8081/a%20b/c%2Fd/	http://127.0.0.1:8081/a%20b/c%2Fd/	http://127.0.0.1:8081/a%20b/c%2Fd/	http://127.0.0.1:8081/a%20b/c%2Fd/	internal	external
+http://127.0.0.1:8081/a+b/	http://127.0.0.1:8081/a+b/	http://127.0.0.1:8081/a+b/	http://127.0.0.1:8081/a+b/	internal	external
+http://127.0.0.1:8081/p/?q=a b&r=ü	http://127.0.0.1:8081/p/?q=a%20b&amp;r=%C3%BC	http://127.0.0.1:8081/p/?q=a%20b&#038;r=%C3%BC	http://127.0.0.1:8081/p/?q=a%20b&amp;r=%C3%BC	internal	external
+http://127.0.0.1:8081/p/?q=a+b&q=c&d	http://127.0.0.1:8081/p/?q=a+b&q=c&d	http://127.0.0.1:8081/p/?q=a+b&#038;q=c&#038;d	http://127.0.0.1:8081/p/?q=a+b&amp;q=c&amp;d	internal	external
+http://127.0.0.1:8081/p/?a=1&amp;b=2	http://127.0.0.1:8081/p/?a=1&amp;b=2	http://127.0.0.1:8081/p/?a=1&#038;b=2	http://127.0.0.1:8081/p/?a=1&amp;b=2	internal	external
+http://127.0.0.1:8081/p/?q=%41%zz&r=	http://127.0.0.1:8081/p/?q=%41%zz&r=	http://127.0.0.1:8081/p/?q=%41%zz&#038;r=	http://127.0.0.1:8081/p/?q=%41%zz&amp;r=	internal	external
+http://127.0.0.1:8081/p/?x[]=1&x[]=2	http://127.0.0.1:8081/p/?x[]=1&x[]=2	http://127.0.0.1:8081/p/?x%5B%5D=1&#038;x%5B%5D=2	http://127.0.0.1:8081/p/?x%5B%5D=1&amp;x%5B%5D=2	internal	external
+http://127.0.0.1:8081/p/?a.b=1	http://127.0.0.1:8081/p/?a.b=1	http://127.0.0.1:8081/p/?a.b=1	http://127.0.0.1:8081/p/?a.b=1	internal	external
+http://127.0.0.1:8081/p/ ?x=1#frag ment	http://127.0.0.1:8081/p/%20?x=1#frag ment	http://127.0.0.1:8081/p/%20?x=1#frag%20ment	http://127.0.0.1:8081/p/%20?x=1#frag%20ment	internal	external
+http://127.0.0.1:8081/p/#frag	http://127.0.0.1:8081/p/#frag	http://127.0.0.1:8081/p/#frag	http://127.0.0.1:8081/p/#frag	internal	external
+http://127.0.0.1:8081/p/?	http://127.0.0.1:8081/p/?	http://127.0.0.1:8081/p/?	http://127.0.0.1:8081/p/?	internal	external
+http://127.0.0.1:8081	http://127.0.0.1:8081	http://127.0.0.1:8081	http://127.0.0.1:8081	internal	external
+http://127.0.0.1:8081/	http://127.0.0.1:8081/	http://127.0.0.1:8081/	http://127.0.0.1:8081/	internal	external
+http://127.0.0.1	http://127.0.0.1	http://127.0.0.1	http://127.0.0.1	internal	external
+http://localhost/x	http://localhost/x	http://localhost/x	http://localhost/x	external	external
+http://example.org/a b	http://example.org/a%20b	http://example.org/a%20b	http://example.org/a%20b	external	external
+https://example.org:8443/a b?x=y z	https://example.org:8443/a%20b?x=y%20z	https://example.org:8443/a%20b?x=y%20z	https://example.org:8443/a%20b?x=y%20z	external	external
+http://user:pw@example.org/a b	http://user:pw@example.org/a%20b	http://user:pw@example.org/a%20b	http://user:pw@example.org/a%20b	external	external
+http://user@example.org/a b	http://user@example.org/a%20b	http://user@example.org/a%20b	http://user@example.org/a%20b	external	external
+http://us er@example.org/a b	http://us er@example.org/a%20b	http://us%20er@example.org/a%20b	http://us%20er@example.org/a%20b	external	external
+http://example.org:99999/a b	http://example.org:99999/a b	http://example.org:99999/a%20b	http://example.org:99999/a%20b	internal	internal
+http://example.org:80/a b	http://example.org:80/a%20b	http://example.org:80/a%20b	http://example.org:80/a%20b	external	external
+http://example.org:/a b	http://example.org:/a%20b	http://example.org:/a%20b	http://example.org:/a%20b	external	external
+http://-bad.example.org/a b	http://-bad.example.org/a%20b	http://-bad.example.org/a%20b	http://-bad.example.org/a%20b	external	external
+http://exa_mple.org/a b	http://exa_mple.org/a%20b	http://exa_mple.org/a%20b	http://exa_mple.org/a%20b	external	external
+http://example..org/a b	http://example..org/a%20b	http://example..org/a%20b	http://example..org/a%20b	external	external
+http://example.org./a b	http://example.org./a%20b	http://example.org./a%20b	http://example.org./a%20b	external	external
+http://example.org/ü/ü	http://example.org/%C3%BC/%C3%BC	http://example.org/%C3%BC/%C3%BC	http://example.org/%C3%BC/%C3%BC	external	external
+http://exämple.org/a	http://exämple.org/a	http://exämple.org/a	http://exämple.org/a	external	external
+http:///a b	http:///a b	http:///a%20b	http:///a%20b	internal	internal
+http://	http://	http://	http://	internal	internal
+ftp://example.org/a b	ftp://example.org/a%20b	ftp://example.org/a%20b	ftp://example.org/a%20b	external	external
+ftp://example.org/ab	ftp://example.org/ab	ftp://example.org/ab	ftp://example.org/ab	external	external
+mailto:me@example.org	mailto:me@example.org	mailto:me@example.org	mailto:me@example.org	external	external
+mailto:me@example.org?subject=a b	mailto:me%40example.org?subject=a%20b	mailto:me%40example.org?subject=a%20b	mailto:me%40example.org?subject=a%20b	external	external
+/wp-content/uploads/a.png	/wp-content/uploads/a.png	/wp-content/uploads/a.png	/wp-content/uploads/a.png	internal	internal
+/wp-content/uploads/a b.png	/wp-content/uploads/a%20b.png	/wp-content/uploads/a%20b.png	/wp-content/uploads/a%20b.png	internal	internal
+/wp-content/uploads/a.png?x=1&y=2	/wp-content/uploads/a.png?x=1&amp;y=2	/wp-content/uploads/a.png?x=1&#038;y=2	/wp-content/uploads/a.png?x=1&amp;y=2	internal	internal
+//cdn.example.org/a.png	//cdn.example.org/a.png	//cdn.example.org/a.png	http://cdn.example.org/a.png	external	external
+//cdn.example.org/a b.png	//cdn.example.org/a%20b.png	//cdn.example.org/a%20b.png	http://cdn.example.org/a%20b.png	external	external
+wp-content/uploads/a.png	wp-content/uploads/a.png	http://wp-content/uploads/a.png	http://wp-content/uploads/a.png	internal	internal
+wp-content/uploads/a b.png?x=a b	wp-content/uploads/a%20b.png?x=a%20b	http://wp-content/uploads/a%20b.png?x=a%20b	http://wp-content/uploads/a%20b.png?x=a%20b	internal	internal
+a b	a%20b	http://a%20b	http://a%20b	internal	internal
+a	a	http://a	http://a	internal	internal
+?x=1	?x=1	?x=1	?x=1	internal	internal
+?x=a b	?x=a%20b	?x=a%20b	?x=a%20b	internal	internal
+foo:80	foo:80			external	external
+foo:bar	foo:bar			external	external
+HTTP://EXAMPLE.ORG/A B	HTTP://EXAMPLE.ORG/A%20B	http://EXAMPLE.ORG/A%20B	http://EXAMPLE.ORG/A%20B	external	external
+http://example.org/a b/a b?a b=1	http://example.org/a%20b/a%20b?a_b=1	http://example.org/a%20b/a%20b?a_b=1	http://example.org/a%20b/a%20b?a_b=1	external	external
+http://example.org/a b?p=/a b	http://example.org/a%20b?p=%2Fa%20b	http://example.org/a%20b?p=%2Fa%20b	http://example.org/a%20b?p=%2Fa%20b	external	external
+http://example.org/a'b?x='	http://example.org/a'b?x='	http://example.org/a&#039;b?x=&#039;	http://example.org/a&apos;b?x=&apos;	external	external
+http://example.org/"quoted"	http://example.org/"quoted"	http://example.org/quoted	http://example.org/quoted	external	external
+http://example.org/<tag>	http://example.org/<tag>	http://example.org/tag	http://example.org/tag	external	external
+http://example.org/a\\b	http://example.org/a\\b	http://example.org/ab	http://example.org/ab	external	external
+http://example.org/{a}|^~`[]	http://example.org/{a}|^~`[]	http://example.org/a|~%5B%5D	http://example.org/a|~%5B%5D	external	external
+http://[::1]/a b	http://[::1]/a%20b	http://[::1]/a%20b	http://[::1]/a%20b	external	external
+http://[::1]/ab	http://[::1]/ab	http://[::1]/ab	http://[::1]/ab	external	external
+http://example.org/a%/b	http://example.org/a%/b	http://example.org/a%/b	http://example.org/a%/b	external	external
+http://example.org/%	http://example.org/%	http://example.org/%	http://example.org/%	external	external
+https://us:pw@host.test:8080/a/b?x=1#f	https://us:pw@host.test:8080/a/b?x=1#f	https://us:pw@host.test:8080/a/b?x=1#f	https://us:pw@host.test:8080/a/b?x=1#f	external	external
+http://h	http://h	http://h	http://h	external	external
+http://h?	http://h?	http://h?	http://h?	external	external
+http://h/p#f	http://h/p#f	http://h/p#f	http://h/p#f	external	external
+http://u@h/	http://u@h/	http://u@h/	http://u@h/	external	external
+http://h:80/	http://h:80/	http://h:80/	http://h:80/	external	external
+http://h:/	http://h:/	http://h:/	http://h:/	external	external
+http://h:+80/	http://h:+80/	http://h:+80/	http://h:+80/	external	external
+http://h: 80/	http://h: 80/	http://h:%2080/	http://h:%2080/	external	external
+http://h:0080/	http://h:0080/	http://h:0080/	http://h:0080/	external	external
+http://h:-0/	http://h:-0/	http://h:-0/	http://h:-0/	external	external
+http://[::1]:80/	http://[::1]:80/	http://[::1]:80/	http://[::1]:80/	external	external
+a.test:80/p	a.test:80/p			external	external
+//a.test/p	//a.test/p	//a.test/p	http://a.test/p	external	external
+//a.test:81/p	//a.test:81/p	//a.test:81/p	http://a.test:81/p	external	external
+x:/p	x:/p			external	external
+file:///etc/p	file:///etc/p			external	external
+file:///c:/dir	file:///c:/dir			external	external
+file://host/p	file://host/p			external	external
+a+b:c	a+b:c			external	external
+a_b:c/d	a_b%3Ac/d	http://a_b%3Ac/d	http://a_b%3Ac/d	internal	internal
+a_b:c?d:e	a_b%3Ac?d%3Ae=	http://a_b%3Ac?d%3Ae=	http://a_b%3Ac?d%3Ae=	internal	internal
+a_b:80/x	a_b:80/x			external	external
+//host/a_b:c	//host/a_b%3Ac	//host/a_b%3Ac	http://host/a_b%3Ac	external	external
+a_b://h	a_b%3A//h	http://a_b%3A//h	http://a_b%3A//h	internal	internal
+a:80x	a:80x			external	external
+a:123456/x	a:123456/x			external	external
+a:b	a:b			external	external
+a_b:x:80	a_b%3Ax%3A80	http://a_b%3Ax%3A80	http://a_b%3Ax%3A80	internal	internal
+//	//	//	http://	internal	internal
+//:80	//:80	//:80	http://:80	internal	internal
+:80	:80			internal	internal
+:	:			internal	internal
+http://h:99999/	http://h:99999/	http://h:99999/	http://h:99999/	internal	internal
+http://h:123456/	http://h:123456/	http://h:123456/	http://h:123456/	internal	internal
+http://h:-1/	http://h:-1/	http://h:-1/	http://h:-1/	internal	internal
+http://h:x/	http://h:x/	http://h:x/	http://h:x/	internal	internal
+a:99999/	a:99999/			internal	internal
+a_b:99999/x	a_b:99999/x			internal	internal
+http://:80/	http://:80/	http://:80/	http://:80/	internal	internal
+a_b:	a_b%3A	http://a_b%3A	http://a_b%3A	internal	internal
+https://a-b.test:8080/p?q#f	https://a-b.test:8080/p?q#f	https://a-b.test:8080/p?q#f	https://a-b.test:8080/p?q#f	external	external
+http://a.test.	http://a.test.	http://a.test.	http://a.test.	external	external
+http://u:p%41@a.test/	http://u:p%41@a.test/	http://u:p%41@a.test/	http://u:p%41@a.test/	external	external
+http://u:p%4@a.test/	http://u:p%4@a.test/	http://u:p%4@a.test/	http://u:p%4@a.test/	external	external
+http://u:p%@a.test/	http://u:p%@a.test/	http://u:p%@a.test/	http://u:p%@a.test/	external	external
+http://u:p%4g@a.test/	http://u:p%4g@a.test/	http://u:p%4g@a.test/	http://u:p%4g@a.test/	external	external
+http://u@/	http://u@/	http://u@/	http://u@/	internal	internal
+ftp:///x	ftp:///x	ftp:///x	ftp:///x	internal	internal
+mailto	mailto	http://mailto	http://mailto	internal	internal
+http:	http:	http:	http:	internal	external
+http:/x	http:/x	http:/x	http:/x	internal	external
+x://a/	x://a/			external	external
+news:a.b	news:a.b	news:a.b	news:a.b	external	external
+file:///x	file:///x			external	external
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/	external	external
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/	external	external
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	external	external
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	external	external
+http://h.test/blog/a	http://h.test/blog/a	http://h.test/blog/a	http://h.test/blog/a	external	external
+http://h.test/other	http://h.test/other	http://h.test/other	http://h.test/other	external	external
+http://127.0.0.1:8081/blog/a	http://127.0.0.1:8081/blog/a	http://127.0.0.1:8081/blog/a	http://127.0.0.1:8081/blog/a	internal	internal
+http://127.0.0.1:8081/other	http://127.0.0.1:8081/other	http://127.0.0.1:8081/other	http://127.0.0.1:8081/other	internal	external
+http://other.example/a	http://other.example/a	http://other.example/a	http://other.example/a	external	external
+ftp://127.0.0.1:8081/	ftp://127.0.0.1:8081/	ftp://127.0.0.1:8081/	ftp://127.0.0.1:8081/	external	external
+https://127.0.0.1:8081/	https://127.0.0.1:8081/	https://127.0.0.1:8081/	https://127.0.0.1:8081/	internal	external
+/a?b=1&a=2&b=3	/a?b=3&amp;a=2	/a?b=3&#038;a=2	/a?b=3&amp;a=2	internal	internal
+/a?  a b.c=d+e&=x&%20=y	/a?a_b_c=d%20e	/a?a_b_c=d%20e	/a?a_b_c=d%20e	internal	internal
+/a?a=1&&b	/a?a=1&amp;b=	/a?a=1&#038;b=	/a?a=1&amp;b=	internal	internal
+/ /a/ 	/%20/a/%20	/%20/a/%20	/%20/a/%20	internal	internal
+/a%20 b/%C3%BC/	/a%20%20b/%C3%BC/	/a%20%20b/%C3%BC/	/a%20%20b/%C3%BC/	internal	internal
+/a%2fb%zz%4/	/a%2Fb%25zz%254/	/a%2Fb%25zz%254/	/a%2Fb%25zz%254/	internal	internal
+//host/p?x:y	//host/p?x%3Ay=	//host/p?x%3Ay=	http://host/p?x%3Ay=	external	external
+//host:	//host:	//host:	http://host:	external	external
+a_b:123456/x	a_b%3A123456/x	http://a_b%3A123456/x	http://a_b%3A123456/x	internal	internal
+http://h:65535/	http://h:65535/	http://h:65535/	http://h:65535/	external	external
+http://h:000080/	http://h:000080/	http://h:000080/	http://h:000080/	internal	internal
+http://-a.test/	http://-a.test/	http://-a.test/	http://-a.test/	external	external
+http://a-.test/	http://a-.test/	http://a-.test/	http://a-.test/	external	external
+http://a.-b.test/	http://a.-b.test/	http://a.-b.test/	http://a.-b.test/	external	external
+http://ab%41^@a.test/	http://ab%41^@a.test/	http://ab%41@a.test/	http://ab%41@a.test/	external	external
+http://u:ab%41^@a.test/	http://u:ab%41^@a.test/	http://u:ab%41@a.test/	http://u:ab%41@a.test/	external	external
+http://[a.test/	http://[a.test/	http://[a.test/	http://[a.test/	external	external
+http://a.test]/	http://a.test]/	http://a.test]/	http://a.test]/	external	external
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	external	external
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	external	external

@@ -326,7 +326,7 @@ pub fn stripslashes(text: &str) -> String {
 }
 
 /// `Date_Helper::format()` of a GMT date as `Y-m-d H:i:s`.
-fn w3c(date: &str) -> Result<String, String> {
+pub(crate) fn w3c(date: &str) -> Result<String, String> {
     let shape = date.len() == 19
         && date.bytes().enumerate().all(|(at, b)| match at {
             4 | 7 => b == b'-',

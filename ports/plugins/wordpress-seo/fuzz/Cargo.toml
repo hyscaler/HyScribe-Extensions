@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# The port's fuzz target. Needs nightly:
+# The port's fuzz targets. Needs nightly:
 #   cargo +nightly fuzz run text
+#   cargo +nightly fuzz run sitemap
 [package]
 name = "hyscribe-plugin-wordpress-seo-fuzz"
 version = "0.0.0"
@@ -18,6 +19,13 @@ hyscribe-plugin-wordpress-seo = { path = ".." }
 [[bin]]
 name = "text"
 path = "fuzz_targets/text.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sitemap"
+path = "fuzz_targets/sitemap.rs"
 test = false
 doc = false
 bench = false

@@ -1,0 +1,154 @@
+http://127.0.0.1:8081/hello-world/	1	http	\N	\N	127.0.0.1	/hello-world/	\N	1
+http://127.0.0.1:8081/?p=1	1	http	\N	\N	127.0.0.1	/	p=1	1
+http://127.0.0.1:8081/?page_id=2&x=1	1	http	\N	\N	127.0.0.1	/	page_id=2&x=1	1
+http://127.0.0.1:8081/it's/	1	http	\N	\N	127.0.0.1	/it's/	\N	1
+http://127.0.0.1:8081/a&b/	1	http	\N	\N	127.0.0.1	/a&b/	\N	1
+http://127.0.0.1:8081/a b/	1	http	\N	\N	127.0.0.1	/a b/	\N	0
+http://127.0.0.1:8081/привет/	1	http	\N	\N	127.0.0.1	/привет/	\N	0
+http://127.0.0.1:8081/%d0%bf/	1	http	\N	\N	127.0.0.1	/%d0%bf/	\N	1
+http://127.0.0.1:8081/a%20b/c%2Fd/	1	http	\N	\N	127.0.0.1	/a%20b/c%2Fd/	\N	1
+http://127.0.0.1:8081/a+b/	1	http	\N	\N	127.0.0.1	/a+b/	\N	1
+http://127.0.0.1:8081/p/?q=a b&r=ü	1	http	\N	\N	127.0.0.1	/p/	q=a b&r=ü	0
+http://127.0.0.1:8081/p/?q=a+b&q=c&d	1	http	\N	\N	127.0.0.1	/p/	q=a+b&q=c&d	1
+http://127.0.0.1:8081/p/?a=1&amp;b=2	1	http	\N	\N	127.0.0.1	/p/	a=1&amp;b=2	1
+http://127.0.0.1:8081/p/?q=%41%zz&r=	1	http	\N	\N	127.0.0.1	/p/	q=%41%zz&r=	1
+http://127.0.0.1:8081/p/?x[]=1&x[]=2	1	http	\N	\N	127.0.0.1	/p/	x[]=1&x[]=2	1
+http://127.0.0.1:8081/p/?a.b=1	1	http	\N	\N	127.0.0.1	/p/	a.b=1	1
+http://127.0.0.1:8081/p/ ?x=1#frag ment	1	http	\N	\N	127.0.0.1	/p/ 	x=1	0
+http://127.0.0.1:8081/p/#frag	1	http	\N	\N	127.0.0.1	/p/	\N	1
+http://127.0.0.1:8081/p/?	1	http	\N	\N	127.0.0.1	/p/		1
+http://127.0.0.1:8081	1	http	\N	\N	127.0.0.1	\N	\N	1
+http://127.0.0.1:8081/	1	http	\N	\N	127.0.0.1	/	\N	1
+http://127.0.0.1	1	http	\N	\N	127.0.0.1	\N	\N	1
+http://localhost/x	1	http	\N	\N	localhost	/x	\N	1
+http://example.org/a b	1	http	\N	\N	example.org	/a b	\N	0
+https://example.org:8443/a b?x=y z	1	https	\N	\N	example.org	/a b	x=y z	0
+http://user:pw@example.org/a b	1	http	user	pw	example.org	/a b	\N	0
+http://user@example.org/a b	1	http	user	\N	example.org	/a b	\N	0
+http://us er@example.org/a b	1	http	us er	\N	example.org	/a b	\N	0
+http://example.org:99999/a b	0	\N	\N	\N	\N	\N	\N	0
+http://example.org:80/a b	1	http	\N	\N	example.org	/a b	\N	0
+http://example.org:/a b	1	http	\N	\N	example.org	/a b	\N	0
+http://-bad.example.org/a b	1	http	\N	\N	-bad.example.org	/a b	\N	0
+http://exa_mple.org/a b	1	http	\N	\N	exa_mple.org	/a b	\N	0
+http://example..org/a b	1	http	\N	\N	example..org	/a b	\N	0
+http://example.org./a b	1	http	\N	\N	example.org.	/a b	\N	0
+http://example.org/ü/ü	1	http	\N	\N	example.org	/ü/ü	\N	0
+http://exämple.org/a	1	http	\N	\N	exämple.org	/a	\N	0
+http:///a b	0	\N	\N	\N	\N	\N	\N	0
+http://	0	\N	\N	\N	\N	\N	\N	0
+ftp://example.org/a b	1	ftp	\N	\N	example.org	/a b	\N	0
+ftp://example.org/ab	1	ftp	\N	\N	example.org	/ab	\N	1
+mailto:me@example.org	1	mailto	\N	\N	\N	me@example.org	\N	1
+mailto:me@example.org?subject=a b	1	mailto	\N	\N	\N	me@example.org	subject=a b	0
+/wp-content/uploads/a.png	1	\N	\N	\N	\N	/wp-content/uploads/a.png	\N	0
+/wp-content/uploads/a b.png	1	\N	\N	\N	\N	/wp-content/uploads/a b.png	\N	0
+/wp-content/uploads/a.png?x=1&y=2	1	\N	\N	\N	\N	/wp-content/uploads/a.png	x=1&y=2	0
+//cdn.example.org/a.png	1	\N	\N	\N	cdn.example.org	/a.png	\N	0
+//cdn.example.org/a b.png	1	\N	\N	\N	cdn.example.org	/a b.png	\N	0
+wp-content/uploads/a.png	1	\N	\N	\N	\N	wp-content/uploads/a.png	\N	0
+wp-content/uploads/a b.png?x=a b	1	\N	\N	\N	\N	wp-content/uploads/a b.png	x=a b	0
+a b	1	\N	\N	\N	\N	a b	\N	0
+a	1	\N	\N	\N	\N	a	\N	0
+?x=1	1	\N	\N	\N	\N	\N	x=1	0
+?x=a b	1	\N	\N	\N	\N	\N	x=a b	0
+foo:80	1	\N	\N	\N	foo	\N	\N	0
+foo:bar	1	foo	\N	\N	\N	bar	\N	0
+HTTP://EXAMPLE.ORG/A B	1	HTTP	\N	\N	EXAMPLE.ORG	/A B	\N	0
+http://example.org/a b/a b?a b=1	1	http	\N	\N	example.org	/a b/a b	a b=1	0
+http://example.org/a b?p=/a b	1	http	\N	\N	example.org	/a b	p=/a b	0
+http://example.org/a'b?x='	1	http	\N	\N	example.org	/a'b	x='	1
+http://example.org/"quoted"	1	http	\N	\N	example.org	/"quoted"	\N	1
+http://example.org/<tag>	1	http	\N	\N	example.org	/<tag>	\N	1
+http://example.org/a\\b	1	http	\N	\N	example.org	/a\\b	\N	1
+http://example.org/{a}|^~`[]	1	http	\N	\N	example.org	/{a}|^~`[]	\N	1
+http://[::1]/a b	1	http	\N	\N	[::1]	/a b	\N	0
+http://[::1]/ab	1	http	\N	\N	[::1]	/ab	\N	1
+http://example.org/a%/b	1	http	\N	\N	example.org	/a%/b	\N	1
+http://example.org/%	1	http	\N	\N	example.org	/%	\N	1
+https://us:pw@host.test:8080/a/b?x=1#f	1	https	us	pw	host.test	/a/b	x=1	1
+http://h	1	http	\N	\N	h	\N	\N	1
+http://h?	1	http	\N	\N	h	\N		1
+http://h/p#f	1	http	\N	\N	h	/p	\N	1
+http://u@h/	1	http	u	\N	h	/	\N	1
+http://h:80/	1	http	\N	\N	h	/	\N	1
+http://h:/	1	http	\N	\N	h	/	\N	1
+http://h:+80/	1	http	\N	\N	h	/	\N	1
+http://h: 80/	1	http	\N	\N	h	/	\N	0
+http://h:0080/	1	http	\N	\N	h	/	\N	1
+http://h:-0/	1	http	\N	\N	h	/	\N	1
+http://[::1]:80/	1	http	\N	\N	[::1]	/	\N	1
+a.test:80/p	1	\N	\N	\N	a.test	/p	\N	0
+//a.test/p	1	\N	\N	\N	a.test	/p	\N	0
+//a.test:81/p	1	\N	\N	\N	a.test	/p	\N	0
+x:/p	1	x	\N	\N	\N	/p	\N	0
+file:///etc/p	1	file	\N	\N	\N	/etc/p	\N	1
+file:///c:/dir	1	file	\N	\N	\N	c:/dir	\N	1
+file://host/p	1	file	\N	\N	host	/p	\N	1
+a+b:c	1	a+b	\N	\N	\N	c	\N	0
+a_b:c/d	1	\N	\N	\N	\N	a_b:c/d	\N	0
+a_b:c?d:e	1	\N	\N	\N	\N	a_b:c	d:e	0
+a_b:80/x	1	\N	\N	\N	a_b	/x	\N	0
+//host/a_b:c	1	\N	\N	\N	host	/a_b:c	\N	0
+a_b://h	1	\N	\N	\N	\N	a_b://h	\N	0
+a:80x	1	a	\N	\N	\N	80x	\N	0
+a:123456/x	1	a	\N	\N	\N	123456/x	\N	0
+a:b	1	a	\N	\N	\N	b	\N	0
+a_b:x:80	1	\N	\N	\N	\N	a_b:x:80	\N	0
+//	0	\N	\N	\N	\N	\N	\N	0
+//:80	0	\N	\N	\N	\N	\N	\N	0
+:80	0	\N	\N	\N	\N	\N	\N	0
+:	0	\N	\N	\N	\N	\N	\N	0
+http://h:99999/	0	\N	\N	\N	\N	\N	\N	0
+http://h:123456/	0	\N	\N	\N	\N	\N	\N	0
+http://h:-1/	0	\N	\N	\N	\N	\N	\N	0
+http://h:x/	0	\N	\N	\N	\N	\N	\N	0
+a:99999/	0	\N	\N	\N	\N	\N	\N	0
+a_b:99999/x	0	\N	\N	\N	\N	\N	\N	0
+http://:80/	0	\N	\N	\N	\N	\N	\N	0
+a_b:	1	\N	\N	\N	\N	a_b:	\N	0
+https://a-b.test:8080/p?q#f	1	https	\N	\N	a-b.test	/p	q	1
+http://a.test.	1	http	\N	\N	a.test.	\N	\N	1
+http://u:p%41@a.test/	1	http	u	p%41	a.test	/	\N	1
+http://u:p%4@a.test/	1	http	u	p%4	a.test	/	\N	0
+http://u:p%@a.test/	1	http	u	p%	a.test	/	\N	0
+http://u:p%4g@a.test/	1	http	u	p%4g	a.test	/	\N	0
+http://u@/	0	\N	\N	\N	\N	\N	\N	0
+ftp:///x	0	\N	\N	\N	\N	\N	\N	0
+mailto	1	\N	\N	\N	\N	mailto	\N	0
+http:	1	http	\N	\N	\N	\N	\N	0
+http:/x	1	http	\N	\N	\N	/x	\N	0
+x://a/	1	x	\N	\N	a	/	\N	1
+news:a.b	1	news	\N	\N	\N	a.b	\N	1
+file:///x	1	file	\N	\N	\N	/x	\N	1
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/	1	http	\N	\N	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test	/	\N	0
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/	1	http	\N	\N	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test	/	\N	1
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	1	http	\N	\N	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	/	\N	0
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	1	http	\N	\N	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	/	\N	1
+http://h.test/blog/a	1	http	\N	\N	h.test	/blog/a	\N	1
+http://h.test/other	1	http	\N	\N	h.test	/other	\N	1
+http://127.0.0.1:8081/blog/a	1	http	\N	\N	127.0.0.1	/blog/a	\N	1
+http://127.0.0.1:8081/other	1	http	\N	\N	127.0.0.1	/other	\N	1
+http://other.example/a	1	http	\N	\N	other.example	/a	\N	1
+ftp://127.0.0.1:8081/	1	ftp	\N	\N	127.0.0.1	/	\N	1
+https://127.0.0.1:8081/	1	https	\N	\N	127.0.0.1	/	\N	1
+/a?b=1&a=2&b=3	1	\N	\N	\N	\N	/a	b=1&a=2&b=3	0
+/a?  a b.c=d+e&=x&%20=y	1	\N	\N	\N	\N	/a	  a b.c=d+e&=x&%20=y	0
+/a?a=1&&b	1	\N	\N	\N	\N	/a	a=1&&b	0
+/ /a/ 	1	\N	\N	\N	\N	/ /a/ 	\N	0
+/a%20 b/%C3%BC/	1	\N	\N	\N	\N	/a%20 b/%C3%BC/	\N	0
+/a%2fb%zz%4/	1	\N	\N	\N	\N	/a%2fb%zz%4/	\N	0
+//host/p?x:y	1	\N	\N	\N	host	/p	x:y	0
+//host:	1	\N	\N	\N	host	\N	\N	0
+a_b:123456/x	1	\N	\N	\N	\N	a_b:123456/x	\N	0
+http://h:65535/	1	http	\N	\N	h	/	\N	1
+http://h:000080/	0	\N	\N	\N	\N	\N	\N	0
+http://-a.test/	1	http	\N	\N	-a.test	/	\N	0
+http://a-.test/	1	http	\N	\N	a-.test	/	\N	0
+http://a.-b.test/	1	http	\N	\N	a.-b.test	/	\N	0
+http://ab%41^@a.test/	1	http	ab%41^	\N	a.test	/	\N	0
+http://u:ab%41^@a.test/	1	http	u	ab%41^	a.test	/	\N	0
+http://[a.test/	1	http	\N	\N	[a.test	/	\N	0
+http://a.test]/	1	http	\N	\N	a.test]	/	\N	0
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	1	http	\N	\N	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	/	\N	1
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/	1	http	\N	\N	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	/	\N	0
