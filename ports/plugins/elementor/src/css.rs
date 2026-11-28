@@ -223,10 +223,8 @@ impl Stylesheet {
                 place.get(j).copied().unwrap_or_default(),
             );
             let hash = |at: usize| hashes.get(at).map_or("", String::as_str);
-            match order(hash(a), hash(b)) {
-                0 => a > b,
-                result => result > 0,
-            }
+            // Equal ones keep their order, as PHP's stable sort does.
+            order(hash(a), hash(b)).cmp(&0).then(a.cmp(&b)).is_gt()
         };
         if n == 2 && greater(&place, 0, 1) {
             place.swap(0, 1);
@@ -575,16 +573,8 @@ impl Builder<'_> {
             }
         } else if found.name == "DEFAULT" {
             default.clone()
-        } else if kind != "number"
-            || !value.is_set()
-            || value.identical(&"".into())
-            || value.is_numeric()
-        {
-            value
-        } else if default.is_empty() {
-            Value::from("")
         } else {
-            default.clone()
+            settings::coerce(&kind, value, default)
         };
         Ok(styled.to_php_string())
     }

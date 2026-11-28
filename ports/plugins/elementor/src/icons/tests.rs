@@ -36,7 +36,14 @@ fn an_icon_without_a_library_prints_nothing_and_others_are_refused() {
             .0,
         "icons of the eicons library"
     );
-    for value in ["fas fa-ghost", "star", "fa", "fas", "fafa-star"] {
+    for value in [
+        "x fas fa-star",
+        "fas fa-ghost",
+        "star",
+        "fa",
+        "fas",
+        "fafa-star",
+    ] {
         assert_eq!(
             render(&icon(value, "fa-solid"), &TestWp).unwrap_err().0,
             format!("the icon {value}")

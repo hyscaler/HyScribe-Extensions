@@ -76,11 +76,13 @@ fn value(control: &Value, saved: &Value) -> Value {
     } else {
         default.clone()
     };
-    if kind != "number"
-        || matches!(&value, Value::Null)
-        || value.identical(&"".into())
-        || value.is_numeric()
-    {
+    coerce(kind, value, default)
+}
+
+/// A number control's value as `Control_Number` gives it: kept when
+/// unset, empty or numeric, else its default, or empty when it has none.
+pub fn coerce(kind: &str, value: Value, default: &Value) -> Value {
+    if kind != "number" || !value.is_set() || value.identical(&"".into()) || value.is_numeric() {
         return value;
     }
     if default.is_empty() {
@@ -137,10 +139,9 @@ pub fn visible(control: &Value, values: &Value, stack: &Stack) -> Result<bool, R
         if !values.get(pure).is_set() {
             return Ok(false);
         }
-        let responsive = control.has("responsive")
-            && stack
-                .get(pure)
-                .is_some_and(|c| !c.get("responsive").is_empty());
+        let responsive = stack
+            .get(pure)
+            .is_some_and(|c| !c.get("responsive").is_empty());
         let mut name = String::from(pure);
         let mut instance = values.get(pure);
         if responsive {

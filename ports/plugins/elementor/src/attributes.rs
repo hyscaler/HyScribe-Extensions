@@ -105,7 +105,7 @@ const TAGS: [&str; 19] = [
 /// any case, `div` otherwise.
 pub fn html_tag(tag: &Value) -> String {
     let tag = tag.to_php_string();
-    if tag.is_empty() || tag == "0" || !TAGS.contains(&tag.to_lowercase().as_str()) {
+    if !TAGS.contains(&tag.to_lowercase().as_str()) {
         return String::from("div");
     }
     tag

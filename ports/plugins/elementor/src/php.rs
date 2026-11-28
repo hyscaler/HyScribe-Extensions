@@ -166,16 +166,8 @@ impl Value {
 
     /// `$a === $b`.
     pub fn identical(&self, other: &Value) -> bool {
-        match (self, other) {
-            (Value::Float(a), Value::Float(b)) => a == b,
-            (Value::Arr(a), Value::Arr(b)) => {
-                a.len() == b.len()
-                    && a.iter()
-                        .zip(b)
-                        .all(|((ka, va), (kb, vb))| ka == kb && va.identical(vb))
-            }
-            _ => self == other,
-        }
+        // Same types, values, keys and order: Rust's equality of the values.
+        self == other
     }
 
     /// `$a == $b`.
@@ -191,7 +183,6 @@ impl Value {
             }
             (Value::Arr(_), Value::Null | Value::Bool(_))
             | (Value::Null | Value::Bool(_), Value::Arr(_)) => self.truthy() == other.truthy(),
-            (Value::Arr(_), _) | (_, Value::Arr(_)) => false,
             _ => self.compare(other) == Some(Ordering::Equal),
         }
     }
@@ -241,22 +232,11 @@ pub fn trim(text: &str) -> &str {
 /// allowed, a sign, digits with a point, an exponent.
 pub fn numeric(text: &str) -> Option<f64> {
     let trimmed = text.trim_matches([' ', '\t', '\n', '\r', '\u{b}', '\u{c}']);
-    let body = trimmed.strip_prefix(['+', '-']).unwrap_or(trimmed);
-    let (mantissa, exponent) = match body.split_once(['e', 'E']) {
-        Some((mantissa, exponent)) => (mantissa, Some(exponent)),
-        None => (body, None),
-    };
-    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
-    let digits = |s: &str| s.bytes().all(|b| b.is_ascii_digit());
-    let exponent_ok = exponent.is_none_or(|e| {
-        let e = e.strip_prefix(['+', '-']).unwrap_or(e);
-        !e.is_empty() && digits(e)
-    });
-    let shape = (!whole.is_empty() || !fraction.is_empty()) && digits(whole) && digits(fraction);
-    if !(shape && exponent_ok) {
-        return None;
-    }
-    trimmed.parse().ok()
+    // Rust reads the same forms, and also `inf` and `nan`, which these leave out.
+    let shape = trimmed
+        .bytes()
+        .all(|b| b.is_ascii_digit() || b"+-.eE".contains(&b));
+    trimmed.parse().ok().filter(|_| shape)
 }
 
 /// A float written with `digits` significant digits, PHP's way: the
@@ -268,7 +248,11 @@ fn float_format(value: f64, digits: Option<usize>, limit: i32, e: char) -> Strin
         return String::from("NAN");
     }
     if value.is_infinite() {
-        return String::from(if value > 0.0 { "INF" } else { "-INF" });
+        return String::from(if value.is_sign_positive() {
+            "INF"
+        } else {
+            "-INF"
+        });
     }
     if value == 0.0 {
         return String::from(if value.is_sign_negative() { "-0" } else { "0" });
@@ -287,7 +271,7 @@ fn float_format(value: f64, digits: Option<usize>, limit: i32, e: char) -> Strin
     if exponent < -4 || exponent >= limit {
         let (first, rest) = figures.split_at(1);
         let rest = if rest.is_empty() { "0" } else { rest };
-        let sign = if exponent < 0 { '-' } else { '+' };
+        let sign = if exponent.is_negative() { '-' } else { '+' };
         out.push_str(&format!(
             "{first}.{rest}{e}{sign}{}",
             exponent.unsigned_abs()

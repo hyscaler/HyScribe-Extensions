@@ -93,3 +93,12 @@ fn broken_escapes_and_keys_are_not_json() {
         assert_eq!(decode(bad), Err(Error::Syntax), "{bad}");
     }
 }
+
+#[test]
+fn texts_at_the_bounds_are_read() {
+    let longest = format!("\"{}\"", "a".repeat(MAX_BYTES - 2));
+    assert!(decode(&longest).is_ok());
+    let objects = format!("{}1{}", r#"{"a":"#.repeat(MAX_DEPTH), "}".repeat(MAX_DEPTH));
+    assert!(decode(&objects).is_ok());
+    assert_eq!(encode(&Value::from(" ~")).unwrap(), "\" ~\"");
+}

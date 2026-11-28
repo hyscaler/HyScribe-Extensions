@@ -543,3 +543,38 @@ fn failures_inside_a_control_s_rules_stop_it() {
         "the condition operator in"
     );
 }
+
+#[test]
+fn each_global_and_device_control_is_the_one_named() {
+    let globals = Globals::default_kit();
+    let accent = globals.value("globals/typography?id=accent").unwrap();
+    assert_eq!(accent.get("typography_font_weight"), &Value::from("500"));
+    let mut builder = builder(&globals);
+    let controls = stack(
+        r#"[{"name":"q","type":"select"},{"name":"q_tablet","type":"select"},
+            {"name":"a","type":"text","global":{"active":true}},
+            {"name":"b","type":"text","condition":{"a":"global"},"selectors":{"x":"b:1"}}]"#,
+    );
+    let values = value_of(r#"{"q":"desk","q_tablet":"tab","a":"","b":"v"}"#);
+    let scope = Scope {
+        stack: &controls,
+        values: &values,
+    };
+    let found = Placeholder {
+        start: 0,
+        end: 0,
+        control: Some("q"),
+        name: "VALUE",
+    };
+    let tablet = value_of(r#"{"name":"x","type":"text","responsive":{"max":"tablet"}}"#);
+    assert_eq!(
+        builder
+            .placeholder(&tablet, &Value::Null, &scope, &found)
+            .unwrap(),
+        "desk"
+    );
+    let data = value_of(r#"[{"id":"n","elType":"container"}]"#);
+    let nodes = crate::elements::tree(&data).unwrap();
+    builder.own_rules(&nodes[0], &scope, 5).unwrap();
+    assert_eq!(builder.sheet.text(), "");
+}

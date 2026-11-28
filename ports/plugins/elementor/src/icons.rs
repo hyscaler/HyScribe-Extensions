@@ -58,11 +58,11 @@ pub fn render(icon: &Value, wp: &dyn Wp) -> Result<String, Refused> {
     };
     let value = icon.get("value").to_php_string();
     // The name after `/fa(.*) fa-/`, as Font_Awesome::get_config() takes it.
-    let name = value.find("fa").and_then(|start| {
-        let at = value.rfind(" fa-").filter(|&at| at >= start + 2)?;
-        let (head, _) = value.split_at(at + 4);
-        Some(value.replace(head.split_at(start).1, ""))
-    });
+    // With text before the first `fa` the name keeps it and is never found.
+    let name = value
+        .strip_prefix("fa")
+        .and_then(|_| value.rsplit_once(" fa-"))
+        .map(|(_, name)| name);
     let found = name.and_then(|name| ICONS.iter().find(|(f, n, ..)| *f == file && *n == name));
     let Some((_, _, width, height, path)) = found else {
         return Err(Refused::new(&format!("the icon {value}")));

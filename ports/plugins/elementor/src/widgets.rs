@@ -414,7 +414,7 @@ const PATTERNS: [Pattern; 22] = [
 /// `build_svg()`: the pattern's SVG, none for a line divider.
 fn pattern(settings: &Settings<'_>, wp: &dyn Wp) -> Option<String> {
     let style = settings.get("style");
-    if settings.get("separator_type").as_str() != Some("pattern") || style.is_empty() {
+    if settings.get("separator_type").as_str() != Some("pattern") {
         return None;
     }
     // The pattern type shows only for these styles, so one is found.
@@ -470,7 +470,8 @@ fn divider(settings: &Settings<'_>, wp: &dyn Wp) -> Result<String, Refused> {
             )],
         );
     }
-    let element = if look.identical(&"line_icon".into()) && !icon.is_empty() {
+    // A shown icon is never empty: an empty saved one takes the default.
+    let element = if look.identical(&"line_icon".into()) {
         format!(
             "\t\t\t\t<div class=\"elementor-icon elementor-divider__element\">\n\t\t\t\t\t{}</div>\n\t\t\t",
             icons::render(icon, wp)?
