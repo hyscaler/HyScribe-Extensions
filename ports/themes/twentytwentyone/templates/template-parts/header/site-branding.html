@@ -1,0 +1,15 @@
+{% block branding %}
+{% if let Some(logo) = logo %}{% if show_title %}	<div class="site-logo">{{ logo }}</div>
+{% endif %}{% endif %}
+<div class="site-branding">
+
+	{% if let Some(logo) = logo %}{% if !show_title %}		<div class="site-logo">{{ logo }}</div>
+	{% endif %}{% endif %}
+	{% match title %}{% when Title::Front(name) %}					<h1 class="{{ class }}">{{ name }}</h1>
+			{% when Title::FrontLink(home, name) %}					<h1 class="{{ class }}"><a href="{{ home }}" rel="home">{{ name }}</a></h1>
+			{% when Title::Link(home, name) %}					<p class="{{ class }}"><a href="{{ home }}" rel="home">{{ name }}</a></p>
+			{% when Title::None %}{% endmatch %}
+	{% if let Some(description) = description %}		<p class="site-description">
+			{{ description }}		</p>
+	{% endif %}</div><!-- .site-branding -->
+{% endblock %}

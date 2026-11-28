@@ -3,3 +3,6 @@
 /ports/themes/hello-elementor/fuzz/corpus/
 /ports/themes/hello-elementor/fuzz/artifacts/
 /.claude/
+/ports/themes/twentytwentyone/fuzz/target/
+/ports/themes/twentytwentyone/fuzz/corpus/
+/ports/themes/twentytwentyone/fuzz/artifacts/

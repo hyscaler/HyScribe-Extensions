@@ -1,0 +1,14 @@
+{% block top %}
+<article id="post-{{ id }}" {{ post_class }}>
+
+	{% endblock %}
+{% block middle %}
+	<div class="entry-content">
+		{% endblock %}
+{% block footer %}	</div><!-- .entry-content -->
+
+	<footer class="entry-footer default-max-width">
+		{% endblock %}
+{% block bottom %}	</footer><!-- .entry-footer -->
+</article><!-- #post-${ID} -->
+{% endblock %}

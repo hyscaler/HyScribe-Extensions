@@ -1,0 +1,18 @@
+{% block top %}	<article id="post-{{ id }}" {{ post_class }}>
+		<header class="entry-header alignwide">
+			{{ title }}		</header><!-- .entry-header -->
+
+		<div class="entry-content">
+			<figure class="wp-block-image">
+				{{ image }}
+				{% if let Some(caption) = caption %}					<figcaption class="wp-caption-text">{{ caption }}</figcaption>
+				{% endif %}			</figure><!-- .wp-block-image -->
+
+			{{ content }}{{ link_pages }}		</div><!-- .entry-content -->
+
+		<footer class="entry-footer default-max-width">
+			{% endblock %}
+{% block parent %}<span class="posted-on">{{ before }}<a href="{{ url }}">{{ title }}</a>{{ after }}</span>{% endblock %}
+{% block bottom %}		</footer><!-- .entry-footer -->
+	</article><!-- #post-{{ id }} -->
+	{% endblock %}

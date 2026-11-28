@@ -1,0 +1,12 @@
+{% block top %}
+{% if let Some(nav) = nav %}	<nav id="site-navigation" class="primary-navigation" aria-label="{{ nav.label }}">
+		<div class="menu-button-container">
+			<button id="primary-mobile-menu" class="button" aria-controls="primary-menu-list" aria-expanded="false">
+				<span class="dropdown-icon open">{{ nav.open }}					{% endif %}{% endblock %}
+{% block middle %}				</span>
+				<span class="dropdown-icon close">{{ close }}					{% endblock %}
+{% block bottom %}				</span>
+			</button><!-- #primary-mobile-menu -->
+		</div><!-- .menu-button-container -->
+		{{ menu }}	</nav><!-- #site-navigation -->
+	{% endblock %}

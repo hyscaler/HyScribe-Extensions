@@ -1,0 +1,6 @@
+{% block heading %}
+	<header class="page-header alignwide">
+		{{ title }}		{% if let Some(description) = description %}			<div class="archive-description">{{ description }}</div>
+		{% endif %}	</header><!-- .page-header -->
+
+	{% endblock %}
