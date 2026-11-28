@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Yoast SEO's manifest (ADR 0022): it stands in for wordpress-seo/wp-seo.php
+# and asks for nothing yet, as it registers nothing; its name and headers
+# are wp-seo.php's.
+
+[extension]
+kind = "plugin"
+id = "wordpress-seo"
+version = "28.9.0"
+sdk = "0.1"
+replaces = "wordpress-seo/wp-seo.php"
+replaces_versions = "=28.9"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "Yoast SEO"
+description = "The first true all-in-one SEO solution for WordPress, including on-page content analysis, XML sitemaps and much more."
+author = "Team Yoast"
+author_uri = "https://yoa.st/1uk"
+plugin_uri = "https://yoa.st/1uj"

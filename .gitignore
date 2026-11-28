@@ -3,3 +3,6 @@
 /ports/themes/hello-elementor/fuzz/corpus/
 /ports/themes/hello-elementor/fuzz/artifacts/
 /.claude/
+/ports/plugins/wordpress-seo/fuzz/target/
+/ports/plugins/wordpress-seo/fuzz/corpus/
+/ports/plugins/wordpress-seo/fuzz/artifacts/

@@ -29,6 +29,10 @@ foreach ( array( 1, 2 ) as $id ) {
 	$line( "post.$id.comment_status", $post->comment_status );
 	$line( "post.$id.comment_count", $post->comment_count );
 	$line( "post.$id.author", $post->post_author );
+	foreach ( array( 'categories' => 'category', 'tags' => 'post_tag' ) as $key => $taxonomy ) {
+		$terms = get_the_terms( $post, $taxonomy );
+		$line( "post.$id.$key", implode( ',', is_array( $terms ) ? wp_list_pluck( $terms, 'name' ) : array() ) );
+	}
 }
 $user = get_userdata( 1 );
 $line( 'user.1.display_name', $user->display_name );

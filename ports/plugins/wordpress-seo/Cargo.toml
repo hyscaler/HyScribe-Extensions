@@ -2,8 +2,10 @@
 # Yoast SEO 28.9 (`wordpress-seo`) ported to HyScribe as a plugin component.
 # The original: https://downloads.wordpress.org/plugin/wordpress-seo.28.9.zip,
 # SHA-256 1f1af9d3dff70288b37e6edc04e27cff4979b258f62960c0b91c092614bf2301,
-# GPL-3.0-or-later (wp-seo.php's header, license.txt), so the port may be
-# AGPL-3.0-or-later. What the archive bundles, and what the port takes:
+# GPL-3.0-or-later: its header's `License: GPL v3` is granted by the notice
+# beside it ("either version 3 of the License, or (at your option) any
+# later version") and its `@license` ("version 3 or higher"), so the port
+# may be AGPL-3.0-or-later. What the archive bundles, and what the port takes:
 # - Yoast's own PHP (wp-seo*.php, inc/, src/, admin/), CSS, images, blocks and
 #   the source of its scripts, GPL-3.0-or-later: the front end head's logic
 #   (src/presenters, src/presentations, src/generators/schema, the helpers
