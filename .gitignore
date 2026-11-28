@@ -2,3 +2,4 @@
 /ports/themes/hello-elementor/fuzz/target/
 /ports/themes/hello-elementor/fuzz/corpus/
 /ports/themes/hello-elementor/fuzz/artifacts/
+/.claude/
