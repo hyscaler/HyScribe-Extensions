@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Elementor's manifest (ADR 0022): it stands in for elementor/elementor.php
+# and asks for nothing yet, as it registers nothing; its name and headers
+# are elementor.php's.
+
+[extension]
+kind = "plugin"
+id = "elementor"
+version = "4.4.2"
+sdk = "0.1"
+replaces = "elementor/elementor.php"
+replaces_versions = "=4.4.2"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "Elementor"
+description = "The Elementor Website Builder has it all: drag and drop page builder, Atomic Editor, pixel perfect design, global and reusable style systems, mobile responsive editing, and more. Get started now!"
+author = "Elementor.com"
+author_uri = "https://elementor.com/?utm_source=wp-plugins&utm_campaign=author-uri&utm_medium=wp-dash"
+plugin_uri = "https://elementor.com/?utm_source=wp-plugins&utm_campaign=plugin-uri&utm_medium=wp-dash"

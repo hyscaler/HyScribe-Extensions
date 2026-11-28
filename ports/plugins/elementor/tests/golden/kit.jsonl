@@ -1,0 +1,10 @@
+{"id":"primary","title":"Primary","value":"#6EC1E4"}
+{"id":"secondary","title":"Secondary","value":"#54595F"}
+{"id":"text","title":"Text","value":"#7A7A7A"}
+{"id":"accent","title":"Accent","value":"#61CE70"}
+[]
+{"title":"Primary","id":"primary","value":{"typography_typography":"custom","typography_font_family":"Roboto","typography_font_weight":"600"}}
+{"title":"Secondary","id":"secondary","value":{"typography_typography":"custom","typography_font_family":"Roboto Slab","typography_font_weight":"400"}}
+{"title":"Text","id":"text","value":{"typography_typography":"custom","typography_font_family":"Roboto","typography_font_weight":"400"}}
+{"title":"Accent","id":"accent","value":{"typography_typography":"custom","typography_font_family":"Roboto","typography_font_weight":"500"}}
+[]
