@@ -13,6 +13,7 @@ One folder per extension, each a crate in this workspace built into its own `.hy
 
 ## What it holds
 
+- `ports/plugins/contact-form-7/`: Contact Form 7 6.2.6 as a plugin component (`hyscribe-plugin-contact-form-7`): its form-tag scanner, `wpcf7_autop()`, the form markup of its common form-tags, the shortcode's lookup, its styles and the feedback route's checks, matched against 1,098 PHP cases; fuzz targets `scan` and `form`. A found form is not printed yet and submissions answer 501, as the host does not yet serve the post lookups, mail and request data they need; activation writes nothing until the host can insert the first form as PHP does
 - `ports/themes/twentytwentyone/`: Twenty Twenty-One 2.9 as a classic theme component (`hyscribe-theme-twentytwentyone`): `functions.php`'s setup and callbacks, the dark mode switch, the Customizer settings, its template tags and its templates as askama templates; its pages are checked against PHP's for the bytes the theme prints itself. Parts that need host calls HyScribe does not serve yet (most front end template tags, scripts, object and array filters, block patterns, starter content) are left out, so its manifest says `compatibility = "partial"`
 - `ports/themes/hello-elementor/`: Hello Elementor 3.5.2 as a classic theme component (`hyscribe-theme-hello-elementor`): `functions.php`'s callbacks and its eleven templates as askama templates, its `version_compare()` port with 3,481 PHP cases, a fuzz target, the build script for its package and its write oracle
 
@@ -27,6 +28,8 @@ A port is a derived work of its original, so its original's licence must allow A
 - Before a port starts, its README or `Cargo.toml` names the original, its version and its licence, and lists what the original bundles with each part's licence and whether the port takes it
 - A package ships only the original's files whose licence allows redistribution, with their notices; the original's own credits (its `readme.txt` and licence notices) go into the package beside them
 
+Contact Form 7 6.2.6: GPL-2.0-or-later; its bundled swv, form-data-tree and functions packages and the mbstring polyfill are MIT; its CSS, front end scripts and jQuery UI theme (MIT, with its notice) are packaged. Its modules for outside services (reCAPTCHA, Turnstile, Stripe, Brevo, Constant Contact, Akismet) are not ported.
+
 Twenty Twenty-One 2.9: GPL-2.0-or-later; it bundles normalize.css and two form style recipes (MIT) and public domain images (Berthe Morisot); its Sass and npm files are not packaged.
 
 Hello Elementor 3.5.2: its own PHP, CSS, `theme.json` and front end scripts are GPL-3.0-or-later; its `screenshot.png` is a CC0 photograph with Font Awesome icons (SIL OFL 1.1), as its `readme.txt` lists. Its Composer autoloader (MIT), its notifications package and its admin app bundles (MIT parts with their notices stripped) are not ported and not packaged.
@@ -38,6 +41,7 @@ The ports depend on `hyscribe-sdk` by a path to a HyScribe checkout beside this 
 - Check and test natively, against the SDK's test host: `cargo test --workspace`
 - Build Hello's package: `ports/themes/hello-elementor/build.sh [out folder]` (needs `rustup target add wasm32-wasip2`, curl, unzip, zip and sha256sum; prints the path of `hello-elementor-3.5.2.hyx`, under `target/packages/` by default; `HELLO_ZIP=<file>` reads the pinned archive from a file instead of downloading it)
 - Install it into a HyScribe site with HyScribe's command line once it installs themes; its package is unpacked into `hyscribe/themes/hello-elementor/`
+- Build Contact Form 7's package: `ports/plugins/contact-form-7/build.sh [out folder]` (`CF7_ZIP=<file>` reads the pinned archive from a file)
 - Build Twenty Twenty-One's package: `ports/themes/twentytwentyone/build.sh [out folder]` (`TT1_ZIP=<file>` reads the pinned archive from a file)
 - Fuzz `version_compare()`: `cd ports/themes/hello-elementor/fuzz && cargo +nightly fuzz run version_compare`
 
@@ -48,6 +52,7 @@ The goldens come from PHP WordPress 7.1.3 with HyScribe's reference tooling:
 - `version_compare()`: from `ports/themes/hello-elementor/`, `php reference/version-golden.php > tests/golden/version-compare.tsv`
 - The version write: copy `ports/themes/hello-elementor/reference/writes/actions-hello.php` beside HyScribe's `reference/writes/actions.php`, run `reference/themes/pin.sh hello-elementor` there, start its PHP oracle over a fresh fixture database and run `reference/writes/golden.sh hello-version-missing hello-version-older`; the rows it records go to `ports/themes/hello-elementor/reference/writes/golden/`. A host test that checks the component's write against them waits for a harness here that runs a package against HyScribe
 
+- Contact Form 7: with HyScribe's PHP oracle up over a fresh fixture database, `ports/plugins/contact-form-7/reference/golden.sh` writes `tests/golden/` (a must-use plugin captures `wp_mail()` instead of sending)
 - Twenty Twenty-One's pages: `ports/themes/twentytwentyone/reference/golden.sh` into `tests/golden/pages.tsv` (HyScribe's PHP oracle over a fresh fixture database); its luminance: `php reference/luminance-golden.php <theme>/classes/class-twenty-twenty-one-custom-colors.php > tests/golden/luminance.tsv`, fuzzed with `cargo +nightly fuzz run luminance`
 
 The head, footer and template tag goldens recorded with Hello active (`classic-head-hello-elementor.tsv`, `theme-tags-hello-elementor.tsv`) stay in HyScribe, which tests its host against them with a stand-in playing Hello's callbacks.
