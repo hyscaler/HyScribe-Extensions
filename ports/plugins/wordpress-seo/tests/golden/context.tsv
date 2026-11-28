@@ -1,0 +1,41 @@
+site.url	http://127.0.0.1:8081/
+site.name	HyScribe Default Install
+site.description	
+site.locale	en_US
+site.language	en-US
+post.1.type	post
+post.1.title	Hello world!
+post.1.permalink	http://127.0.0.1:8081/?p=1
+post.1.excerpt	Welcome to WordPress. This is your first post. Edit or delete it, then start writing!
+post.1.content	<!-- wp:paragraph -->\n<p>Welcome to WordPress. This is your first post. Edit or delete it, then start writing!</p>\n<!-- /wp:paragraph -->
+post.1.date_gmt	2026-10-27 08:08:15
+post.1.modified_gmt	2026-10-27 08:08:15
+post.1.comment_status	open
+post.1.comment_count	1
+post.1.author	1
+post.1.categories	Uncategorized
+post.1.tags	
+post.2.type	page
+post.2.title	Sample Page
+post.2.permalink	http://127.0.0.1:8081/?page_id=2
+post.2.excerpt	This is an example page. It&#8217;s different from a blog post because it will stay in one place and will show up in your site navigation (in most themes). Most people start with an About page that introduces them to potential site visitors. It might say something like this: Hi there! I&#8217;m a bike messenger [&hellip;]
+post.2.content	<!-- wp:paragraph -->\n<p>This is an example page. It's different from a blog post because it will stay in one place and will show up in your site navigation (in most themes). Most people start with an About page that introduces them to potential site visitors. It might say something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>Hi there! I'm a bike messenger by day, aspiring actor by night, and this is my website. I live in Los Angeles, have a great dog named Jack, and I like pi&#241;a coladas. (And gettin' caught in the rain.)</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>...or something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>The XYZ Doohickey Company was founded in 1971, and has been providing quality doohickeys to the public ever since. Located in Gotham City, XYZ employs over 2,000 people and does all kinds of awesome things for the Gotham community.</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>As a new WordPress user, you should go to <a href="http://default-install.test/wp-admin/">your dashboard</a> to delete this page and create new pages for your content. Have fun!</p>\n<!-- /wp:paragraph -->
+post.2.date_gmt	2026-10-27 08:08:15
+post.2.modified_gmt	2026-10-27 08:08:15
+post.2.comment_status	closed
+post.2.comment_count	0
+post.2.author	1
+post.2.categories	
+post.2.tags	
+user.1.display_name	admin
+user.1.url	http://default-install.test
+user.1.hash	75ae63c3a6efe5fa4a487945baa0520d
+user.1.avatar96	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+user.1.avatar500	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=500&d=mm&r=g
+user.1.posts_url	http://127.0.0.1:8081/?author=1
+user.1.posts	1
+term.1.name	Uncategorized
+term.1.taxonomy	category
+term.1.link	http://127.0.0.1:8081/?cat=1
+search.hello.link	http://127.0.0.1:8081/?s=hello
+search.nothing.link	http://127.0.0.1:8081/?s=nothing

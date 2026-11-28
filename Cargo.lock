@@ -135,6 +135,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyscribe-plugin-wordpress-seo"
+version = "28.9.0"
+dependencies = [
+ "hyscribe-sdk",
+]
+
+[[package]]
 name = "hyscribe-sdk"
 version = "0.2.0-rc.2"
 dependencies = [
