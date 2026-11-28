@@ -7,7 +7,7 @@
 //! the front end reads (`get_frontend_settings()`).
 
 use alloc::format;
-use alloc::string::String;
+use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use crate::Refused;

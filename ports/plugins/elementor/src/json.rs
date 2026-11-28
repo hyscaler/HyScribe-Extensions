@@ -5,7 +5,7 @@
 //! big integers floats), bounded in size and depth, and `wp_json_encode()`
 //! with its default flags (`/` and every character past ASCII escaped).
 
-use alloc::string::String;
+use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use core::fmt::Write;
 

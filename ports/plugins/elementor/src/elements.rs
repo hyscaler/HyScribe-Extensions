@@ -6,7 +6,7 @@
 //! column or widget around its content, with PHP's templates' white space.
 
 use alloc::format;
-use alloc::string::String;
+use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use crate::attributes::{Attributes, html_tag};
