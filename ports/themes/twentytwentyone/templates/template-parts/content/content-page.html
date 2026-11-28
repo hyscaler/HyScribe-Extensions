@@ -1,0 +1,16 @@
+{% block top %}
+<article id="post-{{ id }}" {{ post_class }}>
+
+	{% endblock %}
+{% block header_open %}		<header class="entry-header alignwide">
+			{% endblock %}
+{% block header_close %}		</header><!-- .entry-header -->
+	{% endblock %}
+{% block bottom %}
+	<div class="entry-content">
+		{{ content }}{{ link_pages }}	</div><!-- .entry-content -->
+
+	{% if let Some(edit) = edit %}		<footer class="entry-footer default-max-width">
+			{{ edit }}		</footer><!-- .entry-footer -->
+	{% endif %}</article><!-- #post-{{ id }} -->
+{% endblock %}

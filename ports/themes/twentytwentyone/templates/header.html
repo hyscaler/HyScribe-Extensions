@@ -1,0 +1,18 @@
+{% block top %}<!doctype html>
+<html {{ language }} {% if let Some(classes) = html_classes %}class="{{ classes }}"{% endif %}>
+<head>
+	<meta charset="{{ charset }}" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	{{ head }}</head>
+
+<body {{ body_class }}>
+{{ body_open }}<div id="page" class="site">
+	<a class="skip-link screen-reader-text" href="#content">
+		{{ skip }}	</a>
+
+	{% endblock %}
+{% block bottom %}
+	<div id="content" class="site-content">
+		<div id="primary" class="content-area">
+			<main id="main" class="site-main">
+{% endblock %}

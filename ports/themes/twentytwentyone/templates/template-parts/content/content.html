@@ -1,0 +1,15 @@
+{% block top %}
+<article id="post-{{ id }}" {{ post_class }}>
+	<header class="entry-header">
+					{{ title }}		
+		{% endblock %}
+{% block middle %}	</header><!-- .entry-header -->
+
+	<div class="entry-content">
+		{{ content }}{{ link_pages }}	</div><!-- .entry-content -->
+
+	<footer class="entry-footer default-max-width">
+		{% endblock %}
+{% block bottom %}	</footer><!-- .entry-footer -->
+</article><!-- #post-{{ id }} -->
+{% endblock %}

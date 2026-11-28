@@ -1,0 +1,16 @@
+_v=content	/
+_v=content	/?p=1
+_v=content	/?page_id=2
+_v=content	/?cat=1
+_v=content	/?s=hello
+_v=content	/?s=nothing
+_v=content	/?p=999
+_v=content	/?tag=kept
+_mods=display_title_and_tagline:b0	/
+_mods=display_title_and_tagline:b0	/?p=1
+_mods=display_excerpt_or_full_post:sfull	/
+_mods=display_excerpt_or_full_post:sfull	/?cat=1
+_mods=respect_user_color_preference:b1	/
+_mods=background_color:s000000	/?p=1
+_mods=background_color:s000000,respect_user_color_preference:b1	/
+_mods=background_color:sffffff,respect_user_color_preference:b1	/?page_id=2

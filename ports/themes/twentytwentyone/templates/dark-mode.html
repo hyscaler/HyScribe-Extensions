@@ -1,0 +1,24 @@
+<button{% for (key, value) in attrs %} {{ key }}="{{ value }}"{% endfor %}>{{ label_before }}<span aria-hidden="true"></span>{{ label_after }}</button>		<style>
+			#dark-mode-toggler > span {
+				margin-{{ side }}: 5px;
+			}
+			#dark-mode-toggler > span::before {
+				content: '{{ off }}';
+			}
+			#dark-mode-toggler[aria-pressed="true"] > span::before {
+				content: '{{ on }}';
+			}
+			{% if editor %}				.components-editor-notices__pinned ~ .edit-post-visual-editor #dark-mode-toggler {
+					z-index: 20;
+				}
+				.is-dark-theme.is-dark-theme #dark-mode-toggler:not(:hover):not(:focus) {
+					color: var(--global--color-primary);
+				}
+				@media only screen and (max-width: 782px) {
+					#dark-mode-toggler {
+						margin-top: 32px;
+					}
+				}
+			{% endif %}		</style>
+
+		

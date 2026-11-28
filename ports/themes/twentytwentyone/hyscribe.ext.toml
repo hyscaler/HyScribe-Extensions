@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Twenty Twenty-One's manifest (ADR 0023): the options and hooks its port
+# uses. Its name and headers are its public/style.css's.
+
+[extension]
+kind = "theme"
+id = "twentytwentyone"
+version = "2.9"
+sdk = "0.3"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+
+[capabilities]
+options = ["thread_comments", "show_avatars"]
+
+[hooks]
+actions = [
+  "after_setup_theme", "widgets_init", "init", "wp_enqueue_scripts", "enqueue_block_editor_assets",
+  "enqueue_block_assets", "wp_head", "wp_footer", "customize_register",
+  "customize_controls_enqueue_scripts", "customize_preview_init",
+]
+filters = [
+  "body_class", "post_class", "excerpt_more", "the_content_more_link", "the_title", "get_calendar",
+  "twentytwentyone_html_classes", "rss_widget_feed_link",
+]

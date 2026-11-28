@@ -1,0 +1,8 @@
+{% block heading %}	<header class="page-header alignwide">
+		<h1 class="page-title">
+			{{ results_before }}<span class="page-description search-term">{{ query }}</span>{{ results_after }}		</h1>
+	</header><!-- .page-header -->
+
+	<div class="search-result-count default-max-width">
+		{{ count }}	</div><!-- .search-result-count -->
+	{% endblock %}

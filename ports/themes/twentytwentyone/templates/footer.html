@@ -1,0 +1,31 @@
+{% block top %}			</main><!-- #main -->
+		</div><!-- #primary -->
+	</div><!-- #content -->
+
+	{% endblock %}
+{% block bottom %}
+	<footer id="colophon" class="site-footer">
+
+		{% if let Some(menu) = menu %}			<nav aria-label="{{ secondary }}" class="footer-navigation">
+				<ul class="footer-navigation-wrapper">
+					{{ menu }}				</ul><!-- .footer-navigation-wrapper -->
+			</nav><!-- .footer-navigation -->
+		{% endif %}		<div class="site-info">
+			<div class="site-name">
+				{% match name %}{% when SiteName::Logo(logo) %}					<div class="site-logo">{{ logo }}</div>
+				{% when SiteName::Plain(name) %}																		{{ name }}															{% when SiteName::Link(home, name) %}																		<a href="{{ home }}">{{ name }}</a>
+															{% when SiteName::Hidden %}									{% endmatch %}			</div><!-- .site-name -->
+
+			{{ privacy }}
+			<div class="powered-by">
+				{{ powered_before }}<a href="{{ wordpress }}">WordPress</a>{{ powered_after }}			</div><!-- .powered-by -->
+
+		</div><!-- .site-info -->
+	</footer><!-- #colophon -->
+
+</div><!-- #page -->
+
+{{ footer }}
+</body>
+</html>
+{% endblock %}

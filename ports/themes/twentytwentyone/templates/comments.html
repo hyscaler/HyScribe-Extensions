@@ -1,0 +1,15 @@
+{% block comments %}
+<div id="comments" class="comments-area default-max-width {% if avatars %}show-avatars{% endif %}">
+
+	{% if let Some(list) = list %}		<h2 class="comments-title">
+							{{ list.title }}					</h2><!-- .comments-title -->
+
+		<ol class="comment-list">
+			{{ list.comments }}		</ol><!-- .comment-list -->
+
+		{{ list.pagination }}
+		{% if !list.open %}			<p class="no-comments">{{ list.closed }}</p>
+		{% endif %}	{% endif %}
+	{{ form }}
+</div><!-- #comments -->
+{% endblock %}
