@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The default install's pages whose head golden.sh records; the date
+# archives are left out, as Yoast's URL for them follows the clock.
+/
+/?p=1
+/?page_id=2
+/?cat=1
+/?author=1
+/?s=hello
+/?s=nothing
+/?p=999
+/?paged=2
