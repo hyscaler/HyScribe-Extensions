@@ -1,8 +1,5 @@
 /target
-/ports/themes/hello-elementor/fuzz/target/
-/ports/themes/hello-elementor/fuzz/corpus/
-/ports/themes/hello-elementor/fuzz/artifacts/
+/ports/*/*/fuzz/target/
+/ports/*/*/fuzz/corpus/
+/ports/*/*/fuzz/artifacts/
 /.claude/
-/ports/themes/twentytwentyone/fuzz/target/
-/ports/themes/twentytwentyone/fuzz/corpus/
-/ports/themes/twentytwentyone/fuzz/artifacts/

@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Contact Form 7's manifest (HyScribe's ADR 0022): the options, post type,
+# meta keys, hooks and REST namespace its port uses. Its name and headers are its
+# wp-contact-form-7.php's.
+
+[extension]
+kind = "plugin"
+id = "contact-form-7"
+version = "6.2.6"
+sdk = "0.5"
+replaces = "contact-form-7/wp-contact-form-7.php"
+replaces_versions = ">=6.2"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "Contact Form 7"
+description = "Just another contact form plugin. Simple but flexible."
+author = "Rock Lobster Inc."
+author_uri = "https://github.com/rocklobster-in/"
+plugin_uri = "https://contactform7.com/"
+
+[capabilities]
+options = ["wpcf7"]
+post_types = ["wpcf7_contact_form"]
+
+[meta]
+keys = ["_form", "_locale", "_additional_settings"]
+
+[hooks]
+actions = ["wp_enqueue_scripts"]
+shortcodes = ["contact-form-7"]
+
+[rest]
+namespaces = ["contact-form-7/v1"]

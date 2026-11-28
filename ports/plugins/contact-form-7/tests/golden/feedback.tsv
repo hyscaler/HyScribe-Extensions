@@ -1,0 +1,7 @@
+application/json	form	wpcf7-f1-o1	415	{"code":"wpcf7_unsupported_media_type","message":"The request payload format is not supported.","data":{"status":415}}
+	form	wpcf7-f1-o1	415	{"code":"wpcf7_unsupported_media_type","message":"The request payload format is not supported.","data":{"status":415}}
+text/plain; multipart/form-data	form	x	415	{"code":"wpcf7_unsupported_media_type","message":"The request payload format is not supported.","data":{"status":415}}
+multipart/form-data; boundary=x	missing	wpcf7-f1-o1	404	{"code":"wpcf7_not_found","message":"The requested contact form was not found.","data":{"status":404}}
+multipart/form-data; boundary=x	post	wpcf7-f1-o1	404	{"code":"wpcf7_not_found","message":"The requested contact form was not found.","data":{"status":404}}
+multipart/form-data; boundary=x	form		400	{"code":"wpcf7_unit_tag_not_found","message":"There is no valid unit tag.","data":{"status":400}}
+multipart/form-data; boundary=x	form	!@ #	400	{"code":"wpcf7_unit_tag_not_found","message":"There is no valid unit tag.","data":{"status":400}}
