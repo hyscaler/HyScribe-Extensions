@@ -85,11 +85,13 @@ pub(crate) fn unescape(field: &str) -> String {
 }
 
 #[test]
-fn the_plugin_registers_nothing_and_refuses_activation() {
-    assert_eq!(Yoast::init(), Ok(()));
+fn the_plugin_refuses_activation() {
     assert!(Yoast::activate().unwrap_err().contains("tables"));
     assert_eq!(Yoast::deactivate(), Ok(()));
-    assert_eq!(Yoast::invoke(0, Vec::new()), Err("no such callback".into()));
+    assert_eq!(
+        Yoast::invoke(99, Vec::new()),
+        Err("no such callback".into())
+    );
 }
 
 #[test]

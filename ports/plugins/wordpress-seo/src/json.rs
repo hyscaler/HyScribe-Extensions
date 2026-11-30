@@ -2,7 +2,8 @@
 
 //! The schema graph as `WPSEO_Utils::format_json_encode()` writes it:
 //! `wp_json_encode( $data, JSON_UNESCAPED_UNICODE )`, so `/` is escaped
-//! and `</script>` cannot close the script it is printed in.
+//! and `</script>` cannot close the script it is printed in; and [`parse`]
+//! for the arrays the host sends as JSON (`wp_robots`, Yoast's options).
 
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -99,6 +100,235 @@ impl Json {
                 out.push('}');
             }
         }
+    }
+}
+
+/// A JSON value as [`parse`] reads it, numbers kept as written.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Parsed {
+    /// `null`.
+    Null,
+    /// `true` or `false`.
+    Bool(bool),
+    /// A number.
+    Number(String),
+    /// A string.
+    Str(String),
+    /// A list.
+    List(Vec<Parsed>),
+    /// An object, its keys in their order.
+    Map(Vec<(String, Parsed)>),
+}
+
+impl Parsed {
+    /// PHP's `empty()` of the value `json_decode()` gives.
+    pub fn is_empty(&self) -> bool {
+        match self {
+            Parsed::Null => true,
+            Parsed::Bool(on) => !on,
+            Parsed::Number(n) => n.parse::<f64>().is_ok_and(|n| n == 0.0),
+            Parsed::Str(text) => text.is_empty() || text == "0",
+            Parsed::List(items) => items.is_empty(),
+            Parsed::Map(entries) => entries.is_empty(),
+        }
+    }
+
+    /// An object's value at `key`, the last one when the key repeats.
+    pub fn get(&self, key: &str) -> Option<&Parsed> {
+        match self {
+            Parsed::Map(entries) => entries.iter().rev().find(|(k, _)| k == key).map(|e| &e.1),
+            _ => None,
+        }
+    }
+}
+
+/// Lists and objects nest at most this deep.
+const DEPTH: usize = 64;
+
+/// `text` as one JSON value, none when it is not one.
+pub fn parse(text: &str) -> Option<Parsed> {
+    let mut reader = Reader { text, at: 0 };
+    let value = reader.value(0)?;
+    reader.space();
+    (reader.at == text.len()).then_some(value)
+}
+
+struct Reader<'a> {
+    text: &'a str,
+    at: usize,
+}
+
+impl Reader<'_> {
+    fn peek(&self) -> Option<u8> {
+        self.text.as_bytes().get(self.at).copied()
+    }
+
+    /// What is left to read.
+    fn rest(&self) -> &str {
+        self.text.get(self.at..).unwrap_or_default()
+    }
+
+    fn space(&mut self) {
+        while matches!(self.peek(), Some(b' ' | b'\t' | b'\n' | b'\r')) {
+            self.at += 1;
+        }
+    }
+
+    /// Skips spaces, then `byte` if it is next.
+    fn eat(&mut self, byte: u8) -> bool {
+        self.space();
+        let next = self.peek() == Some(byte);
+        self.at += usize::from(next);
+        next
+    }
+
+    fn word(&mut self, word: &str, value: Parsed) -> Option<Parsed> {
+        let found = self.rest().starts_with(word);
+        self.at += word.len();
+        found.then_some(value)
+    }
+
+    fn value(&mut self, depth: usize) -> Option<Parsed> {
+        if depth > DEPTH {
+            return None;
+        }
+        self.space();
+        match self.peek()? {
+            b'{' => {
+                self.at += 1;
+                let mut entries = Vec::new();
+                if self.eat(b'}') {
+                    return Some(Parsed::Map(entries));
+                }
+                loop {
+                    self.space();
+                    let key = self.string()?;
+                    if !self.eat(b':') {
+                        return None;
+                    }
+                    entries.push((key, self.value(depth + 1)?));
+                    if self.eat(b'}') {
+                        return Some(Parsed::Map(entries));
+                    }
+                    if !self.eat(b',') {
+                        return None;
+                    }
+                }
+            }
+            b'[' => {
+                self.at += 1;
+                let mut items = Vec::new();
+                if self.eat(b']') {
+                    return Some(Parsed::List(items));
+                }
+                loop {
+                    items.push(self.value(depth + 1)?);
+                    if self.eat(b']') {
+                        return Some(Parsed::List(items));
+                    }
+                    if !self.eat(b',') {
+                        return None;
+                    }
+                }
+            }
+            b'"' => self.string().map(Parsed::Str),
+            b't' => self.word("true", Parsed::Bool(true)),
+            b'f' => self.word("false", Parsed::Bool(false)),
+            b'n' => self.word("null", Parsed::Null),
+            _ => self.number().map(Parsed::Number),
+        }
+    }
+
+    /// How many digits follow, skipped.
+    fn digits(&mut self) -> usize {
+        let start = self.at;
+        while self.peek().is_some_and(|b| b.is_ascii_digit()) {
+            self.at += 1;
+        }
+        self.at - start
+    }
+
+    /// `-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?`.
+    fn number(&mut self) -> Option<String> {
+        let start = self.at;
+        self.at += usize::from(self.peek() == Some(b'-'));
+        match self.peek()? {
+            b'0' => self.at += 1,
+            b'1'..=b'9' => {
+                self.digits();
+            }
+            _ => return None,
+        }
+        if self.peek() == Some(b'.') {
+            self.at += 1;
+            (self.digits() > 0).then_some(())?;
+        }
+        if matches!(self.peek(), Some(b'e' | b'E')) {
+            self.at += 1;
+            self.at += usize::from(matches!(self.peek(), Some(b'+' | b'-')));
+            (self.digits() > 0).then_some(())?;
+        }
+        self.text.get(start..self.at).map(String::from)
+    }
+
+    /// Four hex digits of a `\u` escape.
+    fn unit(&mut self) -> Option<u32> {
+        let hex = self.text.get(self.at..self.at + 4)?;
+        if !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return None;
+        }
+        self.at += 4;
+        u32::from_str_radix(hex, 16).ok()
+    }
+
+    fn string(&mut self) -> Option<String> {
+        if self.peek() != Some(b'"') {
+            return None;
+        }
+        self.at += 1;
+        let mut out = String::new();
+        loop {
+            let c = self.rest().chars().next()?;
+            self.at += c.len_utf8();
+            match c {
+                '"' => return Some(out),
+                '\\' => {
+                    let escaped = self.peek()?;
+                    self.at += 1;
+                    out.push(match escaped {
+                        b'"' => '"',
+                        b'\\' => '\\',
+                        b'/' => '/',
+                        b'b' => '\u{8}',
+                        b'f' => '\u{c}',
+                        b'n' => '\n',
+                        b'r' => '\r',
+                        b't' => '\t',
+                        b'u' => self.code_point()?,
+                        _ => return None,
+                    });
+                }
+                c if u32::from(c) < 0x20 => return None,
+                c => out.push(c),
+            }
+        }
+    }
+
+    /// The character of a `\u` escape, a surrogate pair read whole.
+    fn code_point(&mut self) -> Option<char> {
+        let unit = self.unit()?;
+        if !(0xD800..0xDC00).contains(&unit) {
+            return char::from_u32(unit);
+        }
+        if !self.rest().starts_with("\\u") {
+            return None;
+        }
+        self.at += 2;
+        let low = self.unit()?;
+        if !(0xDC00..0xE000).contains(&low) {
+            return None;
+        }
+        char::from_u32(0x10000 + ((unit - 0xD800) << 10) + (low - 0xDC00))
     }
 }
 

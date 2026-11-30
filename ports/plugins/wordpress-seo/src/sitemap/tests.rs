@@ -679,3 +679,26 @@ fn an_author_sitemap_lists_what_yoast_lists() {
     assert_eq!(author_links(&ctx(2), &authors, 3), Err(Error::NotFound));
     assert_eq!(author_links(&ctx(2), &[], 1), Err(Error::NotFound));
 }
+
+#[test]
+fn core_s_sitemap_paths_go_to_yoast_s() {
+    let cases = [
+        ("/wp-sitemap.xml", Some("/sitemap_index.xml")),
+        (
+            "/wp-sitemap-taxonomies-post_tag-12.xml",
+            Some("/post_tag-sitemap11.xml"),
+        ),
+        ("/wp-sitemap-users-01.xml", Some("/author-sitemap.xml")),
+        ("/wp-sitemap-users-x.xml", None),
+        ("/wp-sitemap-users-.xml", None),
+        ("/wp-sitemap-posts--1.xml", None),
+        ("/wp-sitemap-posts-post.xml", None),
+        ("/wp-sitemap-posts-é-1.xml", None),
+        ("/wp-sitemap-posts-post-1.xm", None),
+        ("/wp-sitemap%2Exml", None),
+        ("/x/wp-sitemap.xml", None),
+    ];
+    for (path, to) in cases {
+        assert_eq!(core_redirect(path).as_deref(), to, "{path}");
+    }
+}
