@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! Contact Form 7 6.2.6 ported to HyScribe (ADR 0022): the
-//! `wpcf7_contact_form` post type, the form-tag scanner and the
-//! `[contact-form-7]` shortcode's lookup and form markup, and its styles
-//! and scripts, and the feedback route's checks. Its admin
-//! screens, the default form it saves on activation and the modules for
-//! files, quizzes, CAPTCHAs and the services it talks to are not ported.
+//! `wpcf7_contact_form` post type, the form-tag scanner, the
+//! `[contact-form-7]` shortcode's forms, its styles and scripts, the
+//! feedback route's submissions with their validation, spam checks and
+//! mail, and the first form its activation saves. Its admin screens and
+//! the modules for files, quizzes, CAPTCHAs and the services it talks to
+//! are not ported.
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
@@ -16,19 +17,28 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
+use hyscribe_sdk::format::esc_html;
 use hyscribe_sdk::i18n::translate;
-use hyscribe_sdk::{Plugin, SdkError, Value, content, hooks, rest as routes, shortcodes};
+use hyscribe_sdk::{
+    Plugin, SdkError, Value, content, context, hooks, options, rest as routes, shortcodes,
+};
 
 mod assets;
 mod escape;
 pub mod form;
 pub mod form_tag;
 mod formatter;
+mod install;
+mod json;
+mod mail;
 mod rest;
+mod sha256;
+mod submission;
 mod tags;
 mod text;
 
-use form::ContactForm;
+use form::{ContactForm, Page};
+use json::Json;
 
 /// `WPCF7_VERSION`.
 pub const VERSION: &str = "6.2.6";
@@ -69,8 +79,8 @@ fn post_type_args() -> String {
 /// The shortcode's attributes as `shortcode_parse_atts()` gave them.
 fn shortcode_atts(atts: &Value) -> BTreeMap<String, String> {
     let given = match atts {
-        Value::Json(json) => serde_json::from_str(json).unwrap_or_default(),
-        _ => serde_json::Map::new(),
+        Value::Json(json) => Json::parse(json).unwrap_or(Json::Null),
+        _ => Json::Null,
     };
     let defaults = [
         ("id", ""),
@@ -82,8 +92,8 @@ fn shortcode_atts(atts: &Value) -> BTreeMap<String, String> {
         ("output", "form"),
     ];
     let value = |key: &str, default: &str| match given.get(key) {
-        Some(serde_json::Value::String(text)) => text.clone(),
-        Some(other) => other.to_string(),
+        Some(Json::Text(text)) => text.clone(),
+        Some(other) => other.encode(),
         None => default.into(),
     };
     let pairs = defaults
@@ -102,10 +112,40 @@ pub(crate) fn post_id(text: &str) -> u64 {
         .unwrap_or(0)
 }
 
+/// `WPCF7_ContactForm::$found_items`: an instance serves one request.
+fn found_items<R>(update: impl FnOnce(&mut u32) -> R) -> R {
+    use core::sync::atomic::{AtomicU32, Ordering};
+    static FOUND: AtomicU32 = AtomicU32::new(0);
+    let mut found = FOUND.load(Ordering::Relaxed);
+    let answer = update(&mut found);
+    FOUND.store(found, Ordering::Relaxed);
+    answer
+}
+
+/// What `form_html()` reads of the page being rendered.
+fn page() -> Result<Page, SdkError> {
+    let uri = context::request_uri()?;
+    let uri = format!("/{}", uri.trim_start_matches('/'));
+    let html_type = match options::get("html_type")? {
+        Some(Value::Text(text)) => text,
+        _ => String::new(),
+    };
+    let in_loop = match context::in_the_loop()? {
+        true => context::get_the_id()?,
+        false => None,
+    };
+    Ok(Page {
+        request_uri: hyscribe_sdk::format::esc_url(&uri, None)?,
+        home: context::home_url("")?,
+        html_type,
+        in_loop,
+        rtl: context::is_rtl()?,
+    })
+}
+
 /// `wpcf7_contact_form_tag_func()`, for `[contact-form-7]`: the form by
-/// hash, id or title. Printing a found form needs what a shortcode of a
-/// plugin cannot read yet: `is_feed()`, the request URI, `home_url()`, the
-/// `html_type` option and the loop.
+/// hash, id or title. `is_feed()`, which the host does not answer, is
+/// taken as false.
 fn shortcode(args: Vec<Value>) -> Answer {
     let atts = shortcode_atts(args.first().unwrap_or(&Value::Null));
     let field = |name: &str| text::trim(atts.get(name).map_or("", String::as_str)).to_string();
@@ -118,11 +158,15 @@ fn shortcode(args: Vec<Value>) -> Answer {
         found = ContactForm::by_title(&title)?;
     }
     match found {
-        Some(_) => Err("the form's page is not given to a plugin's shortcode yet".into()),
+        Some(form) => {
+            let page = page().map_err(why)?;
+            let html = found_items(|found| form::form_html(&form, &atts, &page, found))?;
+            Ok(Value::Text(html))
+        }
         None => Ok(Value::Text(format!(
             "<p class=\"wpcf7-contact-form-not-found\"><strong>{}</strong> {}</p>",
-            escape::esc_html(&translate("Error:")),
-            escape::esc_html(&translate("Contact form not found.")),
+            esc_html(&translate("Error:")),
+            esc_html(&translate("Contact form not found.")),
         ))),
     }
 }
@@ -151,10 +195,8 @@ impl Plugin for ContactForm7 {
             .map_err(why)
     }
 
-    /// `wpcf7_install()` saves a first contact form, which the SDK cannot
-    /// insert yet; writing its option alone would stop PHP from saving it.
     fn activate() -> Result<(), String> {
-        Ok(())
+        install::install()
     }
 
     fn deactivate() -> Result<(), String> {

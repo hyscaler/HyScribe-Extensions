@@ -142,3 +142,133 @@ fn shortcodes_look_the_form_up() {
     );
     assert_eq!(shortcode_atts(&Value::Json("[".into()))["output"], "form");
 }
+
+/// PHP's `[contact-form-7]` on a page, `reference/shortcode-golden.php`.
+const SHORTCODE_GOLDEN: &str = include_str!("../tests/golden/shortcode.tsv");
+
+/// The page of the shortcode golden, its loop as `in_loop` says.
+fn page_of_the_golden(host: &Host<ContactForm7>, in_loop: bool) {
+    host.state(|state| {
+        let text = |text: &str| Value::Text(text.into());
+        state
+            .values
+            .insert("REQUEST_URI".into(), text("/?page_id=2"));
+        state.values.insert("esc_url".into(), text("/?page_id=2"));
+        state
+            .values
+            .insert("home_url".into(), text("http://127.0.0.1:8081"));
+        state.values.insert("get_the_ID".into(), Value::Int(2));
+        state.options.insert("html_type".into(), text("text/html"));
+        state.conditionals.clear();
+        state.refused.clear();
+        state.fails.clear();
+        if in_loop {
+            state.conditionals.insert("in_the_loop".into());
+        }
+    });
+}
+
+#[test]
+fn shortcodes_print_forms_as_php_prints_them() {
+    let host = Host::<ContactForm7>::new();
+    found_items(|found| *found = 0);
+    let mut forms = Vec::new();
+    for line in SHORTCODE_GOLDEN
+        .lines()
+        .filter(|line| line.starts_with("form\t"))
+    {
+        let f: Vec<&str> = line.split('\t').collect();
+        let id: u64 = f[1].parse().unwrap();
+        forms.push((id, f[2].to_string()));
+        host.state(|state| {
+            state.posts.push(hyscribe_sdk::query::Post {
+                id,
+                post_type: "wpcf7_contact_form".into(),
+                title: unhex(f[3]),
+                ..Default::default()
+            });
+            let text = |text: String| vec![Value::Text(text)];
+            let key = |key: &str| (hyscribe_sdk::ObjectKind::Post, id, String::from(key));
+            state
+                .meta
+                .insert(key("_form"), text(install::default_form()));
+            state.meta.insert(key("_locale"), text("en_US".into()));
+        });
+    }
+    let mut cases = 0;
+    for line in SHORTCODE_GOLDEN
+        .lines()
+        .filter(|line| line.starts_with("case\t"))
+    {
+        let f: Vec<&str> = line.split('\t').collect();
+        let mut shortcode = f[1].to_string();
+        for (n, (id, hash)) in forms.iter().enumerate() {
+            shortcode = shortcode.replace(&format!("%hash{n}%"), hash);
+            shortcode = shortcode.replace(&format!("%id{n}%"), &id.to_string());
+        }
+        let expected = unhex(f[3]);
+        let printed = forms
+            .iter()
+            .find(|(id, _)| expected.contains(&format!("data-wpcf7-id=\"{id}\"")));
+        host.state(|state| {
+            let posts = state
+                .posts
+                .iter()
+                .filter(|post| Some(post.id) == printed.map(|p| p.0));
+            state.found.posts = posts.cloned().collect();
+        });
+        page_of_the_golden(&host, f[2] == "1");
+        let mut atts = serde_json::Map::new();
+        let mut rest = shortcode
+            .trim_start_matches("[contact-form-7")
+            .trim_end_matches(']');
+        while let Some((key, after)) = rest.split_once("=\"") {
+            let (value, after) = after.split_once('"').unwrap();
+            atts.insert(key.trim().into(), value.into());
+            rest = after;
+        }
+        let given = Value::Json(serde_json::Value::Object(atts).to_string());
+        let answer = ContactForm7::invoke(Cb::Shortcode as u32, vec![given]);
+        assert_eq!(answer, Ok(Value::Text(expected)), "{shortcode}");
+        cases += 1;
+    }
+    assert_eq!(cases, 6);
+    host.state(|state| state.options.remove("html_type"));
+    let given = Value::Json(format!("{{\"id\":\"{}\"}}", forms[0].0));
+    let answer = ContactForm7::invoke(Cb::Shortcode as u32, vec![given]);
+    assert!(matches!(answer, Ok(Value::Text(html)) if html.contains(" xml:lang=\"en-US\" ")));
+    let refused = |change: &dyn Fn(&mut hyscribe_sdk::test::State)| {
+        page_of_the_golden(&host, true);
+        host.state(change);
+        let given = Value::Json(format!("{{\"id\":\"{}\"}}", forms[0].0));
+        ContactForm7::invoke(Cb::Shortcode as u32, vec![given]).is_err()
+    };
+    for value in ["REQUEST_URI", "esc_url", "home_url", "get_the_ID"] {
+        assert!(
+            refused(&|state| {
+                state.values.remove(value);
+            }),
+            "{value}"
+        );
+    }
+    for conditional in ["in_the_loop", "is_rtl"] {
+        assert!(
+            refused(&|state| {
+                state.refused.insert(conditional.into());
+            }),
+            "{conditional}"
+        );
+    }
+    assert!(refused(&|state| {
+        state.fails.insert("options.get");
+    }));
+    let file = |state: &mut hyscribe_sdk::test::State| {
+        let key = (
+            hyscribe_sdk::ObjectKind::Post,
+            forms[0].0,
+            String::from("_form"),
+        );
+        state.meta.insert(key, vec![Value::Text("[file f]".into())]);
+    };
+    assert!(refused(&file), "a form the port cannot print");
+}

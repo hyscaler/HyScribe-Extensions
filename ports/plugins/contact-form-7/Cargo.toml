@@ -30,7 +30,9 @@ publish.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-# Arrays cross the SDK as JSON: shortcode attributes, meta and requests.
+# Arrays cross the SDK as JSON: shortcode attributes, meta and requests,
+# read in order through serde's visitor.
+serde = { version = "=1.0.229", default-features = false, features = ["alloc"] }
 serde_json = { version = "=1.0.154", default-features = false, features = ["alloc"] }
 # Until the SDK is published, a checkout of HyScribe beside this repository.
 hyscribe-sdk = { path = "../../../../HyScribe/crates/hyscribe-sdk" }
