@@ -10,13 +10,13 @@ use crate::tests::unhex;
 /// PHP's `form_html()`, `reference/form-golden.php`.
 const GOLDEN: &str = include_str!("../../tests/golden/form.tsv");
 
-fn page(count: u32, in_loop: bool) -> Page {
+fn page(in_loop: bool) -> Page {
     Page {
         request_uri: "/sample-page/?a=1&b=2".into(),
         home: "http://127.0.0.1:8081".into(),
         html_type: "text/html".into(),
         in_loop: in_loop.then_some(1),
-        count,
+        rtl: false,
     }
 }
 
@@ -31,15 +31,18 @@ fn forms_print_as_php_prints_them() {
             locale: f[3].into(),
             form: unhex(f[1]),
             additional_settings: unhex(f[2]),
+            ..ContactForm::default()
         };
         let atts: BTreeMap<String, String> = serde_json::from_str(&unhex(f[4])).unwrap();
         let expected = unhex(f[7]);
-        let mut page = page(f[6].parse().unwrap(), f[5] == "1");
+        let mut page = page(f[5] == "1");
         if expected.contains("wpcf7-invalid-action-url") {
             page.request_uri = "//evil".into();
         }
-        match form_html(&form, &atts, &page) {
-            Ok(got) if got == expected => {}
+        let count: u32 = f[6].parse().unwrap();
+        let mut found = count.saturating_sub(1);
+        match form_html(&form, &atts, &page, &mut found) {
+            Ok(got) if got == expected && (count == 0 || found == count) => {}
             got => failures.push(format!(
                 "{:?}\n  PHP:  {expected:?}\n  port: {got:?}",
                 form.form
@@ -63,12 +66,20 @@ fn form(text: &str) -> ContactForm {
 fn what_is_not_ported_refuses() {
     let host = Host::<ContactForm7>::new();
     let atts = BTreeMap::new();
-    let page = page(1, false);
-    let refused = |text: &str| form_html(&form(text), &atts, &page).is_err();
+    let page = page(false);
+    let refused = |text: &str| form_html(&form(text), &atts, &page, &mut 0).is_err();
     assert!(refused("[file f]") && refused("[quiz q]") && refused("[text t default:get]"));
     let mut empty = form("[text t]");
     empty.locale.clear();
-    assert!(form_html(&empty, &atts, &page).is_err());
+    let rtl = Page {
+        rtl: true,
+        ..page.clone()
+    };
+    let html = form_html(&empty, &atts, &rtl, &mut 0).unwrap();
+    assert!(
+        html.contains(" lang=\"\" dir=\"rtl\" "),
+        "the site's direction"
+    );
     for keys in [r#"{"recaptcha":{"k":"s"}}"#, r#"{"turnstile":{"k":"s"}}"#] {
         host.state(|state| {
             state
@@ -96,16 +107,16 @@ fn what_is_not_ported_refuses() {
 #[test]
 fn actions_may_be_absolute_urls_of_the_site() {
     let _host = Host::<ContactForm7>::new();
-    let mut page = page(2, false);
+    let mut page = page(false);
     page.html_type = "application/xhtml+xml".into();
     page.request_uri = "http://127.0.0.1:8081/x#old".into();
-    let html = form_html(&form("[text t]"), &BTreeMap::new(), &page).unwrap();
+    let html = form_html(&form("[text t]"), &BTreeMap::new(), &page, &mut 1).unwrap();
     assert!(
         html.contains(" xml:lang=\"en-US\" ")
             && html.contains("action=\"http://127.0.0.1:8081/x#wpcf7-f7-o2\"")
     );
     page.request_uri = "http://elsewhere.test/x".into();
-    let html = form_html(&form("[text t]"), &BTreeMap::new(), &page).unwrap();
+    let html = form_html(&form("[text t]"), &BTreeMap::new(), &page, &mut 1).unwrap();
     assert!(html.contains("wpcf7-invalid-action-url"));
 }
 
@@ -128,9 +139,9 @@ fn subscribers_get_a_nonce() {
     });
     let mut subscribers = form("[text t]");
     subscribers.additional_settings = "subscribers_only: on".into();
-    let html = form_html(&subscribers, &BTreeMap::new(), &page(1, false)).unwrap();
+    let html = form_html(&subscribers, &BTreeMap::new(), &page(false), &mut 0).unwrap();
     assert!(html.contains("<input type=\"hidden\" name=\"_wpnonce\" value=\"nonce-wp_rest\" />"));
-    let html = form_html(&form("[text t]"), &BTreeMap::new(), &page(1, false)).unwrap();
+    let html = form_html(&form("[text t]"), &BTreeMap::new(), &page(false), &mut 0).unwrap();
     assert!(!html.contains("_wpnonce"), "only with subscribers_only");
 }
 

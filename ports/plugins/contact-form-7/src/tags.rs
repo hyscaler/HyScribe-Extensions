@@ -8,9 +8,10 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
+use hyscribe_sdk::format::{esc_attr, esc_html};
 use hyscribe_sdk::i18n::translate;
 
-use crate::escape::{esc_attr, esc_html, esc_textarea};
+use crate::escape::esc_textarea;
 use crate::form_tag::{FormTag, Pattern};
 use crate::text::{Att, format_atts, trim, truthy};
 

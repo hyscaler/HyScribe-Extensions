@@ -8,15 +8,15 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
+use hyscribe_sdk::format::esc_html;
 use hyscribe_sdk::i18n::translate;
 use hyscribe_sdk::{ObjectKind, Value, auth, meta, options, query};
-use serde_json::Value as Json;
 
-use crate::escape::esc_html;
 use crate::form_tag::{Feature, Piece, pieces, supports};
 use crate::formatter::{
     Formatter, PLACEHOLDER_BLOCK, PLACEHOLDER_INLINE, autop, normalize_start_tag,
 };
+use crate::json::Json;
 use crate::tags::Render;
 use crate::text::{Att, sanitize_html_class};
 use crate::{VERSION, why};
@@ -29,12 +29,20 @@ pub(crate) const POST_TYPE: &str = "wpcf7_contact_form";
 pub struct ContactForm {
     /// Its post's id.
     pub id: u64,
+    /// Its post's title.
+    pub title: String,
     /// `_locale`, as stored.
     pub locale: String,
     /// The `form` property: the template.
     pub form: String,
     /// The `additional_settings` property.
     pub additional_settings: String,
+    /// The `mail` property, as stored.
+    pub(crate) mail: Json,
+    /// The `mail_2` property.
+    pub(crate) mail_2: Json,
+    /// The `messages` property.
+    pub(crate) messages: Json,
 }
 
 /// A meta value as `get_post_meta( $id, $key, true )` gives it.
@@ -60,15 +68,32 @@ impl ContactForm {
         let Some(post) = post.filter(|post| post.post_type == POST_TYPE) else {
             return Ok(None);
         };
-        let keys = ["_locale", "_form", "_additional_settings"];
-        let texts = keys.map(|key| single_meta(post.id, key).map(meta_text));
-        let texts: Vec<String> = texts.into_iter().collect::<Result<_, _>>()?;
-        let mut texts = texts.into_iter();
+        let keys = [
+            "_locale",
+            "_form",
+            "_additional_settings",
+            "_mail",
+            "_mail_2",
+            "_messages",
+        ];
+        let values = keys.map(|key| single_meta(post.id, key));
+        let values: Vec<Option<Value>> = values.into_iter().collect::<Result<_, _>>()?;
+        let mut values = values.into_iter();
+        let mut text = || meta_text(values.next().flatten());
+        let (locale, form, additional_settings) = (text(), text(), text());
+        let mut array = || match values.next().flatten() {
+            Some(Value::Json(json)) => Json::parse(&json).unwrap_or(Json::Null),
+            _ => Json::Null,
+        };
         Ok(Some(ContactForm {
             id: post.id,
-            locale: texts.next().unwrap_or_default(),
-            form: texts.next().unwrap_or_default(),
-            additional_settings: texts.next().unwrap_or_default(),
+            title: post.title,
+            locale,
+            form,
+            additional_settings,
+            mail: array(),
+            mail_2: array(),
+            messages: array(),
         }))
     }
 
@@ -155,8 +180,8 @@ pub struct Page {
     pub html_type: String,
     /// `get_the_ID()` when `in_the_loop()`.
     pub in_loop: Option<u64>,
-    /// How many forms printed before this one, and this one.
-    pub count: u32,
+    /// `is_rtl()`, the direction of a form without a locale.
+    pub rtl: bool,
 }
 
 /// A shortcode attribute, empty when missing.
@@ -171,11 +196,13 @@ fn html_name(text: &str) -> String {
 }
 
 /// `form_html( $options )`: the form's markup, or why the port cannot
-/// print it.
+/// print it. `found` counts the forms given a unit tag, as
+/// `WPCF7_ContactForm::$found_items` does.
 pub fn form_html(
     form: &ContactForm,
     atts: &BTreeMap<String, String>,
     page: &Page,
+    found: &mut u32,
 ) -> Result<String, String> {
     if att(atts, "output") == "raw_form" {
         return Ok(format!(
@@ -193,19 +220,17 @@ pub fn form_html(
     }
     let integrations = options::get("wpcf7").map_err(why)?;
     if let Some(Value::Json(json)) = integrations {
-        let option: Json = serde_json::from_str(&json).unwrap_or_default();
-        let keyed = |name: &str| {
-            option
-                .get(name)
-                .is_some_and(|keys| keys.as_object().is_some_and(|keys| !keys.is_empty()))
-        };
+        let option = Json::parse(&json).unwrap_or(Json::Null);
+        let keyed =
+            |name: &str| matches!(option.get(name), Some(Json::Map(keys)) if !keys.is_empty());
         if keyed("recaptcha") || keyed("turnstile") {
             return Err("reCAPTCHA and Turnstile are not ported".into());
         }
     }
+    *found += 1;
     let unit_tag = match page.in_loop {
-        Some(post) => format!("wpcf7-f{}-p{post}-o{}", form.id, page.count),
-        None => format!("wpcf7-f{}-o{}", form.id, page.count),
+        Some(post) => format!("wpcf7-f{}-p{post}-o{found}", form.id),
+        None => format!("wpcf7-f{}-o{found}", form.id),
     };
     let action = page.request_uri.split('#').next().unwrap_or_default();
     let action = format!("{action}#{unit_tag}");
@@ -223,11 +248,10 @@ pub fn form_html(
     } else {
         "xml:lang"
     };
-    if form.locale.is_empty() {
-        return Err("a form without a locale takes the site's direction, is_rtl()".into());
-    }
-    let rtl = ["ar", "ary", "azb", "fa_IR", "haz", "he_IL", "ps", "ug_CN"]
-        .contains(&form.locale.as_str());
+    let rtl = match form.locale.as_str() {
+        "" => page.rtl,
+        locale => ["ar", "ary", "azb", "fa_IR", "haz", "he_IL", "ps", "ug_CN"].contains(&locale),
+    };
     let div = [
         ("class", Att::text("wpcf7 no-js")),
         ("id", Att::text(&unit_tag)),
@@ -304,7 +328,7 @@ fn short_lang(lang: &str) -> Option<&str> {
 /// `sanitize_url()`'s: entities normalized, `&` as `&#038;` and `'` as
 /// `&#039;`.
 fn esc_url(url: &str) -> String {
-    crate::escape::esc_attr(url).replace("&amp;", "&#038;")
+    hyscribe_sdk::format::esc_attr(url).replace("&amp;", "&#038;")
 }
 
 /// `form_hidden_fields()`: with `subscribers_only` the nonce is active.

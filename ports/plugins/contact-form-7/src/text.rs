@@ -6,7 +6,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use crate::escape::esc_attr;
+use hyscribe_sdk::format::esc_attr;
 
 /// A character of `wpcf7_get_unicode_whitespaces()`.
 pub(crate) fn is_ws(c: char) -> bool {
