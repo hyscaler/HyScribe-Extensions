@@ -221,12 +221,15 @@ fn a_page_older_than_2_5_has_the_flex_widget_class_and_blocks_are_rendered() {
 }
 
 #[test]
-fn the_plugin_registers_nothing_and_refuses_activation() {
-    assert_eq!(Elementor::init(), Ok(()));
+fn the_plugin_registers_its_scripts_and_refuses_activation() {
+    let host = hyscribe_sdk::test::Host::<Elementor>::new();
+    host.init().unwrap();
+    assert!(Elementor::init().unwrap_err().contains("init only"));
     assert!(Elementor::activate().unwrap_err().contains("default kit"));
     assert_eq!(Elementor::deactivate(), Ok(()));
+    assert_eq!(Elementor::invoke(0, Vec::new()), Ok(SdkValue::Null));
     assert_eq!(
-        Elementor::invoke(0, Vec::new()),
+        Elementor::invoke(1, Vec::new()),
         Err("no such callback".into())
     );
 }

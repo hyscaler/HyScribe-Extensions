@@ -7,7 +7,8 @@
 # content (tests/golden/<name>.html, the same on a second view, which its
 # element cache serves) and the post CSS file it writes
 # (tests/golden/<name>.css, absent when it writes none), with the page ids
-# in tests/golden/ids.tsv. Also the controls the port renders with
+# in tests/golden/ids.tsv and the script tags of each page in order
+# (tests/golden/scripts.tsv). Also the controls the port renders with
 # (src/registry/render.jsonl and css.jsonl, from controls.php) and the
 # default kit's globals (tests/golden/kit.jsonl), and Elementor's
 # Stylesheet over media queries added in many orders (stylesheet.tsv,
@@ -64,7 +65,10 @@ rm -f "$golden"/*.html "$golden"/*.css
 tab=$(printf '\t')
 while IFS="$tab" read -r page id; do
   for view in 1 2; do
-    curl -fsS -o /dev/null "http://127.0.0.1:8081/?page_id=$id"
+    curl -fsS -o "$work/page.html" "http://127.0.0.1:8081/?page_id=$id"
+    if [ "$view" = 1 ]; then
+      grep -o '<script[^>]*>' "$work/page.html" | sed "s/^/$page$tab/" >> "$work/scripts.tsv"
+    fi
     docker cp "$name:$dir/content/$id.html" "$work/$page.$view.html"
   done
   if ! cmp -s "$work/$page.1.html" "$work/$page.2.html"; then
@@ -74,6 +78,7 @@ while IFS="$tab" read -r page id; do
   mv "$work/$page.1.html" "$golden/$page.html"
   docker cp "$name:$content/uploads/elementor/css/post-$id.css" "$golden/$page.css" 2> /dev/null || true
 done < "$golden/ids.tsv"
+mv "$work/scripts.tsv" "$golden/scripts.tsv"
 
 mkdir -p "$registry"
 docker exec -u www-data "$name" php "$dir/controls.php" render > "$registry/render.jsonl"
