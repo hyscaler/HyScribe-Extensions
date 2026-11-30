@@ -7,8 +7,8 @@
 //! section, column, heading, text editor, image, button, spacer, divider,
 //! icon) as a new site of 4.4.2 has them: containers, optimized markup and
 //! inline font icons on. What it does not print is refused, not guessed.
-//! The component registers nothing yet, and refuses activation: Elementor's
-//! activation inserts its default kit, which the SDK cannot.
+//! The component registers Elementor's front end scripts ([`scripts`]), and
+//! refuses activation: Elementor's activation inserts its default kit.
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
@@ -17,7 +17,7 @@ extern crate alloc;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use hyscribe_sdk::{Plugin, Value as SdkValue};
+use hyscribe_sdk::{Plugin, Value as SdkValue, hooks};
 
 pub mod attributes;
 pub mod css;
@@ -26,10 +26,17 @@ pub mod icons;
 pub mod json;
 pub mod php;
 pub mod registry;
+pub mod scripts;
 pub mod settings;
 pub mod widgets;
 
 pub use css::{Css, Globals};
+
+hyscribe_sdk::callbacks! {
+    enum Cb {
+        RegisterScripts => scripts::register,
+    }
+}
 
 /// Why a page is not rendered: a part of Elementor the port leaves out.
 #[derive(Clone, Debug, PartialEq)]
@@ -154,7 +161,8 @@ pub struct Elementor;
 
 impl Plugin for Elementor {
     fn init() -> Result<(), String> {
-        Ok(())
+        hooks::on_action("wp_enqueue_scripts", Cb::RegisterScripts, 5, 0)
+            .map_err(|error| alloc::format!("{error:?}"))
     }
 
     fn activate() -> Result<(), String> {
@@ -167,8 +175,8 @@ impl Plugin for Elementor {
         Ok(())
     }
 
-    fn invoke(_: u32, _: Vec<SdkValue>) -> Result<SdkValue, String> {
-        Err(String::from("no such callback"))
+    fn invoke(callback: u32, args: Vec<SdkValue>) -> Result<SdkValue, String> {
+        Cb::invoke(callback, args)
     }
 }
 

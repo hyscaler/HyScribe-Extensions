@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Elementor's manifest (ADR 0022): it stands in for elementor/elementor.php
-# and asks for nothing yet, as it registers nothing; its name and headers
-# are elementor.php's.
+# and asks for the hook its front end scripts register on; its name and
+# headers are elementor.php's.
 
 [extension]
 kind = "plugin"
@@ -17,3 +17,6 @@ description = "The Elementor Website Builder has it all: drag and drop page buil
 author = "Elementor.com"
 author_uri = "https://elementor.com/?utm_source=wp-plugins&utm_campaign=author-uri&utm_medium=wp-dash"
 plugin_uri = "https://elementor.com/?utm_source=wp-plugins&utm_campaign=plugin-uri&utm_medium=wp-dash"
+
+[hooks]
+actions = ["wp_enqueue_scripts"]

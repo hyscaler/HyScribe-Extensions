@@ -12,17 +12,30 @@
 #   controls are recorded from PHP into src/registry by reference/controls.php
 # - Its own front end CSS (assets/css/frontend*.css, widget-*.css,
 #   conditionals/, modules/), GPL-3.0-or-later, no third party notices:
-#   may ship as the package's assets, none taken yet
-# - assets/js and the compiled bundles (rolldown output with node_modules
-#   inside, no notices): not taken
+#   the lightbox's conditionals/lightbox and dialog files are packaged
+#   unchanged, the rest not yet
+# - assets/js, its compiled bundles (rolldown output): the front end the
+#   rendered elements need is packaged unchanged (public.sha256, checked by
+#   build.sh): webpack.runtime, frontend-modules, frontend and the chunks
+#   background-slideshow, background-video, section-stretched-section,
+#   text-editor and lightbox-lightbox. They compile in @babel/runtime
+#   7.28.4, @oxc-project/runtime 0.140.0, core-js 3.46.0 and rolldown
+#   1.1.5's runtime (MIT) and DOMPurify 3.3.0 (Apache-2.0 OR MPL-2.0),
+#   whose notices THIRD-PARTY-NOTICES carries. The editor's chunks and other
+#   widgets' handlers are not taken
 # - assets/lib/font-awesome (Font Awesome Free 5.15.3: icons CC BY 4.0,
 #   fonts SIL OFL 1.1, code MIT, notice in its CSS files): the SVG paths of
 #   the four icons in src/icons.rs are taken, with their attribution; its
 #   fonts and CSS are not
+# - assets/lib/swiper/v8 (Swiper 8.4.5, MIT, its notice in its files),
+#   assets/lib/dialog (Dialogs Manager 4.9.4 by Kobi Zaltzberg, MIT) and
+#   assets/lib/share-link (Elementor's own): packaged unchanged, for the
+#   slideshow background and the lightbox
 # - assets/lib/font-awesome-7 (Font Awesome Free, LICENSE.txt in the
-#   archive), eicons, swiper, animate.css, e-gallery, jquery-hover-intent and
-#   the other assets/lib parts: not taken (animate.css, e-gallery and
-#   jquery-hover-intent carry no notice in the archive)
+#   archive), eicons, animate.css, e-gallery, jquery-hover-intent and the
+#   other assets/lib parts: not taken, as the elements ported need none
+#   (animate.css, e-gallery and jquery-hover-intent carry no notice in the
+#   archive)
 # - vendor/elementor/elementor-mcp-composer ("proprietary"): not taken
 # - vendor_prefixed (Twig, BSD-3-Clause; Mixpanel, Apache-2.0) and
 #   vendor/composer (MIT): not taken, the front end needs none
