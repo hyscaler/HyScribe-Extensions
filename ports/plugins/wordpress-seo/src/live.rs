@@ -2,9 +2,9 @@
 
 //! The plugin on a site (SDK 0.6): its head through `wp_head`,
 //! `pre_get_document_title` and `wp_robots`, and its sitemaps' routes
-//! through the `rewrite` interface. A page or request the SDK does not let
-//! the port read is left to core, and a sitemap it cannot build answers
-//! 501, as HyScribe answers what it has not ported.
+//! through the `rewrite` interface. A page the SDK does not let the port
+//! read is left to core. The sitemaps' routes stay off ([`SITEMAPS`]) until
+//! the port builds their XML, so core's sitemaps serve the site meanwhile.
 
 use alloc::format;
 use alloc::string::String;
@@ -47,31 +47,47 @@ fn why(error: SdkError) -> String {
     format!("{error:?}")
 }
 
-/// Yoast's hooks: name, callback, priority and whether an action.
-const HOOKS: [(&str, Callback, i32, bool); 6] = [
+/// Whether Yoast's sitemaps replace core's: not until the port can build
+/// their XML, as a site must never be left without a sitemap.
+pub(crate) const SITEMAPS: bool = false;
+
+/// A hook: name, callback, priority and whether an action.
+type Added = (&'static str, Callback, i32, bool);
+
+/// Yoast's head hooks.
+const HOOKS: [Added; 4] = [
     ("wp_head", Callback::HeadSetup, 0, true),
     ("wp_head", Callback::Head, 1, true),
     ("pre_get_document_title", Callback::Title, 15, false),
     // `PHP_INT_MAX` in Yoast.
     ("wp_robots", Callback::Robots, i32::MAX, false),
+];
+
+/// Yoast's sitemaps' hooks.
+const SITEMAP_HOOKS: [Added; 2] = [
     ("wp_sitemaps_enabled", Callback::CoreSitemaps, 10, false),
     ("template_redirect", Callback::Sitemaps, 0, true),
 ];
 
-/// The hooks, rules and query vars Yoast adds.
-pub(crate) fn init() -> Result<(), String> {
-    for (hook, callback, priority, action) in HOOKS {
+/// The hooks Yoast adds, and with `sitemaps` its sitemaps' rules and
+/// query vars.
+pub(crate) fn init(sitemaps: bool) -> Result<(), String> {
+    let mut added: Vec<Added> = HOOKS.to_vec();
+    if sitemaps {
+        added.extend(SITEMAP_HOOKS);
+        for (regex, query) in RULES {
+            rewrite::add_rule(regex, query, true).map_err(why)?;
+        }
+        for name in QUERY_VARS {
+            rewrite::add_query_var(name).map_err(why)?;
+        }
+    }
+    for (hook, callback, priority, action) in added {
         let added = match action {
             true => hooks::on_action(hook, callback, priority, 0),
             false => hooks::on_filter(hook, callback, priority, 1),
         };
         added.map_err(why)?;
-    }
-    for (regex, query) in RULES {
-        rewrite::add_rule(regex, query, true).map_err(why)?;
-    }
-    for name in QUERY_VARS {
-        rewrite::add_query_var(name).map_err(why)?;
     }
     Ok(())
 }

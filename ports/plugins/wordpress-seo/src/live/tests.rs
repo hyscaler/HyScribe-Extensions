@@ -77,11 +77,19 @@ impl Wp for Recorder {
     }
 }
 
-/// A host for the plugin, its `init` run, on `page` of the site of
-/// `context.tsv`, the host answering what the pure head asks.
+/// The plugin's `init` with its sitemaps on or off, as `Host::init` runs it.
+fn register(host: &Host<Yoast>, sitemaps: bool) -> Result<(), String> {
+    host.state(|state| state.registering = true);
+    let done = super::init(sitemaps);
+    host.state(|state| state.registering = false);
+    done
+}
+
+/// A host for the plugin, its `init` run with the sitemaps on, on `page`
+/// of the site of `context.tsv`, the host answering what the pure head asks.
 fn on(page: &Page, paged: Option<&str>) -> Host<Yoast> {
     let host = Host::<Yoast>::new();
-    host.init().unwrap();
+    register(&host, true).unwrap();
     let c = context();
     let site = Site {
         url: c["site.url"].clone(),
@@ -157,7 +165,7 @@ fn canonical_removed(host: &Host<Yoast>) -> bool {
 #[test]
 fn init_adds_yoast_s_hooks_rules_and_query_vars() {
     let host = Host::<Yoast>::new();
-    host.init().unwrap();
+    register(&host, true).unwrap();
     let hook = |hook: &str, callback: Callback, priority, action| Hook {
         hook: hook.into(),
         action,
@@ -186,11 +194,28 @@ fn init_adds_yoast_s_hooks_rules_and_query_vars() {
 }
 
 #[test]
+fn the_sitemaps_stay_off_until_the_port_builds_their_xml() {
+    let host = Host::<Yoast>::new();
+    host.init().unwrap();
+    host.state(|state| {
+        let added = state.hooks();
+        let hooks: Vec<&str> = added.iter().map(|h| h.hook.as_str()).collect();
+        assert_eq!(
+            hooks,
+            ["wp_head", "wp_head", "pre_get_document_title", "wp_robots"]
+        );
+        assert_eq!((state.rules.len(), state.query_vars.len()), (0, 0));
+    });
+    let enabled = host.filter("wp_sitemaps_enabled", Value::Bool(true), &[]);
+    assert_eq!(enabled, Value::Bool(true));
+}
+
+#[test]
 fn init_stops_at_a_refused_registration() {
     for call in ["hooks.add", "rewrite.add-rule", "rewrite.add-query-var"] {
         let host = Host::<Yoast>::new();
         host.state(|state| state.fails.insert(call));
-        assert!(host.init().unwrap_err().contains(call), "{call}");
+        assert!(register(&host, true).unwrap_err().contains(call), "{call}");
     }
 }
 

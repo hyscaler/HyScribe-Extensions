@@ -38,7 +38,7 @@ pub struct Yoast;
 
 impl Plugin for Yoast {
     fn init() -> Result<(), String> {
-        live::init()
+        live::init(live::SITEMAPS)
     }
 
     fn activate() -> Result<(), String> {
