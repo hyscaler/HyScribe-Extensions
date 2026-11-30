@@ -1,0 +1,28 @@
+plain	/wp-sitemap.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/sitemap_index.xml	Yoast SEO	
+plain	/wp-sitemap-posts-post-1.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/post-sitemap.xml	Yoast SEO	
+plain	/wp-sitemap-posts-page-2.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/page-sitemap1.xml	Yoast SEO	
+plain	/wp-sitemap-posts-post-0.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/post-sitemap-1.xml	Yoast SEO	
+plain	/wp-sitemap-posts-post-007.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/post-sitemap6.xml	Yoast SEO	
+plain	/wp-sitemap-posts-post-99999999999999999999.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/post-sitemap9223372036854775806.xml	Yoast SEO	
+plain	/wp-sitemap-taxonomies-category-1.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/category-sitemap.xml	Yoast SEO	
+plain	/wp-sitemap-taxonomies-post_tag-12.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/post_tag-sitemap11.xml	Yoast SEO	
+plain	/wp-sitemap-users-1.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/author-sitemap.xml	Yoast SEO	
+plain	/wp-sitemap-users-3.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/author-sitemap2.xml	Yoast SEO	
+plain	/wp-sitemap-pages-x-1.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/wp-sitemap-pages-x-1.xml/	WordPress	
+plain	/wp-sitemap-posts-a-b-1.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/wp-sitemap-posts-a-b-1.xml/	WordPress	
+plain	/wp-sitemap-posts-post-.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/wp-sitemap-posts-post-.xml/	WordPress	
+plain	/wp-sitemap.xml?x=1	301	text/html; charset=UTF-8		http://127.0.0.1:8081/wp-sitemap.xml/?x=1	WordPress	
+plain	/wp-sitemap-index.xsl	301	text/html; charset=UTF-8		http://127.0.0.1:8081/wp-sitemap-index.xsl/	WordPress	
+plain	/wp-sitemapx	301	text/html; charset=UTF-8		http://127.0.0.1:8081/wp-sitemapx/	WordPress	
+plain	/?sitemap=post&sitemap_n=0	301	text/html; charset=UTF-8		http://127.0.0.1:8081/post-sitemap.xml	Yoast SEO	
+plain	/?sitemap=page&sitemap_n=1	301	text/html; charset=UTF-8		http://127.0.0.1:8081/page-sitemap.xml	Yoast SEO	
+plain	/?yoast-sitemap-xsl=main	404	text/html; charset=UTF-8				
+plain	/?yoast-sitemap-xsl=other	200	text/html; charset=UTF-8				
+pretty	/wp-sitemap.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/sitemap_index.xml	Yoast SEO	
+pretty	/wp-sitemap-posts-post-1.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/post-sitemap.xml	Yoast SEO	
+pretty	/wp-sitemap-users-2.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/author-sitemap1.xml	Yoast SEO	
+pretty	/post-sitemap1.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/post-sitemap.xml	Yoast SEO	
+pretty	/page-sitemap0.xml	301	text/html; charset=UTF-8		http://127.0.0.1:8081/page-sitemap.xml	Yoast SEO	
+pretty	/main-sitemap.xsl	404	text/html; charset=UTF-8				
+pretty	/other-sitemap.xsl	200	text/html; charset=UTF-8				
+pretty	/sitemap.xsl	301	text/html; charset=UTF-8		http://127.0.0.1:8081/sitemap.xsl/	WordPress	

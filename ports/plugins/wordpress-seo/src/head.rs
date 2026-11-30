@@ -12,11 +12,11 @@ use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::json::{Json, id};
+use crate::json::{Json, Parsed, id};
 use crate::text::{
     article_word_count, reading_minutes, replace, smart_strip_tags, standardize_whitespace, trim,
 };
-use hyscribe_sdk::i18n;
+use hyscribe_sdk::{i18n, json};
 
 /// The WordPress functions the head calls that the host answers.
 pub trait Wp {
@@ -458,6 +458,47 @@ fn add_robots(core: &[(String, Robot)], noindex: bool) -> Vec<(String, Robot)> {
 /// The `wp_robots` filter's answer on `page`, given core's array.
 pub fn robots(page: &Page, core: &[(String, Robot)]) -> Vec<(String, Robot)> {
     add_robots(core, noindex(page))
+}
+
+/// The `wp_robots` array the host sends as JSON, none for one holding
+/// anything but booleans, strings and nulls.
+pub fn robots_from(json: &Parsed) -> Option<Vec<(String, Robot)>> {
+    let entries = match json {
+        Parsed::List(items) if items.is_empty() => return Some(Vec::new()),
+        Parsed::Map(entries) => entries,
+        _ => return None,
+    };
+    let robot = |value: &Parsed| match value {
+        Parsed::Null => Some(Robot::Null),
+        Parsed::Bool(on) => Some(Robot::Flag(*on)),
+        Parsed::Str(text) => Some(Robot::Text(text.clone())),
+        _ => None,
+    };
+    entries
+        .iter()
+        .map(|(key, value)| Some((key.clone(), robot(value)?)))
+        .collect()
+}
+
+/// A `wp_robots` array as the JSON the host reads back.
+pub fn robots_json(robots: &[(String, Robot)]) -> String {
+    if robots.is_empty() {
+        return String::from("[]");
+    }
+    let values: Vec<String> = robots
+        .iter()
+        .map(|(_, value)| match value {
+            Robot::Null => String::from("null"),
+            Robot::Flag(on) => on.to_string(),
+            Robot::Text(text) => json::string(text),
+        })
+        .collect();
+    let entries: Vec<(&str, &str)> = robots
+        .iter()
+        .zip(&values)
+        .map(|((key, _), value)| (key.as_str(), value.as_str()))
+        .collect();
+    json::object(&entries)
 }
 
 /// A `<meta>` or `<link>` tag of the presenters' formats.

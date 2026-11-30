@@ -356,3 +356,27 @@ fn urls_decode_and_encode_as_php_s() {
     assert_eq!(urldecode("%FF"), "");
     assert_eq!(stripslashes("a\\\\b\\0\\"), "a\\b\0");
 }
+
+#[test]
+fn robots_cross_as_the_json_of_php_s_array() {
+    let parsed = |text: &str| robots_from(&crate::json::parse(text).unwrap());
+    assert_eq!(parsed("[]"), Some(Vec::new()));
+    let robots = parsed("{\"a\":null,\"b\":true,\"c\":false,\"d\":\"x\\\"\"}").unwrap();
+    assert_eq!(
+        robots,
+        vec![
+            ("a".to_string(), Robot::Null),
+            ("b".to_string(), Robot::Flag(true)),
+            ("c".to_string(), Robot::Flag(false)),
+            ("d".to_string(), Robot::Text("x\"".into())),
+        ]
+    );
+    assert_eq!(
+        robots_json(&robots),
+        "{\"a\":null,\"b\":true,\"c\":false,\"d\":\"x\\\"\"}"
+    );
+    assert_eq!(robots_json(&[]), "[]");
+    for refused in ["[true]", "{\"a\":1}", "{\"a\":[]}", "\"a\""] {
+        assert_eq!(parsed(refused), None, "{refused}");
+    }
+}

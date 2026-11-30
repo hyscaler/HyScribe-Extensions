@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The requests wiring.sh records, `state<TAB>path`: the routes the live
+# plugin answers without building a sitemap, with plain permalinks and
+# then with pretty ones. The port keeps them off, and core's sitemaps on,
+# until it builds the sitemaps' XML; its tests turn them on.
+plain	/wp-sitemap.xml
+plain	/wp-sitemap-posts-post-1.xml
+plain	/wp-sitemap-posts-page-2.xml
+plain	/wp-sitemap-posts-post-0.xml
+plain	/wp-sitemap-posts-post-007.xml
+plain	/wp-sitemap-posts-post-99999999999999999999.xml
+plain	/wp-sitemap-taxonomies-category-1.xml
+plain	/wp-sitemap-taxonomies-post_tag-12.xml
+plain	/wp-sitemap-users-1.xml
+plain	/wp-sitemap-users-3.xml
+plain	/wp-sitemap-pages-x-1.xml
+plain	/wp-sitemap-posts-a-b-1.xml
+plain	/wp-sitemap-posts-post-.xml
+plain	/wp-sitemap.xml?x=1
+plain	/wp-sitemap-index.xsl
+plain	/wp-sitemapx
+plain	/?sitemap=post&sitemap_n=0
+plain	/?sitemap=page&sitemap_n=1
+plain	/?yoast-sitemap-xsl=main
+plain	/?yoast-sitemap-xsl=other
+pretty	/wp-sitemap.xml
+pretty	/wp-sitemap-posts-post-1.xml
+pretty	/wp-sitemap-users-2.xml
+pretty	/post-sitemap1.xml
+pretty	/page-sitemap0.xml
+pretty	/main-sitemap.xsl
+pretty	/other-sitemap.xsl
+pretty	/sitemap.xsl

@@ -2,11 +2,9 @@
 
 //! Yoast SEO 28.9 ported to HyScribe (ADR 0022): its front end head with
 //! default settings ([`head`]) and its XML sitemaps ([`sitemap`]), checked
-//! against PHP's pages and sitemaps. The component
-//! registers nothing yet: the plugin world has no conditional tags, no
-//! queried object and no way to replace core's title, robots and
-//! canonical, and Yoast's activation needs tables of its own and the clock,
-//! which the SDK does not give; activating it is refused until it does.
+//! against PHP's pages and sitemaps, and wired to a site where the SDK
+//! lets it read what they need (`live`). Yoast's activation needs tables
+//! of its own, which the SDK does not give; activating it is refused.
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
@@ -19,21 +17,33 @@ use hyscribe_sdk::{Plugin, Value};
 
 pub mod head;
 pub mod json;
+mod live;
 pub mod sitemap;
 pub mod text;
 pub mod url;
+
+hyscribe_sdk::callbacks! {
+    pub(crate) enum Callback {
+        HeadSetup => live::head_setup,
+        Head => live::head,
+        Title => live::title,
+        Robots => live::robots,
+        CoreSitemaps => live::core_sitemaps,
+        Sitemaps => live::sitemaps,
+    }
+}
 
 /// The plugin.
 pub struct Yoast;
 
 impl Plugin for Yoast {
     fn init() -> Result<(), String> {
-        Ok(())
+        live::init(live::SITEMAPS)
     }
 
     fn activate() -> Result<(), String> {
         Err(String::from(
-            "Yoast SEO's activation needs its own tables and the time, which the SDK does not give",
+            "Yoast SEO's activation needs its own tables, which the SDK does not give",
         ))
     }
 
@@ -41,8 +51,8 @@ impl Plugin for Yoast {
         Ok(())
     }
 
-    fn invoke(_: u32, _: Vec<Value>) -> Result<Value, String> {
-        Err(String::from("no such callback"))
+    fn invoke(callback: u32, args: Vec<Value>) -> Result<Value, String> {
+        Callback::invoke(callback, args)
     }
 }
 

@@ -256,6 +256,40 @@ pub fn css_headers(now: u64) -> [(&'static str, String); 5] {
     ]
 }
 
+/// `Disable_Core_Sitemaps::get_redirect_url()`: the path of Yoast's sitemap
+/// a request URI for core's goes to. One that matches only once
+/// `sanitize_text_field()` takes its `%` octets out is not ported.
+pub fn core_redirect(request_uri: &str) -> Option<String> {
+    let rest = request_uri.strip_prefix("/wp-sitemap")?;
+    if rest == ".xml" {
+        return Some(String::from("/sitemap_index.xml"));
+    }
+    let rest = rest.strip_prefix('-')?.strip_suffix(".xml")?;
+    let (name, number) = match rest.strip_prefix("users-") {
+        Some(number) => ("author", number),
+        None => {
+            let kind = rest
+                .strip_prefix("posts-")
+                .or(rest.strip_prefix("taxonomies-"))?;
+            kind.rsplit_once('-')?
+        }
+    };
+    let word = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
+    let digits = !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit());
+    if name.is_empty() || !name.bytes().all(word) || !digits {
+        return None;
+    }
+    // PHP's `(int)` of the digits, which stops at the largest integer.
+    let n = number.bytes().fold(0i64, |n, b| {
+        n.saturating_mul(10).saturating_add(i64::from(b - b'0'))
+    });
+    let index = match n - 1 {
+        0 => String::new(),
+        index => index.to_string(),
+    };
+    Some(format!("/{name}-sitemap{index}.xml"))
+}
+
 /// What the sitemaps are built in: the site and its front page settings.
 pub struct Context<'a> {
     /// `WPSEO_Sitemaps_Router::get_base_url( '' )`.
