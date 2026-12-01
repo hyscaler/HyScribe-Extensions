@@ -51,6 +51,9 @@ fn site() -> Host<ContactForm7> {
             .insert("home".into(), text("http://127.0.0.1:8081"));
         state.user = 1;
         state.now = 1_764_500_000;
+        state
+            .values
+            .insert("determine_locale".into(), text("en_US"));
     });
     host
 }
@@ -157,7 +160,7 @@ fn activation_keeps_what_is_there() {
         "options.get",
         "options.update",
         "query.posts",
-        "meta.get",
+        "context.get",
         "posts.insert",
         "clock.time",
         "meta.add",
@@ -170,32 +173,17 @@ fn activation_keeps_what_is_there() {
 }
 
 #[test]
-fn the_form_takes_the_user_s_locale_then_the_site_s() {
+fn the_form_takes_the_locale_the_host_determines() {
     let host = site();
-    let set_user = |locale: &str| {
-        let value = vec![Value::Text(locale.into())];
-        host.state(|state| {
-            state
-                .meta
-                .insert((ObjectKind::User, 1, "locale".into()), value)
-        });
-    };
-    let site = || String::from("de_DE");
-    assert_eq!(locale(site()), Ok("de_DE".into()));
-    set_user("fr_FR");
-    assert_eq!(locale(site()), Ok("fr_FR".into()));
-    set_user("");
-    assert_eq!(locale(site()), Ok("de_DE".into()));
     host.state(|state| {
-        state.user = 0;
-        let own = vec![Value::Text("x".into())];
-        state
-            .meta
-            .insert((ObjectKind::User, 0, "locale".into()), own);
+        let locale = Value::Text("de_DE".into());
+        state.values.insert("determine_locale".into(), locale);
     });
-    assert_eq!(locale(String::new()), Ok("en_US".into()));
-    host.state(|state| state.fails.insert("meta.get"));
-    assert!(locale(site()).is_err());
+    assert_eq!(host.activate(), Ok(()));
+    let postarr = host.state(|state| state.inserted[0].clone());
+    let input = Json::parse(&postarr).unwrap();
+    let locale = input.get("meta_input").and_then(|meta| meta.get("_locale"));
+    assert_eq!(locale, Some(&Json::text("de_DE")));
 }
 
 #[test]

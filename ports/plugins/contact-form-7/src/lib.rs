@@ -144,9 +144,11 @@ fn page() -> Result<Page, SdkError> {
 }
 
 /// `wpcf7_contact_form_tag_func()`, for `[contact-form-7]`: the form by
-/// hash, id or title. `is_feed()`, which the host does not answer, is
-/// taken as false.
+/// hash, id or title, or the shortcode itself in a feed.
 fn shortcode(args: Vec<Value>) -> Answer {
+    if context::is_feed().map_err(why)? {
+        return Ok(Value::Text("[contact-form-7]".into()));
+    }
     let atts = shortcode_atts(args.first().unwrap_or(&Value::Null));
     let field = |name: &str| text::trim(atts.get(name).map_or("", String::as_str)).to_string();
     let (id, title) = (field("id"), field("title"));

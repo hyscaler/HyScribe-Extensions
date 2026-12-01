@@ -25,6 +25,9 @@ fn host(post: &str, agent: &str) -> Host<ContactForm7> {
             ("HTTP_USER_AGENT".into(), Some(agent.as_bytes().to_vec())),
         ]
         .into();
+        state
+            .values
+            .insert("wp_hash".into(), Value::Text("h".into()));
     });
     host
 }
@@ -251,14 +254,14 @@ fn the_hash_covers_the_half_hour_the_client_and_the_data() {
         state.now = 1801;
         state.values.insert(
             "wp_hash[Text(\"2, 10.0.0.1, u, a, b, c\"), Text(\"wpcf7_submission\")]".into(),
-            Value::Text("h".into()),
+            Value::Text("signed".into()),
         );
     });
     let form = form("[text t]", "");
     let sub = Submission::new(&form).unwrap();
-    assert_eq!(sub.posted_data_hash(), Ok("h".into()));
+    assert_eq!(sub.posted_data_hash, "signed");
     host.state(|state| state.fails.insert("clock.time"));
-    assert!(sub.posted_data_hash().is_err());
+    assert!(Submission::new(&form).is_err());
 }
 
 #[test]

@@ -5,7 +5,8 @@
 // request URI, loop and post are set, with forms saved in a transaction
 // rolled back after: the shortcode, whether in the loop, then the markup
 // in hex, into tests/golden/shortcode.tsv, after each form's id, hash and
-// title; %id<n>% and %hash<n>% stand for the nth form's id and hash.
+// title, then the first form's in a feed; %id<n>% and %hash<n>% stand
+// for the nth form's id and hash.
 
 $_SERVER['REQUEST_URI'] = '/?page_id=2';
 require '/var/www/html/wp-load.php';
@@ -36,4 +37,6 @@ foreach ( $cases as list( $shortcode, $loop ) ) {
 	$GLOBALS['post'] = $loop ? get_post( 2 ) : null;
 	echo "case\t", $shortcode, "\t", $loop ? 1 : 0, "\t", bin2hex( do_shortcode( $given ) ), "\n";
 }
+$GLOBALS['wp_query']->is_feed = true;
+echo "feed\t", bin2hex( do_shortcode( '[contact-form-7 title="Golden one"]' ) ), "\n";
 $wpdb->query( 'ROLLBACK' );

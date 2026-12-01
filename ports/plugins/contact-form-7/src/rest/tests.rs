@@ -60,15 +60,15 @@ fn refusals_answer_as_php_s() {
     assert_eq!(GOLDEN.lines().count(), 7);
 }
 
-/// `$_POST` as the host gives it: `name[n]` fields as lists, every
-/// value a string.
-fn posted(flat: &serde_json::Map<String, serde_json::Value>) -> Json {
+/// `$_POST` as the host gives it, in the order sent: `name[n]` fields as
+/// lists, every value a string.
+fn posted(flat: &Json) -> Json {
     let mut entries: Vec<(String, Json)> = Vec::new();
-    for (key, value) in flat {
-        let text = match value {
-            serde_json::Value::String(text) => text.clone(),
-            other => other.to_string(),
-        };
+    let Json::Map(fields) = flat else {
+        panic!("not a map: {flat:?}")
+    };
+    for (key, value) in fields {
+        let text = value.string();
         match key.split_once('[') {
             Some((name, _)) => match entries.iter_mut().find(|(held, _)| held == name) {
                 Some((_, Json::List(items))) => items.push(Json::Text(text)),
@@ -132,10 +132,23 @@ fn submissions_answer_and_mail_as_php_s() {
     for line in SUBMIT.lines().filter(|line| line.starts_with("case\t")) {
         let f: Vec<&str> = line.split('\t').collect();
         let id = forms.iter().find(|(key, _)| key == f[1]).unwrap().1;
-        let flat: serde_json::Map<String, serde_json::Value> =
-            serde_json::from_str(&unhex(f[3])).unwrap();
-        let unit_tag = flat["_wpcf7_unit_tag"].as_str().unwrap().to_string();
+        let flat = Json::parse(&unhex(f[3])).unwrap();
+        let unit_tag = flat.get("_wpcf7_unit_tag").unwrap().string();
+        let answer: serde_json::Value = serde_json::from_str(&unhex(f[5])).unwrap();
+        let signed: Vec<String> = serde_json::from_str(&unhex(f[7])).unwrap();
         host.state(|state| {
+            state.values.clear();
+            for data in &signed {
+                let tick: i64 = data.split(", ").next().unwrap().parse().unwrap();
+                state.now = tick * 1800;
+                let key = format!(
+                    "wp_hash{:?}",
+                    [Value::from(data.as_str()), Value::from("wpcf7_submission")]
+                );
+                let hash = answer["posted_data_hash"].as_str().unwrap();
+                let hash = if hash.is_empty() { "unshown" } else { hash };
+                state.values.insert(key, Value::Text(hash.into()));
+            }
             state.post = posted(&flat).encode();
             state.server = [
                 ("REMOTE_ADDR".into(), Some(b"127.0.0.1".to_vec())),
@@ -166,7 +179,7 @@ fn submissions_answer_and_mail_as_php_s() {
         }
         cases += 1;
     }
-    assert_eq!(cases, 14);
+    assert_eq!(cases, 18);
 }
 
 #[test]
@@ -190,12 +203,6 @@ fn what_cannot_finish_as_php_answers_501() {
     let not_ported =
         |answer: Answer| matches!(answer, Ok(Value::Json(got)) if got.contains("\"status\":501"));
     let submit = || create_feedback(request("multipart/form-data", id, "u"));
-    assert!(matches!(submit(), Ok(Value::Json(got)) if got.contains("\"status\":\"spam\"")));
-    host.state(|state| {
-        state
-            .server
-            .insert("HTTP_USER_AGENT".into(), Some(b"agent".to_vec()));
-    });
     assert!(not_ported(submit()), "wp_hash with the submission's scheme");
     host.state(|state| {
         state.values.insert("wp_hash".into(), Value::Int(1));
@@ -205,6 +212,12 @@ fn what_cannot_finish_as_php_answers_501() {
         state
             .values
             .insert("wp_hash".into(), Value::Text("h".into()));
+    });
+    assert!(matches!(submit(), Ok(Value::Json(got)) if got.contains("\"status\":\"spam\"")));
+    host.state(|state| {
+        state
+            .server
+            .insert("HTTP_USER_AGENT".into(), Some(b"agent".to_vec()));
         state.fails.insert("mail.send");
     });
     assert!(not_ported(submit()));

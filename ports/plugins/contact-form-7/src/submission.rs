@@ -10,7 +10,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use hyscribe_sdk::i18n::translate;
-use hyscribe_sdk::{Value, auth, clock, context, options, superglobals};
+use hyscribe_sdk::{Value, auth, clock, format::wp_hash_scheme, options, superglobals};
 
 use crate::form::ContactForm;
 use crate::form_tag::{Feature, FormTag, Pattern, scan, supports};
@@ -59,6 +59,8 @@ pub(crate) struct Submission<'a> {
     pub(crate) posted: Vec<(String, Json)>,
     pub(crate) meta: Meta,
     pub(crate) invalid: Vec<Invalid>,
+    /// `get_posted_data_hash()`.
+    pub(crate) posted_data_hash: String,
 }
 
 /// `wp_kses_no_null()` and `wpcf7_strip_whitespaces()` of a value, as
@@ -307,8 +309,10 @@ impl<'a> Submission<'a> {
             posted: Vec::new(),
             meta,
             invalid: Vec::new(),
+            posted_data_hash: String::new(),
         };
         submission.setup_posted_data()?;
+        submission.posted_data_hash = submission.create_posted_data_hash()?;
         Ok(submission)
     }
 
@@ -584,7 +588,7 @@ impl<'a> Submission<'a> {
 
     /// `create_posted_data_hash()`: `wp_hash()` with the scheme
     /// `wpcf7_submission`, of the half hour, the client and the data.
-    pub(crate) fn posted_data_hash(&self) -> Result<String, String> {
+    fn create_posted_data_hash(&self) -> Result<String, String> {
         let now = u64::try_from(clock::time().map_err(why)?).unwrap_or(0);
         let tick = now.div_ceil(1800);
         let mut parts = Vec::from([
@@ -594,11 +598,7 @@ impl<'a> Submission<'a> {
         ]);
         parts.extend(self.posted.iter().map(|(_, value)| value.clone()));
         let data = flat_join(&Json::List(parts), ", ");
-        let args = [Value::Text(data), Value::Text("wpcf7_submission".into())];
-        match context::get("wp_hash", &args).map_err(why)? {
-            Value::Text(hash) => Ok(hash),
-            other => Err(format!("wp_hash answered {other:?}")),
-        }
+        wp_hash_scheme(&data, "wpcf7_submission").map_err(why)
     }
 }
 
