@@ -31,6 +31,8 @@ read = ["category", "post_tag"]
 
 [users]
 profiles = true
+# Only `wp_hash()` of the login is printed, as Yoast's schema ids publish it.
+logins = true
 meta = ["wpseo_pronouns", "wpseo_title", "wpseo_metadesc", "wpseo_noindex_author"]
 
 [hooks]

@@ -1448,3 +1448,20 @@ fn urls_in_the_attribute_context_keep_their_ampersands_and_quotes() {
     assert_eq!(wp.esc_url("http://x.test/;"), "");
     assert!(!wp.failed.into_inner().unwrap().contains("attribute"));
 }
+
+#[test]
+fn the_login_is_printed_only_as_its_hash() {
+    for path in ["/?p=1", "/?author=1"] {
+        let host = on(path);
+        host.state(|state| {
+            let login = [Value::from("user_login"), Value::Int(1)];
+            give(state, "get_the_author_meta", &login, "secret-login".into());
+            give(state, "wp_hash", &["secret-login1".into()], "c0ffee".into());
+        });
+        let head = host.action("wp_head", &[]);
+        assert!(head.contains("#\\/schema\\/person\\/c0ffee"), "{path}");
+        let robots = host.filter("wp_robots", Value::Json("[]".into()), &[]);
+        let answers = format!("{head}{:?}{robots:?}", title(&host));
+        assert!(!answers.contains("secret-login"), "{path}");
+    }
+}

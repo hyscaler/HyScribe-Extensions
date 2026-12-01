@@ -563,8 +563,8 @@ fn term_names(post: u64, taxonomy: &str) -> Result<Vec<String>, String> {
 
 /// A user, as an author or an author archive's, on a site showing avatars.
 fn user(id: u64) -> Result<User, String> {
-    // The schema's ids hash the login, which only `[users] logins` reads:
-    // without that grant this fails and the page is core's.
+    // The schema's ids hash the login (`[users] logins`); the login itself
+    // is never printed, kept or put in an error.
     let login = reads::get_the_author_meta("user_login", id).map_err(why)?;
     let avatars = matches!(option("show_avatars"), Ok(Some(Value::Text(on))) if on == "1");
     if login.is_empty() || !avatars {
