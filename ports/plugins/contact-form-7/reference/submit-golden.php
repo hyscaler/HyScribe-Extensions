@@ -6,12 +6,14 @@
 // deleted after, with the mail oracle.php keeps instead of sending, into
 // tests/golden/submit.tsv: first the forms and the site's options the
 // submissions read, then for each case its form, user agent and fields
-// as JSON, the status, the answer as JSON (a posted data hash as %hash%)
-// and the mail as JSON, texts in hex.
+// as JSON, the status, the answer as JSON, the mail as JSON and what
+// wp_hash() signed under `wpcf7_submission` as JSON, texts in hex. Each
+// signed text is checked against the answer's posted data hash.
 
 require '/var/www/html/wp-load.php';
 
 const MAIL_LOG = '/tmp/cf7-golden/mail.log';
+const HASH_LOG = '/tmp/cf7-golden/hash.log';
 $json = static fn ( $value ) => wp_json_encode( $value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 
 $rich = <<<'FORM'
@@ -47,12 +49,30 @@ $rich_mail_2 = array(
 	'use_html' => 0,
 	'exclude_blank' => 1,
 );
+$pipes = <<<'FORM'
+[text* your-name]
+[email* your-email]
+[select menu "One|one@example.com" "Two|two@example.com"]
+[checkbox opts free_text "A" "Other"]
+[textarea note]
+FORM;
+$pipes_mail = array(
+	'subject' => 'Order from [your-name]',
+	'sender' => '[_site_title] <[_site_admin_email]>',
+	'body' => "Menu: [menu] ([_raw_menu])\nOptions: [opts]\nNote: [note]\n\n[_site_title]",
+	'recipient' => '[menu]',
+	'additional_headers' => "Cc: [your-email]\nX-Menu: [_raw_menu]",
+	'attachments' => '',
+	'use_html' => 0,
+	'exclude_blank' => 1,
+);
 $forms = array(
 	'default' => array(),
 	'rich' => array( 'form' => $rich, 'mail' => $rich_mail, 'mail_2' => $rich_mail_2 ),
 	'demo' => array( 'additional_settings' => 'demo_mode: on' ),
 	'subscribers' => array( 'additional_settings' => 'subscribers_only: true' ),
 	'skip' => array( 'additional_settings' => "skip_mail: on\nacceptance_as_validation: off" ),
+	'pipes' => array( 'form' => $pipes, 'mail' => $pipes_mail ),
 );
 $ids = array();
 foreach ( $forms as $key => $properties ) {
@@ -97,6 +117,10 @@ $cases = array(
 	array( 'demo', $ua, $default ),
 	array( 'subscribers', $ua, $default ),
 	array( 'skip', $ua, $default ),
+	array( 'default', $ua, array( 'your-name' => 'Zoë 名前', 'your-subject' => 'Re: [your-name] [[x]]', 'your-message' => '' ) + $default ),
+	array( 'rich', $ua, array( 'site' => '', 'phone' => '0312345678', 'msg' => '', 'fruits[0]' => 'Other' ) + $rich_ok ),
+	array( 'pipes', $ua, array( 'your-name' => 'Cy', 'your-email' => 'cy@example.com', 'menu' => 'Two', 'opts[0]' => 'A', 'opts[1]' => 'Other', '_wpcf7_free_text_opts' => ' typed ', 'note' => '' ) ),
+	array( 'pipes', $ua, array( 'your-name' => 'Di', 'your-email' => 'di@example.com', 'menu' => 'One', 'note' => "Two\nlines" ) ),
 );
 @mkdir( dirname( MAIL_LOG ), 0777, true );
 chmod( dirname( MAIL_LOG ), 0777 );
@@ -113,19 +137,25 @@ foreach ( $cases as list( $key, $agent, $fields ) ) {
 		}
 	}
 	@unlink( MAIL_LOG );
+	@unlink( HASH_LOG );
 	$curl = curl_init( "http://127.0.0.1/?rest_route=/contact-form-7/v1/contact-forms/$id/feedback" );
 	curl_setopt_array( $curl, array( CURLOPT_POST => true, CURLOPT_POSTFIELDS => $post, CURLOPT_USERAGENT => $agent, CURLOPT_RETURNTRANSFER => true ) );
 	$body = curl_exec( $curl );
 	$status = curl_getinfo( $curl, CURLINFO_RESPONSE_CODE );
 	$answer = json_decode( $body, true );
-	if ( ! empty( $answer['posted_data_hash'] ) ) {
-		$answer['posted_data_hash'] = '%hash%';
-	}
 	$mail = file_exists( MAIL_LOG ) ? array_map( 'json_decode', file( MAIL_LOG, FILE_IGNORE_NEW_LINES ) ) : array();
+	$signed = file_exists( HASH_LOG ) ? array_map( 'json_decode', file( HASH_LOG, FILE_IGNORE_NEW_LINES ) ) : array();
+	foreach ( $signed as $data ) {
+		if ( ! empty( $answer['posted_data_hash'] ) && wp_hash( $data, 'wpcf7_submission' ) !== $answer['posted_data_hash'] ) {
+			fwrite( STDERR, "the posted data hash is not wp_hash() of $data\n" );
+			exit( 1 );
+		}
+	}
 	echo "case\t$key\t", bin2hex( $agent ), "\t", bin2hex( $json( $post ) ), "\t", $status, "\t",
-		bin2hex( $json( $answer ) ), "\t", bin2hex( $json( $mail ) ), "\n";
+		bin2hex( $json( $answer ) ), "\t", bin2hex( $json( $mail ) ), "\t", bin2hex( $json( $signed ) ), "\n";
 }
 @unlink( MAIL_LOG );
+@unlink( HASH_LOG );
 update_option( 'disallowed_keys', $disallowed );
 foreach ( $ids as $id ) {
 	wp_delete_post( $id, true );

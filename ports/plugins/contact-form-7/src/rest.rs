@@ -60,20 +60,15 @@ fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> {
         ("", "")
     };
     let mut result = Vec::from([("contact_form_id".into(), id)]);
-    let hash = match status {
+    let (shown, message, hash) = match status {
         "" => {
-            let hash = submission.posted_data_hash()?;
             let (status, message) = mail_status(send(form, &submission)?);
-            result.push(("status".into(), Json::text(status)));
-            result.push(("message".into(), Json::Text(submission.message(message)?)));
-            hash
+            (status, message, submission.posted_data_hash.clone())
         }
-        status => {
-            result.push(("status".into(), Json::text(status)));
-            result.push(("message".into(), Json::Text(submission.message(message)?)));
-            String::new()
-        }
+        status => (status, message, String::new()),
     };
+    result.push(("status".into(), Json::text(shown)));
+    result.push(("message".into(), Json::Text(submission.message(message)?)));
     if status == "validation_failed" {
         result.push(("invalid_fields".into(), invalid_fields(&submission)));
     }

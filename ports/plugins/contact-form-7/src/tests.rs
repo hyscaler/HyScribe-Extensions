@@ -47,6 +47,10 @@ fn init_registers_the_post_type_and_shortcode() {
             (Cb::Feedback as u32, Cb::Anyone as u32)
         );
     });
+    host.state(|state| {
+        let locale = Value::Text("en_US".into());
+        state.values.insert("determine_locale".into(), locale);
+    });
     assert_eq!((host.activate(), host.deactivate()), (Ok(()), Ok(())));
     let host = Host::<ContactForm7>::new();
     host.state(|state| state.fails.insert("shortcodes.add"));
@@ -271,4 +275,13 @@ fn shortcodes_print_forms_as_php_prints_them() {
         state.meta.insert(key, vec![Value::Text("[file f]".into())]);
     };
     assert!(refused(&file), "a form the port cannot print");
+    let feed = SHORTCODE_GOLDEN
+        .lines()
+        .find_map(|line| line.strip_prefix("feed\t"));
+    host.state(|state| state.conditionals.insert("is_feed".into()));
+    let given = Value::Json(r#"{"title":"Golden one"}"#.into());
+    let answer = ContactForm7::invoke(Cb::Shortcode as u32, vec![given.clone()]);
+    assert_eq!(answer, Ok(Value::Text(unhex(feed.unwrap()))));
+    host.state(|state| state.refused.insert("is_feed".into()));
+    assert!(ContactForm7::invoke(Cb::Shortcode as u32, vec![given]).is_err());
 }

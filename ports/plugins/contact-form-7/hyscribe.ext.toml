@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Contact Form 7's manifest (HyScribe's ADR 0022): the options, post type,
-# meta keys, mail, client details, hooks and REST namespace its port uses.
+# meta keys, mail, hash scheme, client details, hooks and REST namespace
+# its port uses.
 # Its name and headers are its wp-contact-form-7.php's.
 
 [extension]
@@ -19,12 +20,13 @@ author_uri = "https://github.com/rocklobster-in/"
 plugin_uri = "https://contactform7.com/"
 
 [capabilities]
-options = ["wpcf7", "admin_email", "disallowed_keys", "WPLANG"]
+options = ["wpcf7", "admin_email", "disallowed_keys"]
 post_types = ["wpcf7_contact_form"]
 mail = true
+hash_schemes = ["wpcf7_submission"]
 
 [meta]
-keys = ["_form", "_mail", "_mail_2", "_messages", "_additional_settings", "_locale", "_hash", "locale"]
+keys = ["_form", "_mail", "_mail_2", "_messages", "_additional_settings", "_locale", "_hash"]
 
 [hooks]
 actions = ["wp_enqueue_scripts"]

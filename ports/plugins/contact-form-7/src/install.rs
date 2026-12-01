@@ -9,7 +9,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use hyscribe_sdk::i18n::{translate, translate_with_context};
-use hyscribe_sdk::{ObjectKind, Value, auth, clock, meta, options, posts, query};
+use hyscribe_sdk::{ObjectKind, Value, auth, clock, context, meta, options, posts, query};
 
 use crate::form::POST_TYPE;
 use crate::json::Json;
@@ -194,19 +194,6 @@ pub(crate) fn default_form() -> String {
     )
 }
 
-/// `determine_locale()` in the admin: the user's `locale` meta, else
-/// `WPLANG`, else `en_US`.
-fn locale(site: String) -> Result<String, String> {
-    let user = auth::current_user();
-    let own = meta::get(ObjectKind::User, user, "locale").map_err(why)?;
-    let own = match own.into_iter().next() {
-        Some(Value::Text(text)) if user != 0 => text,
-        _ => String::new(),
-    };
-    let locale = [own, site].into_iter().find(|locale| !locale.is_empty());
-    Ok(locale.unwrap_or_else(|| "en_US".into()))
-}
-
 /// `wp_slash()`: `addslashes()` of every string.
 pub(crate) fn slash(value: &Json) -> Json {
     match value {
@@ -265,7 +252,7 @@ fn truthy(value: &Value) -> bool {
 /// `wpcf7_install()`: nothing when the option is set, the option alone
 /// when a form exists, as `wpcf7_upgrade()` writes it first.
 pub(crate) fn install() -> Result<(), String> {
-    let names = ["wpcf7", "admin_email", "home", "WPLANG"];
+    let names = ["wpcf7", "admin_email", "home"];
     let read: Result<Vec<Option<Value>>, _> = names.iter().map(|name| options::get(name)).collect();
     let mut read = read.map_err(why)?.into_iter();
     if read.next().flatten().is_some_and(|value| truthy(&value)) {
@@ -275,7 +262,7 @@ pub(crate) fn install() -> Result<(), String> {
         Some(Value::Text(text)) => text,
         _ => String::new(),
     };
-    let site = [text(), text(), text()];
+    let site = [text(), text()];
     let existing = query::Query::new()
         .var("post_type", &hyscribe_sdk::json::string(POST_TYPE))
         .var("post_status", "\"publish\"")
@@ -292,7 +279,7 @@ pub(crate) fn install() -> Result<(), String> {
 
 /// The first form, `get_template()` then `save()`: the `bulk_validate`
 /// entry of the option after it.
-fn save([admin_email, home, wplang]: [String; 3]) -> Result<Json, String> {
+fn save([admin_email, home]: [String; 2]) -> Result<Json, String> {
     let sender = format!("[_site_title] <{}>", from_email(&admin_email, &home));
     let (mail, mail_2) = mails(&sender);
     let messages = MESSAGES
@@ -313,7 +300,8 @@ fn save([admin_email, home, wplang]: [String; 3]) -> Result<Json, String> {
         .iter()
         .map(|(key, value)| (format!("_{key}"), slash(value)))
         .collect();
-    meta_input.push(("_locale".into(), Json::Text(locale(wplang)?)));
+    let locale = context::determine_locale().map_err(why)?;
+    meta_input.push(("_locale".into(), Json::Text(locale)));
     let title = fill(&translate("Contact form %d").replace("%d", "%s"), &["1"]);
     let content = crate::text::trim(&flat.join("\n")).to_string();
     let postarr = Json::map(Vec::from([

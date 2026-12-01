@@ -29,6 +29,7 @@ fn host(post: &str) -> Host<ContactForm7> {
         state.options.insert("blogname".into(), text("A &amp; B &#039;&#x27;&quot;&#34;&lt;&#060;&gt;&#62;&#038;&#x26;&#x22;&#x3c;&#61;&nope;&#;&#x;&"));
         state.options.insert("home".into(), text("https://www.example.org/x"));
         state.options.insert("admin_email".into(), Value::Int(5));
+        state.values.insert("wp_hash".into(), text("h"));
     });
     host
 }
