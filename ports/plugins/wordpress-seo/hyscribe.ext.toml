@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Yoast SEO's manifest (ADR 0022): it stands in for wordpress-seo/wp-seo.php,
-# with wp-seo.php's name and headers. It reads its own settings and adds
-# the head's hooks; the sitemaps' (`wp_sitemaps_enabled`, `template_redirect`)
-# come with their XML.
+# with wp-seo.php's name and headers. It reads its own settings, a page's
+# Yoast meta and featured image, and categories and tags, and adds the head's
+# hooks; the sitemaps' (`wp_sitemaps_enabled`, `template_redirect`) come with their XML.
 
 [extension]
 kind = "plugin"
@@ -20,7 +20,13 @@ author_uri = "https://yoa.st/1uk"
 plugin_uri = "https://yoa.st/1uj"
 
 [capabilities]
-options = ["wpseo", "wpseo_titles", "wpseo_social"]
+options = ["wpseo", "wpseo_titles", "wpseo_social", "wpseo_taxonomy_meta"]
+
+[meta]
+keys = ["_yoast_wpseo_*", "_thumbnail_id"]
+
+[taxonomies]
+read = ["category", "post_tag"]
 
 [hooks]
 actions = ["wp_head"]

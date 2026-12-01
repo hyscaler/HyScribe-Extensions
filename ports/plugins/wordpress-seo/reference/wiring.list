@@ -2,7 +2,7 @@
 # The requests wiring.sh records, `state<TAB>path`: the routes the live
 # plugin answers without building a sitemap, with plain permalinks and
 # then with pretty ones. The port keeps them off, and core's sitemaps on,
-# until it builds the sitemaps' XML; its tests turn them on.
+# until the host serves what every sitemap needs; its tests turn them on.
 plain	/wp-sitemap.xml
 plain	/wp-sitemap-posts-post-1.xml
 plain	/wp-sitemap-posts-page-2.xml

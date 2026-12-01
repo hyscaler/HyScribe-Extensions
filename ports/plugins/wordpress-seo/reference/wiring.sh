@@ -6,7 +6,7 @@
 # default install fixture (tests/golden/wiring.tsv): the core sitemaps'
 # redirects, the page number redirects and the stylesheets, with plain
 # permalinks and then pretty ones (off in the port, with core's sitemaps
-# on, until it builds the sitemaps' XML). Needs HyScribe's php.sh up over a fresh
+# on, until the host serves what every sitemap needs). Needs HyScribe's php.sh up over a fresh
 # db.sh up (the database is left changed: reset it after) and the pinned
 # archive at target/original/ or WPSEO_ZIP. Cron is off for the run,
 # through a must-use plugin it removes.
