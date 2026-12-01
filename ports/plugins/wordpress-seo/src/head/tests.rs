@@ -6,74 +6,23 @@
 use std::collections::BTreeMap;
 
 use super::*;
-use crate::tests::TestWp;
+use crate::tests::{self, TestWp, unescape};
 
 const HEADS: &str = include_str!("../../tests/golden/head.tsv");
 const CONTEXT: &str = include_str!("../../tests/golden/context.tsv");
-
-/// A field as `head.php` and `context.php` escape it, unescaped.
-fn unescape(field: &str) -> String {
-    let mut out = String::new();
-    let mut chars = field.chars();
-    while let Some(c) = chars.next() {
-        match (c, c == '\\') {
-            (_, true) => match chars.next().unwrap() {
-                't' => out.push('\t'),
-                'n' => out.push('\n'),
-                'r' => out.push('\r'),
-                other => out.push(other),
-            },
-            (c, false) => out.push(c),
-        }
-    }
-    out
-}
+const PROFILE_HEADS: &str = include_str!("../../tests/golden/profile-head.tsv");
+const PROFILE_CONTEXT: &str = include_str!("../../tests/golden/profile-context.tsv");
 
 fn context() -> BTreeMap<String, String> {
-    CONTEXT
-        .lines()
-        .map(|line| {
-            let (key, value) = line.split_once('\t').unwrap();
-            (key.to_string(), unescape(value))
-        })
-        .collect()
-}
-
-fn list(text: &str) -> Vec<String> {
-    text.split(',')
-        .filter(|s| !s.is_empty())
-        .map(String::from)
-        .collect()
+    tests::context(CONTEXT)
 }
 
 fn user(c: &BTreeMap<String, String>) -> User {
-    User {
-        hash: c["user.1.hash"].clone(),
-        name: c["user.1.display_name"].clone(),
-        url: c["user.1.url"].clone(),
-        avatar: c["user.1.avatar96"].clone(),
-        avatar_large: c["user.1.avatar500"].clone(),
-        archive: c["user.1.posts_url"].clone(),
-        posts: c["user.1.posts"].parse().unwrap(),
-    }
+    tests::user(c, "1")
 }
 
 fn post(c: &BTreeMap<String, String>, id: u64) -> Post {
-    let field = |name: &str| c[&format!("post.{id}.{name}")].clone();
-    Post {
-        page: field("type") == "page",
-        title: field("title"),
-        permalink: field("permalink"),
-        excerpt: field("excerpt"),
-        content: field("content"),
-        date_gmt: field("date_gmt"),
-        modified_gmt: field("modified_gmt"),
-        comments_open: field("comment_status") == "open",
-        comment_count: field("comment_count").parse().unwrap(),
-        categories: list(&field("categories")),
-        tags: list(&field("tags")),
-        author: user(c),
-    }
+    tests::post(c, &id.to_string(), user(c))
 }
 
 /// The page a path of `pages.list` is for, and its page number.
@@ -152,6 +101,99 @@ fn heads_are_php_s() {
         checked += 1;
     }
     assert_eq!(checked, 10);
+}
+
+#[test]
+fn heads_with_public_profiles_are_php_s() {
+    let c = tests::context(PROFILE_CONTEXT);
+    let site = context();
+    let site = Site {
+        url: site["site.url"].clone(),
+        name: site["site.name"].clone(),
+        locale: site["site.locale"].clone(),
+        language: site["site.language"].clone(),
+        ..Site::default()
+    };
+    let pages = [
+        ("/?p=1", Some("hello-world"), "admin"),
+        ("/?name=second-post", Some("second-post"), "admin"),
+        ("/?name=notes-from-jane", Some("notes-from-jane"), "jane"),
+        ("/?author=1", None, "admin"),
+        ("/?author_name=jane", None, "jane"),
+    ];
+    for (line, (path, post, login)) in PROFILE_HEADS.lines().zip(pages) {
+        let fields: Vec<String> = line.split('\t').map(unescape).collect();
+        assert_eq!(fields[0], path);
+        let user = tests::user(&c, login);
+        let page = match post {
+            Some(key) => Page::Single(Box::new(tests::post(&c, key, user))),
+            None => Page::Author(user),
+        };
+        let head = head(&site, &page, 1, &TestWp).unwrap();
+        assert_eq!(head.block, format!("\n\t{}\n\n", fields[4]), "{path}");
+        assert_eq!(format!("<title>{}</title>", head.title), fields[3]);
+    }
+}
+
+/// The block of a post by a user with these contact methods, pronouns
+/// and biography.
+fn profiled(profiles: &[(&str, &str)], pronouns: &str, description: &str) -> String {
+    let author = User {
+        profiles: profiles
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect(),
+        pronouns: pronouns.into(),
+        description: description.into(),
+        ..User::default()
+    };
+    let post = Post {
+        date_gmt: "2026-01-01 00:00:00".into(),
+        modified_gmt: "2026-01-01 00:00:00".into(),
+        author,
+        ..Post::default()
+    };
+    head(&site(), &Page::Single(Box::new(post)), 1, &TestWp)
+        .unwrap()
+        .block
+}
+
+#[test]
+fn empty_profiles_print_as_php_s_empty() {
+    let block = profiled(&[("facebook", "0"), ("twitter", "0")], "0", "0");
+    assert!(block.contains("<meta name=\"twitter:creator\" content=\"@0\" />"));
+    for absent in [
+        "article:author",
+        "sameAs",
+        "pronouns",
+        "\"description\":\"0\"",
+    ] {
+        assert!(!block.contains(absent), "{absent}");
+    }
+    let block = profiled(&[("facebook", " "), ("twitter", " @@x ")], "<b></b>", "");
+    assert!(!block.contains("article:author") && !block.contains("pronouns"));
+    assert!(
+        block.contains("content=\"@x\"")
+            && block.contains("\"sameAs\":[\" \",\"https:\\/\\/x.com\\/ @@x \"]")
+    );
+    let block = profiled(
+        &[("facebook", " f "), ("youtube", "y"), ("tumblr", "y")],
+        "",
+        "",
+    );
+    assert!(block.contains("<meta property=\"article:author\" content=\"f\" />"));
+    assert!(block.contains("\"sameAs\":[\" f \",\"y\"]") && !block.contains("twitter:creator"));
+    let page = Post {
+        page: true,
+        date_gmt: "2026-01-01 00:00:00".into(),
+        modified_gmt: "2026-01-01 00:00:00".into(),
+        author: tests::user(&tests::context(PROFILE_CONTEXT), "admin"),
+        ..Post::default()
+    };
+    let block = head(&site(), &Page::Single(Box::new(page)), 1, &TestWp)
+        .unwrap()
+        .block;
+    assert!(!block.contains("article:author") && !block.contains("twitter:creator"));
 }
 
 fn site() -> Site {
@@ -261,7 +303,7 @@ fn a_post_s_other_fields_print_as_yoast_prints_them() {
         "<meta property=\"article:modified_time\" content=\"2026-02-01T00:00:00+00:00\" />",
         "<meta name=\"twitter:label2\" content=\"Est. reading time\" />\n\t<meta name=\"twitter:data2\" content=\"2 minutes\" />",
         "\"dateModified\":\"2026-02-01T00:00:00+00:00\",\"mainEntityOfPage\"",
-        "\"keywords\":[\"Rust\"],\"articleSection\":[\"News\"],\"inLanguage\":\"\"}",
+        "\"keywords\":[\"Rust\"],\"articleSection\":{\"1\":\"News\"},\"inLanguage\":\"\"}",
         "\"datePublished\":\"2026-01-01T00:00:00+00:00\",\"dateModified\":\"2026-02-01T00:00:00+00:00\",\"author\"",
         "\"name\":\"Ann\",\"image\"",
     ] {

@@ -63,6 +63,39 @@ pub struct User {
     pub archive: String,
     /// `count_user_posts( $id, 'post', true )`.
     pub posts: u64,
+    /// The `description` user meta.
+    pub description: String,
+    /// The `wpseo_pronouns` user meta.
+    pub pronouns: String,
+    /// The contact methods of [`PROFILES`], by name.
+    pub profiles: Vec<(String, String)>,
+}
+
+/// The contact methods Yoast adds, in the order the Person piece lists them.
+pub const PROFILES: [&str; 10] = [
+    "facebook",
+    "instagram",
+    "linkedin",
+    "pinterest",
+    "twitter",
+    "myspace",
+    "youtube",
+    "soundcloud",
+    "tumblr",
+    "wikipedia",
+];
+
+impl User {
+    /// The contact method `name`, empty when not set.
+    fn profile(&self, name: &str) -> &str {
+        let found = self.profiles.iter().find(|(key, _)| key == name);
+        found.map_or("", |(_, value)| value)
+    }
+}
+
+/// PHP's `! empty()` of a string.
+fn filled(text: &str) -> bool {
+    !text.is_empty() && text != "0"
 }
 
 /// A post of a type the default install has, as `get_post()` gives it.
@@ -572,6 +605,15 @@ pub fn head(site: &Site, page: &Page, paged: u64, wp: &dyn Wp) -> Result<Head, S
     if !site_name.is_empty() {
         tags.push(tag("property", "og:site_name", &wp.esc_attr(site_name)));
     }
+    let author = match page {
+        Page::Single(post) if !post.page => Some(&post.author),
+        _ => None,
+    };
+    let facebook = author.map_or("", |user| user.profile("facebook"));
+    if filled(facebook) && !trim(facebook).is_empty() {
+        let facebook = wp.esc_attr(trim(facebook));
+        tags.push(tag("property", "article:author", &facebook));
+    }
     if let (Page::Single(post), Some(dates)) = (page, &dates) {
         if !post.page {
             let published = wp.esc_attr(&dates.published);
@@ -600,6 +642,12 @@ pub fn head(site: &Site, page: &Page, paged: u64, wp: &dyn Wp) -> Result<Head, S
     }
     if matches!(page, Page::Search { .. }) {
         tags.push(tag("name", "twitter:title", &wp.esc_attr(trim(&title))));
+    }
+    let twitter = author.map_or("", |user| user.profile("twitter"));
+    let creator = trim(twitter).trim_start_matches('@');
+    if !creator.is_empty() {
+        let creator = wp.esc_attr(&format!("@{creator}"));
+        tags.push(tag("name", "twitter:creator", &creator));
     }
     if let Page::Single(post) = page {
         let mut data: Vec<(String, String)> = Vec::new();
@@ -762,13 +810,18 @@ fn article(
         ("keywords", &post.tags),
         ("articleSection", &post.categories),
     ] {
-        let kept: Vec<Json> = names
+        // `array_filter()` keeps the keys, so a gap makes an object.
+        let kept: Vec<(usize, Json)> = names
             .iter()
-            .filter(|name| *name != "Uncategorized")
-            .map(|name| name.as_str().into())
+            .enumerate()
+            .filter(|(_, name)| *name != "Uncategorized")
+            .map(|(at, name)| (at, name.as_str().into()))
             .collect();
-        if !kept.is_empty() {
-            data.push((key, Json::List(kept)));
+        let listed = kept.iter().enumerate().all(|(n, (at, _))| n == *at);
+        match (kept.is_empty(), listed) {
+            (true, _) => {}
+            (false, true) => data.push((key, Json::List(kept.into_iter().map(|e| e.1).collect()))),
+            (false, false) => data.push((key, Json::Indexed(kept))),
         }
     }
     data.push(("inLanguage", request.site.language.as_str().into()));
@@ -877,10 +930,29 @@ fn person(request: &Request<'_>, user: &User, person_id: &str, canonical: &str) 
         ("@type", Json::from("Person")),
         ("@id", person_id.into()),
         ("name", name.as_str().into()),
-        ("image", image),
     ];
-    if !user.url.is_empty() {
-        data.push(("sameAs", Json::List(vec![user.url.as_str().into()])));
+    let pronouns = smart_strip_tags(&user.pronouns, request.wp);
+    if filled(&pronouns) {
+        data.push(("pronouns", pronouns.into()));
+    }
+    data.push(("image", image));
+    if filled(&user.description) {
+        let description = smart_strip_tags(&user.description, request.wp);
+        data.push(("description", description.into()));
+    }
+    let profiles = PROFILES.iter().map(|key| match (*key, user.profile(key)) {
+        ("twitter", name) if filled(name) => format!("https://x.com/{name}"),
+        (_, url) => url.into(),
+    });
+    let mut same_as: Vec<String> = Vec::new();
+    for url in core::iter::once(user.url.clone()).chain(profiles) {
+        if filled(&url) && !same_as.contains(&url) {
+            same_as.push(url);
+        }
+    }
+    if !same_as.is_empty() {
+        let same_as = same_as.into_iter().map(Json::from).collect();
+        data.push(("sameAs", Json::List(same_as)));
     }
     match request.page {
         Page::Author(_) => data.push(("mainEntityOfPage", id(canonical))),

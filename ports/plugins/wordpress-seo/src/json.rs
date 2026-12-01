@@ -22,6 +22,8 @@ pub enum Json {
     List(Vec<Json>),
     /// An array with keys, in their order.
     Map(Vec<(&'static str, Json)>),
+    /// A list `array_filter()` left gaps in, which PHP encodes as an object.
+    Indexed(Vec<(usize, Json)>),
 }
 
 impl From<&str> for Json {
@@ -87,20 +89,25 @@ impl Json {
                 }
                 out.push(']');
             }
-            Json::Map(entries) => {
-                out.push('{');
-                for (n, (key, value)) in entries.iter().enumerate() {
-                    if n > 0 {
-                        out.push(',');
-                    }
-                    string(key, out);
-                    out.push(':');
-                    value.write(out);
-                }
-                out.push('}');
+            Json::Map(entries) => object(entries.iter().map(|(k, v)| (String::from(*k), v)), out),
+            Json::Indexed(entries) => {
+                object(entries.iter().map(|(k, v)| (alloc::format!("{k}"), v)), out)
             }
         }
     }
+}
+
+fn object<'a>(entries: impl Iterator<Item = (String, &'a Json)>, out: &mut String) {
+    out.push('{');
+    for (n, (key, value)) in entries.enumerate() {
+        if n > 0 {
+            out.push(',');
+        }
+        string(&key, out);
+        out.push(':');
+        value.write(out);
+    }
+    out.push('}');
 }
 
 /// A JSON value as [`parse`] reads it, numbers kept as written.

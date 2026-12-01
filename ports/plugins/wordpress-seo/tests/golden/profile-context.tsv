@@ -1,0 +1,76 @@
+post.hello-world.id	1
+post.hello-world.title	Hello world!
+post.hello-world.permalink	http://127.0.0.1:8081/?p=1
+post.hello-world.excerpt	Welcome to WordPress. This is your first post. Edit or delete it, then start writing!
+post.hello-world.content	<!-- wp:paragraph -->\n<p>Welcome to WordPress. This is your first post. Edit or delete it, then start writing!</p>\n<!-- /wp:paragraph -->
+post.hello-world.date_gmt	2026-10-27 08:08:15
+post.hello-world.modified_gmt	2026-10-27 08:08:15
+post.hello-world.comment_status	open
+post.hello-world.comment_count	1
+post.hello-world.author	1
+post.hello-world.categories	Uncategorized
+post.hello-world.tags	
+post.second-post.id	5
+post.second-post.title	Second post
+post.second-post.permalink	http://127.0.0.1:8081/?p=5
+post.second-post.excerpt	Some words about Second post, written to be read. A second paragraph.
+post.second-post.content	<!-- wp:paragraph -->\n<p>Some words about Second post, written to be read.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A second paragraph.</p>\n<!-- /wp:paragraph -->
+post.second-post.date_gmt	2026-10-28 09:00:00
+post.second-post.modified_gmt	2026-11-02 12:00:00
+post.second-post.comment_status	open
+post.second-post.comment_count	0
+post.second-post.author	1
+post.second-post.categories	Uncategorized,World
+post.second-post.tags	
+post.notes-from-jane.id	6
+post.notes-from-jane.title	Notes from Jane
+post.notes-from-jane.permalink	http://127.0.0.1:8081/?p=6
+post.notes-from-jane.excerpt	Some words about Notes from Jane, written to be read. A second paragraph.
+post.notes-from-jane.content	<!-- wp:paragraph -->\n<p>Some words about Notes from Jane, written to be read.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A second paragraph.</p>\n<!-- /wp:paragraph -->
+post.notes-from-jane.date_gmt	2026-10-29 10:30:00
+post.notes-from-jane.modified_gmt	2026-11-02 12:00:00
+post.notes-from-jane.comment_status	closed
+post.notes-from-jane.comment_count	0
+post.notes-from-jane.author	2
+post.notes-from-jane.categories	World
+post.notes-from-jane.tags	News,Rust
+user.admin.id	1
+user.admin.display_name	admin
+user.admin.url	http://default-install.test
+user.admin.hash	054a94242cc78f12210869eb20d4e5aa
+user.admin.avatar96	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+user.admin.avatar500	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=500&d=mm&r=g
+user.admin.posts_url	http://127.0.0.1:8081/?author=1
+user.admin.posts	2
+user.admin.description	Writes <em>about</em> WordPress & "Rust".
+user.admin.wpseo_pronouns	she/<b>her</b>
+user.admin.facebook	https://www.facebook.com/hyscribe
+user.admin.instagram	http://default-install.test
+user.admin.linkedin	
+user.admin.myspace	
+user.admin.pinterest	
+user.admin.soundcloud	
+user.admin.tumblr	
+user.admin.twitter	@hyscribe
+user.admin.wikipedia	0
+user.admin.youtube	https://www.youtube.com/@hyscribe
+user.jane.id	2
+user.jane.display_name	Jane Doe
+user.jane.url	
+user.jane.hash	7b748841179f2a24c4f3f38b44a7cbe7
+user.jane.avatar96	https://secure.gravatar.com/avatar/be3b04a9444548290faf6466eaba8e354197770a5aa55e02d896a10b09207eb0?s=96&d=mm&r=g
+user.jane.avatar500	https://secure.gravatar.com/avatar/be3b04a9444548290faf6466eaba8e354197770a5aa55e02d896a10b09207eb0?s=500&d=mm&r=g
+user.jane.posts_url	http://127.0.0.1:8081/?author=2
+user.jane.posts	1
+user.jane.description	
+user.jane.wpseo_pronouns	
+user.jane.facebook	
+user.jane.instagram	
+user.jane.linkedin	
+user.jane.myspace	
+user.jane.pinterest	
+user.jane.soundcloud	
+user.jane.tumblr	
+user.jane.twitter	
+user.jane.wikipedia	
+user.jane.youtube	

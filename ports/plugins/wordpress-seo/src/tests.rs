@@ -2,8 +2,10 @@
 
 //! The plugin's exports, and the WordPress calls the tests answer.
 
+use std::collections::BTreeMap;
+
 use super::*;
-use crate::head::Wp;
+use crate::head::{PROFILES, Post, User, Wp};
 
 /// What the host answers for the calls: `wp_strip_all_tags()` as
 /// WordPress writes it over a `strip_tags()` for tags that close,
@@ -82,6 +84,66 @@ pub(crate) fn unescape(field: &str) -> String {
         }
     }
     out
+}
+
+/// A `key<TAB>value` golden of what WordPress answered, unescaped.
+pub(crate) fn context(text: &str) -> BTreeMap<String, String> {
+    text.lines()
+        .map(|line| {
+            let (key, value) = line.split_once('\t').unwrap();
+            (key.to_string(), unescape(value))
+        })
+        .collect()
+}
+
+/// The user `key` of a context; a field it lacks is empty.
+pub(crate) fn user(c: &BTreeMap<String, String>, key: &str) -> User {
+    let field = |name: &str| {
+        c.get(&format!("user.{key}.{name}"))
+            .cloned()
+            .unwrap_or_default()
+    };
+    User {
+        hash: field("hash"),
+        name: field("display_name"),
+        url: field("url"),
+        avatar: field("avatar96"),
+        avatar_large: field("avatar500"),
+        archive: field("posts_url"),
+        posts: field("posts").parse().unwrap(),
+        description: field("description"),
+        pronouns: field("wpseo_pronouns"),
+        profiles: PROFILES.iter().map(|p| (p.to_string(), field(p))).collect(),
+    }
+}
+
+/// The post `key` of a context, by `author`.
+pub(crate) fn post(c: &BTreeMap<String, String>, key: &str, author: User) -> Post {
+    let field = |name: &str| c[&format!("post.{key}.{name}")].clone();
+    let list = |name: &str| {
+        let names = field(name);
+        names
+            .split(',')
+            .filter(|s| !s.is_empty())
+            .map(String::from)
+            .collect()
+    };
+    Post {
+        page: c
+            .get(&format!("post.{key}.type"))
+            .is_some_and(|t| t == "page"),
+        title: field("title"),
+        permalink: field("permalink"),
+        excerpt: field("excerpt"),
+        content: field("content"),
+        date_gmt: field("date_gmt"),
+        modified_gmt: field("modified_gmt"),
+        comments_open: field("comment_status") == "open",
+        comment_count: field("comment_count").parse().unwrap(),
+        categories: list("categories"),
+        tags: list("tags"),
+        author,
+    }
 }
 
 #[test]
