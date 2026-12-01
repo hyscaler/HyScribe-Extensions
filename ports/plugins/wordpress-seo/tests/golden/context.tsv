@@ -29,13 +29,18 @@ post.2.categories
 post.2.tags	
 user.1.display_name	admin
 user.1.url	http://default-install.test
-user.1.hash	75ae63c3a6efe5fa4a487945baa0520d
+user.1.hash	efc81f5c68ee1504a6eeae4c887c69e9
 user.1.avatar96	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
 user.1.avatar500	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=500&d=mm&r=g
 user.1.posts_url	http://127.0.0.1:8081/?author=1
 user.1.posts	1
+term.1.id	1
 term.1.name	Uncategorized
 term.1.taxonomy	category
 term.1.link	http://127.0.0.1:8081/?cat=1
+term.news.id	2
+term.news.name	News
+term.news.taxonomy	post_tag
+term.news.link	http://127.0.0.1:8081/?tag=news
 search.hello.link	http://127.0.0.1:8081/?s=hello
 search.nothing.link	http://127.0.0.1:8081/?s=nothing

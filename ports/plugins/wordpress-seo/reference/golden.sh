@@ -5,7 +5,7 @@
 # default install fixture: the rows its activation writes
 # (tests/golden/activation.tsv), those its first page view writes
 # (first-load.tsv), the head of each page of pages.list as a visitor
-# gets it (head.tsv) and what WordPress answers for what it reads
+# gets it, with a tag added after that view (head.tsv) and what WordPress answers for what it reads
 # (context.tsv). With its indexables not saved, the heads are checked
 # to be the same. Needs HyScribe's php.sh up over a fresh db.sh up (the
 # database is left changed: reset it after) and the pinned archive at
@@ -62,6 +62,8 @@ docker exec "$name" mkdir -p "$dir/heads" "$dir/unsaved"
 echo "$pages" | head -n 1 | docker exec -i "$name" php "$dir/head.php" "$dir/heads" > /dev/null
 snap loaded
 changes activated loaded > "$golden/first-load.tsv"
+# A tag without posts, for its archive's head.
+docker exec -u www-data "$name" php -r 'require "/var/www/html/wp-load.php"; wp_insert_term( "News", "post_tag" );'
 
 echo "$pages" | docker exec -i "$name" php "$dir/head.php" "$dir/heads" > "$golden/head.tsv"
 docker exec "$name" php "$dir/context.php" > "$golden/context.tsv"

@@ -42,10 +42,12 @@ $line( 'user.1.avatar96', get_avatar_url( 1, array( 'size' => 96 ) ) );
 $line( 'user.1.avatar500', get_avatar_url( 1, array( 'size' => 500 ) ) );
 $line( 'user.1.posts_url', get_author_posts_url( 1 ) );
 $line( 'user.1.posts', count_user_posts( 1, 'post', true ) );
-$term = get_term( 1 );
-$line( 'term.1.name', $term->name );
-$line( 'term.1.taxonomy', $term->taxonomy );
-$line( 'term.1.link', get_term_link( $term ) );
+foreach ( array( '1' => get_term( 1 ), 'news' => get_term_by( 'slug', 'news', 'post_tag' ) ) as $key => $term ) {
+	$line( "term.$key.id", $term->term_id );
+	$line( "term.$key.name", $term->name );
+	$line( "term.$key.taxonomy", $term->taxonomy );
+	$line( "term.$key.link", get_term_link( $term ) );
+}
 foreach ( array( 'hello', 'nothing' ) as $phrase ) {
 	$line( "search.$phrase.link", get_search_link( $phrase ) );
 }

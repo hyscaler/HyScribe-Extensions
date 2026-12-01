@@ -86,11 +86,12 @@ fn page(c: &BTreeMap<String, String>, path: &str) -> (Page, u64) {
         "/" => (Page::Home, 1),
         "/?p=1" => (Page::Single(Box::new(post(c, 1))), 1),
         "/?page_id=2" => (Page::Single(Box::new(post(c, 2))), 1),
-        "/?cat=1" => {
+        "/?cat=1" | "/?tag=news" => {
+            let key = path.rsplit('=').next().unwrap();
             let term = Term {
-                name: c["term.1.name"].clone(),
-                taxonomy: c["term.1.taxonomy"].clone(),
-                link: c["term.1.link"].clone(),
+                name: c[&format!("term.{key}.name")].clone(),
+                taxonomy: c[&format!("term.{key}.taxonomy")].clone(),
+                link: c[&format!("term.{key}.link")].clone(),
             };
             (Page::Term(term), 1)
         }
@@ -150,7 +151,7 @@ fn heads_are_php_s() {
         );
         checked += 1;
     }
-    assert_eq!(checked, 9);
+    assert_eq!(checked, 10);
 }
 
 fn site() -> Site {

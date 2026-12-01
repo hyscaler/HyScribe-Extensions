@@ -4,17 +4,22 @@
 //! `pre_get_document_title` and `wp_robots`, and its sitemaps' routes
 //! through the `rewrite` interface. A page the SDK does not let the port
 //! read is left to core. The sitemaps' routes stay off ([`SITEMAPS`]) until
-//! the port builds their XML, so core's sitemaps serve the site meanwhile.
+//! the host serves what every sitemap needs, so core's serve the site meanwhile.
 
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 use core::cell::RefCell;
 
-use hyscribe_sdk::{SdkError, Value, clock, context, format, hooks, options, rewrite};
+use alloc::boxed::Box;
+
+use hyscribe_sdk::{
+    ObjectKind, SdkError, Value, clock, context, format, hooks, meta, options, query, reads,
+    rewrite,
+};
 
 use crate::Callback;
-use crate::head::{self, Head, Page, Site, Wp};
+use crate::head::{self, Head, Page, Post, Site, Term, Wp, urldecode};
 use crate::json::{Parsed, parse};
 use crate::sitemap;
 
@@ -47,8 +52,8 @@ fn why(error: SdkError) -> String {
     format!("{error:?}")
 }
 
-/// Whether Yoast's sitemaps replace core's: not until the port can build
-/// their XML, as a site must never be left without a sitemap.
+/// Whether Yoast's sitemaps replace core's: not until the host serves what
+/// each needs, as a site must never be left without a sitemap (README).
 pub(crate) const SITEMAPS: bool = false;
 
 /// A hook: name, callback, priority and whether an action.
@@ -100,7 +105,7 @@ enum Is {
 
 /// The settings the live head and sitemaps follow, by option and key; a
 /// key that is not stored holds its default, which is the same.
-const SETTINGS: [(&str, &str, Is); 24] = [
+const SETTINGS: [(&str, &str, Is); 48] = [
     ("wpseo", "enable_xml_sitemap", Is::Flag(true)),
     ("wpseo_titles", "forcerewritetitle", Is::Flag(false)),
     ("wpseo_titles", "separator", Is::Text("sc-dash")),
@@ -141,6 +146,74 @@ const SETTINGS: [(&str, &str, Is); 24] = [
     ("wpseo_social", "og_frontpage_title", Is::Text("")),
     ("wpseo_social", "og_frontpage_desc", Is::Text("")),
     ("wpseo_social", "og_frontpage_image", Is::Text("")),
+    (
+        "wpseo_titles",
+        "title-search-wpseo",
+        Is::Text("You searched for %%searchphrase%% %%page%% %%sep%% %%sitename%%"),
+    ),
+    (
+        "wpseo_titles",
+        "breadcrumbs-searchprefix",
+        Is::Text("You searched for"),
+    ),
+    ("wpseo_titles", "breadcrumbs-prefix", Is::Text("")),
+    ("wpseo_titles", "stripcategorybase", Is::Flag(false)),
+    (
+        "wpseo_titles",
+        "title-page",
+        Is::Text("%%title%% %%page%% %%sep%% %%sitename%%"),
+    ),
+    ("wpseo_titles", "metadesc-page", Is::Text("")),
+    ("wpseo_titles", "noindex-page", Is::Flag(false)),
+    ("wpseo_titles", "schema-page-type-page", Is::Text("WebPage")),
+    ("wpseo_titles", "schema-article-type-page", Is::Text("None")),
+    ("wpseo_titles", "social-title-page", Is::Text("%%title%%")),
+    ("wpseo_titles", "social-description-page", Is::Text("")),
+    ("wpseo_titles", "social-image-url-page", Is::Text("")),
+    (
+        "wpseo_titles",
+        "title-tax-category",
+        Is::Text("%%term_title%% Archives %%page%% %%sep%% %%sitename%%"),
+    ),
+    ("wpseo_titles", "metadesc-tax-category", Is::Text("")),
+    ("wpseo_titles", "noindex-tax-category", Is::Flag(false)),
+    (
+        "wpseo_titles",
+        "social-title-tax-category",
+        Is::Text("%%term_title%% Archives"),
+    ),
+    (
+        "wpseo_titles",
+        "social-description-tax-category",
+        Is::Text(""),
+    ),
+    (
+        "wpseo_titles",
+        "social-image-url-tax-category",
+        Is::Text(""),
+    ),
+    (
+        "wpseo_titles",
+        "title-tax-post_tag",
+        Is::Text("%%term_title%% Archives %%page%% %%sep%% %%sitename%%"),
+    ),
+    ("wpseo_titles", "metadesc-tax-post_tag", Is::Text("")),
+    ("wpseo_titles", "noindex-tax-post_tag", Is::Flag(false)),
+    (
+        "wpseo_titles",
+        "social-title-tax-post_tag",
+        Is::Text("%%term_title%% Archives"),
+    ),
+    (
+        "wpseo_titles",
+        "social-description-tax-post_tag",
+        Is::Text(""),
+    ),
+    (
+        "wpseo_titles",
+        "social-image-url-tax-post_tag",
+        Is::Text(""),
+    ),
 ];
 
 /// The prefixes of `wpseo`'s crawl settings, which all stay off.
@@ -240,25 +313,239 @@ impl Wp for Live {
     }
 }
 
+/// What the port leaves to core: why, as an error.
+fn unported(why: &str) -> Result<Page, String> {
+    Err(String::from(why))
+}
+
 /// The page the request renders, when the port can read it: the home page
-/// of the latest posts and the 404 page.
-fn page() -> Result<(Page, u64), String> {
+/// of the latest posts, a page, a category or tag archive, a search and
+/// the 404 page.
+fn page() -> Result<Page, String> {
     if context::is_404().map_err(why)? {
-        return Ok((Page::NotFound, 1));
+        return Ok(Page::NotFound);
     }
-    if !(context::is_front_page().map_err(why)? && context::is_home().map_err(why)?) {
-        return Err(String::from(
-            "the head of a post, a term, an author or a search needs reads the SDK does not give",
-        ));
+    // Yoast's comment link fixer makes such a page noindex.
+    if replytocom(&context::request_uri().map_err(why)?) {
+        return unported("a page with replytocom is not ported");
     }
-    // `WP_Query` has made `paged` a number by the time the head prints.
-    let paged = match rewrite::query_var("paged") {
-        None => 1,
-        Some(paged) => paged
-            .parse()
-            .map_err(|_| format!("the page number {paged:?} is not ported"))?,
+    if context::is_paged().map_err(why)? {
+        return unported("paged titles are not ported");
+    }
+    let (archive, singular) = (
+        context::is_archive().map_err(why)?,
+        context::is_singular(&[]).map_err(why)?,
+    );
+    if context::is_search().map_err(why)? {
+        return match archive || singular {
+            true => unported("a search within an archive is not ported"),
+            false => search(),
+        };
+    }
+    let front = context::is_front_page().map_err(why)?;
+    if context::is_home().map_err(why)? {
+        return match front {
+            true => Ok(Page::Home),
+            false => unported("the posts page is not ported"),
+        };
+    }
+    if singular {
+        return match front {
+            true => unported("a static front page is not ported"),
+            false => single(),
+        };
+    }
+    if context::is_category().map_err(why)? || context::is_tag().map_err(why)? {
+        return term();
+    }
+    // An author's schema needs the user's description, pronouns and
+    // profiles, which are user meta the SDK does not serve.
+    unported("author, date and post type archives are not ported")
+}
+
+/// Whether the query string names `replytocom`, as `$_GET` reads it.
+fn replytocom(uri: &str) -> bool {
+    let query = uri.split_once('?').map_or("", |(_, query)| query);
+    query
+        .split('&')
+        .map(|pair| urldecode(pair.split_once('=').map_or(pair, |(key, _)| key)))
+        .any(|key| key.split('[').next() == Some("replytocom"))
+}
+
+/// A search, of a phrase whose slashes, quotes and line breaks
+/// `WP_Query` does not change.
+fn search() -> Result<Page, String> {
+    let phrase = rewrite::query_var("s").unwrap_or_default();
+    let changed = |c: char| matches!(c, '\\' | '\'' | '"' | '%' | '+') || c.is_control();
+    if phrase.is_empty() || phrase.contains(changed) {
+        return unported("the search phrase is not served or is not ported");
+    }
+    let link = reads::get_search_link(&phrase).map_err(why)?;
+    Ok(Page::Search { phrase, link })
+}
+
+/// `_yoast_wpseo_` meta that changes a post's head from the defaults.
+const POST_META: [&str; 18] = [
+    "title",
+    "metadesc",
+    "meta-robots-noindex",
+    "meta-robots-nofollow",
+    "meta-robots-adv",
+    "bctitle",
+    "canonical",
+    "redirect",
+    "opengraph-title",
+    "opengraph-description",
+    "opengraph-image",
+    "opengraph-image-id",
+    "twitter-title",
+    "twitter-description",
+    "twitter-image",
+    "twitter-image-id",
+    "schema_page_type",
+    "estimated-reading-time-minutes",
+];
+
+/// Whether `get_the_title()`'s filters leave `title` as it is.
+fn plain_title(title: &str) -> bool {
+    let safe = |c: char| c.is_alphanumeric() || matches!(c, ' ' | '!' | '?' | ',' | ':' | ';');
+    let times = title
+        .as_bytes()
+        .windows(2)
+        .any(|pair| matches!(pair, [digit, b'x'] if digit.is_ascii_digit()));
+    title.chars().all(safe)
+        && title.trim() == title
+        && !title.contains("  ")
+        && !times
+        && !title.to_lowercase().contains("ordpress")
+}
+
+/// A published page without a parent, a password, images, page breaks
+/// or Yoast settings of its own.
+fn single() -> Result<Page, String> {
+    let id = context::get_queried_object_id().map_err(why)?;
+    let Some(post) = query::get_post(id).map_err(why)? else {
+        return unported("the queried post is not found");
     };
-    Ok((Page::Home, paged))
+    if post.post_type != "page" {
+        // A post's schema names its author: see `page()`.
+        return unported("a single post is not ported");
+    }
+    let has_meta = |key: &str| {
+        meta::get(ObjectKind::Post, id, key)
+            .map(|values| {
+                values
+                    .iter()
+                    .any(|value| !matches!(value, Value::Text(t) if t.is_empty()))
+            })
+            .map_err(why)
+    };
+    let keys = POST_META.iter().map(|key| format!("_yoast_wpseo_{key}"));
+    let held: Vec<bool> = keys
+        .chain([String::from("_thumbnail_id")])
+        .map(|key| has_meta(&key))
+        .collect::<Result<_, _>>()?;
+    let own = held.contains(&true);
+    let protected = query::Query::new()
+        .var("post_type", "\"page\"")
+        .var("title", &hyscribe_sdk::json::string(&post.title))
+        .var("has_password", "true")
+        .posts()
+        .map_err(why)?
+        .posts
+        .iter()
+        .any(|found| found.id == id);
+    if own
+        || protected
+        || post.status != "publish"
+        || post.parent != 0
+        || !plain_title(&post.title)
+        || post.content.contains("<!--nextpage-->")
+        || post.content.to_ascii_lowercase().contains("<img")
+    {
+        return unported(
+            "a page with images, settings, a parent, a password or pages of its own is not ported",
+        );
+    }
+    let Some(permalink) = reads::get_permalink(id).map_err(why)? else {
+        return unported("the page has no permalink");
+    };
+    // A page's head reads neither its comments, its terms nor its author.
+    Ok(Page::Single(Box::new(Post {
+        page: true,
+        excerpt: format::get_the_excerpt(id).map_err(why)?,
+        title: post.title,
+        permalink,
+        content: post.content,
+        date_gmt: post.date_gmt,
+        modified_gmt: post.modified_gmt,
+        ..Post::default()
+    })))
+}
+
+/// The query vars that name each taxonomy's term.
+const TERM_VARS: [(&str, [&str; 2]); 2] = [
+    ("category", ["cat", "category_name"]),
+    ("post_tag", ["tag", "tag_id"]),
+];
+
+/// The text at `key` of a JSON object.
+fn field(object: &Parsed, key: &str) -> String {
+    match object.get(key) {
+        Some(Parsed::Str(text) | Parsed::Number(text)) => text.clone(),
+        _ => String::new(),
+    }
+}
+
+/// A category or tag without a parent, a description or Yoast settings of
+/// its own, its archive asked for by one term.
+fn term() -> Result<Page, String> {
+    let queried = match context::get_queried_object().map_err(why)? {
+        Value::Json(json) => parse(&json),
+        _ => None,
+    };
+    let queried = queried.unwrap_or(Parsed::Null);
+    let taxonomy = field(&queried, "taxonomy");
+    let Some((_, vars)) = TERM_VARS.iter().find(|(name, _)| *name == taxonomy) else {
+        return unported("the queried term is not ported");
+    };
+    let named: Vec<String> = vars
+        .iter()
+        .filter_map(|var| rewrite::query_var(var))
+        .collect();
+    let several = |value: &String| value.contains([',', '+', ' ']) || value.starts_with('-');
+    if named.is_empty() || named.iter().any(several) {
+        return unported(
+            "an archive of several terms, or one the query vars do not name, is not ported",
+        );
+    }
+    let id: u64 = field(&queried, "term_id").parse().unwrap_or(0);
+    let term = match reads::get_term(id, &taxonomy).map_err(why)? {
+        Value::Json(json) => parse(&json).unwrap_or(Parsed::Null),
+        _ => Parsed::Null,
+    };
+    // `wpseo_taxonomy_meta` holds Yoast's settings of each term, by taxonomy and ID.
+    // One it cannot read is taken as holding some.
+    let settings = match option("wpseo_taxonomy_meta") {
+        Ok(None) => Parsed::Null,
+        Ok(Some(Value::Json(json))) => parse(&json).unwrap_or(Parsed::Bool(true)),
+        _ => Parsed::Bool(true),
+    };
+    let own = match settings.get(&taxonomy) {
+        Some(terms @ Parsed::Map(_)) => terms.get(&format!("{id}")).is_some(),
+        Some(other) => !other.is_empty(),
+        None => !matches!(settings, Parsed::Map(_)) && !settings.is_empty(),
+    };
+    let name = field(&term, "name");
+    let plain = field(&term, "parent") == "0" && field(&term, "description").is_empty();
+    match reads::get_term_link(id, &taxonomy).map_err(why)? {
+        Some(link) if plain && !own && !name.is_empty() => Ok(Page::Term(Term {
+            name,
+            taxonomy,
+            link,
+        })),
+        _ => unported("a term with a parent, a description or settings of its own is not ported"),
+    }
 }
 
 /// The site, as `get_bloginfo()` and `home_url()` give it.
@@ -287,9 +574,9 @@ fn site() -> Result<Site, String> {
 /// Yoast's head for the request, and the page it is for.
 fn current() -> Result<(Head, Page), String> {
     settings()?;
-    let (page, paged) = page()?;
+    let page = page()?;
     let live = Live::default();
-    let head = head::head(&site()?, &page, paged, &live)?;
+    let head = head::head(&site()?, &page, 1, &live)?;
     match live.failed.into_inner() {
         Some(failed) => Err(failed),
         None => Ok((head, page)),
