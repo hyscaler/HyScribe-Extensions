@@ -19,7 +19,7 @@ use hyscribe_sdk::{
 };
 
 use crate::Callback;
-use crate::head::{self, Head, Page, Post, Site, Term, Wp, urldecode};
+use crate::head::{self, Head, PROFILES, Page, Post, Site, Term, User, Wp, urldecode};
 use crate::json::{Parsed, parse};
 use crate::sitemap;
 
@@ -101,11 +101,12 @@ pub(crate) fn init(sitemaps: bool) -> Result<(), String> {
 enum Is {
     Text(&'static str),
     Flag(bool),
+    Int(&'static str),
 }
 
 /// The settings the live head and sitemaps follow, by option and key; a
 /// key that is not stored holds its default, which is the same.
-const SETTINGS: [(&str, &str, Is); 48] = [
+const SETTINGS: [(&str, &str, Is); 66] = [
     ("wpseo", "enable_xml_sitemap", Is::Flag(true)),
     ("wpseo_titles", "forcerewritetitle", Is::Flag(false)),
     ("wpseo_titles", "separator", Is::Text("sc-dash")),
@@ -214,6 +215,56 @@ const SETTINGS: [(&str, &str, Is); 48] = [
         "social-image-url-tax-post_tag",
         Is::Text(""),
     ),
+    (
+        "wpseo_titles",
+        "title-post",
+        Is::Text("%%title%% %%page%% %%sep%% %%sitename%%"),
+    ),
+    ("wpseo_titles", "metadesc-post", Is::Text("")),
+    ("wpseo_titles", "noindex-post", Is::Flag(false)),
+    ("wpseo_titles", "schema-page-type-post", Is::Text("WebPage")),
+    (
+        "wpseo_titles",
+        "schema-article-type-post",
+        Is::Text("Article"),
+    ),
+    ("wpseo_titles", "social-title-post", Is::Text("%%title%%")),
+    ("wpseo_titles", "social-description-post", Is::Text("")),
+    ("wpseo_titles", "social-image-url-post", Is::Text("")),
+    ("wpseo_titles", "post_types-post-maintax", Is::Int("0")),
+    (
+        "wpseo_titles",
+        "title-author-wpseo",
+        Is::Text("%%name%%, Author at %%sitename%% %%page%%"),
+    ),
+    ("wpseo_titles", "metadesc-author-wpseo", Is::Text("")),
+    ("wpseo_titles", "noindex-author-wpseo", Is::Flag(false)),
+    (
+        "wpseo_titles",
+        "noindex-author-noposts-wpseo",
+        Is::Flag(true),
+    ),
+    ("wpseo_titles", "disable-author", Is::Flag(false)),
+    (
+        "wpseo_titles",
+        "social-title-author-wpseo",
+        Is::Text("%%name%%"),
+    ),
+    (
+        "wpseo_titles",
+        "social-description-author-wpseo",
+        Is::Text(""),
+    ),
+    (
+        "wpseo_titles",
+        "social-image-url-author-wpseo",
+        Is::Text(""),
+    ),
+    (
+        "wpseo_titles",
+        "breadcrumbs-archiveprefix",
+        Is::Text("Archives for"),
+    ),
 ];
 
 /// The prefixes of `wpseo`'s crawl settings, which all stay off.
@@ -256,6 +307,7 @@ fn settings() -> Result<(), String> {
             (None, _) => true,
             (Some(Parsed::Str(text)), Is::Text(expected)) => text == expected,
             (Some(Parsed::Bool(on)), Is::Flag(expected)) => on == expected,
+            (Some(Parsed::Number(n)), Is::Int(expected)) => n == expected,
             _ => false,
         };
         if !same {
@@ -298,14 +350,15 @@ impl Wp for Live {
         format::esc_attr(text)
     }
 
-    /// The attribute context differs from the host's display one only
-    /// where the URL holds `&` or `'`.
+    /// The attribute context leaves out the display one's `&#038;` and
+    /// `&#039;`, which only a URL with `;` could hold before.
     fn esc_url(&self, url: &str) -> String {
-        if url.contains(['&', '\'']) {
+        if url.contains(';') && url.contains(['&', '\'']) {
             let why = SdkError::Failed("esc_url in the attribute context is not served".into());
             return self.answer(Err(why));
         }
-        self.answer(format::esc_url(url, None))
+        let shown = self.answer(format::esc_url(url, None));
+        shown.replace("&#038;", "&").replace("&#039;", "'")
     }
 
     fn strip_shortcodes(&self, text: &str) -> String {
@@ -319,8 +372,8 @@ fn unported(why: &str) -> Result<Page, String> {
 }
 
 /// The page the request renders, when the port can read it: the home page
-/// of the latest posts, a page, a category or tag archive, a search and
-/// the 404 page.
+/// of the latest posts, a post or a page, a category, tag or author
+/// archive, a search and the 404 page.
 fn page() -> Result<Page, String> {
     if context::is_404().map_err(why)? {
         return Ok(Page::NotFound);
@@ -358,9 +411,10 @@ fn page() -> Result<Page, String> {
     if context::is_category().map_err(why)? || context::is_tag().map_err(why)? {
         return term();
     }
-    // An author's schema needs the user's description, pronouns and
-    // profiles, which are user meta the SDK does not serve.
-    unported("author, date and post type archives are not ported")
+    if context::is_author().map_err(why)? {
+        return author();
+    }
+    unported("date and post type archives are not ported")
 }
 
 /// Whether the query string names `replytocom`, as `$_GET` reads it.
@@ -385,7 +439,7 @@ fn search() -> Result<Page, String> {
 }
 
 /// `_yoast_wpseo_` meta that changes a post's head from the defaults.
-const POST_META: [&str; 18] = [
+const POST_META: [&str; 19] = [
     "title",
     "metadesc",
     "meta-robots-noindex",
@@ -403,6 +457,7 @@ const POST_META: [&str; 18] = [
     "twitter-image",
     "twitter-image-id",
     "schema_page_type",
+    "schema_article_type",
     "estimated-reading-time-minutes",
 ];
 
@@ -418,19 +473,21 @@ fn plain_title(title: &str) -> bool {
         && !title.contains("  ")
         && !times
         && !title.to_lowercase().contains("ordpress")
+        && !title.is_empty()
 }
 
-/// A published page without a parent, a password, images, page breaks
-/// or Yoast settings of its own.
+/// A published post or page without a parent, a password, images, page
+/// breaks or Yoast settings of its own.
 fn single() -> Result<Page, String> {
     let id = context::get_queried_object_id().map_err(why)?;
     let Some(post) = query::get_post(id).map_err(why)? else {
         return unported("the queried post is not found");
     };
-    if post.post_type != "page" {
-        // A post's schema names its author: see `page()`.
-        return unported("a single post is not ported");
-    }
+    let page = match post.post_type.as_str() {
+        "page" => true,
+        "post" => false,
+        _ => return unported("a single post of another type is not ported"),
+    };
     let has_meta = |key: &str| {
         meta::get(ObjectKind::Post, id, key)
             .map(|values| {
@@ -447,7 +504,7 @@ fn single() -> Result<Page, String> {
         .collect::<Result<_, _>>()?;
     let own = held.contains(&true);
     let protected = query::Query::new()
-        .var("post_type", "\"page\"")
+        .var("post_type", &hyscribe_sdk::json::string(&post.post_type))
         .var("title", &hyscribe_sdk::json::string(&post.title))
         .var("has_password", "true")
         .posts()
@@ -470,9 +527,8 @@ fn single() -> Result<Page, String> {
     let Some(permalink) = reads::get_permalink(id).map_err(why)? else {
         return unported("the page has no permalink");
     };
-    // A page's head reads neither its comments, its terms nor its author.
-    Ok(Page::Single(Box::new(Post {
-        page: true,
+    let mut single = Post {
+        page,
         excerpt: format::get_the_excerpt(id).map_err(why)?,
         title: post.title,
         permalink,
@@ -480,7 +536,87 @@ fn single() -> Result<Page, String> {
         date_gmt: post.date_gmt,
         modified_gmt: post.modified_gmt,
         ..Post::default()
-    })))
+    };
+    // A page's head reads neither its comments, its terms nor its author.
+    if !page {
+        single.author = user(post.author)?;
+        single.comments_open = reads::comment_status(id).map_err(why)? == "open";
+        single.comment_count = reads::comment_count(id).map_err(why)?.unwrap_or(0);
+        single.categories = term_names(id, "category")?;
+        single.tags = term_names(id, "post_tag")?;
+    }
+    Ok(Page::Single(Box::new(single)))
+}
+
+/// The names of the post's terms of `taxonomy`, as `get_the_terms()` orders them.
+fn term_names(post: u64, taxonomy: &str) -> Result<Vec<String>, String> {
+    let terms = match reads::get_the_terms(post, taxonomy).map_err(why)? {
+        Value::Bool(false) => return Ok(Vec::new()),
+        Value::Json(json) => parse(&json),
+        _ => None,
+    };
+    match terms {
+        Some(Parsed::List(terms)) => Ok(terms.iter().map(|term| field(term, "name")).collect()),
+        _ => Err(format!("the terms of {taxonomy} are not a list")),
+    }
+}
+
+/// A user, as an author or an author archive's, on a site showing avatars.
+fn user(id: u64) -> Result<User, String> {
+    // The schema's ids hash the login, which only `[users] logins` reads:
+    // without that grant this fails and the page is core's.
+    let login = reads::get_the_author_meta("user_login", id).map_err(why)?;
+    let avatars = matches!(option("show_avatars"), Ok(Some(Value::Text(on))) if on == "1");
+    if login.is_empty() || !avatars {
+        return Err(String::from(
+            "the user or a site without avatars is not ported",
+        ));
+    }
+    let meta = |key: &str| reads::get_the_author_meta(key, id).map_err(why);
+    let avatar = |size| {
+        let id = Value::Int(i64::try_from(id).unwrap_or(i64::MAX));
+        format::get_avatar_url(&id, Some(size)).map_err(why)
+    };
+    let profiles = PROFILES
+        .iter()
+        .map(|key| Ok((String::from(*key), meta(key)?)))
+        .collect::<Result<_, String>>()?;
+    let user = User {
+        hash: format::wp_hash(&format!("{login}{id}")).map_err(why)?,
+        name: meta("display_name")?,
+        url: meta("user_url")?,
+        description: meta("description")?,
+        pronouns: meta("wpseo_pronouns")?,
+        profiles,
+        avatar: avatar(96)?,
+        avatar_large: avatar(500)?,
+        archive: reads::get_author_posts_url(id).map_err(why)?,
+        posts: reads::count_user_posts(id, &["post"]).map_err(why)?,
+    };
+    match user.avatar.is_empty() || user.avatar_large.is_empty() {
+        true => Err(String::from("a user without an avatar is not ported")),
+        false => Ok(user),
+    }
+}
+
+/// Yoast's own user meta that changes an author archive's head.
+const USER_META: [&str; 3] = ["wpseo_title", "wpseo_metadesc", "wpseo_noindex_author"];
+
+/// An author with published posts and no Yoast settings of their own.
+fn author() -> Result<Page, String> {
+    let id = context::get_queried_object_id().map_err(why)?;
+    let user = user(id)?;
+    for key in USER_META {
+        let value = reads::get_user_meta(id, key).map_err(why)?;
+        if !matches!(value, Value::Text(none) if none.is_empty()) {
+            return unported("an author with settings of their own is not ported");
+        }
+    }
+    // Yoast builds no archive for an author without posts.
+    match user.posts {
+        0 => unported("an author without posts is not ported"),
+        _ => Ok(Page::Author(user)),
+    }
 }
 
 /// The query vars that name each taxonomy's term.

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The posts and author archives profiles.sh records, over profiles.php's content.
+/?p=1
+/?name=second-post
+/?name=notes-from-jane
+/?author=1
+/?author_name=jane
