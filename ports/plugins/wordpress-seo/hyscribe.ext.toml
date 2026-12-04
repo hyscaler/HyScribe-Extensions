@@ -3,13 +3,14 @@
 # with wp-seo.php's name and headers. It reads its own settings, a post's
 # Yoast meta and featured image, categories and tags, and its author's public
 # profile with Yoast's own user meta, and adds the head's hooks; the sitemaps'
-# (`wp_sitemaps_enabled`, `template_redirect`) come with their XML.
+# (`wp_sitemaps_enabled`, `template_redirect`) come with their XML. Its six
+# tables are made at activation.
 
 [extension]
 kind = "plugin"
 id = "wordpress-seo"
 version = "28.9.0"
-sdk = "0.6"
+sdk = "0.7"
 replaces = "wordpress-seo/wp-seo.php"
 replaces_versions = "=28.9"
 compatibility = "partial"
@@ -21,7 +22,7 @@ author_uri = "https://yoa.st/1uk"
 plugin_uri = "https://yoa.st/1uj"
 
 [capabilities]
-options = ["wpseo", "wpseo_titles", "wpseo_social", "wpseo_taxonomy_meta", "show_avatars"]
+options = ["wpseo", "wpseo_titles", "wpseo_social", "wpseo_taxonomy_meta", "show_avatars", "yoast_migrations_free"]
 
 [meta]
 read = ["_yoast_wpseo_*", "_thumbnail_id"]
@@ -34,6 +35,10 @@ profiles = true
 # Only `wp_hash()` of the login is printed, as Yoast's schema ids publish it.
 logins = true
 meta = ["wpseo_pronouns", "wpseo_title", "wpseo_metadesc", "wpseo_noindex_author"]
+
+[database]
+# Yoast's own tables, made at activation; its uninstall drops none.
+own = ["yoast_migrations", "yoast_indexable", "yoast_primary_term", "yoast_indexable_hierarchy", "yoast_seo_links", "yoast_expiring_store"]
 
 [hooks]
 actions = ["wp_head"]

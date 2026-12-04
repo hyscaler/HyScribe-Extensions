@@ -3,8 +3,8 @@
 //! Yoast SEO 28.9 ported to HyScribe (ADR 0022): its front end head with
 //! default settings ([`head`]) and its XML sitemaps ([`sitemap`]), checked
 //! against PHP's pages and sitemaps, and wired to a site where the SDK
-//! lets it read what they need (`live`). Yoast's activation needs tables
-//! of its own, which the SDK does not give; activating it is refused.
+//! lets it read what they need (`live`). Activation and upgrades make
+//! Yoast's own tables as its migrations leave them (`migrations`).
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
@@ -18,6 +18,7 @@ use hyscribe_sdk::{Plugin, Value};
 pub mod head;
 pub mod json;
 mod live;
+mod migrations;
 pub mod sitemap;
 pub mod text;
 pub mod url;
@@ -42,9 +43,11 @@ impl Plugin for Yoast {
     }
 
     fn activate() -> Result<(), String> {
-        Err(String::from(
-            "Yoast SEO's activation needs its own tables, which the SDK does not give",
-        ))
+        migrations::run()
+    }
+
+    fn upgrade(_previous: &str) -> Result<(), String> {
+        migrations::run()
     }
 
     fn deactivate() -> Result<(), String> {
