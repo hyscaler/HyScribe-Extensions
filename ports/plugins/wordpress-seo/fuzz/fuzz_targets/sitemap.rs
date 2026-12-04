@@ -6,7 +6,7 @@
 
 #![no_main]
 
-use hyscribe_plugin_wordpress_seo::sitemap::{Entry, Host, Url, index, urlset};
+use hyscribe_plugin_wordpress_seo::sitemap::{Entry, Error, Host, Url, index, urlset};
 use hyscribe_plugin_wordpress_seo::url::{
     encode_url_rfc3986, is_external, parse_url, validate_url, wp_parse_url,
 };
@@ -16,8 +16,8 @@ use libfuzzer_sys::fuzz_target;
 struct Same;
 
 impl Host for Same {
-    fn esc_url(&self, url: &str) -> String {
-        url.into()
+    fn esc_url(&self, url: &str) -> Result<String, Error> {
+        Ok(url.into())
     }
 }
 

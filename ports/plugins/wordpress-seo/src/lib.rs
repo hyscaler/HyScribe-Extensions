@@ -17,6 +17,7 @@ use alloc::vec::Vec;
 use hyscribe_sdk::{Plugin, Value};
 
 pub mod head;
+pub mod images;
 pub mod indexable;
 pub mod json;
 mod live;

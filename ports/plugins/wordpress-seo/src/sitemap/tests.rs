@@ -22,8 +22,8 @@ const URLS: &str = include_str!("../../tests/golden/sitemap-urls.tsv");
 struct Answers(BTreeMap<String, String>);
 
 impl Host for Answers {
-    fn esc_url(&self, url: &str) -> String {
-        self.0[url].clone()
+    fn esc_url(&self, url: &str) -> Result<String, Error> {
+        Ok(self.0[url].clone())
     }
 }
 
@@ -142,15 +142,15 @@ impl Built {
         }
     }
 
-    fn context(&self) -> Context<'_> {
+    fn site(&self) -> Site {
         let home = &self.state.rows("home")[0];
-        Context {
-            base: &self.state.rows("base")[0][0],
-            home: &home[0],
-            front_home: &home[1],
+        Site {
+            base: self.state.rows("base")[0][0].clone(),
+            home: home[0].clone(),
+            front_home: home[1].clone(),
+            show_on_front: self.state.option("show_on_front"),
             page_on_front: self.state.option("page_on_front").parse().unwrap(),
             page_for_posts: self.state.option("page_for_posts").parse().unwrap(),
-            front: self.front.as_ref(),
             max: self.max,
         }
     }
@@ -158,9 +158,8 @@ impl Built {
     /// The archive link Yoast's port decides on for each post type row.
     fn archive(&self, row: &[String]) -> Option<String> {
         let found = archive_link(
-            &self.context(),
+            &self.site(),
             &row[0],
-            &self.state.option("show_on_front"),
             row[6] == "1",
             row[4] == "1",
             Some(row[3].as_str()).filter(|link| !link.is_empty()),
@@ -174,54 +173,76 @@ impl Built {
         found
     }
 
+    /// The rows the host would give for a name and a page.
+    fn rows(&self, name: &str, page: u64) -> Result<Rows, Error> {
+        let mut rows = Rows {
+            front: self.front.clone(),
+            ..Rows::default()
+        };
+        let index = name == "1";
+        for row in self.state.rows("type") {
+            if !index && row[0] != name {
+                continue;
+            }
+            let all = &self.posts[&row[0]];
+            rows.types.push(Type {
+                name: row[0].clone(),
+                count: all.len() as u64,
+                rows: match index {
+                    true => Vec::new(),
+                    false => window(all, page, self.max)?.to_vec(),
+                },
+                modified: match index {
+                    true => row[5].split('\x1f').map(String::from).collect(),
+                    false => Vec::new(),
+                },
+                last_modified: row[1].clone(),
+                archive: self.archive(row),
+            });
+        }
+        for row in self.state.rows("taxonomy") {
+            if !index && row[0] != name {
+                continue;
+            }
+            let all = self.terms.get(&row[0]).map_or(&[][..], Vec::as_slice);
+            rows.taxonomies.push(Taxonomy {
+                name: row[0].clone(),
+                count: row[1].parse().unwrap(),
+                dates: row[2].split('\x1f').map(String::from).collect(),
+                terms: match index {
+                    true => Vec::new(),
+                    false => window(all, page, self.max)?.to_vec(),
+                },
+            });
+        }
+        rows.authors = match (index, name) {
+            (true, _) => self.authors.clone(),
+            (false, "author") => window(&self.authors, page, self.max)?.to_vec(),
+            _ => Vec::new(),
+        };
+        Ok(rows)
+    }
+
     /// The sitemap PHP serves for a name and a page, if there is one.
     fn sitemap(&self, name: &str, page: u64) -> Result<String, Error> {
-        let ctx = self.context();
-        if name == "1" {
-            let mut entries = Vec::new();
-            for row in self.state.rows("type") {
-                let archive = self.archive(row);
-                let modified: Vec<String> = row[5].split('\x1f').map(String::from).collect();
-                let ty = PostType {
-                    name: &row[0],
-                    rows: &self.posts[&row[0]],
-                    modified: &modified,
-                    last_modified: &row[1],
-                    archive: archive.as_deref(),
-                };
-                entries.extend(post_type_index(&ctx, &ty));
-            }
-            for row in self.state.rows("taxonomy") {
-                let dates: Vec<String> = row[2].split('\x1f').map(String::from).collect();
-                entries.extend(taxonomy_index(
-                    &ctx,
-                    &row[0],
-                    row[1].parse().unwrap(),
-                    &dates,
-                ));
-            }
-            let updated: Vec<u64> = self.authors.iter().map(|author| author.updated).collect();
-            entries.extend(author_index(&ctx, &updated));
-            return index(&entries);
-        }
-        let links = if let Some(row) = self.state.rows("type").iter().find(|row| row[0] == name) {
-            let archive = self.archive(row);
-            let modified: Vec<String> = Vec::new();
-            let ty = PostType {
-                name: &row[0],
-                rows: &self.posts[&row[0]],
-                modified: &modified,
-                last_modified: &row[1],
-                archive: archive.as_deref(),
-            };
-            post_links(&ctx, &ty, page)?
-        } else if name == "author" {
-            author_links(&ctx, &self.authors, page)?
-        } else {
-            term_links(&ctx, self.terms.get(name).map_or(&[], Vec::as_slice), page)?
-        };
-        urlset(&links, &self.state.esc)
+        build(
+            &self.site(),
+            &self.rows(name, page)?,
+            name,
+            page,
+            &self.state.esc,
+        )
     }
+}
+
+/// The rows of page `page` of `rows`, as the host's queries page them.
+fn window<T>(rows: &[T], page: u64, max: NonZeroU64) -> Result<&[T], Error> {
+    let start = usize::try_from(page.saturating_sub(1) * max.get()).unwrap();
+    let end = start + usize::try_from(max.get()).unwrap();
+    if rows.len() < start {
+        return Err(Error::NotFound);
+    }
+    Ok(&rows[start..end.min(rows.len())])
 }
 
 /// The name and page of a request, as Yoast's rewrite rules give them.
@@ -326,8 +347,8 @@ fn dates_are_written_as_php_writes_them() {
 struct Same;
 
 impl Host for Same {
-    fn esc_url(&self, url: &str) -> String {
-        url.replace('&', "&#038;").replace('\'', "&#039;")
+    fn esc_url(&self, url: &str) -> Result<String, Error> {
+        Ok(url.replace('&', "&#038;").replace('\'', "&#039;"))
     }
 }
 
@@ -358,16 +379,40 @@ fn row(id: u64, slug: &str) -> PostRow {
     }
 }
 
-fn ctx(max: u64) -> Context<'static> {
-    Context {
-        base: "http://h.test/",
-        home: "http://h.test",
-        front_home: "http://h.test/",
+fn ctx(max: u64) -> Site {
+    Site {
+        base: "http://h.test/".into(),
+        home: "http://h.test".into(),
+        front_home: "http://h.test/".into(),
+        show_on_front: "page".into(),
         page_on_front: 0,
         page_for_posts: 0,
-        front: None,
         max: NonZeroU64::new(max).unwrap(),
     }
+}
+
+fn ty(
+    name: &str,
+    rows: &[PostRow],
+    modified: &[String],
+    last: &str,
+    archive: Option<&str>,
+) -> Type {
+    Type {
+        name: name.into(),
+        count: rows.len() as u64,
+        rows: rows.to_vec(),
+        modified: modified.to_vec(),
+        last_modified: last.into(),
+        archive: archive.map(String::from),
+    }
+}
+
+fn paged(site: &Site, front: Option<&PostRow>, ty: &Type, page: u64) -> Result<Vec<Url>, Error> {
+    let rows = window(&ty.rows, page, site.max)
+        .unwrap_or_default()
+        .to_vec();
+    post_links(site, front, &Type { rows, ..ty.clone() }, page)
 }
 
 fn locs(links: Result<Vec<Url>, Error>) -> Vec<String> {
@@ -439,13 +484,7 @@ fn the_index_pages_a_post_type() {
         .iter()
         .map(|n| format!("2024-01-0{n} 00:00:00"))
         .collect();
-    let ty = PostType {
-        name: "post",
-        rows: &rows,
-        modified: &modified,
-        last_modified: "last",
-        archive: None,
-    };
+    let ty = ty("post", &rows, &modified, "last", None);
     let one = post_type_index(&ctx(7), &ty);
     assert_eq!(one, [entry("http://h.test/post-sitemap.xml", "last")]);
     let three: Vec<(String, String)> = post_type_index(&ctx(3), &ty)
@@ -461,14 +500,15 @@ fn the_index_pages_a_post_type() {
         three,
         expected.map(|(loc, date)| (format!("http://h.test/{loc}"), date.to_string()))
     );
-    let none = PostType { rows: &[], ..ty };
+    let none = Type {
+        count: 0,
+        ..ty.clone()
+    };
     assert_eq!(post_type_index(&ctx(3), &none), []);
-    let short = PostType {
-        rows: &rows,
-        modified: &modified[..2],
-        name: "post",
-        last_modified: "",
-        archive: None,
+    let short = Type {
+        modified: modified[..2].to_vec(),
+        last_modified: String::new(),
+        ..ty
     };
     assert_eq!(post_type_index(&ctx(2), &short)[1].lastmod, "");
     assert_eq!(post_type_index(&ctx(1), &short).len(), 7);
@@ -477,7 +517,13 @@ fn the_index_pages_a_post_type() {
 #[test]
 fn the_index_pages_a_taxonomy_and_the_authors() {
     let dates = [String::from("a"), String::from("b")];
-    let tax = taxonomy_index(&ctx(2), "category", 5, &dates);
+    let taxonomy = |count| Taxonomy {
+        name: "category".into(),
+        count,
+        dates: dates.to_vec(),
+        terms: Vec::new(),
+    };
+    let tax = taxonomy_index(&ctx(2), &taxonomy(5));
     assert_eq!(
         tax,
         [
@@ -486,8 +532,9 @@ fn the_index_pages_a_taxonomy_and_the_authors() {
             entry("http://h.test/category-sitemap3.xml", "")
         ]
     );
-    assert_eq!(taxonomy_index(&ctx(5), "category", 5, &dates).len(), 1);
-    assert_eq!(taxonomy_index(&ctx(5), "category", 6, &dates).len(), 2);
+    assert_eq!(taxonomy_index(&ctx(5), &taxonomy(5)).len(), 1);
+    assert_eq!(taxonomy_index(&ctx(5), &taxonomy(6)).len(), 2);
+    assert_eq!(taxonomy_index(&ctx(5), &taxonomy(0)), []);
     let authors = author_index(&ctx(2), &[1_700_000_000, 5, 0]);
     assert_eq!(
         authors,
@@ -506,30 +553,26 @@ fn the_index_pages_a_taxonomy_and_the_authors() {
 fn archives_are_listed_as_yoast_lists_them() {
     let mut site = ctx(5);
     let link = Some("http://h.test/blog/");
+    site.show_on_front = "posts".into();
     assert_eq!(
-        archive_link(&site, "post", "posts", true, true, None).as_deref(),
+        archive_link(&site, "post", true, true, None).as_deref(),
         Some("http://h.test/")
     );
-    assert_eq!(
-        archive_link(&site, "post", "page", false, false, link),
-        None
-    );
+    site.show_on_front = "page".into();
+    assert_eq!(archive_link(&site, "post", false, false, link), None);
     site.page_for_posts = 3;
     assert_eq!(
-        archive_link(&site, "post", "page", false, false, link).as_deref(),
+        archive_link(&site, "post", false, false, link).as_deref(),
         link
     );
-    assert_eq!(archive_link(&site, "post", "page", true, false, link), None);
-    assert_eq!(archive_link(&site, "post", "page", false, true, link), None);
+    assert_eq!(archive_link(&site, "post", true, false, link), None);
+    assert_eq!(archive_link(&site, "post", false, true, link), None);
     assert_eq!(
-        archive_link(&site, "book", "page", false, true, link).as_deref(),
+        archive_link(&site, "book", false, true, link).as_deref(),
         link
     );
-    assert_eq!(archive_link(&site, "book", "page", true, false, link), None);
-    assert_eq!(
-        archive_link(&site, "book", "page", false, false, None),
-        None
-    );
+    assert_eq!(archive_link(&site, "book", true, false, link), None);
+    assert_eq!(archive_link(&site, "book", false, false, None), None);
 }
 
 #[test]
@@ -541,16 +584,9 @@ fn a_post_sitemap_lists_what_yoast_lists() {
     rows[4].canonical = rows[4].loc.clone();
     rows[5].modified_gmt = String::from("0000-00-00 00:00:00");
     rows[5].date_gmt = String::from("0000-00-00 00:00:00");
-    let modified = Vec::new();
-    let ty = PostType {
-        name: "post",
-        rows: &rows,
-        modified: &modified,
-        last_modified: "last",
-        archive: Some("http://h.test/blog/"),
-    };
+    let ty = ty("post", &rows, &[], "last", Some("http://h.test/blog/"));
     let site = ctx(100);
-    let links = post_links(&site, &ty, 1).unwrap();
+    let links = paged(&site, None, &ty, 1).unwrap();
     let expected = [
         "http://h.test/blog/",
         "http://h.test/p1/",
@@ -564,31 +600,24 @@ fn a_post_sitemap_lists_what_yoast_lists() {
     assert_eq!(links[0].modified, "last");
     assert_eq!(links[1].modified, "2024-01-01 00:00:00");
     assert_eq!(links[3].modified, "");
-    assert_eq!(post_links(&site, &ty, 2), Err(Error::NotFound));
+    assert_eq!(paged(&site, None, &ty, 2), Err(Error::NotFound));
     assert_eq!(
-        locs(post_links(&ctx(2), &ty, 3)),
+        locs(paged(&ctx(2), None, &ty, 3)),
         ["http://h.test/p5/", "http://h.test/p6/"]
     );
-    assert_eq!(locs(post_links(&ctx(2), &ty, 2)), Vec::<String>::new());
-    assert_eq!(locs(post_links(&ctx(2), &ty, 4)), Vec::<String>::new());
-    assert_eq!(post_links(&ctx(2), &ty, 5), Err(Error::NotFound));
-    assert_eq!(locs(post_links(&ctx(2), &ty, 0)).len(), 1);
+    assert_eq!(locs(paged(&ctx(2), None, &ty, 2)), Vec::<String>::new());
+    assert_eq!(locs(paged(&ctx(2), None, &ty, 4)), Vec::<String>::new());
+    assert_eq!(paged(&ctx(2), None, &ty, 5), Err(Error::NotFound));
+    assert_eq!(locs(paged(&ctx(2), None, &ty, 0)).len(), 1);
 }
 
 #[test]
 fn the_page_sitemap_lists_the_front_page_first_and_skips_the_posts_page() {
     let rows: Vec<PostRow> = (1..=4).map(|n| row(n, &format!("p{n}"))).collect();
-    let modified = Vec::new();
-    let ty = PostType {
-        name: "page",
-        rows: &rows,
-        modified: &modified,
-        last_modified: "last",
-        archive: None,
-    };
+    let ty = ty("page", &rows, &[], "last", None);
     let mut site = ctx(100);
     assert_eq!(
-        locs(post_links(&site, &ty, 1)),
+        locs(paged(&site, None, &ty, 1)),
         [
             "http://h.test/",
             "http://h.test/p1/",
@@ -600,13 +629,12 @@ fn the_page_sitemap_lists_the_front_page_first_and_skips_the_posts_page() {
     site.page_on_front = 2;
     site.page_for_posts = 3;
     assert_eq!(
-        locs(post_links(&site, &ty, 1)),
+        locs(paged(&site, None, &ty, 1)),
         ["http://h.test/", "http://h.test/p1/", "http://h.test/p4/"]
     );
     let mut front = row(2, "front");
     front.images = vec![String::from("http://h.test/x.png")];
-    site.front = Some(&front);
-    let links = post_links(&site, &ty, 1).unwrap();
+    let links = paged(&site, Some(&front), &ty, 1).unwrap();
     assert_eq!(
         links[0],
         url(
@@ -617,13 +645,15 @@ fn the_page_sitemap_lists_the_front_page_first_and_skips_the_posts_page() {
     );
     let mut moved = front.clone();
     moved.canonical = String::from("http://h.test/else/");
-    site.front = Some(&moved);
     assert_eq!(
-        post_links(&site, &ty, 1).unwrap()[0],
+        paged(&site, Some(&moved), &ty, 1).unwrap()[0],
         url("http://h.test/", "", &[])
     );
-    let post_type = PostType { name: "post", ..ty };
-    assert_eq!(locs(post_links(&site, &post_type, 1)).len(), 4);
+    let post_type = Type {
+        name: "post".into(),
+        ..ty
+    };
+    assert_eq!(locs(paged(&site, Some(&front), &post_type, 1)).len(), 4);
 }
 
 #[test]
@@ -640,21 +670,19 @@ fn a_term_sitemap_lists_what_yoast_lists() {
     terms[2].canonical = String::from("http://h.test/else/");
     terms[3].canonical = terms[3].loc.clone();
     assert_eq!(
-        locs(term_links(&ctx(10), &terms, 1)),
+        locs(term_links(&terms)),
         ["http://h.test/a/", "http://h.test/d/"]
     );
     assert_eq!(
-        term_links(&ctx(10), &terms, 1).unwrap()[0],
+        term_links(&terms).unwrap()[0],
         url(
             "http://h.test/a/",
             "2024-01-01 00:00:00",
             &["http://h.test/i.png"]
         )
     );
-    assert_eq!(locs(term_links(&ctx(2), &terms, 2)), ["http://h.test/d/"]);
-    assert_eq!(term_links(&ctx(4), &terms, 2), Err(Error::NotFound));
-    assert_eq!(term_links(&ctx(4), &[], 1), Err(Error::NotFound));
-    assert_eq!(term_links(&ctx(4), &terms, 9), Err(Error::NotFound));
+    assert_eq!(locs(term_links(&terms[2..])), ["http://h.test/d/"]);
+    assert_eq!(term_links(&[]), Err(Error::NotFound));
 }
 
 #[test]
@@ -673,17 +701,13 @@ fn an_author_sitemap_lists_what_yoast_lists() {
             updated: 0,
         },
     ];
-    let links = author_links(&ctx(2), &authors, 1).unwrap();
+    let links = author_links(&authors[..2]).unwrap();
     assert_eq!(
         links,
         [url("http://h.test/a/", "2023-11-14T22:13:20+00:00", &[])]
     );
-    assert_eq!(
-        locs(author_links(&ctx(2), &authors, 2)),
-        ["http://h.test/c/"]
-    );
-    assert_eq!(author_links(&ctx(2), &authors, 3), Err(Error::NotFound));
-    assert_eq!(author_links(&ctx(2), &[], 1), Err(Error::NotFound));
+    assert_eq!(locs(author_links(&authors[2..])), ["http://h.test/c/"]);
+    assert_eq!(author_links(&[]), Err(Error::NotFound));
 }
 
 #[test]

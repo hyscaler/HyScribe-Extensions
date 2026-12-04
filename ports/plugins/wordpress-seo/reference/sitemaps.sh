@@ -7,7 +7,9 @@
 # queries they are built from (sitemap-rows.tsv, four states: the default
 # install, then with content from sitemaps-content.php, then with two
 # entries to a page) and the renderer's URL escaping of sitemaps-urls.list
-# (sitemap-urls.tsv). With HYSCRIBE_PHP_DB=wordpress_ttd it records the
+# (sitemap-urls.tsv), then Yoast's image parser over the contents of
+# sitemaps-images.list (sitemap-images.tsv, alone with `images` as the
+# argument). With HYSCRIBE_PHP_DB=wordpress_ttd it records the
 # `ttd` requests and rows over the Theme Test Data into sitemaps-ttd.tsv and
 # sitemap-rows-ttd.tsv instead. The users' times are fixed by
 # sitemaps-pin.php. Needs HyScribe's php.sh up over a fresh db.sh up (the
@@ -35,7 +37,7 @@ echo "$sha  $zip" | sha256sum --check --status
 unzip -q "$zip" -d "$work"
 cmp "$work/wordpress-seo/css/main-sitemap.css" "$here/../assets/main-sitemap.css"
 docker exec "$name" mkdir -p "$dir" "$content/mu-plugins"
-for file in sitemaps-fetch.php sitemaps-pin.php sitemaps-urls.php sitemaps-content.php sitemaps-rows.php sitemaps-archives.php activate.php sitemaps.list sitemaps-urls.list; do
+for file in sitemaps-fetch.php sitemaps-pin.php sitemaps-urls.php sitemaps-content.php sitemaps-rows.php sitemaps-archives.php activate.php sitemaps.list sitemaps-urls.list sitemaps-images.php sitemaps-images.list; do
   docker cp "$here/$file" "$name:$dir/$file"
 done
 docker cp "$work/wordpress-seo" "$name:$content/plugins/"
@@ -48,6 +50,14 @@ mu() {
 }
 mu
 docker exec -u www-data "$name" php "$dir/activate.php"
+
+images() {
+  docker exec -i "$name" php "$dir/sitemaps-images.php" < "$here/sitemaps-images.list" > "$golden/sitemap-images.tsv"
+}
+if [ "${1:-}" = images ]; then
+  images
+  exit
+fi
 
 case ${HYSCRIBE_PHP_DB:-wordpress} in
   wordpress_ttd) suffix=-ttd ;;
@@ -79,4 +89,5 @@ docker exec -u www-data "$name" php "$dir/sitemaps-archives.php"
 state archives
 
 docker exec -i "$name" php "$dir/sitemaps-urls.php" < "$here/sitemaps-urls.list" > "$golden/sitemap-urls.tsv"
+images
 wc -l "$golden"/sitemap*.tsv

@@ -3,6 +3,7 @@
 #   cargo +nightly fuzz run text
 #   cargo +nightly fuzz run sitemap
 #   cargo +nightly fuzz run json
+#   cargo +nightly fuzz run images
 [package]
 name = "hyscribe-plugin-wordpress-seo-fuzz"
 version = "0.0.0"
@@ -34,6 +35,13 @@ bench = false
 [[bin]]
 name = "json"
 path = "fuzz_targets/json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "images"
+path = "fuzz_targets/images.rs"
 test = false
 doc = false
 bench = false
