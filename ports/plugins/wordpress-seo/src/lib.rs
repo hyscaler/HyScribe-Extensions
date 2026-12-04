@@ -39,6 +39,8 @@ hyscribe_sdk::callbacks! {
         Sitemaps => live::sitemaps,
         SavedPost => watch::saved_post_hook,
         DeletedPost => watch::deleted_post_hook,
+        SavedPrimaryTerms => watch::saved_primary_terms_hook,
+        DeletedPrimaryTerms => watch::deleted_primary_terms_hook,
         SavedTerm => watch::saved_term_hook,
         DeletedTerm => watch::deleted_term_hook,
         SavedUser => watch::saved_user_hook,

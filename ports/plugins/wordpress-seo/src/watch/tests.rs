@@ -76,6 +76,15 @@ impl Source for Fake {
             .cloned()
             .ok_or_else(|| String::from("no user"))
     }
+    fn post_type(&self, id: u64) -> Result<Option<String>, String> {
+        self.tick()?;
+        Ok(self.posts.get(&id).map(|(post, _)| post.post_type.clone()))
+    }
+    fn primary_term(&self, id: u64, taxonomy: &str) -> Result<String, String> {
+        self.tick()?;
+        let key = format!("{id}:{taxonomy}");
+        Ok(self.options.get(&key).cloned().unwrap_or_default())
+    }
 }
 
 impl Table for &Fake {
@@ -116,10 +125,11 @@ impl Table for &Fake {
             .push(format!("ancestors {id} {ancestors:?}"));
         Ok(())
     }
-    fn remove(&mut self, id: u64) -> Result<(), String> {
+    fn remove(&mut self, id: u64, post: bool) -> Result<(), String> {
         self.tick()?;
         self.rows.borrow_mut().retain(|_, row| *row != id);
-        self.done.borrow_mut().push(format!("remove {id}"));
+        let what = if post { "post " } else { "" };
+        self.done.borrow_mut().push(format!("remove {what}{id}"));
         Ok(())
     }
     fn reassign(&mut self, from: u64, to: u64) -> Result<(), String> {
@@ -129,13 +139,49 @@ impl Table for &Fake {
     }
     fn public_posts(&mut self, author: u64) -> Result<Option<bool>, String> {
         self.tick()?;
-        Ok((author != 9).then_some(true))
+        Ok(match author {
+            9 => None,
+            8 => Some(false),
+            _ => Some(true),
+        })
     }
     fn set_public_posts(&mut self, id: u64, public: Option<bool>) -> Result<(), String> {
         self.tick()?;
         self.done
             .borrow_mut()
             .push(format!("public {id} {public:?}"));
+        Ok(())
+    }
+    fn primary(&mut self, post: u64, taxonomy: &str) -> Result<Option<u64>, String> {
+        self.tick()?;
+        let key = (format!("primary:{taxonomy}"), None, Some(post));
+        Ok(self.rows.borrow().get(&key).copied())
+    }
+    fn save_primary(
+        &mut self,
+        existing: Option<u64>,
+        post: u64,
+        term: &str,
+        taxonomy: &str,
+    ) -> Result<(), String> {
+        self.tick()?;
+        let mut rows = self.rows.borrow_mut();
+        let next = rows.len() as u64 + 1;
+        let key = (format!("primary:{taxonomy}"), None, Some(post));
+        let id = *rows.entry(key).or_insert(next);
+        let done = format!("primary {post} {taxonomy} {term} as {id} over {existing:?}");
+        self.done.borrow_mut().push(done);
+        Ok(())
+    }
+    fn remove_primary(&mut self, id: u64) -> Result<(), String> {
+        self.tick()?;
+        self.rows.borrow_mut().retain(|_, row| *row != id);
+        self.done.borrow_mut().push(format!("remove primary {id}"));
+        Ok(())
+    }
+    fn clean_up_later(&mut self) -> Result<(), String> {
+        self.tick()?;
+        self.done.borrow_mut().push(String::from("cleanup"));
         Ok(())
     }
 }
@@ -236,11 +282,11 @@ fn a_saved_post_writes_its_row_ancestors_and_authors_public_posts() {
         .borrow_mut()
         .insert(("post".into(), None, Some(6)), 7);
     saved_post(&fake, &mut &fake, 6).unwrap();
-    assert_eq!(done(&fake), ["remove 7", "public 2 Some(true)"]);
+    assert_eq!(done(&fake), ["remove post 7", "public 2 Some(true)"]);
     saved_post(&fake, &mut &fake, 8).unwrap();
     assert_eq!(done(&fake), Vec::<String>::new());
     deleted_post(&fake, &mut &fake, 5).unwrap();
-    assert_eq!(done(&fake), ["remove 3", "public 2 Some(true)"]);
+    assert_eq!(done(&fake), ["public 2 Some(true)", "remove post 3"]);
     let mut orphan = fake.posts[&5].clone();
     orphan.0.id = 10;
     orphan.1 = vec![99];
@@ -403,7 +449,7 @@ fn the_tables_are_written_with_prepared_statements() {
     assert_eq!(tables.find("system-page", Some("404"), None), Ok(Some(4)));
     assert_eq!(tables.save(&row, Some(4)), Ok(4));
     tables.ancestors(4, &[(2, 1)]).unwrap();
-    tables.remove(4).unwrap();
+    tables.remove(4, true).unwrap();
     tables.reassign(1, 2).unwrap();
     tables.set_public_posts(4, None).unwrap();
     tables.set_public_posts(4, Some(false)).unwrap();
@@ -414,13 +460,14 @@ fn the_tables_are_written_with_prepared_statements() {
     assert!(!found[1].contains("created_at"));
     assert!(found[3].starts_with("DELETE FROM %i WHERE indexable_id = %d"));
     assert!(found[4].starts_with("INSERT INTO %i (indexable_id, ancestor_id, depth, blog_id)"));
-    assert!(found[5].contains("wp_yoast_indexable_hierarchy"));
-    assert!(found[6].contains("wp_yoast_seo_links"));
-    assert!(found[7].starts_with("DELETE FROM %i WHERE id = %d"));
-    assert!(found[8].starts_with("UPDATE %i SET author_id = %d WHERE author_id = %d"));
-    assert!(found[9].starts_with("UPDATE %i SET has_public_posts = NULL, updated_at = %s"));
-    assert!(found[10].starts_with("UPDATE %i SET has_public_posts = %s"));
-    assert!(found[10].contains("\"0:0\""));
+    assert!(found[5].starts_with("SELECT target_indexable_id FROM %i WHERE indexable_id = %d"));
+    assert!(found[6].contains("wp_yoast_indexable_hierarchy"));
+    assert!(found[7].contains("wp_yoast_seo_links"));
+    assert!(found[8].starts_with("DELETE FROM %i WHERE id = %d"));
+    assert!(found[9].starts_with("UPDATE %i SET author_id = %d WHERE author_id = %d"));
+    assert!(found[10].starts_with("UPDATE %i SET has_public_posts = NULL, updated_at = %s"));
+    assert!(found[11].starts_with("UPDATE %i SET has_public_posts = %s"));
+    assert!(found[11].contains("\"0:0\""));
 
     for (answers, public) in [
         (&[("SELECT", &["1"][..])][..], Some(true)),
@@ -445,7 +492,7 @@ fn a_failed_statement_stops_the_watcher() {
     assert!(tables.ancestors(1, &[(2, 1)]).is_err());
     assert!(tables.ancestors(1, &[]).is_err());
     assert!(tables.find("user", None, Some(1)).is_err());
-    assert!(tables.remove(1).is_err());
+    assert!(tables.remove(1, true).is_err());
     assert!(tables.public_posts(1).is_err());
     let row = indexable::system_page(&fake(), "404").unwrap();
     assert!(tables.save(&row, None).is_err());
@@ -605,6 +652,7 @@ fn the_hooks_run_the_watchers_with_the_host() {
     host.state(|state| state.registering = false);
     for (hook, args) in [
         ("wp_insert_post", vec![Value::Int(1)]),
+        ("save_post", vec![Value::Int(1)]),
         ("delete_post", vec![Value::Int(1)]),
         ("edited_term", vec![Value::Int(1)]),
         ("delete_term", vec![Value::Int(1)]),
@@ -745,4 +793,274 @@ fn a_term_the_port_cannot_read_is_refused() {
         host.state(|state| state.fails.insert(fails));
         assert!(Host.term(5).is_err(), "{fails}");
     }
+}
+
+const WATCHERS: &str = include_str!("../../tests/golden/watchers.tsv");
+
+/// The golden's fields of the line starting with `start`.
+fn golden(start: &str) -> Vec<&'static str> {
+    let line = WATCHERS
+        .lines()
+        .find(|line| line.starts_with(start))
+        .unwrap();
+    line.split('\t').collect()
+}
+
+#[test]
+fn removing_a_post_sets_what_it_linked_to_the_links_left() {
+    // PHP's link from the deleted post to its target, then none.
+    let linked = golden("links\tlinked\t");
+    let deleted = golden("links\tdeleted\t");
+    assert_eq!((linked[2], linked[3]), ("1", "1"));
+    let left = deleted[2];
+    let host = host(&[
+        ("SELECT", &["5"]),
+        ("DELETE", &[]),
+        ("DELETE", &[]),
+        ("DELETE", &[]),
+        ("SELECT", &[left]),
+    ]);
+    assert_eq!(Tables::new().unwrap().remove(3, true), Ok(()));
+    let found = statements(&host);
+    assert_eq!(found.len(), 6);
+    assert!(found[4].starts_with("SELECT COUNT(id) FROM %i WHERE target_indexable_id = %d"));
+    assert!(found[4].ends_with("\"5:\"]"));
+    let set = format!(
+        "UPDATE %i SET incoming_link_count = %d WHERE id = %d [\"0:wp_yoast_indexable\", \"{}:\", \"5:\"]",
+        deleted[3]
+    );
+    assert_eq!(found[5], set);
+
+    // Each statement's failure stops the removal.
+    for failing in 0..6 {
+        let host = self::host(&[("SELECT", &["5"])]);
+        host.state(|state| {
+            let failed = Err(hyscribe_sdk::SdkError::Failed("down".into()));
+            let mut answers: Vec<_> = state.answers.drain(..).collect();
+            answers.resize(6, Ok(Default::default()));
+            answers[failing] = failed;
+            state.answers.extend(answers);
+        });
+        assert!(Tables::new().unwrap().remove(3, true).is_err(), "{failing}");
+    }
+
+    // A term's or user's row goes alone, as Yoast deletes only the row.
+    let host = self::host(&[]);
+    assert_eq!(Tables::new().unwrap().remove(3, false), Ok(()));
+    assert_eq!(statements(&host).len(), 1);
+}
+
+#[test]
+fn primary_terms_and_the_cleanup_are_written_through_the_host() {
+    let host = host(&[
+        ("SELECT", &["4"]),
+        ("UPDATE", &[]),
+        ("INSERT", &[]),
+        ("DELETE", &[]),
+    ]);
+    let mut tables = Tables::new().unwrap();
+    assert_eq!(tables.primary(9, "category"), Ok(Some(4)));
+    tables.save_primary(Some(4), 9, "2", "category").unwrap();
+    tables.save_primary(None, 9, "2", "category").unwrap();
+    tables.remove_primary(4).unwrap();
+    let found = statements(&host);
+    assert!(found[0].starts_with("SELECT id FROM %i WHERE post_id = %d AND taxonomy = %s LIMIT 1"));
+    assert!(found[1].starts_with("UPDATE %i SET term_id = %s, post_id = %d, taxonomy = %s, blog_id = 1, updated_at = %s WHERE id = %d"));
+    assert!(found[1].contains("\"0:2026-01-02 03:04:05\", \"4:\""));
+    assert!(found[2].starts_with(
+        "INSERT INTO %i (term_id, post_id, taxonomy, blog_id, updated_at, created_at)"
+    ));
+    assert!(
+        found[3].starts_with("DELETE FROM %i WHERE id = %d [\"0:wp_yoast_primary_term\", \"4:\"]")
+    );
+    host.state(|state| state.now = 1_000);
+    tables.clean_up_later().unwrap();
+    tables.clean_up_later().unwrap();
+    let events = host.state(|state| state.events.clone());
+    assert_eq!(events.len(), 1);
+    // PHP's cleanup, five minutes from now.
+    let unpublished = golden("author\tfirst\tunpublished\t");
+    assert_eq!(
+        events[0].timestamp,
+        1_000 + unpublished[4].parse::<i64>().unwrap() * 60
+    );
+    assert_eq!(
+        (events[0].hook.as_str(), events[0].recurrence.clone()),
+        (CLEANUP, None)
+    );
+    host.state(|state| {
+        state.events.clear();
+        state.fails.insert("clock.time");
+    });
+    assert!(tables.clean_up_later().is_err());
+    host.state(|state| {
+        state
+            .answers
+            .push_back(Err(hyscribe_sdk::SdkError::Failed("down".into())));
+        state.fails.insert("clock.current-time");
+    });
+    assert!(tables.primary(9, "category").is_err());
+    assert!(tables.save_primary(None, 9, "2", "category").is_err());
+}
+
+#[test]
+fn a_post_s_primary_category_follows_its_meta_as_php_s_rows_do() {
+    let mut fake = fake();
+    let mut post = fake.posts[&5].clone();
+    post.0.post_type = "post".into();
+    fake.posts.insert(11, post);
+    let mut rows = Vec::new();
+    for (step, term) in [("saved", "2"), ("cleared", ""), ("again", "1")] {
+        fake.options.insert("11:category".into(), term.into());
+        saved_primary_terms(&fake, &mut &fake, 11).unwrap();
+        let held = fake
+            .rows
+            .borrow()
+            .keys()
+            .filter(|k| k.0 == "primary:category")
+            .count();
+        assert_eq!(
+            format!("{held}"),
+            golden(&format!("primary\t{step}\t"))[2],
+            "{step}"
+        );
+        rows.extend(done(&fake));
+    }
+    assert_eq!(
+        rows,
+        [
+            "primary 11 category 2 as 1 over None",
+            "remove primary 1",
+            "primary 11 category 1 as 1 over None",
+        ]
+    );
+    for step in ["saved", "again"] {
+        let row = golden(&format!("primary-row\t{step}\t"));
+        assert_eq!(&row[3..], ["category", "1", "1", "1"]);
+    }
+    fake.options.insert("11:category".into(), "0".into());
+    saved_primary_terms(&fake, &mut &fake, 11).unwrap();
+    assert_eq!(done(&fake), ["remove primary 1"]);
+    saved_primary_terms(&fake, &mut &fake, 11).unwrap();
+    fake.options.insert("11:category".into(), "1".into());
+    saved_primary_terms(&fake, &mut &fake, 11).unwrap();
+    deleted_primary_terms(&fake, &mut &fake, 11).unwrap();
+    deleted_primary_terms(&fake, &mut &fake, 11).unwrap();
+    assert_eq!(golden("primary\tdeleted\t")[2], "0");
+    assert_eq!(done(&fake)[1], "remove primary 1");
+    // A page has no hierarchical taxonomy, and no post none.
+    for id in [5, 99] {
+        saved_primary_terms(&fake, &mut &fake, id).unwrap();
+        deleted_primary_terms(&fake, &mut &fake, id).unwrap();
+    }
+    assert!(done(&fake).is_empty());
+    saved_primary_terms(&fake, &mut &fake, 11).unwrap();
+    for (fail_at, calls) in [(0, 4), (1, 4), (2, 4), (3, 4), (0, 3), (1, 3), (2, 3)] {
+        fake.calls.set(0);
+        fake.fail_at.set(Some(fail_at));
+        let failed = match calls {
+            4 => saved_primary_terms(&fake, &mut &fake, 11),
+            _ => deleted_primary_terms(&fake, &mut &fake, 11),
+        };
+        assert!(failed.is_err(), "{fail_at} {calls}");
+    }
+    fake.fail_at.set(None);
+    saved_primary_terms(&fake, &mut &fake, 11).unwrap();
+    fake.options.insert("11:category".into(), String::new());
+    fake.calls.set(0);
+    fake.fail_at.set(Some(3));
+    assert!(saved_primary_terms(&fake, &mut &fake, 11).is_err());
+}
+
+#[test]
+fn an_author_left_without_public_posts_has_the_cleanup_scheduled() {
+    let mut fake = fake();
+    let mut post = fake.posts[&5].clone();
+    post.0.author = 8;
+    fake.posts.insert(12, post);
+    fake.rows
+        .borrow_mut()
+        .insert(("user".into(), None, Some(8)), 20);
+    fake.rows
+        .borrow_mut()
+        .insert(("post".into(), None, Some(12)), 21);
+    // PHP: the author's has_public_posts 0 and the cleanup in five minutes.
+    let unpublished = golden("author\tfirst\tunpublished\t");
+    assert_eq!((unpublished[3], unpublished[4]), ("0", "5"));
+    deleted_post(&fake, &mut &fake, 12).unwrap();
+    assert_eq!(
+        done(&fake),
+        ["public 20 Some(false)", "cleanup", "remove post 21"]
+    );
+    // Deleting a post reads its author first, so its own row still counts.
+    let deleted = golden("author\tsecond\tdeleted\t");
+    assert_eq!((deleted[3], deleted[4]), ("\\N", ""));
+}
+
+#[test]
+fn the_dates_leave_out_the_posts_a_visitor_s_query_finds_with_a_password() {
+    let host = host(&[("SELECT", &["2020-02-02 00:00:00", "2019-01-01 00:00:00"])]);
+    host.state(|state| {
+        for id in [7, 9] {
+            let post = hyscribe_sdk::query::Post {
+                id,
+                ..Default::default()
+            };
+            state.found.posts.push(post);
+        }
+    });
+    let dates = Host.dates().unwrap();
+    assert_eq!(dates.published_at.as_deref(), Some("2019-01-01 00:00:00"));
+    let queries = host.state(|state| state.queries.clone());
+    assert_eq!(
+        queries,
+        [
+            "{\"post_type\":\"any\",\"post_status\":\"publish\",\"has_password\":true,\"nopaging\":true,\"no_found_rows\":true}"
+        ]
+    );
+    let found = statements(&host);
+    assert!(found[0].contains(
+        "WHERE p.post_status IN ('publish') AND p.post_type = %s AND p.ID NOT IN (%d, %d) ["
+    ));
+    assert!(found[0].ends_with("\"0:post\", \"7:\", \"9:\"]"));
+    assert!(!found[0].contains("post_password"));
+    host.state(|state| state.fails.insert("query.posts"));
+    assert!(Host.dates().is_err());
+}
+
+#[test]
+fn the_host_answers_a_post_s_type_and_primary_term() {
+    let host = host(&[]);
+    host.state(|state| {
+        let post = hyscribe_sdk::query::Post {
+            id: 3,
+            post_type: "post".into(),
+            ..Default::default()
+        };
+        state.posts.push(post);
+        let key = |taxonomy: &str| {
+            (
+                ObjectKind::Post,
+                3,
+                format!("_yoast_wpseo_primary_{taxonomy}"),
+            )
+        };
+        state
+            .meta
+            .insert(key("category"), vec![Value::Text("2".into())]);
+        state.meta.insert(key("genre"), vec![Value::Int(5)]);
+        state.meta.insert(key("other"), vec![Value::Null]);
+    });
+    assert_eq!(Host.post_type(3), Ok(Some("post".into())));
+    assert_eq!(Host.post_type(4), Ok(None));
+    assert_eq!(Host.primary_term(3, "category"), Ok("2".into()));
+    assert_eq!(Host.primary_term(3, "genre"), Ok("5".into()));
+    assert_eq!(Host.primary_term(3, "other"), Ok(String::new()));
+    assert_eq!(Host.primary_term(3, "none"), Ok(String::new()));
+    host.state(|state| {
+        state.fails.insert("query.get-post");
+        state.fails.insert("meta.get");
+    });
+    assert!(Host.post_type(3).is_err());
+    assert!(Host.primary_term(3, "category").is_err());
 }

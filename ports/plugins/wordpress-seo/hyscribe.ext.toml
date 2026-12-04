@@ -5,8 +5,9 @@
 # profile with Yoast's own user meta, and adds the head's hooks; the sitemaps'
 # (`wp_sitemaps_enabled`, `template_redirect`) come with their XML. Its six
 # tables, its settings, its own capabilities and its daily events are made at
-# activation; its two roles, copied from the editor's capabilities, and its
-# uninstall hook wait for the host to make them. The indexable watchers' hooks
+# activation; its two roles, copied from the editor's capabilities, core's
+# view_site_health_checks for one of them and its uninstall hook wait for the
+# host to make them. The indexable watchers' hooks
 # and reads are granted ahead of the host firing those hooks; nothing is
 # added on them yet. They also read `blog_public` and `permalink_structure`,
 # which need a read-only option grant the host does not take yet.
@@ -53,5 +54,5 @@ read = ["posts", "term_relationships", "term_taxonomy"]
 
 [hooks]
 # The daily events and the cleanup scheduled at activation fire with no callback yet.
-actions = ["wpseo-reindex", "wpseo_permalink_structure_check", "wpseo_start_cleanup_indexables", "wp_head", "wp_insert_post", "delete_post", "created_term", "edited_term", "delete_term", "user_register", "profile_update", "deleted_user", "update_option_wpseo_titles", "update_option_blog_public", "update_option_blogdescription"]
+actions = ["wpseo-reindex", "wpseo_permalink_structure_check", "wpseo_start_cleanup_indexables", "wp_head", "wp_insert_post", "save_post", "delete_post", "created_term", "edited_term", "delete_term", "user_register", "profile_update", "deleted_user", "update_option_wpseo_titles", "update_option_blog_public", "update_option_blogdescription"]
 filters = ["pre_get_document_title", "wp_robots"]
