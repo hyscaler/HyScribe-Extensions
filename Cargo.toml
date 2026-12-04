@@ -4,8 +4,8 @@
 # per extension, each built into its own `.hyx` package.
 [workspace]
 resolver = "3"
-members = ["ports/plugins/contact-form-7", "ports/plugins/elementor", "ports/plugins/wordpress-seo", "ports/themes/hello-elementor", "ports/themes/twentytwentyone"]
-exclude = ["ports/plugins/contact-form-7/fuzz", "ports/plugins/elementor/fuzz", "ports/plugins/wordpress-seo/fuzz", "ports/themes/hello-elementor/fuzz", "ports/themes/twentytwentyone/fuzz"]
+members = ["ports/plugins/contact-form-7", "ports/plugins/elementor", "ports/plugins/redirection", "ports/plugins/wordpress-seo", "ports/themes/hello-elementor", "ports/themes/twentytwentyone"]
+exclude = ["ports/plugins/contact-form-7/fuzz", "ports/plugins/elementor/fuzz", "ports/plugins/redirection/fuzz", "ports/plugins/wordpress-seo/fuzz", "ports/themes/hello-elementor/fuzz", "ports/themes/twentytwentyone/fuzz"]
 
 [workspace.package]
 edition = "2024"
