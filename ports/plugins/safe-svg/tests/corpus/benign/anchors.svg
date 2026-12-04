@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><a href="https://example.com/"><text>a</text></a><a xlink:href="/relative"><rect width="1" height="1"/></a><a href="#frag">x</a><a href="data:image/png;base64,iVBORw0KGgo=">png</a><a href="">empty</a><a href="0">zero</a></svg>

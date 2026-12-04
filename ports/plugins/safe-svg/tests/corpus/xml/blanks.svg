@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <g>
+    <rect width="1"/>
+  </g>
+  <text>a<tspan>b</tspan> <tspan>c</tspan></text>
+  <text><tspan>b</tspan> <tspan>c</tspan></text>
+  <text> </text>
+  <g> <!-- c --> <rect width="1"/> </g>
+  <g><![CDATA[ ]]> <rect width="1"/></g>
+  <g> &amp; </g>
+  <g>	<rect width="1"/>	</g>
+  <g>x <rect width="1"/> <rect width="2"/></g>
+</svg>

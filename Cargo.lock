@@ -143,6 +143,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyscribe-plugin-safe-svg"
+version = "2.5.2"
+
+[[package]]
 name = "hyscribe-plugin-wordpress-seo"
 version = "28.9.0"
 dependencies = [

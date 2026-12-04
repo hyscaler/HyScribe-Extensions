@@ -1,0 +1,9 @@
+<!-- leading -->
+<?xml-stylesheet href="style.css" type="text/css"?>
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- inside -->
+  <g>
+    <!-- a --> <rect width="1" height="1"/> <!-- b -->
+  </g>
+</svg>
+<!-- trailing -->
