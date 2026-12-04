@@ -12,7 +12,16 @@ fn defaults_stand_without_stored_options() {
     for stored in [None, parse("[1,2]"), parse("5")] {
         let s = Settings::load(stored.as_ref()).unwrap();
         assert_eq!(s.provider, Provider::Count);
-        assert!(s.robots && s.html && s.ping && s.in_home && s.in_posts && s.in_pages && s.lastmod);
+        assert!(
+            s.robots
+                && s.fence
+                && s.html
+                && s.ping
+                && s.in_home
+                && s.in_posts
+                && s.in_pages
+                && s.lastmod
+        );
         assert!(!s.in_cats && !s.in_arch && !s.in_auth && !s.in_tags);
         assert_eq!(
             (s.name.as_str(), s.style.as_str(), s.links_page),
@@ -127,4 +136,12 @@ fn links_to_a_page_are_clamped() {
         let s = load(&format!("{{\"sm_links_page\":{stored}}}")).unwrap();
         assert_eq!(s.links_page, expected, "{stored}");
     }
+}
+
+#[test]
+fn the_fence_needs_the_stored_robots_flag() {
+    assert!(load(r#"{"sm_b_robots":true}"#).unwrap().fence);
+    assert!(!load(r#"{"sm_b_robots":false}"#).unwrap().fence);
+    let partial = load(r#"{"sm_b_sitemap_name":"map"}"#).unwrap();
+    assert!(partial.robots && !partial.fence);
 }

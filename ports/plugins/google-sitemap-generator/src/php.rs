@@ -14,13 +14,9 @@ pub fn round1(x: f64) -> f64 {
         return x;
     }
     let shown = format!("{:.14e}", x.abs());
-    let Some((mantissa, exponent)) = shown.split_once('e') else {
-        return x;
-    };
+    let (mantissa, exponent) = shown.split_once('e').unwrap_or_default();
     let digits: Vec<u8> = mantissa.bytes().filter(u8::is_ascii_digit).collect();
-    let Ok(exponent) = exponent.parse::<i32>() else {
-        return x;
-    };
+    let exponent = exponent.parse::<i32>().unwrap_or_default();
     let kept = exponent + 2;
     let digit = |at: i32| {
         usize::try_from(at)
@@ -155,7 +151,7 @@ pub fn gmdate(format: &str, time: i64) -> Result<String, String> {
             'n' => month.to_string(),
             't' => month_days(year, month).to_string(),
             'L' => u8::from(leap(year)).to_string(),
-            'Y' => year.to_string(),
+            'Y' | 'x' => year.to_string(),
             'y' => format!("{:02}", year.rem_euclid(100)),
             'a' => (if hour < 12 { "am" } else { "pm" }).to_string(),
             'A' => (if hour < 12 { "AM" } else { "PM" }).to_string(),
@@ -171,8 +167,8 @@ pub fn gmdate(format: &str, time: i64) -> Result<String, String> {
             'O' => "+0000".to_string(),
             'P' => "+00:00".to_string(),
             'U' => time.to_string(),
-            'c' => gmdate("Y-m-d\\TH:i:sP", time)?,
-            'r' => gmdate("D, d M Y H:i:s O", time)?,
+            'c' => gmdate("Y-m-d\\TH:i:sP", time).unwrap_or_default(),
+            'r' => gmdate("D, d M Y H:i:s O", time).unwrap_or_default(),
             '\\' => chars.next().map(String::from).unwrap_or_default(),
             'B' | 'o' | 'u' | 'v' | 'W' => {
                 return Err(format!("the date format character {c} is not ported"));
@@ -186,10 +182,6 @@ pub fn gmdate(format: &str, time: i64) -> Result<String, String> {
 
 /// A whole number as PHP's `is_numeric()` and `(int)` read a MySQL date part.
 fn part(text: &str) -> Option<i64> {
-    let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
-    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
     text.parse().ok()
 }
 
@@ -197,9 +189,6 @@ fn part(text: &str) -> Option<i64> {
 /// none or a date PHP cannot read.
 pub fn mysql_timestamp(text: &str) -> i64 {
     let text = text.trim();
-    if text.is_empty() || text.starts_with("0000-00-00") {
-        return 0;
-    }
     let mut halves = text.split(' ');
     let date: Vec<&str> = halves.next().unwrap_or_default().split('-').collect();
     let (Some(year), Some(month), Some(day)) = (
@@ -220,16 +209,16 @@ pub fn mysql_timestamp(text: &str) -> i64 {
 /// `strrpos( $haystack, $needle, $offset )` for one character, with
 /// PHP's reading of a negative offset: the match may not start past it.
 pub fn strrpos(haystack: &str, needle: char, offset: i64) -> Option<usize> {
-    let len = i64::try_from(haystack.len()).ok()?;
-    let (from, end) = if offset >= 0 {
-        (offset, len)
-    } else {
-        (0, (len + offset + 1).min(len))
-    };
-    let slice = haystack.get(usize::try_from(from).ok()?..usize::try_from(end).ok()?)?;
-    slice
-        .rfind(needle)
-        .map(|at| at + usize::try_from(from).unwrap_or(0))
+    let len = haystack.len();
+    let (from, end) = usize::try_from(offset).map_or_else(
+        |_| {
+            let back = isize::try_from(offset + 1).unwrap_or(isize::MIN);
+            (0, len.saturating_add_signed(back))
+        },
+        |from| (from, len),
+    );
+    let slice = haystack.get(from..end)?;
+    slice.rfind(needle).map(|at| at + from)
 }
 
 #[cfg(test)]

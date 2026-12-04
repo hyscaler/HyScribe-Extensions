@@ -8,7 +8,7 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
-use hyscribe_sdk::db::{self, Db, Output, Results, prepare};
+use hyscribe_sdk::db::{self, Db, Field, Output, Results, prepare};
 use hyscribe_sdk::{
     SdkError, Value, clock, context, format as wp, hooks, http, options, query, reads, rewrite,
     transients,
@@ -41,13 +41,31 @@ fn sdk(error: SdkError) -> Error {
     unported(why(error))
 }
 
-/// The settings `sm_options` holds.
-fn settings() -> Result<Settings, String> {
-    let stored = match options::get("sm_options").map_err(why)? {
-        Some(Value::Json(json)) => parse(&json),
+/// The options `names` hold, in order, read in one go.
+fn read(names: &[&str]) -> Result<Vec<Option<Value>>, SdkError> {
+    names.iter().map(|name| options::get(name)).collect()
+}
+
+/// A read option as text, empty for none.
+fn text(found: &[Option<Value>], at: usize) -> String {
+    match found.get(at) {
+        Some(Some(Value::Text(text))) => text.clone(),
+        Some(Some(Value::Int(n))) => n.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// The settings the stored `sm_options` holds.
+fn settings_of(found: &[Option<Value>]) -> Result<Settings, String> {
+    let stored = match found.first() {
+        Some(Some(Value::Json(json))) => parse(json),
         _ => None,
     };
     Settings::load(stored.as_ref())
+}
+
+fn settings() -> Result<Settings, String> {
+    settings_of(&read(&["sm_options"]).map_err(why)?)
 }
 
 /// The rewrite rules of `add_rewrite_rules()`, each with its query.
@@ -97,15 +115,6 @@ pub(crate) fn init() -> Result<(), String> {
         done.map_err(why)?;
     }
     Ok(())
-}
-
-/// `get_option()` as text, empty for none.
-fn option(name: &str) -> Result<String, SdkError> {
-    Ok(match options::get(name)? {
-        Some(Value::Text(text)) => text,
-        Some(Value::Int(n)) => n.to_string(),
-        _ => String::new(),
-    })
 }
 
 /// `wp_sitemaps_enabled`: core's sitemaps off, as the plugin takes their server away.
@@ -166,19 +175,20 @@ fn build(settings: &Settings, var: &str) -> Result<(String, bool), Error> {
         site.taxonomy_exists(t)
     });
     let options = parse_options(asked.as_deref().unwrap_or(var));
-    let structure = option("permalink_structure").map_err(sdk)?;
+    let found = read(&[
+        "permalink_structure",
+        "date_format",
+        "time_format",
+        "show_on_front",
+        "page_on_front",
+        "sm_cpages",
+    ])
+    .map_err(sdk)?;
+    let structure = text(&found, 0);
     let now = clock::time().map_err(sdk)?;
-    let format_of = |name: &str| option(name).map_err(sdk);
-    let date = format!(
-        "{} {}",
-        format_of("date_format")?,
-        format_of("time_format")?
-    );
+    let date = format!("{} {}", text(&found, 1), text(&found, 2));
     let generated = gmdate(&date, now).map_err(Error::Unported)?;
-    let front_id = match (
-        option("show_on_front").map_err(sdk)?.as_str(),
-        option("page_on_front").map_err(sdk)?,
-    ) {
+    let front_id = match (text(&found, 3).as_str(), text(&found, 4)) {
         ("page", id) => id.parse().unwrap_or(0),
         _ => 0,
     };
@@ -198,7 +208,7 @@ fn build(settings: &Settings, var: &str) -> Result<(String, bool), Error> {
         front_id,
         options: &options,
     };
-    let external = options::get("sm_cpages").map_err(sdk)?;
+    let external = found.get(5).cloned().flatten();
     if external.is_some_and(|v| v != Value::Text(String::new()) && v != Value::Bool(false)) {
         return Err(unported("external pages are not ported"));
     }
@@ -210,8 +220,12 @@ struct Site<'a> {
     settings: &'a Settings,
 }
 
-fn table(name: &str) -> Result<Value, Error> {
-    db::table(name).map(Value::Text).map_err(sdk)
+/// The prefixed names of the tables `names`.
+fn tables(names: &[&str]) -> Result<Vec<Value>, Error> {
+    names
+        .iter()
+        .map(|name| db::table(name).map(Value::Text).map_err(sdk))
+        .collect()
 }
 
 fn int(n: u64) -> Value {
@@ -225,10 +239,7 @@ fn rows(sql: &str, args: &[Value]) -> Result<Vec<Vec<String>>, Error> {
     if !db.last_error.is_empty() {
         return Err(unported(db.last_error));
     }
-    let Results::Numbered(found) = found else {
-        return Ok(Vec::new());
-    };
-    Ok(found
+    Ok(numbered(found)
         .iter()
         .map(|row| {
             row.iter()
@@ -240,6 +251,14 @@ fn rows(sql: &str, args: &[Value]) -> Result<Vec<Vec<String>>, Error> {
                 .collect()
         })
         .collect())
+}
+
+/// The rows of an `ARRAY_N` answer, none for any other shape.
+fn numbered(found: Results) -> Vec<Vec<Field>> {
+    match found {
+        Results::Numbered(rows) => rows,
+        _ => Vec::new(),
+    }
 }
 
 fn number(text: &str) -> Result<u64, Error> {
@@ -270,10 +289,12 @@ impl Site<'_> {
             sql.push_str(&format!(
                 " AND ( p.ID NOT IN ( SELECT object_id FROM %i WHERE term_taxonomy_id IN ({inner})))"
             ));
-            args.push(table("term_relationships")?);
-            if !by_taxonomy {
-                args.push(table("term_taxonomy")?);
-            }
+            let names: &[&str] = if by_taxonomy {
+                &["term_relationships"]
+            } else {
+                &["term_relationships", "term_taxonomy"]
+            };
+            args.extend(tables(names)?);
             args.extend(s.exclude_cats.iter().map(|id| int(*id)));
         }
         Ok((sql, args))
@@ -285,7 +306,8 @@ impl Site<'_> {
         let sql = format!(
             "WHERE p.post_password = '' AND p.post_type = %s AND p.post_status = 'publish'{clauses}"
         );
-        let mut args = alloc::vec![table("posts")?, Value::Text(post_type.into())];
+        let mut args = tables(&["posts"])?;
+        args.push(Value::Text(post_type.into()));
         args.extend(extra);
         Ok((sql, args))
     }
@@ -311,7 +333,7 @@ impl Source for Site<'_> {
             "SELECT MAX(post_modified_gmt) FROM %i WHERE post_status = 'publish' AND post_type IN ({})",
             alloc::vec!["%s"; types.len()].join(",")
         );
-        let mut args = alloc::vec![table("posts")?];
+        let mut args = tables(&["posts"])?;
         args.extend(types.into_iter().map(Value::Text));
         let found = rows(&sql, &args)?;
         let last = found
@@ -337,7 +359,7 @@ impl Source for Site<'_> {
     fn comment_total(&self) -> Result<u64, Error> {
         let found = rows(
             "SELECT COUNT(*) FROM %i WHERE comment_approved = '1'",
-            &[table("comments")?],
+            &tables(&["comments"])?,
         )?;
         number(
             found
@@ -384,7 +406,7 @@ impl Source for Site<'_> {
             "SELECT u.ID, MAX(p.post_modified_gmt) FROM %i u, %i p WHERE p.post_author = u.ID AND p.post_status = 'publish' AND p.post_type IN ({}) AND p.post_password = '' GROUP BY u.ID, u.user_nicename",
             alloc::vec!["%s"; types.len()].join(",")
         );
-        let mut args = alloc::vec![table("users")?, table("posts")?];
+        let mut args = tables(&["users", "posts"])?;
         args.extend(types.iter().cloned().map(Value::Text));
         let mut found = Vec::new();
         for row in rows(&sql, &args)? {
@@ -415,16 +437,15 @@ impl Source for Site<'_> {
             format!(",{},", ids.join(","))
         };
         let sql = "SELECT t.term_id, tt.taxonomy FROM %i AS t INNER JOIN %i AS tt WHERE tt.taxonomy = %s AND tt.term_id = t.term_id AND tt.count != 0 AND %s NOT LIKE CONCAT( %s, tt.term_id, %s ) ORDER BY t.name ASC LIMIT %d OFFSET %d";
-        let args = [
-            table("terms")?,
-            table("term_taxonomy")?,
+        let mut args = tables(&["terms", "term_taxonomy"])?;
+        args.extend([
             Value::Text(taxonomy.into()),
             Value::Text(excluded),
             Value::from("%,"),
             Value::from(",%"),
             Value::Int(limit.map_or(i64::MAX, |l| i64::try_from(l).unwrap_or(i64::MAX))),
             int(offset),
-        ];
+        ]);
         rows(sql, &args)?
             .iter()
             .map(|row| {
@@ -442,12 +463,8 @@ impl Source for Site<'_> {
 
     fn term_newest(&self, id: u64) -> Result<String, Error> {
         let sql = "SELECT MAX(p.post_date_gmt) FROM %i p INNER JOIN %i tr ON p.ID = tr.object_id INNER JOIN %i tt ON tr.term_taxonomy_id = tt.term_taxonomy_id WHERE tt.term_id = %d AND p.post_status = 'publish' AND p.post_date_gmt > '0000-00-00 00:00:00'";
-        let args = [
-            table("posts")?,
-            table("term_relationships")?,
-            table("term_taxonomy")?,
-            int(id),
-        ];
+        let mut args = tables(&["posts", "term_relationships", "term_taxonomy"])?;
+        args.push(int(id));
         Ok(rows(sql, &args)?
             .first()
             .and_then(|r| r.first())
@@ -513,19 +530,25 @@ pub(crate) fn transition(args: Vec<Value>) -> Result<Value, String> {
 
 /// `sm_ping`: `send_ping()` to IndexNow, for the sitemap and the post's.
 pub(crate) fn ping(_: Vec<Value>) -> Result<Value, String> {
-    let settings = settings()?;
+    let found = read(&[
+        "sm_options",
+        "gsg_indexnow-admin_api_key",
+        "permalink_structure",
+    ])
+    .map_err(why)?;
+    let settings = settings_of(&found)?;
     if !settings.ping {
         return Ok(Value::Null);
     }
-    let Some(Value::Text(stored)) = options::get("gsg_indexnow-admin_api_key").map_err(why)? else {
+    let Some(Some(Value::Text(stored))) = found.get(1) else {
         return Ok(Value::Null);
     };
-    let Some(key) = decode(&stored) else {
+    let Some(key) = decode(stored) else {
         return Ok(Value::Null);
     };
     let home = context::home_url("").map_err(why)?;
     let home = home.trim_end_matches('/');
-    let pretty = pretty(&option("permalink_structure").map_err(why)?);
+    let pretty = pretty(&text(&found, 2));
     let mut urls = alloc::vec![ping::sitemap_url(home, pretty, &settings.name)];
     if let Some(Value::Int(id)) = transients::get("sm_ping_post_id").map_err(why)? {
         let post = u64::try_from(id)
@@ -572,11 +595,11 @@ fn decode(stored: &str) -> Option<String> {
             b'/' => 63,
             _ => return None,
         };
-        bits = (bits << 6) | u32::from(value);
+        bits = (bits << 6) + u32::from(value);
         count += 6;
         if count >= 8 {
             count -= 8;
-            out.push(u8::try_from((bits >> count) & 0xff).ok()?);
+            out.push((bits >> count).to_le_bytes()[0]);
         }
     }
     String::from_utf8(out).ok().filter(|k| !k.is_empty())

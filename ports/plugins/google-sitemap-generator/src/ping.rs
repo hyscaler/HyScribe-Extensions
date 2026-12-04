@@ -91,7 +91,7 @@ pub fn post_url(
     if time <= 0 {
         return None;
     }
-    let month = gmdate("Y-m", time).ok()?;
+    let month = gmdate("Y-m", time).unwrap_or_default();
     let params = format!("{post_type}-{month}");
     Some(xml_url(
         home,

@@ -79,6 +79,14 @@ fn refuses_what_is_not_json() {
 }
 
 #[test]
+fn a_surrogate_pair_must_be_whole() {
+    for text in [r#""\ud800""#, r#""\ud800\u12""#, r#""\ud800\u0041""#] {
+        assert_eq!(parse(text), None, "{text}");
+    }
+    assert_eq!(parse(r#""\ud83d\ude00""#), Some(s("\u{1f600}")));
+}
+
+#[test]
 fn nesting_stops_at_a_depth() {
     let deep = format!("{}{}", "[".repeat(40), "]".repeat(40));
     assert_eq!(parse(&deep), None);
@@ -116,4 +124,28 @@ fn values_cast_to_an_array() {
     );
     assert!(Json::Null.values().is_empty());
     assert_eq!(s("a").values(), vec![&s("a")]);
+}
+
+#[test]
+fn nesting_is_allowed_to_the_limit_and_no_further() {
+    let nested = |depth: usize, open: &str, close: &str| {
+        format!("{}1{}", open.repeat(depth), close.repeat(depth))
+    };
+    let object = |depth: usize| {
+        let mut text = "1".to_string();
+        for _ in 0..depth {
+            text = format!("{{\"a\":{text}}}");
+        }
+        text
+    };
+    assert!(parse(&nested(32, "[", "]")).is_some());
+    assert_eq!(parse(&nested(33, "[", "]")), None);
+    assert!(parse(&object(32)).is_some());
+    assert_eq!(parse(&object(33)), None);
+}
+
+#[test]
+fn a_space_is_allowed_in_a_string_and_a_control_is_not() {
+    assert_eq!(parse("\"a b\""), Some(s("a b")));
+    assert_eq!(parse("\"a\u{1f}b\""), None);
 }

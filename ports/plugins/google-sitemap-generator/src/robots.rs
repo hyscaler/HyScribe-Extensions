@@ -78,10 +78,10 @@ pub fn fence(output: &str, line: &str) -> String {
                 groups.push(Group::default());
                 in_run = true;
             }
-            if let Some(group) = groups.last_mut() {
+            groups.last_mut().into_iter().for_each(|group| {
                 group.wildcard |= agent.trim_matches(space) == "*";
                 group.run_end = index;
-            }
+            });
             continue;
         }
         in_run = false;
@@ -155,7 +155,7 @@ pub fn sitemap_lines(settings: &Settings, home: &str, esc_url: impl Fn(&str) -> 
     out
 }
 
-/// The `robots_txt` answer: the fence when the site is discouraged, then
+/// The `robots_txt` answer: the fence when hooked and the site is discouraged, then
 /// the plugin's lines, as `filter_robots()` and `do_robots()` give them.
 pub fn filter(
     output: &str,
@@ -164,7 +164,7 @@ pub fn filter(
     home: &str,
     esc_url: impl Fn(&str) -> String,
 ) -> String {
-    let fenced = if discouraged(public) {
+    let fenced = if settings.fence && discouraged(public) {
         fence(output, "Disallow: /")
     } else {
         output.to_string()

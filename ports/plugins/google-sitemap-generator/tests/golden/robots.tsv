@@ -1,12 +1,12 @@
 default		1
-/robots.txt	200	text/plain; charset=utf-8			User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: http://127.0.0.1:20751/wp-sitemap.xml\n\nSitemap: http://127.0.0.1:20751/sitemap.xml\nSitemap: http://127.0.0.1:20751/sitemap.html\n
+/robots.txt	200	text/plain; charset=utf-8			User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: http://127.0.0.1:18075/wp-sitemap.xml\n\nSitemap: http://127.0.0.1:18075/sitemap.xml\nSitemap: http://127.0.0.1:18075/sitemap.html\n
 private		0
-/robots.txt	200	text/plain; charset=utf-8			User-agent: *\nDisallow: /\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: http://127.0.0.1:20751/sitemap.xml\nSitemap: http://127.0.0.1:20751/sitemap.html\n
+/robots.txt	200	text/plain; charset=utf-8			User-agent: *\nDisallow: /\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: http://127.0.0.1:18075/sitemap.xml\nSitemap: http://127.0.0.1:18075/sitemap.html\n
 without	{"sm_b_robots":false}	1
-/robots.txt	200	text/plain; charset=utf-8			User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: http://127.0.0.1:20751/wp-sitemap.xml\n
+/robots.txt	200	text/plain; charset=utf-8			User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: http://127.0.0.1:18075/wp-sitemap.xml\n
 without-private	{"sm_b_robots":false}	0
 /robots.txt	200	text/plain; charset=utf-8			User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n
 named	{"sm_b_sitemap_name":"mymap","sm_b_html":false}	1
-/robots.txt	200	text/plain; charset=utf-8			User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: http://127.0.0.1:20751/wp-sitemap.xml\n\nSitemap: http://127.0.0.1:20751/mymap.xml\n
+/robots.txt	200	text/plain; charset=utf-8			User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: http://127.0.0.1:18075/wp-sitemap.xml\n\nSitemap: http://127.0.0.1:18075/mymap.xml\n
 named-private	{"sm_b_sitemap_name":"mymap"}	0
-/robots.txt	200	text/plain; charset=utf-8			User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: http://127.0.0.1:20751/mymap.xml\nSitemap: http://127.0.0.1:20751/mymap.html\n
+/robots.txt	200	text/plain; charset=utf-8			User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: http://127.0.0.1:18075/mymap.xml\nSitemap: http://127.0.0.1:18075/mymap.html\n

@@ -86,3 +86,55 @@ fn strrpos_matches_php() {
         assert_eq!(shown, expected, "{} {}", row[1], row[2]);
     }
 }
+
+#[test]
+fn a_sunday_is_the_seventh_day() {
+    assert_eq!(gmdate("N w", 3 * 86_400).unwrap(), "7 0");
+    assert_eq!(gmdate("N w", 4 * 86_400).unwrap(), "1 1");
+}
+
+#[test]
+fn ordinal_suffixes_follow_the_day() {
+    for (day, suffix) in [
+        (1, "st"),
+        (2, "nd"),
+        (3, "rd"),
+        (4, "th"),
+        (11, "th"),
+        (12, "th"),
+        (13, "th"),
+        (21, "st"),
+        (22, "nd"),
+        (23, "rd"),
+    ] {
+        assert_eq!(
+            gmdate("jS", (day - 1) * 86_400).unwrap(),
+            format!("{day}{suffix}")
+        );
+    }
+}
+
+#[test]
+fn a_month_out_of_range_carries_into_the_year() {
+    assert_eq!(days_from_civil(2023, 13, 1), days_from_civil(2024, 1, 1));
+    assert_eq!(days_from_civil(2023, 0, 1), days_from_civil(2022, 12, 1));
+    assert_eq!(days_from_civil(2023, 25, 1), days_from_civil(2025, 1, 1));
+}
+
+#[test]
+fn days_and_dates_round_trip_through_the_centuries() {
+    for days in (-800_000..1_200_000).step_by(37) {
+        let (y, m, d) = civil_from_days(days);
+        assert_eq!(days_from_civil(y, m, d), days, "{days}");
+    }
+    assert_eq!(gmdate("Y-m-d", 4_107_542_400).unwrap(), "2100-03-01");
+    assert_eq!(gmdate("Y-m-d", 4_107_542_399).unwrap(), "2100-02-28");
+    assert_eq!(gmdate("Y-m-d", 13_574_649_600).unwrap(), "2400-03-01");
+    assert_eq!(gmdate("Y-m-d", 13_574_649_599).unwrap(), "2400-02-29");
+}
+
+#[test]
+fn noon_is_pm() {
+    assert_eq!(gmdate("a A", 12 * 3600).unwrap(), "pm PM");
+    assert_eq!(gmdate("a A", 12 * 3600 - 1).unwrap(), "am AM");
+}

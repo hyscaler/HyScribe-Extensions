@@ -56,6 +56,9 @@ impl Plugin for SitemapGenerator {
     }
 }
 
+#[cfg(test)]
+mod tests;
+
 /// The component's exports, written by the SDK for wasm32 only.
 #[cfg(target_arch = "wasm32")]
 #[allow(unsafe_code)]

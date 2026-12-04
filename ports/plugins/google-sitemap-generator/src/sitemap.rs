@@ -8,7 +8,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use crate::entry;
-use crate::php::{mysql_timestamp, round1, strrpos};
+use crate::php::{gmdate, mysql_timestamp, round1, strrpos};
 use crate::route::Options;
 use crate::settings::{Provider, Settings};
 
@@ -158,12 +158,7 @@ pub fn xml_url(
     }
     if kind == "misc" {
         let name = if name.is_empty() { "sitemap" } else { name };
-        let dash = if options.is_empty() {
-            String::new()
-        } else {
-            format!("-{options}")
-        };
-        return format!("{base}{name}{dash}{extension}{zip}");
+        return format!("{base}{name}-{options}{extension}{zip}");
     }
     format!("{base}{options}{extension}{zip}")
 }
@@ -358,7 +353,7 @@ impl Context<'_> {
 
     /// `build_posts()`: the type and page the parameters name.
     fn posts(&self, params: &str) -> Result<String, Error> {
-        let Some(last) = params.rfind('-').filter(|at| *at > 0) else {
+        let Some(last) = params.rfind('-') else {
             return Ok(String::new());
         };
         let len = i64::try_from(params.len()).unwrap_or(0);
@@ -368,10 +363,10 @@ impl Context<'_> {
         };
         let prefix = params.get(..second).unwrap_or_default();
         let pieces: Vec<&str> = prefix.split('-').collect();
-        let post_type = if params.split('-').count() > 4 {
+        let post_type = if pieces.len() > 1 {
             pieces.get(..pieces.len() - 1).unwrap_or_default().join("-")
         } else {
-            pieces.first().copied().unwrap_or_default().to_string()
+            prefix.to_string()
         };
         let page = u64::try_from(php_int(
             pieces.last().and_then(|p| p.get(1..)).unwrap_or_default(),
@@ -407,8 +402,8 @@ impl Context<'_> {
                 continue;
             }
             let mut priority = computed.unwrap_or(fixed);
-            if post_type == "post" && s.posts_min > 0.0 && priority < s.posts_min {
-                priority = s.posts_min;
+            if post_type == "post" && s.posts_min > 0.0 {
+                priority = priority.max(s.posts_min);
             }
             let time = dated(&row.modified_gmt, &row.date_gmt);
             out.push_str(&self.url(link, time, frequency, priority)?);
@@ -423,19 +418,13 @@ impl Context<'_> {
         }
         let comments = self.source.comment_total()? as f64;
         let posts = self.source.type_summary(post_type, false)?.0 as f64;
-        let average = if comments > 0.0 && posts > 0.0 {
-            comments / posts
-        } else {
-            0.0
-        };
+        let average = if posts > 0.0 { comments / posts } else { 0.0 };
         Ok(rows
             .iter()
             .map(|row| {
                 let count = row.comment_count as f64;
                 Some(match self.settings.provider {
-                    Provider::Count if comments > 0.0 && count > 0.0 => {
-                        round1(count * 100.0 / comments / 100.0)
-                    }
+                    Provider::Count if comments > 0.0 => round1(count * 100.0 / comments / 100.0),
                     Provider::Count => 0.0,
                     _ if average == 0.0 => f64::from(u8::from(count > 0.0)),
                     _ => round1((count / average).clamp(0.0, 1.0)),
@@ -447,11 +436,7 @@ impl Context<'_> {
     fn archives(&self) -> Result<String, Error> {
         let s = self.settings;
         let mut out = String::new();
-        let (year, month) = crate::php::gmdate("Y n", self.now)
-            .map_err(Error::Unported)?
-            .split_once(' ')
-            .map(|(y, m)| (y.to_string(), m.to_string()))
-            .unwrap_or_default();
+        let (year, month) = year_month(self.now);
         for archive in self.source.archives()? {
             let current = archive.year == year && archive.month == month;
             let frequency = s.frequency(if current { "arch_curr" } else { "arch_old" });
@@ -460,11 +445,7 @@ impl Context<'_> {
         }
         for (link, modified) in self.source.custom_archives()? {
             let time = mysql_timestamp(&modified);
-            let (y, m) = crate::php::gmdate("Y n", time)
-                .map_err(Error::Unported)?
-                .split_once(' ')
-                .map(|(y, m)| (y.to_string(), m.to_string()))
-                .unwrap_or_default();
+            let (y, m) = year_month(time);
             let current = time != 0 && y == year && m == month;
             let frequency = s.frequency(if current { "arch_curr" } else { "arch_old" });
             out.push_str(&self.url(&link, time, frequency, s.priority("arch"))?);
@@ -521,6 +502,15 @@ impl Context<'_> {
         }
         Ok(out)
     }
+}
+
+/// The UTC year and month of a time, as `date( 'Y n' )` gives them.
+fn year_month(time: i64) -> (String, String) {
+    gmdate("Y n", time)
+        .unwrap_or_default()
+        .split_once(' ')
+        .map(|(y, m)| (y.to_string(), m.to_string()))
+        .unwrap_or_default()
 }
 
 /// `intval()` of text: the leading digits, 0 for none.

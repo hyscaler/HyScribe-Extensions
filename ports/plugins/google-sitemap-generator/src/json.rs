@@ -80,9 +80,12 @@ impl Reader<'_> {
     }
 
     fn space(&mut self) {
-        while matches!(self.peek(), Some(b' ' | b'\t' | b'\n' | b'\r')) {
-            self.at += 1;
-        }
+        let blanks = self
+            .rest()
+            .bytes()
+            .take_while(|b| matches!(b, b' ' | b'\t' | b'\n' | b'\r'))
+            .count();
+        self.at += blanks;
     }
 
     /// Skips spaces, then `byte` if it is next.
@@ -157,7 +160,7 @@ impl Reader<'_> {
             .bytes()
             .take_while(|b| matches!(b, b'0'..=b'9' | b'-' | b'+' | b'.' | b'e' | b'E'))
             .count();
-        let text = String::from(rest.get(..len)?);
+        let text = String::from(rest.get(..len).unwrap_or_default());
         self.at += len;
         text.parse::<f64>().ok().map(|_| text)
     }

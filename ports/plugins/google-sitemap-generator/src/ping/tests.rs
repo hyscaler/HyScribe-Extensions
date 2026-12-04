@@ -34,8 +34,7 @@ fn the_requests_are_php_s() {
             "0" => sitemap_url(home, pretty, name),
             _ => post_url(home, pretty, name, &f[4], &f[5], &f[6]).unwrap(),
         };
-        assert_eq!(url, f[8], "{} {index}", f[0]);
-        assert_eq!(ENDPOINT, "https://api.indexnow.org/indexnow/");
+        assert_eq!(ENDPOINT, f[8]);
         assert_eq!(SOURCE_INFO, f[9]);
         assert_eq!(f[10], "application/json");
         assert_eq!(

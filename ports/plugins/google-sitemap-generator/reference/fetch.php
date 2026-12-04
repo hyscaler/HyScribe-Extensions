@@ -6,7 +6,8 @@
 // the Content-Type and X-Robots-Tag headers, the Location header and the
 // body. The sitemap's "generated-on" time is masked as %now% and its
 // "Request ID" line (time, memory and query counts of the PHP process) is
-// removed, as neither can be the same twice.
+// removed, as neither can be the same twice. A gzip body is recorded
+// decoded after a `[gzip] ` mark, as its bytes are not text.
 
 while ( false !== ( $line = fgets( STDIN ) ) ) {
 	$line = rtrim( $line, "\n" );
@@ -33,6 +34,9 @@ while ( false !== ( $line = fgets( STDIN ) ) ) {
 			list( $name, $value ) = explode( ':', $header, 2 );
 			$seen[ strtolower( $name ) ] = trim( $value );
 		}
+	}
+	if ( isset( $seen['content-encoding'] ) && 'gzip' === $seen['content-encoding'] ) {
+		$body = '[gzip] ' . gzdecode( $body );
 	}
 	$body   = preg_replace( "/<!-- generated-on='[^']*' -->/", "<!-- generated-on='%now%' -->", $body );
 	$body   = preg_replace( '/<!-- Request ID: [^\n]* -->\n/', '', $body );

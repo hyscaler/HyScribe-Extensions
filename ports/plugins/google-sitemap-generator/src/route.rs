@@ -5,7 +5,6 @@
 
 use alloc::format;
 use alloc::string::{String, ToString};
-use alloc::vec::Vec;
 
 /// The options of a request, `params=...;html=true;zip=true`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -50,7 +49,7 @@ pub fn parse_options(options: &str) -> Options {
 /// The first run of digits of `text`.
 fn digits(text: &str) -> Option<&str> {
     let start = text.find(|c: char| c.is_ascii_digit())?;
-    let rest = text.get(start..)?;
+    let rest = text.get(start..).unwrap_or_default();
     let len = rest
         .find(|c: char| !c.is_ascii_digit())
         .unwrap_or(rest.len());
@@ -61,31 +60,30 @@ fn digits(text: &str) -> Option<&str> {
 /// slash): the options its file name asks for, none for any other.
 pub fn required(path: &str, name: &str, taxonomy_exists: impl Fn(&str) -> bool) -> Option<String> {
     let current = path.strip_prefix('/').filter(|c| !c.is_empty())?;
-    let pieces: Vec<&str> = current.split('.').collect();
-    let extension = *pieces.get(1)?;
+    let mut pieces = current.split('.');
+    let first = pieces.next().unwrap_or_default();
+    let extension = pieces.next()?;
     if !matches!(extension, "xml" | "html") {
         return None;
     }
-    let first = *pieces.first()?;
-    let mut split: Vec<String> = if !name.is_empty() && first == name {
-        alloc::vec![format!("{name}.{extension}")]
+    let (mut head, tail) = if !name.is_empty() && first == name {
+        (format!("{name}.{extension}"), None)
     } else if first.contains("-misc") {
-        alloc::vec!["sitemap".to_string(), extension.to_string()]
+        ("sitemap".to_string(), Some(extension))
     } else {
-        current.split("-sitemap").map(String::from).collect()
+        let mut parts = current.split("-sitemap");
+        (parts.next().unwrap_or_default().to_string(), parts.next())
     };
-    let head = split.first_mut()?;
     if let Some((_, last)) = head.clone().rsplit_once('/') {
-        *head = last.to_string();
+        head = last.to_string();
     }
     if head.contains("authors")
         && let Some((_, last)) = head.clone().rsplit_once('-')
     {
-        *head = last.to_string();
+        head = last.to_string();
     }
-    let tail = split.get(1)?;
-    let number = digits(tail).unwrap_or("1");
-    let head = split.first()?.as_str();
+    let number = digits(tail?).unwrap_or("1");
+    let head = head.as_str();
     Some(match head {
         "sitemap" => "params=misc".to_string(),
         "post_tag" | "category" => format!("params=tax-{head}-{number}"),

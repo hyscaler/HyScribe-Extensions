@@ -28,6 +28,9 @@ pub struct Settings {
     pub provider: Provider,
     /// `sm_b_robots` is exactly true.
     pub robots: bool,
+    /// The `robots_txt` filter is hooked: `sm_b_robots` is stored as true
+    /// (or nothing is stored yet, as every request after the first finds it).
+    pub fence: bool,
     /// `sm_b_html` is truthy.
     pub html: bool,
     /// `sm_b_sitemap_name`.
@@ -146,9 +149,7 @@ fn links_page(value: Option<&Json>) -> u64 {
     };
     match n {
         n if n <= 0 => 1000,
-        n if n < 100 => 100,
-        n if n > 50_000 => 50_000,
-        n => n.unsigned_abs(),
+        n => n.clamp(100, 50_000).unsigned_abs(),
     }
 }
 
@@ -207,6 +208,7 @@ impl Settings {
         Ok(Settings {
             provider,
             robots: exact("b_robots", true),
+            fence: stored.is_none() || matches!(get("b_robots"), Some(Json::Bool(true))),
             html: flag("b_html", true),
             name: text("b_sitemap_name", "sitemap"),
             style_default: exact("b_style_default", true),

@@ -90,3 +90,12 @@ fn the_own_name_asks_for_the_index() {
     );
     assert_eq!(required("/sitemap.xml", "", exists), None);
 }
+
+#[test]
+fn a_site_named_like_the_misc_sitemap_keeps_its_own_file() {
+    assert_eq!(required("/x-misc.xml", "x-misc", |_| false), None);
+    assert_eq!(
+        required("/x-misc.xml", "other", |_| false).as_deref(),
+        Some("params=misc")
+    );
+}

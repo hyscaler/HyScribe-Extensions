@@ -142,13 +142,6 @@ fn init_adds_the_rules_the_var_and_the_hooks() {
 }
 
 #[test]
-fn init_fails_when_the_host_refuses_a_rule() {
-    let host = host();
-    host.state(|state| state.fails.insert("rewrite.add-rule"));
-    assert!(host.init().unwrap_err().contains("Failed"));
-}
-
-#[test]
 fn core_sitemaps_are_off() {
     assert_eq!(
         core_sitemaps(vec![Value::Bool(true)]),
@@ -230,7 +223,7 @@ fn a_posts_sitemap_is_answered_for_its_file_name() {
 fn the_html_page_asks_for_robots_to_index_it() {
     let host = host();
     stored(&host, r#"{"sm_b_style_default":false,"sm_in_home":false}"#);
-    request(&host, "/sitemap-misc.html", "params=;html=true");
+    request(&host, "/", "params=misc;html=true");
     host.state(|state| {
         state
             .options
@@ -469,7 +462,7 @@ fn counts_and_pages_of_posts_follow_the_exclusions() {
         Settings::load(parse(r#"{"sm_b_exclude":[3,4],"sm_b_exclude_cats":[9]}"#).as_ref())
             .unwrap();
     let site = site(&settings);
-    answer(&host, &[&[&["12", "2026-12-03 17:29:35"]], &[&["7"]]]);
+    answer(&host, &[&[&["7"]]]);
     assert_eq!(site.comment_total(), Ok(7));
     answer(&host, &[&[&["12", "2026-12-03 17:29:35"]], &[]]);
     assert_eq!(
@@ -670,6 +663,14 @@ fn the_robots_filter_fences_and_adds_the_lines() {
             "\nSitemap: http://example.org/sitemap.xml\nSitemap: http://example.org/sitemap.html\n"
         )
     );
+    stored(&host, r#"{"sm_b_sitemap_name":"sitemap"}"#);
+    let unhooked = robots_txt(vec![Value::from("x\n"), Value::Text("0".into())]).unwrap();
+    assert_eq!(
+        unhooked,
+        Value::from(
+            "x\n\nSitemap: http://example.org/sitemap.xml\nSitemap: http://example.org/sitemap.html\n"
+        )
+    );
     stored(&host, r#"{"sm_b_prio_provider":"Other"}"#);
     assert_eq!(robots_txt(vec![Value::from("x")]), Ok(Value::from("x")));
     stored(&host, r#"{"sm_b_robots":false}"#);
@@ -828,7 +829,198 @@ fn the_stored_key_is_base64() {
         Some("0123456789abcdef".into())
     );
     assert_eq!(decode("YQ"), Some("a".into()));
+    assert_eq!(decode("fn5+"), Some("~~~".into()));
+    assert_eq!(decode("Pz8/"), Some("???".into()));
     for bad in ["", "=", "a b", "/w==", "ab$d"] {
         assert_eq!(decode(bad), None, "{bad:?}");
+    }
+}
+
+fn failing(host: &Host<SitemapGenerator>, call: &'static str) {
+    host.state(|state| state.fails.insert(call));
+}
+
+#[test]
+fn init_stops_at_a_refused_registration() {
+    for call in ["rewrite.add-rule", "rewrite.add-query-var", "hooks.add"] {
+        let host = host();
+        failing(&host, call);
+        assert!(host.init().unwrap_err().contains(call), "{call}");
+    }
+}
+
+#[test]
+fn a_failed_option_read_is_an_error() {
+    let host = host();
+    failing(&host, "options.get");
+    assert!(settings().is_err());
+    request(&host, "/sitemap.xml", "params=");
+    assert!(build(&Settings::load(None).unwrap(), "params=").is_err());
+    assert!(ping(vec![]).is_err());
+}
+
+#[test]
+fn a_sitemap_stops_at_a_read_that_fails() {
+    let settings = Settings::load(None).unwrap();
+    for (call, value) in [("clock.time", ""), ("", "home_url"), ("", "REQUEST_URI")] {
+        let host = host();
+        request(&host, "/sitemap.xml", "params=");
+        host.state(|state| {
+            if !call.is_empty() {
+                state.fails.insert(call);
+            }
+            state.values.remove(value);
+        });
+        assert!(build(&settings, "params=").is_err(), "{call}{value}");
+    }
+    let host = host();
+    request(&host, "/sitemap.xml", "params=");
+    host.state(|state| state.options.insert("date_format".into(), "B".into()));
+    assert!(build(&settings, "params=").is_err());
+}
+
+#[test]
+fn an_answer_the_host_refuses_to_send_is_an_error() {
+    let host = host();
+    request(&host, "/", "params=misc");
+    answer(&host, &[&[&[""]]]);
+    failing(&host, "rewrite.respond");
+    assert!(template_redirect(vec![]).is_err());
+}
+
+#[test]
+fn a_site_read_that_fails_is_an_error() {
+    let settings = Settings::load(parse(r#"{"sm_b_exclude_cats":[3]}"#).as_ref()).unwrap();
+    let site = site(&settings);
+    let host = host();
+    failing(&host, "db.prefix");
+    let bare = Settings::load(None).unwrap();
+    assert!(self::site(&bare).type_summary("post", true).is_err());
+    assert!(self::site(&bare).posts("post", 0, 10).is_err());
+    assert!(site.blog_lastmod().is_err());
+    assert!(site.comment_total().is_err());
+    assert!(site.type_summary("post", true).is_err());
+    assert!(site.type_summary("post", false).is_err());
+    assert!(site.posts("post", 0, 10).is_err());
+    assert!(site.authors(&["post".into()]).is_err());
+    assert!(site.terms("category", 0, None).is_err());
+    assert!(site.term_newest(1).is_err());
+}
+
+#[test]
+fn a_site_value_the_host_cannot_give_is_an_error() {
+    let settings = Settings::load(None).unwrap();
+    let site = site(&settings);
+    let host = host();
+    failing(&host, "query.get-post");
+    assert!(site.front(4).is_err());
+    assert!(site.term_link(1, "category").is_err());
+    answer(&host, &[&[&["x"]]]);
+    assert!(site.terms("category", 0, None).is_err());
+    answer(&host, &[&[&["1", "m", "d", "1"]]]);
+    assert!(site.posts("post", 0, 10).is_err());
+    host.state(|state| {
+        give(
+            state,
+            "get_permalink",
+            &[Value::Int(1)],
+            "http://example.org/a/",
+        )
+    });
+    answer(&host, &[&[&["1", "m", "d", "x"]]]);
+    assert!(site.posts("post", 0, 10).is_err());
+    answer(&host, &[&[&["1"]]]);
+    assert!(site.authors(&["post".into()]).is_err());
+    answer(&host, &[&[&["x", "n"]]]);
+    assert!(site.type_summary("post", true).is_err());
+    failing(&host, "clock.time");
+    answer(&host, &[&[&["2026-12-03 17:29:35"]]]);
+    assert!(site.blog_lastmod().is_err());
+}
+
+#[test]
+fn a_ping_stops_at_a_call_that_fails() {
+    let post = || Value::Json(r#"{"ID":7}"#.into());
+    for call in ["transients.set", "clock.time", "cron.schedule"] {
+        let host = host();
+        failing(&host, call);
+        let args = vec!["publish".into(), "new".into(), post()];
+        assert!(transition(args).is_err(), "{call}");
+    }
+    for call in ["transients.get", "query.get-post", "transients.delete"] {
+        let host = host();
+        key(&host);
+        host.state(|state| {
+            state
+                .transients
+                .insert((false, "sm_ping_post_id".into()), (Value::Int(7), 0));
+            state.posts.push(hyscribe_sdk::query::Post {
+                id: 7,
+                ..Default::default()
+            });
+        });
+        failing(&host, call);
+        assert!(ping(vec![]).is_err(), "{call}");
+    }
+    let host = host();
+    key(&host);
+    host.state(|state| state.values.remove("home_url"));
+    assert!(ping(vec![]).is_err());
+}
+
+#[test]
+fn a_statement_that_fails_stops_each_read() {
+    let settings = Settings::load(None).unwrap();
+    let site = site(&settings);
+    let host = host();
+    for _ in 0..7 {
+        host.state(|state| {
+            state.answers.push_back(Ok((
+                String::new(),
+                vec![],
+                vec![],
+                0,
+                0,
+                Some("boom".into()),
+            )))
+        });
+    }
+    assert!(site.blog_lastmod().is_err());
+    assert!(site.type_summary("post", true).is_err());
+    assert!(site.posts("post", 0, 10).is_err());
+    assert!(site.authors(&["post".into()]).is_err());
+    assert!(site.terms("category", 0, None).is_err());
+    assert!(site.term_newest(1).is_err());
+    assert!(site.type_summary("post", false).is_err());
+}
+
+#[test]
+fn the_robots_lines_need_the_home_address() {
+    let host = host();
+    host.state(|state| state.values.remove("home_url"));
+    assert!(robots_txt(vec![Value::from("x\n")]).is_err());
+}
+
+#[test]
+fn only_an_array_n_answer_gives_rows() {
+    assert!(numbered(Results::Rows(Vec::new())).is_empty());
+    assert_eq!(
+        numbered(Results::Numbered(vec![vec![None]])),
+        vec![vec![None]]
+    );
+}
+
+#[test]
+fn a_post_modified_in_the_future_stops_five_minutes_on() {
+    let settings = Settings::load(None).unwrap();
+    let site = site(&settings);
+    let host = host();
+    for (modified, ok) in [
+        ("2026-12-04 16:00:00", true),
+        ("2026-12-04 16:05:00", true),
+        ("2026-12-04 16:05:01", false),
+    ] {
+        answer(&host, &[&[&[modified]]]);
+        assert_eq!(site.blog_lastmod().is_ok(), ok, "{modified}");
     }
 }

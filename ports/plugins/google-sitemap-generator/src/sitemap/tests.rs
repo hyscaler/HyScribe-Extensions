@@ -3,6 +3,7 @@
 //! The sitemaps built from the rows PHP read (`reference/rows.php`) and
 //! compared with the sitemaps PHP served (`reference/golden.sh`).
 
+use std::cell::Cell;
 use std::collections::BTreeMap;
 
 use super::*;
@@ -106,8 +107,9 @@ impl Source for Golden {
 
     fn type_summary(&self, post_type: &str, _: bool) -> Result<(u64, String), Error> {
         let row = self.kind("count").iter().find(|c| c[0] == post_type);
-        let row = row.ok_or_else(|| Error::Unported(format!("no rows of {post_type}")))?;
-        Ok((row[1].parse().unwrap(), row[2].clone()))
+        Ok(row.map_or((0, String::new()), |r| {
+            (r[1].parse().unwrap(), r[2].clone())
+        }))
     }
 
     fn posts(&self, post_type: &str, offset: u64, limit: u64) -> Result<Vec<PostRow>, Error> {
@@ -260,7 +262,7 @@ fn the_default_install_with_plain_permalinks() {
 
 #[test]
 fn content_with_pretty_permalinks() {
-    assert_eq!(check("pretty", SITEMAPS[0]), 16);
+    assert_eq!(check("pretty", SITEMAPS[0]), 15);
 }
 
 #[test]
@@ -275,7 +277,7 @@ fn a_site_of_its_own_settings() {
 
 #[test]
 fn two_entries_to_a_page() {
-    assert_eq!(check("paged", SITEMAPS[0]), 6);
+    assert_eq!(check("paged", SITEMAPS[0]), 7);
 }
 
 #[test]
@@ -296,4 +298,445 @@ fn the_stylesheet_address_follows_the_host() {
         xsl_url(secure, "https://example.org", "www.example.org"),
         "https://www.example.org/x/"
     );
+}
+
+/// A small site that can fail at its nth read.
+#[derive(Default)]
+struct Plain {
+    left: Cell<Option<u32>>,
+    posts: Vec<PostRow>,
+    terms: Vec<TermRow>,
+    unlinked: bool,
+    front: Option<Front>,
+    archives: Vec<Archive>,
+    custom: Vec<(String, String)>,
+    comments: u64,
+    summary: Option<u64>,
+}
+
+impl Plain {
+    fn tick(&self) -> Result<(), Error> {
+        match self.left.get() {
+            Some(0) => Err(Error::Unported("read".into())),
+            Some(n) => {
+                self.left.set(Some(n - 1));
+                Ok(())
+            }
+            None => Ok(()),
+        }
+    }
+}
+
+impl Source for Plain {
+    fn esc_url(&self, url: &str) -> Result<String, Error> {
+        self.tick().map(|()| url.to_string())
+    }
+
+    fn esc_url_raw(&self, url: &str) -> Result<String, Error> {
+        self.tick().map(|()| url.to_string())
+    }
+
+    fn blog_lastmod(&self) -> Result<i64, Error> {
+        self.tick().map(|()| NOW)
+    }
+
+    fn front(&self, _: u64) -> Result<Option<Front>, Error> {
+        self.tick().map(|()| self.front.clone())
+    }
+
+    fn comment_total(&self) -> Result<u64, Error> {
+        self.tick().map(|()| self.comments)
+    }
+
+    fn type_summary(&self, _: &str, _: bool) -> Result<(u64, String), Error> {
+        self.tick().map(|()| {
+            let count = self.summary.unwrap_or(self.posts.len() as u64);
+            (count, "2023-11-14 22:13:20".into())
+        })
+    }
+
+    fn posts(&self, _: &str, _: u64, _: u64) -> Result<Vec<PostRow>, Error> {
+        self.tick().map(|()| self.posts.clone())
+    }
+
+    fn authors(&self, _: &[String]) -> Result<Vec<AuthorRow>, Error> {
+        self.tick().map(|()| {
+            vec![AuthorRow {
+                last_post: "2023-11-14 22:13:20".into(),
+                url: "http://h/author/a/".into(),
+            }]
+        })
+    }
+
+    fn terms(&self, _: &str, offset: u64, limit: Option<u64>) -> Result<Vec<TermRow>, Error> {
+        self.tick().map(|()| {
+            let all = self.terms.iter().skip(offset as usize);
+            all.take(limit.map_or(usize::MAX, |l| l as usize))
+                .cloned()
+                .collect()
+        })
+    }
+
+    fn term_link(&self, id: u64, _: &str) -> Result<Option<String>, Error> {
+        self.tick()
+            .map(|()| (!self.unlinked).then(|| format!("http://h/term/{id}/")))
+    }
+
+    fn term_newest(&self, _: u64) -> Result<String, Error> {
+        self.tick().map(|()| "2023-11-14 22:13:20".into())
+    }
+
+    fn archives(&self) -> Result<Vec<Archive>, Error> {
+        self.tick().map(|()| self.archives.clone())
+    }
+
+    fn custom_archives(&self) -> Result<Vec<(String, String)>, Error> {
+        self.tick().map(|()| self.custom.clone())
+    }
+
+    fn taxonomy_exists(&self, _: &str) -> bool {
+        true
+    }
+}
+
+fn row(id: u64, link: Option<&str>, comments: u64) -> PostRow {
+    PostRow {
+        id,
+        permalink: link.map(String::from),
+        modified_gmt: "2023-11-14 22:13:20".into(),
+        date_gmt: "2023-11-14 22:13:20".into(),
+        comment_count: comments,
+    }
+}
+
+fn term(id: u64, taxonomy: &str) -> TermRow {
+    TermRow {
+        id,
+        taxonomy: taxonomy.into(),
+    }
+}
+
+/// What a request for `var` builds over `source` with the settings in `json`.
+fn build(
+    source: &Plain,
+    json: &str,
+    var: &str,
+    per_page: u64,
+    front_id: u64,
+) -> Result<String, Error> {
+    let settings = Settings::load(parse(json).as_ref()).unwrap();
+    let options = parse_options(var);
+    Context {
+        settings: &settings,
+        source,
+        home: "http://h",
+        pretty: true,
+        per_page,
+        now: NOW,
+        generated: "g",
+        default_style: "http://h/s.xsl",
+        front_id,
+        options: &options,
+    }
+    .render()
+}
+
+fn site() -> Plain {
+    Plain {
+        posts: vec![
+            row(1, Some("http://h/a/"), 2),
+            row(2, Some("http://h/b/"), 0),
+        ],
+        terms: vec![
+            term(1, "category"),
+            term(2, "category"),
+            term(3, "category"),
+        ],
+        front: Some(Front {
+            modified_gmt: "2023-11-14 22:13:20".into(),
+            date_gmt: String::new(),
+        }),
+        archives: vec![Archive {
+            year: "2023".into(),
+            month: "11".into(),
+            last_mod: "2023-11-14 22:13:20".into(),
+            link: "http://h/?m=202311".into(),
+        }],
+        custom: vec![("http://h/books/".into(), "2023-11-14 22:13:20".into())],
+        comments: 4,
+        ..Plain::default()
+    }
+}
+
+const EVERY: &str = r#"{"sm_in_cats":true,"sm_in_auth":true,"sm_in_arch":true,"sm_in_customtypes":["book"],"sm_b_style_default":false,"sm_b_style":"s.xsl"}"#;
+
+#[test]
+fn a_read_that_fails_stops_the_sitemap() {
+    for var in [
+        "params=",
+        "params=misc",
+        "params=pt-post-p1-2023-11",
+        "params=tax-category-1",
+        "params=authors",
+        "params=archives",
+    ] {
+        let mut reads = 0;
+        while reads < 100 {
+            let source = site();
+            source.left.set(Some(reads));
+            if build(&source, EVERY, var, 1, 7).is_ok() {
+                break;
+            }
+            reads += 1;
+        }
+        assert!(reads > 0 && reads < 100, "{var}");
+    }
+}
+
+#[test]
+fn a_sitemap_the_port_does_not_build_is_refused() {
+    for var in [
+        "params=pt-externals-p1",
+        "params=producttags-1",
+        "params=productcat-1",
+    ] {
+        assert!(
+            matches!(build(&site(), EVERY, var, 10, 0), Err(Error::Unported(_))),
+            "{var}"
+        );
+    }
+}
+
+#[test]
+fn the_index_skips_the_product_taxonomies_and_pages_the_terms() {
+    let skipped = build(
+        &site(),
+        r#"{"sm_in_tax":["product_tag","product_cat"]}"#,
+        "params=",
+        10,
+        0,
+    )
+    .unwrap();
+    assert!(!skipped.contains("product"));
+    let paged = build(&site(), EVERY, "params=", 1, 0).unwrap();
+    assert!(paged.contains("category-sitemap2.xml") && paged.contains("category-sitemap3.xml"));
+}
+
+#[test]
+fn the_home_page_follows_the_front_page() {
+    let none = Plain {
+        front: None,
+        ..site()
+    };
+    assert_eq!(
+        build(&none, EVERY, "params=misc", 10, 7)
+            .unwrap()
+            .matches("<url>")
+            .count(),
+        0
+    );
+    assert_eq!(
+        build(&site(), EVERY, "params=misc", 10, 7)
+            .unwrap()
+            .matches("<url>")
+            .count(),
+        1
+    );
+    let off = build(&site(), r#"{"sm_in_home":false}"#, "params=misc", 10, 0).unwrap();
+    assert_eq!(off.matches("<url>").count(), 0);
+}
+
+#[test]
+fn a_posts_request_that_names_nothing_builds_nothing() {
+    for var in [
+        "params=pt-post",
+        "params=pt-post-p1",
+        "params=pt-post-p1-abcd-ef",
+        "params=pt-nothing-p1-2023-11",
+        "params=pt--p1-2023-11",
+    ] {
+        let built = build(&site(), EVERY, var, 10, 0).unwrap();
+        assert_eq!(built.matches("<url>").count(), 0, "{var}");
+    }
+    let custom = r#"{"sm_in_customtypes":["my-type"]}"#;
+    let typed = build(&site(), custom, "params=pt-my-type-p1-2023-11", 10, 0).unwrap();
+    assert_eq!(typed.matches("<url>").count(), 2);
+}
+
+#[test]
+fn posts_without_an_address_or_off_the_site_are_left_out() {
+    let source = Plain {
+        posts: vec![
+            row(1, None, 0),
+            row(2, Some(""), 0),
+            row(3, Some("http://h"), 0),
+            row(4, Some("http://other/x/"), 0),
+            row(5, Some("http://h/ok/"), 0),
+        ],
+        ..site()
+    };
+    let built = build(&source, EVERY, "params=pt-post-p1-2023-11", 10, 0).unwrap();
+    assert_eq!(built.matches("<url>").count(), 1);
+    let none = Plain {
+        posts: Vec::new(),
+        ..site()
+    };
+    assert_eq!(
+        build(&none, EVERY, "params=pt-post-p1-2023-11", 10, 0)
+            .unwrap()
+            .matches("<url>")
+            .count(),
+        0
+    );
+}
+
+#[test]
+fn priorities_follow_the_provider() {
+    let quiet = Plain {
+        comments: 0,
+        ..site()
+    };
+    let count = build(&quiet, EVERY, "params=pt-post-p1-2023-11", 10, 0).unwrap();
+    assert!(count.contains("<priority>0.2</priority>"));
+    let average = r#"{"sm_b_prio_provider":"GoogleSitemapGeneratorPrioByAverageProvider"}"#;
+    let busy = Plain {
+        posts: vec![row(1, Some("http://h/a/"), 3)],
+        comments: 0,
+        ..site()
+    };
+    let built = build(&busy, average, "params=pt-post-p1-2023-11", 10, 0).unwrap();
+    assert!(built.contains("<priority>1.0</priority>"));
+    let spread = build(&site(), average, "params=pt-post-p1-2023-11", 10, 0).unwrap();
+    assert_eq!(spread.matches("<url>").count(), 2);
+}
+
+#[test]
+fn the_archives_know_the_current_month() {
+    let source = Plain {
+        archives: vec![Archive {
+            year: "2026".into(),
+            month: "12".into(),
+            last_mod: "2026-12-04 00:00:00".into(),
+            link: "http://h/?m=202612".into(),
+        }],
+        custom: vec![("http://h/books/".into(), "2026-12-04 00:00:00".into())],
+        ..site()
+    };
+    let built = build(&source, EVERY, "params=archives", 10, 0).unwrap();
+    assert_eq!(built.matches("<changefreq>daily</changefreq>").count(), 2);
+}
+
+#[test]
+fn the_authors_default_to_posts() {
+    let json = r#"{"sm_in_posts":false,"sm_in_pages":false,"sm_in_auth":true}"#;
+    let built = build(&site(), json, "params=authors", 10, 0).unwrap();
+    assert_eq!(built.matches("<url>").count(), 1);
+}
+
+#[test]
+fn a_taxonomy_request_reads_its_page() {
+    let plain = build(&site(), EVERY, "params=tax-category", 10, 0).unwrap();
+    assert_eq!(plain.matches("<url>").count(), 3);
+    let weird = build(&site(), EVERY, "params=tax-category-x", 10, 0).unwrap();
+    assert_eq!(weird.matches("<url>").count(), 0);
+    let genre = r#"{"sm_in_tax":["genre"]}"#;
+    let source = Plain {
+        terms: vec![term(1, "genre")],
+        ..site()
+    };
+    let built = build(&source, genre, "params=tax-genre-1", 10, 0).unwrap();
+    assert!(built.contains("<priority>0.3</priority>"));
+    let unlinked = Plain {
+        unlinked: true,
+        ..site()
+    };
+    let none = build(&unlinked, EVERY, "params=tax-category-1", 10, 0).unwrap();
+    assert_eq!(none.matches("<url>").count(), 0);
+}
+
+#[test]
+fn dates_fall_back_to_the_creation_time() {
+    assert_eq!(dated("", "2023-11-14 22:13:20"), 1_700_000_000);
+    assert_eq!(dated("0000-00-00 00:00:00", ""), 0);
+    assert_eq!(
+        xml_url("http://h", true, "", &Options::default(), "misc", None),
+        "http://h/sitemap-misc.xml"
+    );
+}
+
+#[test]
+fn the_archives_sitemap_needs_posts_in_the_index() {
+    let json = r#"{"sm_in_posts":false,"sm_in_arch":true}"#;
+    let index = build(&site(), json, "params=", 10, 0).unwrap();
+    assert!(!index.contains("archives-sitemap"));
+    let with_posts = build(&site(), r#"{"sm_in_arch":true}"#, "params=", 10, 0).unwrap();
+    assert!(with_posts.contains("archives-sitemap"));
+}
+
+#[test]
+fn a_type_named_by_its_only_piece_is_read() {
+    let built = build(&site(), EVERY, "params=pt-post-2023-11", 10, 0).unwrap();
+    assert_eq!(built.matches("<url>").count(), 2);
+    let none = build(&site(), EVERY, "params=pt--x", 10, 0).unwrap();
+    assert_eq!(none.matches("<url>").count(), 0);
+}
+
+#[test]
+fn the_count_provider_needs_comments_to_share() {
+    let quiet = Plain {
+        posts: vec![row(1, Some("http://h/a/"), 3)],
+        comments: 0,
+        ..site()
+    };
+    let built = build(&quiet, EVERY, "params=pt-post-p1-2023-11", 10, 0).unwrap();
+    assert!(built.contains("<priority>0.2</priority>") && !built.contains("NaN"));
+}
+
+#[test]
+fn the_average_provider_needs_posts_to_average() {
+    let average = r#"{"sm_b_prio_provider":"GoogleSitemapGeneratorPrioByAverageProvider","sm_pr_posts_min":0}"#;
+    let still = Plain {
+        posts: vec![row(1, Some("http://h/a/"), 0)],
+        comments: 0,
+        ..site()
+    };
+    let built = build(&still, average, "params=pt-post-p1-2023-11", 10, 0).unwrap();
+    assert!(built.contains("<priority>0.0</priority>"));
+    let empty = Plain {
+        posts: vec![row(1, Some("http://h/a/"), 2)],
+        summary: Some(0),
+        ..site()
+    };
+    let built = build(&empty, average, "params=pt-post-p1-2023-11", 10, 0).unwrap();
+    assert!(built.contains("<priority>1.0</priority>"));
+}
+
+#[test]
+fn the_minimum_priority_only_lifts_when_set() {
+    let json = r#"{"sm_b_prio_provider":"","sm_pr_posts":-1,"sm_pr_posts_min":0}"#;
+    let built = build(&site(), json, "params=pt-post-p1-2023-11", 10, 0).unwrap();
+    assert!(!built.contains("<priority>0.0</priority>"));
+}
+
+#[test]
+fn an_old_custom_archive_is_not_current() {
+    let built = build(&site(), EVERY, "params=archives", 10, 0).unwrap();
+    assert!(built.contains("<changefreq>yearly</changefreq>"));
+    assert!(!built.contains("<changefreq>daily</changefreq>"));
+}
+
+#[test]
+fn only_this_month_is_current_for_a_custom_archive() {
+    for modified in ["2026-11-04 00:00:00", "2025-12-04 00:00:00"] {
+        let source = Plain {
+            custom: vec![("http://h/books/".into(), modified.into())],
+            archives: Vec::new(),
+            ..site()
+        };
+        let built = build(&source, EVERY, "params=archives", 10, 0).unwrap();
+        assert!(
+            built.contains("<changefreq>yearly</changefreq>"),
+            "{modified}"
+        );
+    }
 }

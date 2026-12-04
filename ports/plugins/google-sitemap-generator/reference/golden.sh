@@ -50,7 +50,7 @@ case ${HYSCRIBE_PHP_DB:-wordpress} in
   *) suffix= ;;
 esac
 : > "$golden/rows$suffix.tsv"
-: > "$golden/ping.tsv"
+[ -n "$suffix" ] || : > "$golden/ping.tsv"
 : > "$golden/sitemaps$suffix.tsv"
 opts() { docker exec -e HYSCRIBE_PHP_PORT="${HYSCRIBE_PHP_PORT:-8081}" -u www-data "$name" php "$dir/options.php" "$1"; }
 state() {

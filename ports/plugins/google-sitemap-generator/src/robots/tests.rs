@@ -7,7 +7,7 @@ use super::*;
 use crate::json::parse;
 
 const GOLDEN: &str = include_str!("../../tests/golden/robots.tsv");
-const HOME: &str = "http://127.0.0.1:20751";
+const HOME: &str = "http://127.0.0.1:18075";
 
 fn unescape(field: &str) -> String {
     field
@@ -116,4 +116,50 @@ fn the_fence_is_the_plugins() {
         let (input, expected) = (unescape(input), unescape(expected));
         assert_eq!(fence(&input, "Disallow: /"), expected, "{input:?}");
     }
+}
+
+#[test]
+fn a_group_is_added_after_a_body_that_lacks_one() {
+    let line = "Disallow: /";
+    assert_eq!(
+        fence("User-agent: bot\nDisallow: /x\n", line),
+        "User-agent: bot\nDisallow: /\nDisallow: /x\n\nUser-agent: *\nDisallow: /\n"
+    );
+    assert_eq!(
+        fence("User-agent: bot\nDisallow: /x", line),
+        "User-agent: bot\nDisallow: /\nDisallow: /x\n\nUser-agent: *\nDisallow: /\n"
+    );
+}
+
+#[test]
+fn an_allow_all_line_makes_way_for_the_fence() {
+    assert_eq!(
+        fence("User-agent: *\nAllow: /\n", "Disallow: /"),
+        "User-agent: *\nDisallow: /\n"
+    );
+}
+
+#[test]
+fn a_group_that_blocks_everything_is_left_as_it_is() {
+    assert_eq!(
+        fence("User-agent: bot\nDisallow: /\n", "Disallow: /"),
+        "User-agent: bot\nDisallow: /\n\nUser-agent: *\nDisallow: /\n"
+    );
+}
+
+#[test]
+fn what_decides_whether_a_group_is_fenced() {
+    let line = "Disallow: /";
+    assert_eq!(
+        fence("User-agent: bot\nAllow: /\nDisallow: /x\n", line),
+        "User-agent: bot\nDisallow: /\nDisallow: /x\n\nUser-agent: *\nDisallow: /\n"
+    );
+    assert_eq!(
+        fence("User-agent: bot\nCrawl-delay: 1\n", line),
+        "User-agent: bot\nDisallow: /\nCrawl-delay: 1\n\nUser-agent: *\nDisallow: /\n"
+    );
+    assert_eq!(
+        fence("User-agent: *\nDisallow: /\nAllow: /\n", line),
+        "User-agent: *\nDisallow: /\n"
+    );
 }
