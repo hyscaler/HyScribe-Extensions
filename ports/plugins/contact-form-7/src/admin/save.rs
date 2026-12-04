@@ -245,9 +245,8 @@ pub(crate) fn validated(site: &dyn Site, form: &ContactForm) -> Result<Option<Js
     Ok(validator::validate(form, &env)?.stored())
 }
 
-/// The bulk validation of `forms`: what each keeps in
-/// `_config_validation`, and the `wpcf7` option `current` with its
-/// `bulk_validate` result at `now`.
+/// The bulk validation of `forms`: what each keeps in `_config_validation`,
+/// and the `wpcf7` option `current` with the `bulk_validate` result at `now`.
 pub(crate) fn bulk(
     site: &dyn Site,
     forms: &[ContactForm],

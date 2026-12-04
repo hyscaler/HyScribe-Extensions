@@ -374,9 +374,8 @@ fn run(site: &Host, plan: Plan) -> Answer {
     }
 }
 
-/// `save()` of a form saved before: `wp_update_post()`, then each
-/// property's meta, `_locale` and a missing `_hash`; nothing more when
-/// the post is gone.
+/// `save()` of a form saved before: `wp_update_post()`, then its meta and a
+/// missing `_hash`, unless the post is gone.
 fn update(site: &Host, write: &save::Write, id: u64, home: &str) -> Result<(), String> {
     let slashed = |text: &str| crate::install::slash(&Json::text(text));
     let postarr = Json::map(Vec::from([

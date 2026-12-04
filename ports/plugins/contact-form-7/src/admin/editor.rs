@@ -603,9 +603,8 @@ fn shortcode(f: &mut Formatter, form: &ContactForm, hash: &str) {
     f.end_tag("div");
 }
 
-/// The `wpcf7` object `wpcf7_admin_enqueue_scripts()` puts before the
-/// admin script: with a form edited, its nonces and the configuration
-/// errors `errors` restored, shown to a user who may edit it.
+/// The `wpcf7` object `wpcf7_admin_enqueue_scripts()` puts before its
+/// script: with a form edited, its nonces and, for its editors, its errors.
 pub(crate) fn script(
     site: &dyn Site,
     editing: Option<(&Editing, &Errors)>,
