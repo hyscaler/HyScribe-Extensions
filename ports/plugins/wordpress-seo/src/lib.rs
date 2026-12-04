@@ -4,7 +4,8 @@
 //! default settings ([`head`]) and its XML sitemaps ([`sitemap`]), checked
 //! against PHP's pages and sitemaps, and wired to a site where the SDK
 //! lets it read what they need (`live`). Activation and upgrades make
-//! Yoast's own tables as its migrations leave them (`migrations`).
+//! Yoast's own tables as its migrations leave them (`migrations`). Its
+//! indexable watchers (`watch`) wait for the host to fire save hooks.
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
@@ -23,6 +24,7 @@ mod migrations;
 pub mod sitemap;
 pub mod text;
 pub mod url;
+mod watch;
 
 hyscribe_sdk::callbacks! {
     pub(crate) enum Callback {
@@ -32,6 +34,13 @@ hyscribe_sdk::callbacks! {
         Robots => live::robots,
         CoreSitemaps => live::core_sitemaps,
         Sitemaps => live::sitemaps,
+        SavedPost => watch::saved_post_hook,
+        DeletedPost => watch::deleted_post_hook,
+        SavedTerm => watch::saved_term_hook,
+        DeletedTerm => watch::deleted_term_hook,
+        SavedUser => watch::saved_user_hook,
+        DeletedUser => watch::deleted_user_hook,
+        General => watch::general_hook,
     }
 }
 
@@ -40,7 +49,7 @@ pub struct Yoast;
 
 impl Plugin for Yoast {
     fn init() -> Result<(), String> {
-        live::init(live::SITEMAPS)
+        live::init(live::SITEMAPS, watch::WATCHING)
     }
 
     fn activate() -> Result<(), String> {

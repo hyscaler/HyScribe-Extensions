@@ -48,7 +48,7 @@ const QUERY_VARS: [&str; 4] = [
 /// The type of the answers WordPress prints when no other is sent.
 const HTML: (&str, &str) = ("Content-Type", "text/html; charset=UTF-8");
 
-fn why(error: SdkError) -> String {
+pub(crate) fn why(error: SdkError) -> String {
     format!("{error:?}")
 }
 
@@ -74,9 +74,9 @@ const SITEMAP_HOOKS: [Added; 2] = [
     ("template_redirect", Callback::Sitemaps, 0, true),
 ];
 
-/// The hooks Yoast adds, and with `sitemaps` its sitemaps' rules and
-/// query vars.
-pub(crate) fn init(sitemaps: bool) -> Result<(), String> {
+/// The hooks Yoast adds, with `sitemaps` its sitemaps' rules and query
+/// vars, and with `watching` its indexable watchers.
+pub(crate) fn init(sitemaps: bool, watching: bool) -> Result<(), String> {
     let mut added: Vec<Added> = HOOKS.to_vec();
     if sitemaps {
         added.extend(SITEMAP_HOOKS);
@@ -87,10 +87,22 @@ pub(crate) fn init(sitemaps: bool) -> Result<(), String> {
             rewrite::add_query_var(name).map_err(why)?;
         }
     }
-    for (hook, callback, priority, action) in added {
+    let mut added: Vec<(&str, Callback, i32, bool, u32)> = added
+        .into_iter()
+        .map(|(hook, callback, priority, action)| {
+            (hook, callback, priority, action, u32::from(!action))
+        })
+        .collect();
+    if watching {
+        let watchers = crate::watch::WATCHERS.into_iter();
+        added.extend(
+            watchers.map(|(hook, callback, priority, args)| (hook, callback, priority, true, args)),
+        );
+    }
+    for (hook, callback, priority, action, args) in added {
         let added = match action {
-            true => hooks::on_action(hook, callback, priority, 0),
-            false => hooks::on_filter(hook, callback, priority, 1),
+            true => hooks::on_action(hook, callback, priority, args),
+            false => hooks::on_filter(hook, callback, priority, args),
         };
         added.map_err(why)?;
     }
@@ -279,7 +291,7 @@ fn option(name: &str) -> Result<Option<Value>, String> {
 }
 
 /// Yoast's option `name` as stored: none when it is not.
-fn stored(name: &str) -> Result<Option<Parsed>, String> {
+pub(crate) fn stored(name: &str) -> Result<Option<Parsed>, String> {
     let parsed = |value| match value {
         None => Ok(None),
         Some(Value::Json(json)) => parse(&json)
