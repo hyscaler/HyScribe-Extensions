@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Maintenance's manifest (HyScribe's ADR 0022): it reads its option and
+# serves the maintenance page from `template_redirect`. Its name and
+# headers are its maintenance.php's.
+
+[extension]
+kind = "plugin"
+id = "maintenance"
+version = "4.33.0"
+sdk = "0.7"
+replaces = "maintenance/maintenance.php"
+replaces_versions = "=4.33"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "Maintenance"
+description = "Put your site in maintenance mode, away from the public view. Use maintenance plugin if your website is in development or you need to change a few things, run an upgrade. Make it only accessible to logged in users."
+author = "WebFactory Ltd"
+author_uri = "https://www.webfactoryltd.com/"
+plugin_uri = "https://wpmaintenancemode.com/"
+
+[capabilities]
+options = ["mtnc-options"]
+
+[hooks]
+actions = ["template_redirect"]
+filters = ["mtnc_force_display"]
+
+[request]
+client = true

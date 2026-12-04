@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Maintenance 4.33 ported to HyScribe as a plugin component (HyScribe's
+# ADR 0022). The original, maintenance.4.33.zip from wordpress.org (SHA-256
+# 142fd34e723dadd349c3442ebc16b6cae39b7e61a104f7785ca50f6ba9a5ea74), by
+# WebFactory Ltd. Its licence statements, both recorded (HyScribe's ADR 0004
+# amendment of 2026-12-04):
+# - readme.txt: "License: GPLv2 or later", with the licence URI
+#   http://www.gnu.org/licenses/gpl-2.0.html
+# - maintenance.php's notice: "GNU General Public License, version 2" with
+#   no "or later", and the header "License: GPL2"
+# A declared "GPLv2 or later" is enough, so the port may be
+# AGPL-3.0-or-later. What the archive bundles, each with its licence (the
+# readme's list, for those it names) and whether the port takes it:
+# - its own PHP (maintenance.php, frontend/index.php), CSS (frontend/css),
+#   front end script (frontend/js/frontend.js), the sample background image
+#   (img/mt-sample-background.jpg, no notice of its own, so under the
+#   plugin's) and css/font/bunnyfonts.json (the font names and variants the
+#   page asks fonts.bunny.net for): GPLv2 or later; ported, and the front
+#   end files packaged, the font list taken as src/fonts.rs
+# - the admin's CSS, scripts and images (css/, js/, img/): the plugin's own
+#   under GPLv2 or later, with Super simple WYSIWYG editor 0.9.0 (MIT),
+#   SweetAlert 2 (MIT), jscolor (GNU GPL v3), Ace (BSD) and Web Font Loader
+#   (Apache-2.0) as the readme lists them, plus select2 and
+#   jquery.fonticonpicker, whose notices the port has not checked: none is
+#   taken or packaged, as the admin is not ported
+# No part is GPL-2.0-only by every statement, unlicensed or non-free.
+[package]
+name = "hyscribe-plugin-maintenance"
+description = "Maintenance 4.33's maintenance page ported as a HyScribe plugin component"
+version = "4.33.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Until the SDK is published, a checkout of HyScribe beside this repository.
+hyscribe-sdk = { path = "../../../../HyScribe/crates/hyscribe-sdk" }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

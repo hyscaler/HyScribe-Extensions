@@ -1,0 +1,43 @@
+# name	state	theme	request	user agent	page (1 keeps the whole answer)
+off	off	default	/	-	0
+on	on	default	/	-	1
+on503	on503	default	/	-	1
+nocache	nocache	default	/	-	1
+seo	seo	default	/	-	1
+nologin	nologin	default	/	-	1
+password	password	default	/	-	1
+texts	on503	texts	/	-	1
+hostile	on	hostile	/	-	1
+locked	locked	default	/	-	1
+logo-quote	on	logo-quote	/	-	1
+overlay-left	on	overlay-left	/	-	1
+overlay-right	on	overlay-right	/	-	1
+overlay-center	on	overlay-center	/	-	1
+overlay-middle	on	overlay-middle	/	-	1
+overlay-bottom	on	overlay-bottom	/	-	1
+blur	on	blur	/	-	1
+video	on	video	/	-	1
+video-nofallback	on	video-nofallback	/	-	1
+fonts	on	fonts	/	-	1
+safe-fonts	on	safe-fonts	/	-	1
+logo	on	logo	/	-	1
+spacing	on	spacing	/	-	1
+off-preview	off	default	/?maintenance-preview	-	1
+preview-id	off	texts	/?maintenance-preview=%themeid%	-	1
+preview-bad	off	default	/?maintenance-preview=0123456789abcdef0123456789abcdef	-	0
+on-page	on	default	/sample-page/	-	0
+on-search	on	default	/?s=abc	-	0
+on-login	on	default	/wp-login.php	-	0
+on-admin	on	default	/wp-admin/	-	0
+on-mainwp	on	default	/?mainwpsignature=1	-	0
+ips	ips	default	/	-	0
+urls-white-in	urls-white	default	/sample-page/	-	0
+urls-white-out	urls-white	default	/hello-world/	-	0
+urls-white-root	urls-white	default	/	-	0
+urls-black-in	urls-black	default	/sample-page/	-	0
+urls-black-out	urls-black	default	/hello-world/	-	0
+se-bot	se	default	/	Mozilla/5.0 (compatible; Googlebot/2.1)	0
+se-human	se	default	/	Mozilla/5.0 Firefox	0
+se-bing	se	default	/	bingbot/2.0	0
+loginurl-in	loginurl	default	/secret-door/	-	0
+loginurl-out	loginurl	default	/other/	-	0
