@@ -5,8 +5,8 @@
 // post type archives, the general objects, then the posts' and terms'
 // links) and prints Yoast's rows, a line each, ordered by their objects:
 // `indexable` with every column but its id and timestamps, `hierarchy`
-// and `link` with each indexable named by its object type and id. Dates
-// near now are masked as %now%.
+// and `link` with each indexable named by its object type and id, then
+// what the builders read. Dates near now are masked as %now%.
 
 $_SERVER['HTTP_HOST']   = '127.0.0.1:8081';
 $_SERVER['REQUEST_URI'] = '/';
@@ -15,6 +15,19 @@ require '/var/www/html/wp-load.php';
 use Yoast\WP\SEO\Actions\Indexing;
 
 global $wpdb;
+
+// What `author_has_public_posts()` answers from the table when the author
+// builder reads it, which depends on the order objects are built in.
+$public = array();
+add_filter(
+	'wpseo_should_build_and_save_user_indexable',
+	function ( $exception, $user_id ) use ( &$public ) {
+		$public[ $user_id ] ??= YoastSEO()->helpers->author_archive->author_has_public_posts( $user_id );
+		return $exception;
+	},
+	10,
+	2
+);
 
 $classes = YoastSEO()->classes;
 $classes->get( Indexing\Indexing_Prepare_Action::class )->prepare();
@@ -77,7 +90,7 @@ foreach ( $wpdb->get_results( "SELECT * FROM $p ORDER BY id", ARRAY_A ) as $row 
 // and each term's fields, link, parents (nearest first), Yoast settings
 // and the dates of its public posts.
 $o = WPSEO_Options::get_all();
-foreach ( array( 'title-home-wpseo', 'breadcrumbs-home', 'metadesc-home-wpseo', 'open_graph_frontpage_title', 'open_graph_frontpage_image', 'open_graph_frontpage_image_id', 'open_graph_frontpage_desc', 'title-search-wpseo', 'title-404-wpseo', 'breadcrumbs-404crumb', 'title-archive-wpseo', 'metadesc-archive-wpseo', 'noindex-archive-wpseo' ) as $key ) {
+foreach ( array( 'title-home-wpseo', 'breadcrumbs-home', 'metadesc-home-wpseo', 'open_graph_frontpage_title', 'open_graph_frontpage_image', 'open_graph_frontpage_image_id', 'open_graph_frontpage_desc', 'title-search-wpseo', 'title-404-wpseo', 'breadcrumbs-404crumb', 'title-archive-wpseo', 'metadesc-archive-wpseo', 'noindex-archive-wpseo', 'disable-author', 'noindex-author-noposts-wpseo' ) as $key ) {
 	$lines[] = array( 'option', $key, is_bool( $o[ $key ] ) ? (int) $o[ $key ] : $o[ $key ] );
 }
 $lines[] = array( 'site', 'home', home_url() );
@@ -97,6 +110,35 @@ foreach ( get_terms( array( 'hide_empty' => false, 'taxonomy' => array( 'categor
 	$lines[] = array_merge(
 		array( 'term', $term->taxonomy . ':' . $term->term_id, $term->name, get_term_link( $term ), implode( ',', $parents ), isset( $meta[ $term->taxonomy ][ $term->term_id ] ) ? 1 : 0, $term->description ),
 		$dates( $join, '' )
+	);
+}
+// Each post of the types Yoast indexes: its fields, parents (nearest
+// first), title, permalink, Yoast meta and featured image, its content
+// and the content as the link builder filters it.
+$posts = $wpdb->get_col( "SELECT ID FROM $wpdb->posts WHERE post_type IN ('post', 'page') AND post_status <> 'auto-draft' ORDER BY ID" );
+foreach ( $posts as $id ) {
+	$post    = get_post( $id );
+	$parents = array();
+	for ( $p = $post->post_parent; $p; $p = get_post( $p )->post_parent ) {
+		$parents[] = $p;
+	}
+	$yoast = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $wpdb->postmeta WHERE post_id = %d AND meta_key LIKE %s", $id, $wpdb->esc_like( '_yoast_wpseo_' ) . '%' ) );
+	setup_postdata( $GLOBALS['post'] = $post );
+	$rendered = apply_filters( 'the_content', $post->post_content );
+	wp_reset_postdata();
+	$lines[] = array( 'post', $post->post_type . ':' . $id, $post->post_status, $post->post_author, implode( ',', $parents ), '' === $post->post_password ? 0 : 1, $post->post_date_gmt, $post->post_modified_gmt, get_the_title( $id ), get_permalink( $id ), (int) $yoast, has_post_thumbnail( $id ) ? 1 : 0, $post->post_content, $rendered );
+}
+// Each user: the author link, Yoast's user meta, the avatar, whether the
+// author has public posts (WordPress's way, and the table's at build time)
+// and the dates of their public posts.
+$archive = YoastSEO()->helpers->author_archive;
+foreach ( get_users( array( 'orderby' => 'ID' ) ) as $user ) {
+	$id      = $user->ID;
+	$dates   = $wpdb->get_row( $wpdb->prepare( "SELECT MAX(post_modified_gmt), MIN(post_date_gmt) FROM $wpdb->posts WHERE post_status IN ('publish') AND post_password = '' AND post_author = %d", $id ), ARRAY_N );
+	$table   = array_key_exists( $id, $public ) ? ( null === $public[ $id ] ? 'null' : (int) $public[ $id ] ) : null;
+	$lines[] = array_merge(
+		array( 'user', $id, get_author_posts_url( $id ), get_the_author_meta( 'wpseo_title', $id ), get_the_author_meta( 'wpseo_metadesc', $id ), get_the_author_meta( 'wpseo_noindex_author', $id ), get_avatar_url( $id, array( 'size' => 500, 'scheme' => 'https' ) ), $archive->author_has_public_posts_wp( $id ) ? 1 : 0, $table ),
+		$dates
 	);
 }
 foreach ( $lines ?? array() as $fields ) {
