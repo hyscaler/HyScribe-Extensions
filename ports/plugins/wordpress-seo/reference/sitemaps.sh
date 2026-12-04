@@ -7,10 +7,13 @@
 # queries they are built from (sitemap-rows.tsv, four states: the default
 # install, then with content from sitemaps-content.php, then with two
 # entries to a page) and the renderer's URL escaping of sitemaps-urls.list
-# (sitemap-urls.tsv). The users' times are fixed by sitemaps-pin.php. Needs
-# HyScribe's php.sh up over a fresh db.sh up (the database is left changed:
-# reset it after) and the pinned archive at target/original/ or WPSEO_ZIP;
-# checks the stylesheet the plugin serves is assets/main-sitemap.css.
+# (sitemap-urls.tsv). With HYSCRIBE_PHP_DB=wordpress_ttd it records the
+# `ttd` requests and rows over the Theme Test Data into sitemaps-ttd.tsv and
+# sitemap-rows-ttd.tsv instead. The users' times are fixed by
+# sitemaps-pin.php. Needs HyScribe's php.sh up over a fresh db.sh up (the
+# database is left changed: reset it after) and the pinned archive at
+# target/original/ or WPSEO_ZIP; checks the stylesheet the plugin serves is
+# assets/main-sitemap.css.
 # Cron is off for the run, through a must-use plugin it removes.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -46,15 +49,24 @@ mu() {
 mu
 docker exec -u www-data "$name" php "$dir/activate.php"
 
-: > "$golden/sitemap-rows.tsv"
-: > "$golden/sitemaps.tsv"
+case ${HYSCRIBE_PHP_DB:-wordpress} in
+  wordpress_ttd) suffix=-ttd ;;
+  *) suffix= ;;
+esac
+: > "$golden/sitemap-rows$suffix.tsv"
+: > "$golden/sitemaps$suffix.tsv"
 state() {
   docker exec -u www-data "$name" php "$dir/sitemaps-pin.php"
-  docker exec -i "$name" php "$dir/sitemaps-rows.php" "$1" >> "$golden/sitemap-rows.tsv" < /dev/null
+  docker exec -i "$name" php "$dir/sitemaps-rows.php" "$1" >> "$golden/sitemap-rows$suffix.tsv" < /dev/null
   grep -v '^#' "$here/sitemaps.list" | awk -F '\t' -v s="$1" '$1 == s { print $2 }' |
-    docker exec -i "$name" php "$dir/sitemaps-fetch.php" | sed "s/^/$1\t/" >> "$golden/sitemaps.tsv"
+    docker exec -i "$name" php "$dir/sitemaps-fetch.php" | sed "s/^/$1\t/" >> "$golden/sitemaps$suffix.tsv"
 }
 
+if [ -n "$suffix" ]; then
+  state ttd
+  wc -l "$golden"/sitemap*-ttd.tsv
+  exit
+fi
 state plain
 docker exec -u www-data "$name" php "$dir/sitemaps-content.php"
 book='add_action( "init", fn() => register_post_type( "book", array( "public" => true, "has_archive" => true ) ) );'

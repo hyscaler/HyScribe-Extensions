@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # The requests sitemaps.sh records, `state<TAB>path`: the default install
 # with plain permalinks, then with content and pretty permalinks, then
-# with two entries to a page, then with archives set to noindex.
+# with two entries to a page, then with archives set to noindex; `ttd`
+# over the Theme Test Data.
 plain	/?sitemap=1
 plain	/?sitemap=post
 plain	/?sitemap=page
@@ -47,3 +48,11 @@ paged	/author-sitemap3.xml
 archives	/sitemap_index.xml
 archives	/post-sitemap.xml
 archives	/book-sitemap.xml
+ttd	/?sitemap=1
+ttd	/?sitemap=post
+ttd	/?sitemap=page
+ttd	/?sitemap=category
+ttd	/?sitemap=post_tag
+ttd	/?sitemap=author
+ttd	/?sitemap=post_format
+ttd	/?sitemap=attachment
