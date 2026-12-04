@@ -541,7 +541,6 @@ fn the_host_answers_the_builders_from_wordpress() {
     assert_eq!(Host.get("x"), None);
     assert_eq!(Host.get("other"), None);
     assert!(Host.post(1).is_err());
-    assert!(Host.term(1).is_err());
     for call in [
         "get_avatar_url",
         "get_author_posts_url",
@@ -623,4 +622,127 @@ fn the_hooks_run_the_watchers_with_the_host() {
     let ran = statements(&host);
     assert!(ran.iter().any(|s| s.starts_with("UPDATE %i SET author_id")));
     assert!(!ran.is_empty());
+}
+
+/// The test host answering the term 5 of `category`, below 3, below 9,
+/// which cannot be read.
+fn answering_term() -> TestHost<Yoast> {
+    let host = host(&[
+        ("SELECT", &["category"]),
+        ("SELECT", &["2021-01-01 00:00:00", "NULL"]),
+    ]);
+    host.state(|state| {
+        let mut give = |name: &str, id: i64, value: Value| {
+            let args = [Value::Int(id), Value::Text("category".into())];
+            state.values.insert(format!("{name}{args:?}"), value);
+        };
+        let term = |parent: u64| {
+            let json = format!("{{\"name\":\"N\",\"description\":\"D\",\"parent\":{parent}}}");
+            Value::Json(json)
+        };
+        give("get_term", 5, term(3));
+        give("get_term", 3, term(9));
+        give("get_term", 7, term(7));
+        give("get_term_link", 5, "http://x.test/?cat=5".into());
+        give("get_term_link", 7, "http://x.test/?cat=7".into());
+    });
+    host
+}
+
+#[test]
+fn a_term_is_read_with_its_parents_and_dates() {
+    let host = answering_term();
+    let (term, parents) = Host.term(5).unwrap();
+    assert_eq!(parents, vec![3, 9]);
+    assert_eq!(
+        (term.id, term.taxonomy.as_str(), term.name.as_str()),
+        (5, "category", "N")
+    );
+    assert_eq!(
+        (term.description.as_str(), term.link.as_str()),
+        ("D", "http://x.test/?cat=5")
+    );
+    assert!(!term.settings);
+    assert_eq!(
+        term.dates.last_modified.as_deref(),
+        Some("2021-01-01 00:00:00")
+    );
+    assert_eq!(term.dates.published_at, None);
+    let ran = statements(&host);
+    assert_eq!(
+        ran[0],
+        "SELECT taxonomy FROM %i WHERE term_id = %d [\"0:wp_term_taxonomy\", \"5:\"]"
+    );
+    assert!(ran[1].contains("INNER JOIN %i AS term_rel ON term_rel.object_id = p.ID INNER JOIN %i AS term_tax ON term_tax.term_taxonomy_id = term_rel.term_taxonomy_id AND term_tax.taxonomy = %s AND term_tax.term_id = %d WHERE"));
+    assert!(ran[1].ends_with("[\"0:wp_posts\", \"0:wp_term_relationships\", \"0:wp_term_taxonomy\", \"0:category\", \"5:\"]"), "{}", ran[1]);
+}
+
+#[test]
+fn a_term_the_port_cannot_read_is_refused() {
+    let host = answering_term();
+    host.state(|state| {
+        state.options.insert(
+            "wpseo_taxonomy_meta".into(),
+            Value::Json("{\"category\":{\"7\":{}}}".into()),
+        );
+    });
+    let (term, parents) = Host.term(7).unwrap();
+    assert!(term.settings);
+    assert_eq!(parents, vec![7]);
+    let rows = |taxonomies: &[&str]| {
+        let rows = taxonomies.iter().map(|t| vec![Some(t.as_bytes().to_vec())]);
+        Ok((
+            "SELECT".into(),
+            vec!["c0".into()],
+            rows.collect(),
+            1,
+            7,
+            None,
+        ))
+    };
+    for (taxonomies, why) in [
+        (&["category", "post_tag"][..], "several"),
+        (&[], "does not exist"),
+    ] {
+        let host = answering_term();
+        host.state(|state| state.answers[0] = rows(taxonomies));
+        assert!(Host.term(5).unwrap_err().contains(why), "{why}");
+    }
+    let host = answering_term();
+    host.state(|state| {
+        state
+            .values
+            .retain(|key, _| !key.starts_with("get_term[Int(5)"))
+    });
+    assert!(Host.term(5).is_err());
+    let host = answering_term();
+    let link = "get_term_link[Int(5), Text(\"category\")]";
+    host.state(|state| state.values.insert(link.into(), Value::Bool(false)));
+    assert!(Host.term(5).unwrap_err().contains("no link"));
+    let host = answering_term();
+    host.state(|state| state.values.insert(link.into(), Value::Int(1)));
+    assert!(Host.term(5).is_err());
+    let host = answering_term();
+    host.state(|state| {
+        state
+            .values
+            .insert("get_term[Int(5), Text(\"category\")]".into(), "x".into())
+    });
+    assert!(Host.term(5).unwrap_err().contains("does not exist"));
+    let host = answering_term();
+    host.state(|state| {
+        state.values.insert(
+            "get_term[Int(5), Text(\"category\")]".into(),
+            Value::Json("[".into()),
+        )
+    });
+    assert!(Host.term(5).unwrap_err().contains("not read"));
+    let host = answering_term();
+    host.state(|state| state.answers[1] = Err(hyscribe_sdk::SdkError::Failed("down".into())));
+    assert!(Host.term(5).is_err());
+    for fails in ["db.prefix", "db.query"] {
+        let host = answering_term();
+        host.state(|state| state.fails.insert(fails));
+        assert!(Host.term(5).is_err(), "{fails}");
+    }
 }

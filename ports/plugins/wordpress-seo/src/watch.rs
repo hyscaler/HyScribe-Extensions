@@ -16,7 +16,7 @@ use hyscribe_sdk::{Value, clock, context, format as wp, reads};
 use crate::Callback;
 use crate::indexable::{self, Indexable, Options};
 use crate::json::Parsed;
-use crate::live::{stored, why};
+use crate::live::{field, own_settings, stored, why};
 
 /// Whether the watchers are added: not until the host fires save hooks.
 pub(crate) const WATCHING: bool = false;
@@ -456,15 +456,16 @@ fn text(name: &str) -> Result<String, String> {
     }
 }
 
-/// The newest change and first publication of the public posts `filter`
-/// selects, by `get_object_timestamps()`.
-fn dates(filter: &str, arg: Value) -> Result<indexable::Dates, String> {
-    let posts = Value::Text(db::table("posts").map_err(why)?);
+/// The newest change and first publication of the public posts, joined
+/// with `join` and chosen by `filter`, by `get_object_timestamps()`.
+fn dates(join: &str, filter: &str, args: &[Value]) -> Result<indexable::Dates, String> {
+    let mut values = alloc::vec![table("posts")?];
+    values.extend_from_slice(args);
     let sql = format!(
-        "SELECT MAX(p.post_modified_gmt), MIN(p.post_date_gmt) FROM %i AS p WHERE p.post_status IN ('publish') AND p.post_password = '' AND {filter}"
+        "SELECT MAX(p.post_modified_gmt), MIN(p.post_date_gmt) FROM %i AS p {join}WHERE p.post_status IN ('publish') AND p.post_password = ''{filter}"
     );
     let mut db = Db::default();
-    let row = db.get_row(prepare(&sql, &[posts, arg]), 0);
+    let row = db.get_row(prepare(&sql, &values), 0);
     if !db.last_error.is_empty() {
         return Err(db.last_error);
     }
@@ -479,6 +480,39 @@ fn dates(filter: &str, arg: Value) -> Result<indexable::Dates, String> {
     })
 }
 
+fn table(name: &str) -> Result<Value, String> {
+    db::table(name).map(Value::Text).map_err(why)
+}
+
+/// The taxonomy of a term, as `get_term()` without one finds it, from
+/// `term_taxonomy` (the table).
+fn taxonomy_of(id: u64, term_taxonomy: Value) -> Result<String, String> {
+    let sql = "SELECT taxonomy FROM %i WHERE term_id = %d";
+    let mut db = Db::default();
+    let found = db.get_col(prepare(sql, &[term_taxonomy, Value::Int(id as i64)]), 0);
+    if !db.last_error.is_empty() {
+        return Err(db.last_error);
+    }
+    match found.as_slice() {
+        [Some(taxonomy)] => Ok(String::from_utf8_lossy(taxonomy).into_owned()),
+        [] => Err(format!("term {id} does not exist")),
+        _ => Err(format!("term {id} of several taxonomies is not ported")),
+    }
+}
+
+fn get_term(id: u64, taxonomy: &str) -> Result<Parsed, String> {
+    match reads::get_term(id, taxonomy).map_err(why)? {
+        Value::Json(json) => {
+            crate::json::parse(&json).ok_or_else(|| format!("term {id} is not read"))
+        }
+        _ => Err(format!("term {id} does not exist")),
+    }
+}
+
+fn parent(term: &Parsed) -> u64 {
+    field(term, "parent").parse().unwrap_or(0)
+}
+
 impl Source for Host {
     fn site(&self) -> Result<indexable::Site, String> {
         Ok(indexable::Site {
@@ -490,7 +524,7 @@ impl Source for Host {
     }
 
     fn dates(&self) -> Result<indexable::Dates, String> {
-        dates("p.post_type = %s", "post".into())
+        dates("", " AND p.post_type = %s", &["post".into()])
     }
 
     fn post(&self, _id: u64) -> Result<(indexable::Post, Vec<u64>), String> {
@@ -499,8 +533,36 @@ impl Source for Host {
         ))
     }
 
-    fn term(&self, _id: u64) -> Result<(indexable::Term, Vec<u64>), String> {
-        Err(String::from("a term's fields and parents are not read yet"))
+    fn term(&self, id: u64) -> Result<(indexable::Term, Vec<u64>), String> {
+        let prefix = db::prefix().map_err(why)?;
+        let table = |name: &str| Value::Text(format!("{prefix}{name}"));
+        let taxonomy = taxonomy_of(id, table("term_taxonomy"))?;
+        let term = get_term(id, &taxonomy)?;
+        // `get_ancestors()`, which stops at a parent it has seen or cannot read.
+        let mut parents = Vec::new();
+        let mut next = parent(&term);
+        while next != 0 && !parents.contains(&next) {
+            parents.push(next);
+            next = get_term(next, &taxonomy).map_or(0, |term| parent(&term));
+        }
+        let link = reads::get_term_link(id, &taxonomy).map_err(why)?;
+        let joined = "INNER JOIN %i AS term_rel ON term_rel.object_id = p.ID INNER JOIN %i AS term_tax ON term_tax.term_taxonomy_id = term_rel.term_taxonomy_id AND term_tax.taxonomy = %s AND term_tax.term_id = %d ";
+        let args = [
+            table("term_relationships"),
+            table("term_taxonomy"),
+            Value::Text(taxonomy.clone()),
+            Value::Int(id as i64),
+        ];
+        let term = indexable::Term {
+            id,
+            name: field(&term, "name"),
+            description: field(&term, "description"),
+            link: link.ok_or_else(|| format!("term {id} has no link"))?,
+            settings: own_settings(&taxonomy, id),
+            dates: dates(joined, "", &args)?,
+            taxonomy,
+        };
+        Ok((term, parents))
     }
 
     fn user(&self, id: u64) -> Result<indexable::User, String> {
@@ -509,7 +571,7 @@ impl Source for Host {
         if !avatar.is_empty() && !avatar.starts_with("https://") {
             return Err(String::from("an avatar over http is not ported"));
         }
-        let posts = Value::Text(db::table("posts").map_err(why)?);
+        let posts = table("posts")?;
         let sql = "SELECT ID FROM %i WHERE post_type IN ('post') AND post_status IN ('publish') AND post_author = %d LIMIT 1";
         let mut db = Db::default();
         let found = db.get_var(prepare(sql, &[posts, Value::Int(id as i64)]), 0, 0);
@@ -525,7 +587,7 @@ impl Source for Host {
             avatar,
             public_posts_wp: found.is_some(),
             public_posts: None,
-            dates: dates("p.post_author = %d", Value::Int(id as i64))?,
+            dates: dates("", " AND p.post_author = %d", &[Value::Int(id as i64)])?,
         })
     }
 }

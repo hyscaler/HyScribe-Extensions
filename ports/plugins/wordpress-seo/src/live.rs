@@ -638,10 +638,25 @@ const TERM_VARS: [(&str, [&str; 2]); 2] = [
 ];
 
 /// The text at `key` of a JSON object.
-fn field(object: &Parsed, key: &str) -> String {
+pub(crate) fn field(object: &Parsed, key: &str) -> String {
     match object.get(key) {
         Some(Parsed::Str(text) | Parsed::Number(text)) => text.clone(),
         _ => String::new(),
+    }
+}
+
+/// Whether `wpseo_taxonomy_meta`, which holds Yoast's settings of each term
+/// by taxonomy and ID, holds some of the term's; one it cannot read is taken as holding some.
+pub(crate) fn own_settings(taxonomy: &str, id: u64) -> bool {
+    let settings = match option("wpseo_taxonomy_meta") {
+        Ok(None) => Parsed::Null,
+        Ok(Some(Value::Json(json))) => parse(&json).unwrap_or(Parsed::Bool(true)),
+        _ => Parsed::Bool(true),
+    };
+    match settings.get(taxonomy) {
+        Some(terms @ Parsed::Map(_)) => terms.get(&format!("{id}")).is_some(),
+        Some(other) => !other.is_empty(),
+        None => !matches!(settings, Parsed::Map(_)) && !settings.is_empty(),
     }
 }
 
@@ -672,18 +687,7 @@ fn term() -> Result<Page, String> {
         Value::Json(json) => parse(&json).unwrap_or(Parsed::Null),
         _ => Parsed::Null,
     };
-    // `wpseo_taxonomy_meta` holds Yoast's settings of each term, by taxonomy and ID.
-    // One it cannot read is taken as holding some.
-    let settings = match option("wpseo_taxonomy_meta") {
-        Ok(None) => Parsed::Null,
-        Ok(Some(Value::Json(json))) => parse(&json).unwrap_or(Parsed::Bool(true)),
-        _ => Parsed::Bool(true),
-    };
-    let own = match settings.get(&taxonomy) {
-        Some(terms @ Parsed::Map(_)) => terms.get(&format!("{id}")).is_some(),
-        Some(other) => !other.is_empty(),
-        None => !matches!(settings, Parsed::Map(_)) && !settings.is_empty(),
-    };
+    let own = own_settings(&taxonomy, id);
     let name = field(&term, "name");
     let plain = field(&term, "parent") == "0" && field(&term, "description").is_empty();
     match reads::get_term_link(id, &taxonomy).map_err(why)? {
