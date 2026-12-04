@@ -139,12 +139,7 @@ impl ContactForm {
 
     /// `locale()`: the stored locale when `wpcf7_is_valid_locale()`.
     pub(crate) fn locale(&self) -> &str {
-        let (language, region) = self.locale.split_once('_').unwrap_or((&self.locale, ""));
-        let language_ok =
-            (2..=3).contains(&language.len()) && language.bytes().all(|b| b.is_ascii_lowercase());
-        let region_ok = !self.locale.contains('_')
-            || region.len() >= 2 && region.bytes().all(|b| b.is_ascii_alphabetic() || b == b'_');
-        if language_ok && region_ok {
+        if valid_locale(&self.locale) {
             &self.locale
         } else {
             ""
@@ -167,6 +162,16 @@ impl ContactForm {
         self.pref(name)
             .is_some_and(|value| ["on", "true", "1"].contains(&value))
     }
+}
+
+/// `wpcf7_is_valid_locale( $locale )`.
+pub(crate) fn valid_locale(locale: &str) -> bool {
+    let (language, region) = locale.split_once('_').unwrap_or((locale, ""));
+    let language_ok =
+        (2..=3).contains(&language.len()) && language.bytes().all(|b| b.is_ascii_lowercase());
+    let region_ok = !locale.contains('_')
+        || region.len() >= 2 && region.bytes().all(|b| b.is_ascii_alphabetic() || b == b'_');
+    language_ok && region_ok
 }
 
 /// What `form_html()` reads of the page it prints in.

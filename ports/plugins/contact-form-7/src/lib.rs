@@ -4,9 +4,9 @@
 //! `wpcf7_contact_form` post type, the form-tag scanner, the
 //! `[contact-form-7]` shortcode's forms, its styles and scripts, the
 //! feedback route's submissions with their validation, spam checks and
-//! mail, and the first form its activation saves. Its admin screens and
-//! the modules for files, quizzes, CAPTCHAs and the services it talks to
-//! are not ported.
+//! mail, the first form its activation saves, and its admin screens. Its
+//! dashboard and the modules for files, quizzes, CAPTCHAs and the services
+//! it talks to are not ported.
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
@@ -23,6 +23,7 @@ use hyscribe_sdk::{
     Plugin, SdkError, Value, content, context, hooks, options, rest as routes, shortcodes,
 };
 
+pub mod admin;
 mod assets;
 mod escape;
 pub mod form;
@@ -49,6 +50,10 @@ hyscribe_sdk::callbacks! {
         Enqueue => assets::enqueue,
         Feedback => rest::create_feedback,
         Anyone => rest::anyone,
+        Dashboard => admin::host::dashboard,
+        Forms => admin::host::forms,
+        AddNew => admin::host::add_new,
+        MapMetaCap => admin::host::map_meta_cap,
     }
 }
 
@@ -190,6 +195,8 @@ impl Plugin for ContactForm7 {
                 Cb::Anyone,
                 "{}",
             ),
+            hooks::on_filter("map_meta_cap", Cb::MapMetaCap, 10, 4),
+            admin::host::menu(),
         ];
         done.into_iter()
             .collect::<Result<Vec<()>, SdkError>>()

@@ -2,6 +2,7 @@
 # The port's fuzz targets. Need nightly:
 #   cargo +nightly fuzz run scan
 #   cargo +nightly fuzz run form
+#   cargo +nightly fuzz run admin
 [package]
 name = "hyscribe-plugin-contact-form-7-fuzz"
 version = "0.0.0"
@@ -26,6 +27,13 @@ bench = false
 [[bin]]
 name = "form"
 path = "fuzz_targets/form.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "admin"
+path = "fuzz_targets/admin.rs"
 test = false
 doc = false
 bench = false

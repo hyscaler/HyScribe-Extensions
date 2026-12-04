@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! `WPCF7_HTMLFormatter` (`includes/html-formatter.php`) and
-//! `wpcf7_autop()`: paragraphs and line breaks for a form's template, and
-//! the indented markup of the hidden fields. Its HTML disallowance notices
-//! print nothing and are left out.
+//! `wpcf7_autop()`: paragraphs and line breaks for a form's template, the
+//! indented markup of the hidden fields and the admin screens. Its HTML
+//! disallowance notices print nothing and are left out.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -604,11 +604,38 @@ impl Formatter {
         }
     }
 
-    /// `output()`: every element closed.
-    pub(crate) fn output(&mut self) -> String {
+    /// `append_start_tag( $tag_name, $atts )`.
+    pub(crate) fn start(&mut self, name: &str, atts: &[(&str, Att)]) {
+        self.append_start_tag(name, atts, "");
+    }
+
+    /// `append_preformatted( $content )`.
+    pub(crate) fn append_preformatted(&mut self, content: &str) {
+        self.output.push_str(content);
+    }
+
+    /// `call_user_func( $callback )` of a callback that printed `printed`.
+    pub(crate) fn call(&mut self, printed: &str) {
+        self.output.push('\n');
+        self.output.push_str(printed);
+        self.output.push('\n');
+    }
+
+    /// `close_all_tags()`.
+    pub(crate) fn close_all(&mut self) {
         while let Some(open) = self.stack.pop() {
             self.append_end_tag(&open);
         }
+    }
+
+    /// `print()`: the output through `wp_kses()`.
+    pub(crate) fn print(&mut self) -> String {
+        crate::admin::kses::kses(&self.output())
+    }
+
+    /// `output()`: every element closed.
+    pub(crate) fn output(&mut self) -> String {
+        self.close_all();
         core::mem::take(&mut self.output)
     }
 }

@@ -1,0 +1,344 @@
+<?php
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// Contact Form 7's admin screens and their saves, into tests/golden/admin.tsv.
+// Without arguments it adds the users and forms of the run (deleted after),
+// then runs each case of $cases in a PHP process of its own as admin.php
+// runs a plugin page: the menu, `admin_init`, the page's `load-` hook, then
+// the page's hook, whose output it keeps. A save, copy or delete keeps the
+// redirect or wp_die() message and the form's rows after, each case rolled
+// back. The run's forms are posts 7001 to 7004; nonces print as
+// %nonce:<action>%, a new form's ID as %new%, the time and hashes masked.
+//
+// Rows: `form`, a form of the run: its number, ID, title, author's display
+// name, local date and properties as JSON, with its locale, hash and stored
+// configuration errors; `page`, a screen: case, user,
+// page, query, filtered (DISALLOW_UNFILTERED_HTML), output; `save`, a write:
+// case, user, query, posted form as JSON, filtered, its answer as JSON. Text
+// fields are hex.
+
+const USERS = array(
+	1 => 'administrator',
+	801 => 'editor',
+	802 => 'author',
+	803 => 'contributor',
+);
+
+function cf7_golden_forms() {
+	return array_map( 'intval', explode( ',', (string) get_option( 'cf7_golden_forms' ) ) );
+}
+
+function cf7_golden_mask( $text ) {
+	$new = (int) get_option( 'cf7_golden_new' );
+	$ids = array_merge( array( -1, 999999 ), cf7_golden_forms(), $new ? array( $new ) : array() );
+	$actions = array( 'bulk-posts', 'wpcf7-bulk-validate' );
+	foreach ( $ids as $id ) {
+		foreach ( array( 'save', 'copy', 'delete' ) as $verb ) {
+			$actions[] = "wpcf7-$verb-contact-form_$id";
+		}
+	}
+	foreach ( $actions as $action ) {
+		$text = str_replace( wp_create_nonce( $action ), '%nonce:' . $action . '%', $text );
+	}
+	if ( $new ) {
+		$text = preg_replace( '/(?<![0-9])' . $new . '(?![0-9])/', '%new%', $text );
+	}
+	return $text;
+}
+
+// The cases: name, user, page, query, posted form (a save) or null, and
+// whether the site has DISALLOW_UNFILTERED_HTML.
+function cf7_golden_cases() {
+	$cases = array();
+	$edit = static fn ( $n, $more = '' ) => "post=%form:$n%&action=edit$more";
+	foreach ( USERS as $user => $role ) {
+		$cases[] = array( "list-$role", $user, 'wpcf7', '' );
+		$cases[] = array( "edit-$role", $user, 'wpcf7', $edit( 0 ) );
+		$cases[] = array( "edit-other-$role", $user, 'wpcf7', $edit( 1 ) );
+	}
+	foreach ( array( 1, 801 ) as $user ) {
+		$role = USERS[ $user ];
+		$cases[] = array( "new-$role", $user, 'wpcf7-new', '' );
+		$cases[] = array( "edit-errors-$role", $user, 'wpcf7', $edit( 2 ) );
+	}
+	$cases[] = array( 'list-search', 1, 'wpcf7', 's=Feedback' );
+	$cases[] = array( 'list-search-none', 1, 'wpcf7', 's=%3Cnothing%3E' );
+	$cases[] = array( 'list-title-desc', 1, 'wpcf7', 'orderby=title&order=desc' );
+	$cases[] = array( 'list-author-asc', 1, 'wpcf7', 'orderby=author&order=asc' );
+	$cases[] = array( 'list-date-desc', 1, 'wpcf7', 'orderby=date&order=desc' );
+	$cases[] = array( 'list-paged', 1, 'wpcf7', 'paged=2', null, false, 2 );
+	$cases[] = array( 'list-paged-first', 1, 'wpcf7', '', null, false, 2 );
+	$cases[] = array( 'list-paged-past', 1, 'wpcf7', 'paged=9', null, false, 2 );
+	foreach ( array( 'created', 'saved', 'deleted', 'failed', 'other' ) as $message ) {
+		$cases[] = array( "list-message-$message", 1, 'wpcf7', "message=$message" );
+	}
+	$cases[] = array( 'list-validated', 1, 'wpcf7', 'message=validated', null, false, 0, true );
+	$cases[] = array( 'list-validate', 1, 'wpcf7', 'action=validate' );
+	$cases[] = array( 'list-validate-editor', 801, 'wpcf7', 'action=validate' );
+	$cases[] = array( 'list-validate-author', 802, 'wpcf7', 'action=validate' );
+	$cases[] = array( 'list-validated-state', 1, 'wpcf7', '', null, false, 0, true );
+	$cases[] = array( 'edit-saved', 1, 'wpcf7', $edit( 0, '&message=saved&active-tab=1' ) );
+	$cases[] = array( 'edit-created', 1, 'wpcf7', $edit( 3, '&message=created&active-tab=mail-panel' ) );
+	$cases[] = array( 'edit-missing', 1, 'wpcf7', 'post=999999&action=edit' );
+	$cases[] = array( 'new-message', 1, 'wpcf7-new', 'message=failed' );
+	$cases[] = array( 'integration', 1, 'wpcf7-integration', '' );
+
+	$mail = array(
+		'recipient' => ' [_site_admin_email] ',
+		'sender' => 'Site <admin@default-install.test>',
+		'subject' => 'Hello "[your-subject]"',
+		'additional_headers' => "Reply-To: [your-email]\r\n\r\n  Cc: x@example.test  \n",
+		'body' => "Line <b>one</b>\r\n[your-message]\n",
+		'attachments' => '',
+		'use_html' => '1',
+		'exclude_blank' => '1',
+	);
+	$post = array(
+		'post_title' => 'New & "quoted" <form>',
+		'wpcf7-locale' => 'en_US',
+		'wpcf7-form' => "  <p>[text* your-name]</p>\r\n<script>x</script>[email* your-email] [submit \"Send\"]  ",
+		'wpcf7-mail' => $mail,
+		'wpcf7-mail-2' => array( 'active' => '1', 'recipient' => '[your-email]', 'sender' => 'x', 'subject' => 's', 'body' => 'b' ),
+		'wpcf7-messages' => array( 'mail_sent_ok' => ' Thanks! ', 'unknown_key' => 'kept out' ),
+		'wpcf7-additional-settings' => "  demo_mode: on\r\n",
+		'active-tab' => 'Mail Panel!',
+	);
+	foreach ( array( 1, 801, 802 ) as $user ) {
+		$role = USERS[ $user ];
+		$cases[] = array( "save-new-$role", $user, 'wpcf7', 'action=save', $post + array( 'post_ID' => '-1', '_wpnonce' => '%nonce:wpcf7-save-contact-form_-1%' ) );
+		$cases[] = array( "save-$role", $user, 'wpcf7', 'action=save', $post + array( 'post_ID' => '%form:0%', '_wpnonce' => '%nonce:wpcf7-save-contact-form_%form:0%%' ) );
+		$cases[] = array( "copy-$role", $user, 'wpcf7', 'action=copy&post=%form:1%&_wpnonce=%nonce:wpcf7-copy-contact-form_%form:1%%', array() );
+		$cases[] = array( "delete-$role", $user, 'wpcf7', 'action=delete', array( 'post_ID' => '%form:1%', '_wpnonce' => '%nonce:wpcf7-delete-contact-form_%form:1%%' ) );
+	}
+	$cases[] = array( 'save-new-filtered', 1, 'wpcf7', 'action=save', $post + array( 'post_ID' => '-1', '_wpnonce' => '%nonce:wpcf7-save-contact-form_-1%' ), true );
+	$cases[] = array( 'save-filtered', 801, 'wpcf7', 'action=save', $post + array( 'post_ID' => '%form:0%', '_wpnonce' => '%nonce:wpcf7-save-contact-form_%form:0%%' ), true );
+	$cases[] = array( 'save-partial', 1, 'wpcf7', 'action=save', array( 'post_ID' => '%form:0%', '_wpnonce' => '%nonce:wpcf7-save-contact-form_%form:0%%', 'post_title' => '' ) );
+	$cases[] = array( 'save-bad-nonce', 1, 'wpcf7', 'action=save', $post + array( 'post_ID' => '%form:0%', '_wpnonce' => 'bad' ) );
+	$cases[] = array( 'save-wrong-form-nonce', 1, 'wpcf7', 'action=save', $post + array( 'post_ID' => '%form:0%', '_wpnonce' => '%nonce:wpcf7-save-contact-form_%form:1%%' ) );
+	$cases[] = array( 'save-missing', 1, 'wpcf7', 'action=save', $post + array( 'post_ID' => '999999', '_wpnonce' => '%nonce:wpcf7-save-contact-form_999999%' ) );
+	$cases[] = array( 'copy-post-id', 1, 'wpcf7', 'action=copy', array( 'post_ID' => '%form:0%', '_wpnonce' => '%nonce:wpcf7-copy-contact-form_%form:0%%' ) );
+	$cases[] = array( 'copy-missing', 1, 'wpcf7', 'action=copy&post=999999&_wpnonce=%nonce:wpcf7-copy-contact-form_999999%', array() );
+	$cases[] = array( 'copy-bad-nonce', 1, 'wpcf7', 'action=copy&post=%form:1%&_wpnonce=bad', array() );
+	$cases[] = array( 'delete-get', 1, 'wpcf7', 'action=delete&post=%form:1%&_wpnonce=%nonce:wpcf7-delete-contact-form_%form:1%%', array() );
+	$cases[] = array( 'delete-bulk', 1, 'wpcf7', 'action=delete&post[]=%form:1%&post[]=%form:2%&_wpnonce=%nonce:bulk-posts%', array() );
+	$cases[] = array( 'delete-bulk-editor', 801, 'wpcf7', 'action=delete&post[]=%form:1%&post[]=%form:2%&_wpnonce=%nonce:bulk-posts%', array() );
+	$cases[] = array( 'delete-bulk-author', 802, 'wpcf7', 'action=delete&post[]=%form:1%&_wpnonce=%nonce:bulk-posts%', array() );
+	$cases[] = array( 'delete-bulk-none', 1, 'wpcf7', 'action=delete&post[]=999999&_wpnonce=%nonce:bulk-posts%', array() );
+	$cases[] = array( 'delete-bad-nonce', 1, 'wpcf7', 'action=delete', array( 'post_ID' => '%form:1%', '_wpnonce' => 'bad' ) );
+	return $cases;
+}
+
+// %form:<n>% to the run's IDs and %nonce:<action>% to the user's nonces.
+function cf7_golden_fill( $text ) {
+	$forms = cf7_golden_forms();
+	$text = preg_replace_callback( '/%form:([0-9]+)%/', static fn ( $m ) => (string) $forms[ (int) $m[1] ], $text );
+	return preg_replace_callback( '/%nonce:([^%]+)%/', static fn ( $m ) => wp_create_nonce( $m[1] ), $text );
+}
+
+function cf7_golden_fill_deep( $value ) {
+	if ( is_array( $value ) ) {
+		$out = array();
+		foreach ( $value as $key => $item ) {
+			$out[ $key ] = cf7_golden_fill_deep( $item );
+		}
+		return $out;
+	}
+	return cf7_golden_fill( $value );
+}
+
+function cf7_golden_json( $value ) {
+	return wp_json_encode( $value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+}
+
+class CF7_Golden_Stop extends Exception {}
+
+// One case's request, in this process, before the menu is built.
+function cf7_golden_request( $index ) {
+	global $wpdb, $plugin_page, $pagenow, $typenow;
+	$case = cf7_golden_cases()[ $index ];
+	list( $name, $user, $page, $query ) = $case;
+	$posted = $case[4] ?? null;
+	$filtered = $case[5] ?? false;
+	$per_page = $case[6] ?? 0;
+	$validated = $case[7] ?? false;
+	if ( $filtered ) {
+		define( 'DISALLOW_UNFILTERED_HTML', true );
+	}
+	$wpdb->query( 'START TRANSACTION' );
+	wp_set_current_user( $user );
+	if ( $per_page ) {
+		update_user_meta( $user, 'wpcf7_contact_forms_per_page', $per_page );
+	}
+	if ( $validated ) {
+		WPCF7::update_option( 'bulk_validate', array( 'timestamp' => 1, 'version' => WPCF7_VERSION, 'count_valid' => 2, 'count_invalid' => 1 ) );
+	}
+	$filled = cf7_golden_fill( "page=$page" . ( '' === $query ? '' : "&$query" ) );
+	parse_str( $filled, $get );
+	$_GET = $get;
+	$_POST = null === $posted ? array() : wp_slash( cf7_golden_fill_deep( $posted ) );
+	$_REQUEST = array_merge( $_GET, $_POST );
+	$_GET = wp_slash( $_GET );
+	$_REQUEST = wp_slash( $_REQUEST );
+	$_SERVER['REQUEST_METHOD'] = null === $posted ? 'GET' : 'POST';
+	$_SERVER['REQUEST_URI'] = '/wp-admin/admin.php?' . $filled;
+	$pagenow = 'admin.php';
+	$typenow = '';
+	$plugin_page = $page;
+
+	add_filter( 'wp_redirect', static function ( $location, $status ) {
+		throw new CF7_Golden_Stop( cf7_golden_json( array( 'redirect' => $location, 'status' => $status ) ) );
+	}, 10, 2 );
+	add_filter( 'wp_die_handler', static fn () => static function ( $message, $die_title, $args ) {
+		$text = is_wp_error( $message ) ? $message->get_error_message() : $message;
+		throw new CF7_Golden_Stop( cf7_golden_json( array( 'die' => $text, 'status' => $args['response'] ?? 500 ) ) );
+	} );
+
+	return $case;
+}
+
+// The case's page after the menu: prints its row.
+function cf7_golden_case( $case ) {
+	global $wpdb, $plugin_page;
+	list( $name, $user, $page, $query ) = $case;
+	$posted = $case[4] ?? null;
+	$filtered = $case[5] ?? false;
+	do_action( 'admin_init' );
+	$hook = get_plugin_page_hook( $plugin_page, 'wpcf7-dashboard' );
+	$before = (int) $wpdb->get_var( "SELECT MAX(ID) FROM $wpdb->posts" );
+	$answer = null;
+	ob_start();
+	try {
+		set_current_screen( $hook );
+		do_action( 'load-' . $hook );
+		do_action( $hook );
+	} catch ( CF7_Golden_Stop $stop ) {
+		$answer = json_decode( $stop->getMessage(), true );
+	}
+	$printed = ob_get_clean();
+	if ( null === $posted ) {
+		$out = null === $answer ? $printed : cf7_golden_json( $answer );
+		echo "page\t$name\t$user\t$page\t", bin2hex( $query ), "\t", $filtered ? 1 : 0, "\t", bin2hex( cf7_golden_mask( $out ) ), "\n";
+	} else {
+		$new = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(ID) FROM $wpdb->posts WHERE ID > %d AND post_type = 'wpcf7_contact_form'", $before ) );
+		if ( $new ) {
+			update_option( 'cf7_golden_new', $new );
+		}
+		$answer = $answer ?? array( 'printed' => $printed );
+		$answer['rows'] = array();
+		foreach ( array_filter( array_merge( cf7_golden_forms(), array( $new ) ) ) as $id ) {
+			$post = get_post( $id );
+			if ( ! $post ) {
+				$answer['rows'][ "post $id" ] = null;
+				continue;
+			}
+			$row = array();
+			foreach ( array( 'post_title', 'post_content', 'post_status', 'post_type', 'post_author', 'post_name', 'comment_status', 'ping_status' ) as $field ) {
+				$row[ $field ] = (string) $post->$field;
+			}
+			$row['modified'] = $post->post_modified_gmt > '2026-01-01' ? '%now%' : $post->post_modified_gmt;
+			$metas = $wpdb->get_results( $wpdb->prepare( "SELECT meta_key, meta_value FROM $wpdb->postmeta WHERE post_id = %d ORDER BY meta_id", $id ) );
+			foreach ( $metas as $meta ) {
+				$value = maybe_unserialize( $meta->meta_value );
+				$row['meta'][] = array( $meta->meta_key, '_hash' === $meta->meta_key ? '%hash%' : $value );
+			}
+			$answer['rows'][ "post $id" ] = $row;
+		}
+		$json = cf7_golden_mask( cf7_golden_json( $answer ) );
+		$json = preg_replace( '/"timestamp":[0-9]+/', '"timestamp":"%now%"', $json );
+		echo "save\t$name\t$user\t", bin2hex( $query ), "\t", bin2hex( cf7_golden_mask( cf7_golden_json( $posted ) ) ), "\t", $filtered ? 1 : 0, "\t", bin2hex( $json ), "\n";
+	}
+	$wpdb->query( 'ROLLBACK' );
+}
+
+// The run's users and forms, committed for the cases' processes.
+function cf7_golden_setup() {
+	global $wpdb;
+	foreach ( USERS as $id => $role ) {
+		if ( 1 === $id ) {
+			continue;
+		}
+		$wpdb->insert( $wpdb->users, array(
+			'ID' => $id,
+			'user_login' => "cf7-$role",
+			'user_pass' => '',
+			'user_nicename' => "cf7-$role",
+			'user_email' => "cf7-$role@example.test",
+			'user_registered' => '2026-11-01 00:00:00',
+			'display_name' => 'The ' . ucfirst( $role ),
+		) );
+		update_user_meta( $id, $wpdb->prefix . 'capabilities', array( $role => true ) );
+	}
+	wp_set_current_user( 1 );
+	$wpdb->query( "ALTER TABLE $wpdb->posts AUTO_INCREMENT = 7001" );
+	$specs = array(
+		array( 1, null, '', '2026-11-02 09:30:00' ),
+		array( 801, 'Feedback & <More> "quoted"', "subscribers_only: true\ndemo_mode: on\nskip_mail: on\ndo_not_store: true", '2026-11-03 14:05:00' ),
+		array( 1, 'Broken mail', '', '2026-11-03 14:05:00' ),
+		array( 801, 'Zebra', "\n\nflamingo_email: [your-email]\n", '2026-11-05 23:59:00' ),
+	);
+	$ids = array();
+	foreach ( $specs as $at => $spec ) {
+		wp_set_current_user( $spec[0] );
+		$form = WPCF7_ContactForm::get_template( array( 'title' => $spec[1] ?? 'Contact form 1', 'locale' => 'en_US' ) );
+		$props = array( 'additional_settings' => $spec[2] );
+		if ( 2 === $at ) {
+			$mail = $form->prop( 'mail' );
+			$mail['recipient'] = 'not an address';
+			$mail['sender'] = 'Someone <someone@elsewhere.test>';
+			$mail['body'] = '[missing-tag]';
+			$props['mail'] = $mail;
+			$props['messages'] = array( 'mail_sent_ok' => 'Sent <a href="x">x</a>' );
+		}
+		$form->set_properties( $props );
+		$id = $form->save();
+		$wpdb->update( $wpdb->posts, array( 'post_date' => $spec[3], 'post_date_gmt' => $spec[3], 'post_author' => $spec[0] ), array( 'ID' => $id ) );
+		clean_post_cache( $id );
+		$ids[] = $id;
+		$config_validator = new WPCF7_ConfigValidator( wpcf7_contact_form( $id ) );
+		$config_validator->validate();
+		$config_validator->save();
+	}
+	update_option( 'cf7_golden_forms', implode( ',', $ids ) );
+	foreach ( $ids as $at => $id ) {
+		$form = wpcf7_contact_form( $id );
+		$post = get_post( $id );
+		$props = $form->get_properties();
+		$props['locale'] = $form->locale();
+		$props['hash'] = get_post_meta( $id, '_hash', true );
+		$props['config_validation'] = get_post_meta( $id, '_config_validation', true );
+		echo "form\t$at\t$id\t", bin2hex( $form->title() ), "\t", bin2hex( get_userdata( $post->post_author )->display_name ), "\t", $post->post_date, "\t", bin2hex( cf7_golden_json( $props ) ), "\n";
+	}
+}
+
+function cf7_golden_teardown() {
+	global $wpdb;
+	foreach ( cf7_golden_forms() as $id ) {
+		wp_delete_post( $id, true );
+	}
+	foreach ( array_keys( USERS ) as $id ) {
+		if ( 1 !== $id ) {
+			$wpdb->delete( $wpdb->usermeta, array( 'user_id' => $id ) );
+			$wpdb->delete( $wpdb->users, array( 'ID' => $id ) );
+		}
+	}
+	delete_option( 'cf7_golden_forms' );
+	delete_option( 'cf7_golden_new' );
+	$wpdb->query( "ALTER TABLE $wpdb->posts AUTO_INCREMENT = 1" );
+}
+
+if ( isset( $argv[1] ) ) {
+	define( 'WP_ADMIN', true );
+	$_SERVER['HTTP_HOST'] = '127.0.0.1:8081';
+	require '/var/www/html/wp-load.php';
+	$cf7_golden = cf7_golden_request( (int) $argv[1] );
+	require_once ABSPATH . 'wp-admin/includes/admin.php';
+	require ABSPATH . 'wp-admin/menu.php';
+	cf7_golden_case( $cf7_golden );
+	return;
+}
+require '/var/www/html/wp-load.php';
+cf7_golden_setup();
+foreach ( array_keys( cf7_golden_cases() ) as $index ) {
+	passthru( 'php ' . escapeshellarg( __FILE__ ) . ' ' . $index );
+}
+cf7_golden_teardown();
