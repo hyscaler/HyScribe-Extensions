@@ -2,8 +2,8 @@
 # The requests golden.sh records, `state<TAB>path[<TAB>header]`. States:
 # plain (default install, plain permalinks), pretty (content, `/%postname%/`,
 # default options), all (every sitemap on), custom (own name, priorities,
-# exclusions), paged (two entries to a page), ttd (Theme Test Data, every
-# sitemap on).
+# exclusions), paged (two entries to a page), ttd (Theme Test Data, plain
+# permalinks, every sitemap on).
 plain	/?xml_sitemap=params=
 plain	/?xml_sitemap=params=misc
 plain	/?xml_sitemap=params=pt-post-p1-2023-11
@@ -55,11 +55,11 @@ paged	/post-sitemap3.xml
 paged	/post-sitemap9.xml
 paged	/category-sitemap.xml
 paged	/category-sitemap2.xml
-ttd	/sitemap.xml
-ttd	/sitemap-misc.xml
-ttd	/post-sitemap.xml
-ttd	/page-sitemap.xml
-ttd	/category-sitemap.xml
-ttd	/post_tag-sitemap.xml
-ttd	/authors-sitemap.xml
-ttd	/archives-sitemap.xml
+ttd	/?xml_sitemap=params=
+ttd	/?xml_sitemap=params=misc
+ttd	/?xml_sitemap=params=pt-post-p1-2023-11
+ttd	/?xml_sitemap=params=pt-page-p1-2023-11
+ttd	/?xml_sitemap=params=tax-category-1
+ttd	/?xml_sitemap=params=tax-post_tag-1
+ttd	/?xml_sitemap=params=authors
+ttd	/?xml_sitemap=params=archives

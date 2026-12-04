@@ -15,7 +15,7 @@ while ( false !== ( $line = fgets( STDIN ) ) ) {
 	}
 	$parts   = explode( "\t", $line, 2 );
 	$path    = $parts[0];
-	$headers = "Host: 127.0.0.1:8081\r\n" . ( isset( $parts[1] ) ? $parts[1] . "\r\n" : '' );
+	$headers = "Host: 127.0.0.1:" . ( getenv( 'HYSCRIBE_PHP_PORT' ) ?: '8081' ) . "\r\n" . ( isset( $parts[1] ) ? $parts[1] . "\r\n" : '' );
 	$context = stream_context_create(
 		array(
 			'http' => array(

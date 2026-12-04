@@ -5,7 +5,7 @@
 // of the administrator calling activate_plugin().
 
 define( 'WP_ADMIN', true );
-$_SERVER['HTTP_HOST']   = '127.0.0.1:8081';
+$_SERVER['HTTP_HOST']   = '127.0.0.1:' . ( getenv( 'HYSCRIBE_PHP_PORT' ) ?: '8081' );
 $_SERVER['REQUEST_URI'] = '/wp-admin/plugins.php';
 require '/var/www/html/wp-load.php';
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
