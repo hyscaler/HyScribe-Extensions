@@ -30,6 +30,11 @@ pub struct Globals {
     /// `global_image_lightbox`: whether images linked to their file open
     /// in Elementor's lightbox.
     pub lightbox: bool,
+    /// `lightbox_title_src` and `lightbox_description_src`: the attachment
+    /// field a lightbox shows as its title and description.
+    pub lightbox_title_src: &'static str,
+    /// See `lightbox_title_src`.
+    pub lightbox_description_src: &'static str,
 }
 
 impl Globals {
@@ -63,6 +68,8 @@ impl Globals {
                 .collect(),
             generic_fonts: String::from("Sans-serif"),
             lightbox: true,
+            lightbox_title_src: "title",
+            lightbox_description_src: "description",
         }
     }
 
@@ -679,7 +686,7 @@ impl Builder<'_> {
         post: u64,
     ) -> Result<(), Refused> {
         let stack = &*registry.stack(node.name);
-        let settings = settings::init(stack, node.saved);
+        let settings = settings::init(stack, node.saved)?;
         let mut globals = Value::Arr(Vec::new());
         let mut defaults = Value::Arr(Vec::new());
         let mut global_controls = Vec::new();
@@ -733,6 +740,17 @@ impl Builder<'_> {
     /// The rules of an element's own settings, for its shown controls; a
     /// control with a global shows as set to `global`.
     fn own_rules(&mut self, node: &Node<'_>, scope: &Scope<'_>, post: u64) -> Result<(), Refused> {
+        let unique = format!(
+            ".elementor-{post} .elementor-element.elementor-element-{}",
+            node.id
+        );
+        let wrapper = [("{{ID}}", node.id.as_str()), ("{{WRAPPER}}", &unique)];
+        self.stack_rules(scope, &wrapper)
+    }
+
+    /// `add_controls_stack_style_rules()` over a stack's style controls, a
+    /// repeater's items' rules in its place, `{{CURRENT_ITEM}}` their class.
+    fn stack_rules(&mut self, scope: &Scope<'_>, wrapper: &[(&str, &str)]) -> Result<(), Refused> {
         let mut shown = scope.values.clone();
         for control in scope.stack.controls() {
             let name = control.get("name").to_php_string();
@@ -742,16 +760,31 @@ impl Builder<'_> {
                 shown.set(&name, Value::from("global"));
             }
         }
-        let unique = format!(
-            ".elementor-{post} .elementor-element.elementor-element-{}",
-            node.id
-        );
         for control in scope.stack.controls() {
-            if !control.get("selectors").is_empty()
-                && settings::visible(control, &shown, scope.stack)?
+            let name = control.get("name").to_php_string();
+            let fields = scope.stack.fields(&name);
+            let selectors = !control.get("selectors").is_empty();
+            if !(selectors || fields.is_some()) || !settings::visible(control, &shown, scope.stack)?
             {
-                let wrapper = [("{{ID}}", node.id.as_str()), ("{{WRAPPER}}", &unique)];
-                self.control_rules(control, scope, scope.values, &wrapper, true)?;
+                continue;
+            }
+            if let Some(fields) = fields {
+                for (_, item) in scope.values.get(&name).entries() {
+                    let class = format!(
+                        ".elementor-repeater-item-{}",
+                        item.get("_id").to_php_string()
+                    );
+                    let mut inner = wrapper.to_vec();
+                    inner.push(("{{CURRENT_ITEM}}", &class));
+                    let item_scope = Scope {
+                        stack: fields,
+                        values: item,
+                    };
+                    self.stack_rules(&item_scope, &inner)?;
+                }
+            }
+            if selectors {
+                self.control_rules(control, scope, scope.values, wrapper, true)?;
             }
         }
         Ok(())

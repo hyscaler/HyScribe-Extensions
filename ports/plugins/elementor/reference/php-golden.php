@@ -8,7 +8,9 @@
 // `numeric` `is_numeric()` and `empty` `empty()` of a JSON value, `key` the
 // type of an array key made from a string, `decode`
 // `wp_json_encode( json_decode( $json, true ) )` (`error` for none), and
-// `loose` and `compare` `$a == $b` and `$a <=> $b` of a JSON pair.
+// `loose` and `compare` `$a == $b` and `$a <=> $b` of a JSON pair, and
+// `float`, `floor` and `ceil` `json_encode()` of `(float)`, `floor()` and
+// `ceil()` of a JSON value.
 
 function out( $rule, $input, $answer ) {
 	echo $rule, "\t", json_encode( $input ), "\t", $answer, "\n";
@@ -80,4 +82,17 @@ foreach ( $pairs as $pair ) {
 	if ( ! is_array( $a ) && ! is_array( $b ) ) {
 		out( 'compare', $pair[0] . ' ' . $pair[1], (string) ( $a <=> $b ) );
 	}
+}
+
+$casts = array(
+	'""', '" 12abc"', '"1e3x"', '"-.5"', '"+1.5e+2"', '"1e"', '"1e+"', '"1.e2"', '"."', '"-"', '"abc"', '"\\t3"',
+	'"1.5.5"', '"\\n-4x"', '"0x1A"', 'true', 'false', 'null', '[]', '[0]', '7', '2.5', '"7"',
+);
+foreach ( $casts as $json ) {
+	out( 'float', $json, json_encode( (float) json_decode( $json, true ) ) );
+}
+foreach ( array( '-2.5', '2.5', '-0.5', '3', '-3', '0.5', '1e20', '-1e20', '4503599627370495.5' ) as $number ) {
+	$float = (float) $number;
+	out( 'floor', $number, json_encode( floor( $float ) ) );
+	out( 'ceil', $number, json_encode( ceil( $float ) ) );
 }

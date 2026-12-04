@@ -578,3 +578,34 @@ fn each_global_and_device_control_is_the_one_named() {
     builder.own_rules(&nodes[0], &scope, 5).unwrap();
     assert_eq!(builder.sheet.text(), "");
 }
+
+#[test]
+fn a_repeater_s_items_write_their_rules_under_their_class_and_stop_at_a_failure() {
+    let globals = Globals::default_kit();
+    let mut builder = builder(&globals);
+    let controls = stack(
+        r#"[{"name":"r","type":"repeater","fields":[{"name":"c","type":"color","selectors":{"{{WRAPPER}} {{CURRENT_ITEM}}":"color:{{VALUE}}"}}]},
+            {"name":"o","type":"repeater","fields":[{"name":"f","type":"text","selectors":{"x":"a:{{A || B}}"}}]}]"#,
+    );
+    let values = value_of(r#"{"r":[{"_id":"i1","c":"red"},{"c":""}],"o":[]}"#);
+    let scope = Scope {
+        stack: &controls,
+        values: &values,
+    };
+    builder
+        .stack_rules(&scope, &[("{{WRAPPER}}", ".w")])
+        .unwrap();
+    assert_eq!(
+        builder.sheet.text(),
+        ".w .elementor-repeater-item-i1{color:red;}"
+    );
+    let values = value_of(r#"{"r":[],"o":[{"f":"v"}]}"#);
+    let scope = Scope {
+        stack: &controls,
+        values: &values,
+    };
+    assert_eq!(
+        builder.stack_rules(&scope, &[]).unwrap_err().0,
+        "a placeholder with a fallback"
+    );
+}

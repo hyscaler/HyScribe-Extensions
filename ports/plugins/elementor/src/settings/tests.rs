@@ -45,18 +45,20 @@ fn values_fill_in_as_get_value_gives_them() {
     let saved = value_of(
         r#"{"x":1,"s":{"size":7},"g":{"size":2.5,"column":""},"h":{"size":""},"n":"a","m":"b","t":null}"#,
     );
-    let settings = init(&controls, &saved);
+    let settings = init(&controls, &saved).unwrap();
     assert_eq!(
         json::encode(&settings).unwrap(),
         r#"{"x":1,"s":{"unit":"px","size":7,"sizes":[]},"g":{"column":"2.5","row":"2.5","isLinked":true,"unit":"px","size":2.5},"h":{"column":"1","row":"1","unit":"px","size":""},"n":3,"m":"","t":"d"}"#
     );
     let given = value_of(r#"{"s":"5px","n":"","g":{"size":2,"column":"5"}}"#);
-    let settings = init(&controls, &given);
+    let settings = init(&controls, &given).unwrap();
     assert_eq!(settings.get("s").get("size"), &Value::Int(5));
     assert_eq!(settings.get("n"), &Value::from(""));
     assert_eq!(settings.get("g").get("column"), &Value::from("5"));
     assert_eq!(
-        init(&controls, &value_of(r#"{"n":"4.5"}"#)).get("n"),
+        init(&controls, &value_of(r#"{"n":"4.5"}"#))
+            .unwrap()
+            .get("n"),
         &Value::from("4.5")
     );
 }
@@ -143,4 +145,57 @@ fn hidden_settings_are_nulled_and_front_end_ones_kept() {
         ""
     );
     assert_eq!(device_suffix(&value_of("{}")), "");
+}
+
+#[test]
+fn repeater_items_fill_in_and_hide_as_their_fields_say() {
+    let controls = stack(
+        r#"[{"name":"r","type":"repeater","default":[],"fields":[
+            {"name":"t","type":"text","default":"d"},
+            {"name":"u","type":"text","default":"","condition":{"t":"on"}},
+            {"name":"n","type":"repeater","default":[],"fields":[{"name":"m","type":"text","default":"e"}]}]}]"#,
+    );
+    let (raw, display) = for_display(
+        &controls,
+        &value_of(r#"{"r":[{"u":"x"},{"t":"on","u":"y","n":[{}]}]}"#),
+    )
+    .unwrap();
+    assert_eq!(
+        json::encode(&raw).unwrap(),
+        r#"{"r":[{"u":"x","t":"d","n":[]},{"t":"on","u":"y","n":[{"m":"e"}]}]}"#
+    );
+    assert_eq!(
+        json::encode(&display).unwrap(),
+        r#"{"r":[{"u":null,"t":"d","n":[]},{"t":"on","u":"y","n":[{"m":"e"}]}]}"#
+    );
+    // An empty repeater shows as saved; items inside items are refused as at the top.
+    let (_, display) = for_display(&controls, &value_of(r#"{"r":""}"#)).unwrap();
+    assert_eq!(display.get("r"), &Value::from(""));
+    for (saved, reason) in [
+        (r#"{"r":"x"}"#, "a repeater that is not an array"),
+        (r#"{"r":[1]}"#, "a repeater item that is not an array"),
+        (r#"{"r":[{"__dynamic__":{"t":"x"}}]}"#, "dynamic tags"),
+        (
+            r#"{"r":[{"n":[2]}]}"#,
+            "a repeater item that is not an array",
+        ),
+    ] {
+        assert_eq!(
+            for_display(&controls, &value_of(saved)).unwrap_err().0,
+            reason,
+            "{saved}"
+        );
+    }
+    let mut field = value_of(r#"{"name":"b","type":"text","default":""}"#);
+    field.set(
+        "conditions",
+        value_of(r#"{"terms":[{"name":"b","operator":"in","value":"x"}]}"#),
+    );
+    let mut repeater = value_of(r#"{"name":"r","type":"repeater","default":[{}]}"#);
+    repeater.set("fields", Value::Arr(alloc::vec![(Key::Int(0), field)]));
+    let broken = Stack::new(alloc::vec![repeater]);
+    assert_eq!(
+        for_display(&broken, &value_of("{}")).unwrap_err().0,
+        "the condition operator in"
+    );
 }

@@ -14,7 +14,7 @@ use hyscribe_sdk::assets::{self, Asset, AssetKind};
 pub const VERSION: &str = "4.4.2";
 
 /// Each script's handle, file, dependencies and version, in Elementor's order.
-pub const SCRIPTS: [(&str, &str, &[&str], &str); 6] = [
+pub const SCRIPTS: [(&str, &str, &[&str], &str); 7] = [
     (
         "elementor-webpack-runtime",
         "assets/js/webpack.runtime.min.js",
@@ -28,6 +28,12 @@ pub const SCRIPTS: [(&str, &str, &[&str], &str); 6] = [
         VERSION,
     ),
     ("swiper", "assets/lib/swiper/v8/swiper.min.js", &[], "8.4.5"),
+    (
+        "jquery-numerator",
+        "assets/lib/jquery-numerator/jquery-numerator.min.js",
+        &["jquery"],
+        "0.2.1",
+    ),
     (
         "elementor-dialog",
         "assets/lib/dialog/dialog.min.js",

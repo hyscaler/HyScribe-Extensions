@@ -6,7 +6,7 @@ Babel's runtime helpers
 Package: @babel/runtime 7.28.4
 Licence: MIT
 Copyright (c) 2014-present Sebastian McKenzie and other contributors
-In: assets/js/frontend.js, assets/js/frontend-modules.js, assets/js/chunks/lightbox-lightbox.js
+In: assets/js/frontend.js, assets/js/frontend-modules.js, assets/js/chunks/lightbox-lightbox.js, assets/js/chunks/accordion.js, assets/js/chunks/tabs.js, assets/js/chunks/text-path.js, assets/js/chunks/toggle.js
 
 MIT License
 
@@ -35,7 +35,7 @@ Oxc's runtime helpers, copied from @babel/runtime
 Package: @oxc-project/runtime 0.140.0
 Licence: MIT
 Copyright (c) 2024-present VoidZero Inc. & Contributors; Copyright (c) 2023 Boshen
-In: assets/js/frontend.js, assets/js/frontend-modules.js, assets/js/chunks/background-slideshow.js, assets/js/chunks/lightbox-lightbox.js
+In: assets/js/frontend.js, assets/js/frontend-modules.js, assets/js/chunks/background-slideshow.js, assets/js/chunks/lightbox-lightbox.js, assets/js/chunks/accordion.js, assets/js/chunks/tabs.js, assets/js/chunks/toggle.js, assets/js/chunks/video.js
 
 MIT License
 
@@ -64,7 +64,7 @@ core-js
 Package: core-js 3.46.0
 Licence: MIT
 Copyright (c) 2014-2025 Denis Pushkarev, 2025 CoreJS Company
-In: assets/js/frontend.js, assets/js/frontend-modules.js, assets/js/chunks/background-slideshow.js, assets/js/chunks/background-video.js, assets/js/chunks/text-editor.js, assets/js/chunks/lightbox-lightbox.js
+In: assets/js/frontend.js, assets/js/frontend-modules.js, assets/js/chunks/background-slideshow.js, assets/js/chunks/background-video.js, assets/js/chunks/text-editor.js, assets/js/chunks/lightbox-lightbox.js, assets/js/chunks/accordion.js, assets/js/chunks/alert.js, assets/js/chunks/counter.js, assets/js/chunks/progress.js, assets/js/chunks/tabs.js, assets/js/chunks/toggle.js, assets/js/chunks/video.js
 
 Copyright (c) 2014-2025 Denis Pushkarev, 2025 CoreJS Company
 
@@ -90,7 +90,7 @@ Rolldown's runtime
 Package: rolldown 1.1.5
 Licence: MIT
 Copyright (c) 2024-present VoidZero Inc. & Contributors
-In: assets/js/frontend.js, assets/js/frontend-modules.js, assets/js/chunks/background-slideshow.js, assets/js/chunks/background-video.js, assets/js/chunks/section-stretched-section.js, assets/js/chunks/text-editor.js, assets/js/chunks/lightbox-lightbox.js
+In: assets/js/frontend.js, assets/js/frontend-modules.js, assets/js/chunks/background-slideshow.js, assets/js/chunks/background-video.js, assets/js/chunks/section-stretched-section.js, assets/js/chunks/text-editor.js, assets/js/chunks/lightbox-lightbox.js, assets/js/chunks/accordion.js, assets/js/chunks/alert.js, assets/js/chunks/counter.js, assets/js/chunks/progress.js, assets/js/chunks/tabs.js, assets/js/chunks/text-path.js, assets/js/chunks/toggle.js, assets/js/chunks/video.js, assets/js/chunks/image-carousel.js
 
 MIT License
 
@@ -156,7 +156,7 @@ DOMPurify
 Package: dompurify 3.3.0
 Licence: Apache-2.0 OR MPL-2.0, taken under Apache-2.0
 Copyright 2025 Dr.-Ing. Mario Heiderich, Cure53
-In: assets/js/chunks/lightbox-lightbox.js
+In: assets/js/chunks/lightbox-lightbox.js, assets/js/chunks/text-path.js
 
 DOMPurify
 Copyright 2025 Dr.-Ing. Mario Heiderich, Cure53
@@ -779,3 +779,31 @@ NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
 LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+jQuery Numerator
+Package: jquery-numerator 0.2.1
+Licence: MIT
+Copyright 2015, Gareth Nolan
+In: assets/lib/jquery-numerator/jquery-numerator.js (its header carries the notice; the .min.js variant drops it)
+
+The MIT License (MIT)
+
+Copyright 2015, Gareth Nolan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

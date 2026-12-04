@@ -2,19 +2,6 @@
 
 use super::*;
 
-const NAMES: [&str; 10] = [
-    "container",
-    "section",
-    "column",
-    "heading",
-    "text-editor",
-    "image",
-    "button",
-    "spacer",
-    "divider",
-    "icon",
-];
-
 #[test]
 fn every_element_has_its_recorded_controls_in_both_modes() {
     for mode in [Mode::Render, Mode::Css] {
@@ -24,7 +11,10 @@ fn every_element_has_its_recorded_controls_in_both_modes() {
             .get("controls")
             .entries()
             .len();
-        for name in NAMES {
+        for name in ["container", "section", "column"]
+            .into_iter()
+            .chain(crate::elements::WIDGETS)
+        {
             let found = line(mode, name, "").unwrap();
             let stack = registry.stack(name);
             let expected = if found.has("before") {
@@ -39,7 +29,7 @@ fn every_element_has_its_recorded_controls_in_both_modes() {
             );
             assert!(Rc::ptr_eq(&stack, &registry.stack(name)));
         }
-        assert!(registry.stack("video").controls().is_empty());
+        assert!(registry.stack("audio").controls().is_empty());
         assert!(registry.stack("heading").get("nothing").is_none());
     }
 }
@@ -55,13 +45,13 @@ fn the_site_s_assets_url_replaces_php_s_escaped() {
     );
 }
 
-/// The render controls have no classes dictionary and no `conditions`,
-/// which the port's markup does not read; a recording with one fails here.
 #[test]
-fn the_render_controls_need_no_dictionary() {
-    for line in RENDER.lines() {
-        assert!(!line.contains("\"classes_dictionary\"") && !line.contains("\"conditions\""));
-    }
+fn a_repeater_s_fields_are_a_stack_of_their_own() {
+    let mut registry = Registry::new(Mode::Render, "http://x.test/");
+    let list = registry.stack("icon-list");
+    let fields = list.fields("icon_list").unwrap();
+    assert!(fields.get("selected_icon").is_some() && fields.get("_id").is_some());
+    assert!(list.fields("view").is_none());
 }
 
 #[test]

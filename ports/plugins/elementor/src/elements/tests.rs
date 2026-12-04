@@ -25,8 +25,8 @@ fn data_elementor_cannot_build_is_refused() {
         "the element e-flexbox"
     );
     assert_eq!(
-        refused(r#"[{"elType":"widget","widgetType":"video"}]"#),
-        "the element video"
+        refused(r#"[{"elType":"widget","widgetType":"audio"}]"#),
+        "the element audio"
     );
     assert_eq!(
         refused(r#"[{"elType":"container","settings":"x"}]"#),
@@ -111,9 +111,9 @@ fn backgrounds_the_port_does_not_print_are_refused() {
 fn unknown_children_and_unencodable_settings_are_refused() {
     assert_eq!(
         refused(
-            r#"[{"elType":"container","elements":[{"elType":"widget","widgetType":"video"}]}]"#
+            r#"[{"elType":"container","elements":[{"elType":"widget","widgetType":"audio"}]}]"#
         ),
-        "the element video"
+        "the element audio"
     );
     let globals = Globals::default_kit();
     let site = site(5, &globals);
@@ -130,4 +130,43 @@ fn unknown_children_and_unencodable_settings_are_refused() {
             "front end settings JSON cannot encode"
         );
     }
+}
+
+#[test]
+fn prefix_classes_map_through_their_dictionary_by_php_s_keys() {
+    let control =
+        json::decode(r#"{"classes_dictionary":{"left":"start","1":"one","x":null}}"#).unwrap();
+    let mapped = |value: Value| classes_dictionary(&control, &value);
+    assert_eq!(mapped(Value::from("left")), Ok(Value::from("start")));
+    assert_eq!(mapped(Value::Int(1)), Ok(Value::from("one")));
+    assert_eq!(mapped(Value::Bool(true)), Ok(Value::from("one")));
+    assert_eq!(mapped(Value::from("x")), Ok(Value::from("x")));
+    assert_eq!(mapped(Value::from("right")), Ok(Value::from("right")));
+    assert_eq!(
+        mapped(Value::Arr(Vec::new())).unwrap_err().0,
+        "an array looked up in a classes dictionary"
+    );
+    assert_eq!(
+        mapped(Value::Float(1.0)).unwrap_err().0,
+        "a float looked up in a classes dictionary"
+    );
+    let plain = json::decode("{}").unwrap();
+    assert_eq!(
+        classes_dictionary(&plain, &Value::Float(1.5)),
+        Ok(Value::Float(1.5))
+    );
+    let globals = Globals::default_kit();
+    let site = site(5, &globals);
+    let data = json::decode(
+        r#"[{"id":"a","elType":"widget","widgetType":"icon-box","settings":{"position":["x"]}}]"#,
+    )
+    .unwrap();
+    let nodes = tree(&data).unwrap();
+    assert_eq!(
+        Printer::new(&site, &TestWp)
+            .element(&nodes[0])
+            .unwrap_err()
+            .0,
+        "an array looked up in a classes dictionary"
+    );
 }
