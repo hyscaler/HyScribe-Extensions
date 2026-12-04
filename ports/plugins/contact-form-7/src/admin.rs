@@ -11,6 +11,7 @@ use hyscribe_sdk::i18n::translate;
 
 use crate::text::{Att, format_atts};
 
+pub(crate) mod dashboard;
 pub mod editor;
 #[cfg(test)]
 pub(crate) mod golden;
@@ -21,6 +22,7 @@ pub mod list;
 pub(crate) mod save;
 mod taggen;
 pub(crate) mod url;
+pub mod validator;
 
 use url::Url;
 
@@ -46,13 +48,21 @@ pub trait Site {
     fn post(&self) -> String;
     /// `wp_verify_nonce( $nonce, $action )` for the current user.
     fn verify_nonce(&self, nonce: &str, action: &str) -> bool;
-    /// `wp_strip_all_tags( $text, true )`.
-    fn strip_all_tags(&self, text: &str) -> Result<String, String>;
+    /// `wp_strip_all_tags( $text, $remove_breaks )`.
+    fn strip_all_tags(&self, text: &str, remove_breaks: bool) -> Result<String, String>;
     /// `determine_locale()`.
     fn locale(&self) -> String;
     /// `WPCF7::get_option( 'bulk_validate' )`'s `version`, empty when
     /// unset, and its `count_invalid`.
     fn bulk_validate(&self) -> (String, u64);
+    /// `$_SERVER['REQUEST_METHOD']`.
+    fn method(&self) -> String;
+    /// The `admin_email` and `home` options.
+    fn site(&self) -> [String; 2];
+    /// Whether the `wpcf7` option holds reCAPTCHA or Turnstile settings.
+    fn captcha(&self) -> bool;
+    /// `rest_url( $path )`.
+    fn rest_url(&self, path: &str) -> Result<String, String>;
 }
 
 /// `wp_kses_no_null( $text )`: control characters but tabs and line
@@ -156,6 +166,26 @@ fn version_le(a: &str, b: &str) -> bool {
     parts(a) <= parts(b)
 }
 
+/// Whether the last bulk validation is as recent as the last important
+/// update of the validator.
+fn validated(site: &dyn Site) -> bool {
+    version_le(LAST_IMPORTANT_UPDATE, &site.bulk_validate().0)
+}
+
+/// `wpcf7_admin_menu_change_notice( $menu_slug )`: the badge of a menu
+/// item, `slug` empty for the top level's sum.
+pub(crate) fn change_notice(site: &dyn Site, slug: &str) -> String {
+    let pending = site.can("wpcf7_edit_contact_forms", None) && !validated(site);
+    let count = u64::from(pending && ["", "wpcf7"].contains(&slug));
+    match count {
+        0 => String::new(),
+        n => format!(
+            " <span class=\"update-plugins {n}\"><span class=\"plugin-count\">{}</span></span>",
+            esc_html(&number(n))
+        ),
+    }
+}
+
 /// The `wpcf7_admin_warnings` and `wpcf7_admin_notices` actions of `$page`,
 /// `$action` and the form shown, as Contact Form 7 hooks them.
 pub(crate) fn notices(
@@ -166,8 +196,8 @@ pub(crate) fn notices(
     form: Option<u64>,
 ) -> String {
     let mut out = String::new();
-    let (version, invalid) = site.bulk_validate();
-    let current = version_le(LAST_IMPORTANT_UPDATE, &version);
+    let (_, invalid) = site.bulk_validate();
+    let current = validated(site);
     let validating = page == "wpcf7" && action == "validate";
     if site.can("wpcf7_edit_contact_forms", None) && !current && !validating {
         let url = here.list.with(&[("action", "validate")]).text();

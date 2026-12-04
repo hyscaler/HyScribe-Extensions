@@ -20,18 +20,24 @@ pub enum Feature {
     Block,
     /// `singular`: only the first of its base type counts.
     Singular,
+    /// `multiple-controls-container`: a control for each value.
+    MultipleControls,
+    /// `zero-controls-container`: no control.
+    ZeroControls,
+    /// `not-for-stripe`: not to be used beside Stripe.
+    NotForStripe,
 }
 
 /// The form-tag types Contact Form 7 6.2.6 registers, in order, with the
-/// features the scanner reads.
+/// features the scanner and the configuration validator read.
 pub const TYPES: [(&str, &[Feature]); 35] = {
-    use Feature::{Block, NameAttr, Singular};
+    use Feature::{Block, MultipleControls, NameAttr, NotForStripe, Singular, ZeroControls};
     [
         ("acceptance", &[NameAttr]),
-        ("checkbox", &[NameAttr]),
-        ("checkbox*", &[NameAttr]),
-        ("radio", &[NameAttr]),
-        ("count", &[NameAttr]),
+        ("checkbox", &[NameAttr, MultipleControls]),
+        ("checkbox*", &[NameAttr, MultipleControls]),
+        ("radio", &[NameAttr, MultipleControls]),
+        ("count", &[NameAttr, ZeroControls]),
         ("date", &[NameAttr]),
         ("date*", &[NameAttr]),
         ("file", &[NameAttr]),
@@ -41,9 +47,9 @@ pub const TYPES: [(&str, &[Feature]); 35] = {
         ("number*", &[NameAttr]),
         ("range", &[NameAttr]),
         ("range*", &[NameAttr]),
-        ("quiz", &[NameAttr]),
-        ("captchac", &[NameAttr]),
-        ("captchar", &[NameAttr]),
+        ("quiz", &[NameAttr, NotForStripe]),
+        ("captchac", &[NameAttr, ZeroControls, NotForStripe]),
+        ("captchar", &[NameAttr, NotForStripe]),
         ("reflection", &[NameAttr, Block]),
         ("output", &[NameAttr]),
         ("response", &[Block]),

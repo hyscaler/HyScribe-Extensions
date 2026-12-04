@@ -10,6 +10,7 @@ use alloc::vec::Vec;
 use hyscribe_sdk::format::esc_html;
 use hyscribe_sdk::i18n::translate;
 
+use super::validator::Errors;
 use super::{Here, Site, link, nonce_field, notices, request, taggen};
 use crate::escape::esc_textarea;
 use crate::form::ContactForm;
@@ -600,6 +601,45 @@ fn shortcode(f: &mut Formatter, form: &ContactForm, hash: &str) {
     f.end_tag("p");
     f.end_tag("div");
     f.end_tag("div");
+}
+
+/// The `wpcf7` object `wpcf7_admin_enqueue_scripts()` puts before the
+/// admin script: with a form edited, its nonces and the configuration
+/// errors `errors` restored, shown to a user who may edit it.
+pub(crate) fn script(
+    site: &dyn Site,
+    editing: Option<(&Editing, &Errors)>,
+) -> Result<String, String> {
+    let root = site.rest_url("contact-form-7/v1")?;
+    let mut object = Vec::from([(
+        "apiSettings",
+        Json::map(Vec::from([
+            ("root", Json::Text(root)),
+            ("namespace", Json::text("contact-form-7/v1")),
+        ])),
+    )]);
+    if let Some((editing, errors)) = editing {
+        let id = match editing.initial {
+            true => String::from("-1"),
+            false => editing.form.id.to_string(),
+        };
+        let nonce = |verb: &str| Json::Text(site.nonce(&format!("wpcf7-{verb}-contact-form_{id}")));
+        let nonces = ["save", "copy", "delete"].map(|verb| (verb, nonce(verb)));
+        let errors = match site.can("wpcf7_edit_contact_form", Some(editing.form.id)) {
+            true => errors.messages()?,
+            false => Json::List(Vec::new()),
+        };
+        let validator = Json::map(Vec::from([
+            ("errors", errors),
+            (
+                "docUrl",
+                Json::text("https://contactform7.com/configuration-errors/"),
+            ),
+        ]));
+        object.push(("nonce", Json::map(Vec::from(nonces))));
+        object.push(("configValidator", validator));
+    }
+    Ok(format!("var wpcf7 = {};", Json::map(object).pretty()))
 }
 
 /// `admin/edit-contact-form.php` with the form-tag generators' dialogs

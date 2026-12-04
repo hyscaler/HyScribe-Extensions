@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! The admin screens read any request URL and any markup through their
-//! `wp_kses()` without panicking: the first line of the input is the
-//! request's URL, the rest markup.
+//! `wp_kses()`, and the configuration validator any form, without
+//! panicking: the first line of the input is the request's URL and the
+//! form's template, the rest markup and the mail's fields.
 
 #![no_main]
 
 use hyscribe_plugin_contact_form_7::admin::Site;
 use hyscribe_plugin_contact_form_7::admin::kses::kses;
 use hyscribe_plugin_contact_form_7::admin::list::{Listed, page};
+use hyscribe_plugin_contact_form_7::admin::validator::validate_text;
 use libfuzzer_sys::fuzz_target;
 
 struct Fuzzed(String);
@@ -41,7 +43,7 @@ impl Site for Fuzzed {
     fn verify_nonce(&self, _: &str, _: &str) -> bool {
         false
     }
-    fn strip_all_tags(&self, text: &str) -> Result<String, String> {
+    fn strip_all_tags(&self, text: &str, _: bool) -> Result<String, String> {
         Ok(text.into())
     }
     fn locale(&self) -> String {
@@ -49,6 +51,18 @@ impl Site for Fuzzed {
     }
     fn bulk_validate(&self) -> (String, u64) {
         (String::new(), 0)
+    }
+    fn method(&self) -> String {
+        "GET".into()
+    }
+    fn site(&self) -> [String; 2] {
+        ["admin@site.test".into(), "http://site.test".into()]
+    }
+    fn captcha(&self) -> bool {
+        false
+    }
+    fn rest_url(&self, path: &str) -> Result<String, String> {
+        Ok(format!("http://site.test/wp-json/{path}"))
     }
 }
 
@@ -61,4 +75,5 @@ fuzz_target!(|data: &[u8]| {
     };
     let _ = page(&Fuzzed(uri.into()), &listed, 1);
     let _ = kses(markup);
+    let _ = validate_text(uri, markup);
 });

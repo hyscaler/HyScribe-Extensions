@@ -243,6 +243,33 @@ fn replaced(submission: &Submission<'_>, name: &str) -> Result<Option<String>, S
     special(submission, name)
 }
 
+/// `WPCF7_MailTaggedText::replace_tags()` with `callback`, which answers
+/// a tag's text from the whole tag and its name; `[[...]]` loses a bracket.
+pub(crate) fn replace_with(
+    text: &str,
+    callback: &mut dyn FnMut(&str, &str) -> Result<String, String>,
+) -> Result<String, String> {
+    let mut out = String::with_capacity(text.len());
+    let mut at = 0;
+    while let Some(found) = text.get(at..).and_then(|rest| rest.find('[')) {
+        let start = at + found;
+        let Some(tag) = tag_at(text, start) else {
+            out.push_str(text.get(at..=start).unwrap_or_default());
+            at = start + 1;
+            continue;
+        };
+        out.push_str(text.get(at..start).unwrap_or_default());
+        let whole = text.get(start..tag.end).unwrap_or_default();
+        match tag.escaped {
+            true => out.push_str(whole.get(1..whole.len() - 1).unwrap_or_default()),
+            false => out.push_str(&callback(whole, tag.name)?),
+        }
+        at = tag.end;
+    }
+    out.push_str(text.get(at..).unwrap_or_default());
+    Ok(out)
+}
+
 /// `wpcf7_mail_replace_tags( $content )`, line by line.
 pub(crate) fn replace_tags(
     submission: &Submission<'_>,
@@ -251,31 +278,16 @@ pub(crate) fn replace_tags(
 ) -> Result<String, String> {
     let mut lines = Vec::new();
     for line in content.split('\n') {
-        let mut out = String::with_capacity(line.len());
         let mut tags: Vec<String> = Vec::new();
-        let mut at = 0;
-        while let Some(found) = line.get(at..).and_then(|rest| rest.find('[')) {
-            let start = at + found;
-            let Some(tag) = tag_at(line, start) else {
-                out.push_str(line.get(at..=start).unwrap_or_default());
-                at = start + 1;
-                continue;
-            };
-            out.push_str(line.get(at..start).unwrap_or_default());
-            let whole = line.get(start..tag.end).unwrap_or_default();
-            match tag.escaped {
-                true => out.push_str(whole.get(1..whole.len() - 1).unwrap_or_default()),
-                false => match replaced(submission, tag.name)? {
-                    Some(text) => {
-                        out.push_str(&text);
-                        tags.push(text);
-                    }
-                    None => out.push_str(whole),
-                },
-            }
-            at = tag.end;
-        }
-        out.push_str(line.get(at..).unwrap_or_default());
+        let out = replace_with(line, &mut |whole, name| {
+            Ok(match replaced(submission, name)? {
+                Some(text) => {
+                    tags.push(text.clone());
+                    text
+                }
+                None => whole.into(),
+            })
+        })?;
         let blank = !tags.is_empty() && tags.iter().all(String::is_empty);
         if !(mail.exclude_blank && blank) {
             lines.push(out);
@@ -285,7 +297,7 @@ pub(crate) fn replace_tags(
 }
 
 /// `wpcf7_strip_newline( $text )`.
-fn strip_newline(text: &str) -> String {
+pub(crate) fn strip_newline(text: &str) -> String {
     strip_ws(&text.replace(['\r', '\n'], "")).into()
 }
 
