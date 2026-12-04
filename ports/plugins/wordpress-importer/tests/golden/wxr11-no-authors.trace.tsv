@@ -1,0 +1,47 @@
+sanitize_user	Jane Doe	=>	Jane Doe
+sanitize_user	Bob Smith	=>	Bob Smith
+sanitize_user	0	=>	0
+sanitize_user	Jane Doe	=>	Jane Doe
+sanitize_user	Odd%41 &amp; Name!	=>	Odd Name
+sanitize_user	zed	=>	zed
+sanitize_user		=>	
+sanitize_user	Jane Doe	=>	Jane Doe
+wp_insert_user	user_login=Jane Doe	user_email=	display_name=Jane Doe	first_name=	last_name=	=>	2
+sanitize_user	zed	=>	zed
+wp_create_user	zed	=>	3
+sanitize_user	Bob Smith	=>	Bob Smith
+wp_create_user	zed	=>	\N
+get_current_user_id	=>	1
+sanitize_user	Bob Smith	=>	Bob Smith
+wp_insert_user	user_login=Bob Smith	user_email=	display_name=Bob Smith	first_name=	last_name=	=>	4
+post_type_exists	post	=>	1
+post_exists	By Jane		2023-01-01 00:00:00	post	=>	0
+sanitize_user	Jane Doe	=>	Jane Doe
+wp_insert_post	import_id=1	post_author=2	post_date=2023-01-01 00:00:00	post_date_gmt=	post_content=	post_excerpt=	post_title=By Jane	post_status=publish	post_name=	comment_status=	ping_status=	guid=	post_parent=0	menu_order=0	post_type=post	post_password=	=>	5
+post_type_exists	post	=>	1
+post_exists	By Bob		2023-01-02 00:00:00	post	=>	0
+sanitize_user	Bob Smith	=>	Bob Smith
+wp_insert_post	import_id=2	post_author=4	post_date=2023-01-02 00:00:00	post_date_gmt=	post_content=	post_excerpt=	post_title=By Bob	post_status=publish	post_name=	comment_status=	ping_status=	guid=	post_parent=0	menu_order=0	post_type=post	post_password=	=>	6
+post_type_exists	post	=>	1
+post_exists	By zero		2023-01-03 00:00:00	post	=>	0
+sanitize_user	0	=>	0
+get_current_user_id	=>	1
+wp_insert_post	import_id=3	post_author=1	post_date=2023-01-03 00:00:00	post_date_gmt=	post_content=	post_excerpt=	post_title=By zero	post_status=publish	post_name=	comment_status=	ping_status=	guid=	post_parent=0	menu_order=0	post_type=post	post_password=	=>	7
+post_type_exists	post	=>	1
+post_exists	Again Jane		2023-01-04 00:00:00	post	=>	0
+sanitize_user	Jane Doe	=>	Jane Doe
+wp_insert_post	import_id=4	post_author=2	post_date=2023-01-04 00:00:00	post_date_gmt=	post_content=	post_excerpt=	post_title=Again Jane	post_status=publish	post_name=	comment_status=	ping_status=	guid=	post_parent=0	menu_order=0	post_type=post	post_password=	=>	8
+post_type_exists	post	=>	1
+post_exists	By odd		2023-01-05 00:00:00	post	=>	0
+sanitize_user	Odd%41 &amp; Name!	=>	Odd Name
+get_current_user_id	=>	1
+wp_insert_post	import_id=5	post_author=1	post_date=2023-01-05 00:00:00	post_date_gmt=	post_content=	post_excerpt=	post_title=By odd	post_status=publish	post_name=	comment_status=	ping_status=	guid=	post_parent=0	menu_order=0	post_type=post	post_password=	=>	9
+post_type_exists	post	=>	1
+post_exists	By Zed		2023-01-06 00:00:00	post	=>	0
+sanitize_user	zed	=>	zed
+wp_insert_post	import_id=6	post_author=3	post_date=2023-01-06 00:00:00	post_date_gmt=	post_content=	post_excerpt=	post_title=By Zed	post_status=publish	post_name=	comment_status=	ping_status=	guid=	post_parent=0	menu_order=0	post_type=post	post_password=	=>	10
+post_type_exists	post	=>	1
+post_exists	By empty		2023-01-07 00:00:00	post	=>	0
+sanitize_user		=>	
+get_current_user_id	=>	1
+wp_insert_post	import_id=7	post_author=1	post_date=2023-01-07 00:00:00	post_date_gmt=	post_content=	post_excerpt=	post_title=By empty	post_status=publish	post_name=	comment_status=	ping_status=	guid=	post_parent=0	menu_order=0	post_type=post	post_password=	=>	11

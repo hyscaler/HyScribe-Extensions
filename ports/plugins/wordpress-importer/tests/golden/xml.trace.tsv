@@ -1,0 +1,27 @@
+sanitize_user	123	=>	123
+wp_insert_user	user_login=123	user_email=	display_name=Replaced	first_name=	last_name=	=>	2
+sanitize_user	a.b	=>	a.b
+get_userdata	1	=>	1
+term_exists	big	category	=>	\N
+wp_insert_category	category_nicename=big	category_parent=0	cat_name=Big <id>	category_description=	=>	2
+term_exists	t	post_tag	=>	\N
+wp_insert_term		post_tag	slug=t	description=	=>	\N
+term_exists		x	=>	\N
+wp_insert_term		x	slug=	description=	parent=0	=>	\N
+post_type_exists	post	=>	1
+post_exists	Text  and  é😀 <tags>			post	=>	0
+sanitize_user	someone	=>	someone
+get_current_user_id	=>	1
+wp_insert_post	import_id=-7	post_author=1	post_date=	post_date_gmt=	post_content=CDATA ]]> split and text & more	post_excerpt=default excerpt namespace	post_title=Text  and  é😀 <tags>	post_status=publish	post_name=	comment_status=	ping_status=	guid=g1	post_parent=0	menu_order=1	post_type=post	post_password=	=>	5
+stick_post	5
+term_exists	a&b	post_tag	=>	\N
+wp_insert_term	Tag & more	post_tag	slug=a&b	=>	3
+term_exists	no-domain		=>	\N
+wp_insert_term	No domain		slug=no-domain	=>	\N
+term_exists	spaced\nvalue	  category 	=>	\N
+wp_insert_term	Attribute whitespace	  category 	slug=spaced\nvalue	=>	\N
+wp_set_post_terms	5	3	post_tag
+wp_insert_comment	comment_post_ID=5	comment_author=	comment_author_email=	comment_author_IP=	comment_author_url=	comment_date=	comment_date_gmt=	comment_content=	comment_approved=	comment_type=	comment_parent= 1	=>	2
+add_comment_meta	2	m	s:0:"";
+add_post_meta	5	k	s:17:"line1\nline2\nline3";
+post_type_exists		=>	

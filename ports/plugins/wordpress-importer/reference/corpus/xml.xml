@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CRLF line endings, a second channel, prefixes bound to the same namespaces -->
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:wp="http://wordpress.org/export/1.1/" xmlns:wpx="http://wordpress.org/export/1.1/" xmlns:x="http://example.com/other">
+<channel>
+<wp:wxr_version>
+ 1.1 
+</wp:wxr_version>
+<wp:base_site_url> http://a.example/ </wp:base_site_url>
+<wp:author><wp:author_id> 12abc</wp:author_id><wp:author_login>123</wp:author_login><wp:author_display_name>Numeric &amp; login</wp:author_display_name></wp:author>
+<wp:author><wp:author_id>1e3</wp:author_id><wp:author_login>a.b</wp:author_login></wp:author>
+<wp:category><wp:term_id>99999999999999999999</wp:term_id><wp:category_nicename>big</wp:category_nicename><wp:cat_name>Big &lt;id&gt;</wp:cat_name></wp:category>
+<item>
+<title>Text <b>with a child</b> and <!-- a comment --> &#233;&#x1F600; &lt;tags&gt;</title>
+<title>Second title ignored</title>
+<guid>g1</guid>
+<dc:creator>someone</dc:creator>
+<content:encoded><![CDATA[CDATA ]]]]><![CDATA[> split]]> and text &amp; more</content:encoded>
+<excerpt:encoded xmlns:excerpt="http://wordpress.org/export/1.1/excerpt/">default excerpt namespace</excerpt:encoded>
+<wpx:post_id>	-7
+</wpx:post_id>
+<wp:post_type>post</wp:post_type>
+<wp:status>publish</wp:status>
+<wp:post_parent>0x1A</wp:post_parent>
+<wp:menu_order>1.9</wp:menu_order>
+<wp:is_sticky>+1</wp:is_sticky>
+<wp:attachment_url/>
+<x:post_name>other namespace</x:post_name>
+<category domain="post_tag" nicename="a&amp;b" x:nicename="ignored">Tag &amp; more</category>
+<category x:nicename="namespaced only">Skipped</category>
+<category nicename="no-domain">No domain</category>
+<category nicename="spaced&#10;value" domain="  category	">Attribute whitespace</category>
+<wp:postmeta><wp:meta_key>k</wp:meta_key><wp:meta_value>line1
+line2line3</wp:meta_value></wp:postmeta>
+<wp:postmeta><wp:meta_value>no key</wp:meta_value></wp:postmeta>
+<wp:comment><wp:comment_id>3</wp:comment_id><wp:comment_parent> 1</wp:comment_parent><wp:commentmeta><wp:meta_key>m</wp:meta_key></wp:commentmeta></wp:comment>
+</item>
+<item xmlns="http://example.com/default"><title>Default:namespace item</title><wp:post_id>2</wp:post_id></item>
+<x:item><title>Prefixed item skipped</title></x:item>
+</channel>
+<channel>
+<wp:wxr_version>9.9</wp:wxr_version>
+<wp:author><wp:author_login>second-channel</wp:author_login></wp:author>
+<wp:author><wp:author_id>7</wp:author_id><wp:author_login>123</wp:author_login><wp:author_display_name>Replaced</wp:author_display_name></wp:author>
+<wp:tag><wp:tag_slug>t</wp:tag_slug></wp:tag>
+<wp:term><wp:term_taxonomy>x</wp:term_taxonomy><wp:termmeta/></wp:term>
+<item><title>Second channel items are not read</title></item>
+</channel>
+</rss>

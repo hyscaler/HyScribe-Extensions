@@ -1,0 +1,129 @@
+simplexml	ok
+authors	[1]
+authors.admin	[6]
+authors.admin.author_id	i:1
+authors.admin.author_login	s:admin
+authors.admin.author_email	s:admin@default-install.test
+authors.admin.author_display_name	s:admin
+authors.admin.author_first_name	s:
+authors.admin.author_last_name	s:
+posts	[4]
+posts.0	[19]
+posts.0.post_title	s:Hello world!
+posts.0.guid	s:http://default-install.test/?p=1
+posts.0.post_author	s:admin
+posts.0.post_content	s:<!-- wp:paragraph -->\n<p>Welcome to WordPress. This is your first post. Edit or delete it, then start writing!</p>\n<!-- /wp:paragraph -->
+posts.0.post_excerpt	s:
+posts.0.post_id	i:1
+posts.0.post_date	s:2026-10-27 08:08:15
+posts.0.post_date_gmt	s:2026-10-27 08:08:15
+posts.0.comment_status	s:open
+posts.0.ping_status	s:open
+posts.0.post_name	s:hello-world
+posts.0.status	s:publish
+posts.0.post_parent	i:0
+posts.0.menu_order	i:0
+posts.0.post_type	s:post
+posts.0.post_password	s:
+posts.0.is_sticky	i:0
+posts.0.terms	[1]
+posts.0.terms.0	[3]
+posts.0.terms.0.name	s:Uncategorized
+posts.0.terms.0.slug	s:uncategorized
+posts.0.terms.0.domain	s:category
+posts.0.comments	[1]
+posts.0.comments.0	[13]
+posts.0.comments.0.comment_id	i:1
+posts.0.comments.0.comment_author	s:A WordPress Commenter
+posts.0.comments.0.comment_author_email	s:wapuu@wordpress.example
+posts.0.comments.0.comment_author_IP	s:
+posts.0.comments.0.comment_author_url	s:https://wordpress.org/
+posts.0.comments.0.comment_date	s:2026-10-27 08:08:15
+posts.0.comments.0.comment_date_gmt	s:2026-10-27 08:08:15
+posts.0.comments.0.comment_content	s:Hi, this is a comment.\nTo get started with moderating, editing, and deleting comments, please visit the Comments screen in the dashboard.\nCommenter avatars come from <a href="https://gravatar.com/">Gravatar</a>.
+posts.0.comments.0.comment_approved	s:1
+posts.0.comments.0.comment_type	s:comment
+posts.0.comments.0.comment_parent	s:0
+posts.0.comments.0.comment_user_id	i:0
+posts.0.comments.0.commentmeta	[0]
+posts.1	[18]
+posts.1.post_title	s:Sample Page
+posts.1.guid	s:http://default-install.test/?page_id=2
+posts.1.post_author	s:admin
+posts.1.post_content	s:<!-- wp:paragraph -->\n<p>This is an example page. It's different from a blog post because it will stay in one place and will show up in your site navigation (in most themes). Most people start with an About page that introduces them to potential site visitors. It might say something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>Hi there! I'm a bike messenger by day, aspiring actor by night, and this is my website. I live in Los Angeles, have a great dog named Jack, and I like pi&#241;a coladas. (And gettin' caught in the rain.)</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>...or something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>The XYZ Doohickey Company was founded in 1971, and has been providing quality doohickeys to the public ever since. Located in Gotham City, XYZ employs over 2,000 people and does all kinds of awesome things for the Gotham community.</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>As a new WordPress user, you should go to <a href="http://default-install.test/wp-admin/">your dashboard</a> to delete this page and create new pages for your content. Have fun!</p>\n<!-- /wp:paragraph -->
+posts.1.post_excerpt	s:
+posts.1.post_id	i:2
+posts.1.post_date	s:2026-10-27 08:08:15
+posts.1.post_date_gmt	s:2026-10-27 08:08:15
+posts.1.comment_status	s:closed
+posts.1.ping_status	s:open
+posts.1.post_name	s:sample-page
+posts.1.status	s:publish
+posts.1.post_parent	i:0
+posts.1.menu_order	i:0
+posts.1.post_type	s:page
+posts.1.post_password	s:
+posts.1.is_sticky	i:0
+posts.1.postmeta	[1]
+posts.1.postmeta.0	[2]
+posts.1.postmeta.0.key	s:_wp_page_template
+posts.1.postmeta.0.value	s:default
+posts.2	[18]
+posts.2.post_title	s:Privacy Policy
+posts.2.guid	s:http://default-install.test/?page_id=3
+posts.2.post_author	s:admin
+posts.2.post_content	s:<!-- wp:heading -->\n<h2 class="wp-block-heading">Who we are</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class="privacy-policy-tutorial">Suggested text: </strong>Our website address is: http://default-install.test.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class="wp-block-heading">Comments</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class="privacy-policy-tutorial">Suggested text: </strong>When visitors leave comments on the site we collect the data shown in the comments form, and also the visitor&#8217;s IP address and browser user agent string to help spam detection.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>An anonymized string created from your email address (also called a hash) may be provided to the Gravatar service to see if you are using it. The Gravatar service privacy policy is available here: https://automattic.com/privacy/. After approval of your comment, your profile picture is visible to the public in the context of your comment.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class="wp-block-heading">Media</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class="privacy-policy-tutorial">Suggested text: </strong>If you upload images to the website, you should avoid uploading images with embedded location data (EXIF GPS) included. Visitors to the website can download and extract any location data from images on the website.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class="wp-block-heading">Cookies</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class="privacy-policy-tutorial">Suggested text: </strong>If you leave a comment on our site you may opt-in to saving your name, email address and website in cookies. These are for your convenience so that you do not have to fill in your details again when you leave another comment. These cookies will last for one year.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>If you visit our login page, we will set a temporary cookie to determine if your browser accepts cookies. This cookie contains no personal data and is discarded when you close your browser.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>When you log in, we will also set up several cookies to save your login information and your screen display choices. Login cookies last for two days, and screen options cookies last for a year. If you select &quot;Remember Me&quot;, your login will persist for two weeks. If you log out of your account, the login cookies will be removed.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>If you edit or publish an article, an additional cookie will be saved in your browser. This cookie includes no personal data and simply indicates the post ID of the article you just edited. It expires after 1 day.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class="wp-block-heading">Embedded content from other websites</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class="privacy-policy-tutorial">Suggested text: </strong>Articles on this site may include embedded content (e.g. videos, images, articles, etc.). Embedded content from other websites behaves in the exact same way as if the visitor has visited the other website.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>These websites may collect data about you, use cookies, embed additional third-party tracking, and monitor your interaction with that embedded content, including tracking your interaction with the embedded content if you have an account and are logged in to that website.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class="wp-block-heading">Who we share your data with</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class="privacy-policy-tutorial">Suggested text: </strong>If you request a password reset, your IP address will be included in the reset email.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class="wp-block-heading">How long we retain your data</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class="privacy-policy-tutorial">Suggested text: </strong>If you leave a comment, the comment and its metadata are retained indefinitely. This is so we can recognize and approve any follow-up comments automatically instead of holding them in a moderation queue.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>For users that register on our website (if any), we also store the personal information they provide in their user profile. All users can see, edit, or delete their personal information at any time (except they cannot change their username). Website administrators can also see and edit that information.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class="wp-block-heading">What rights you have over your data</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class="privacy-policy-tutorial">Suggested text: </strong>If you have an account on this site, or have left comments, you can request to receive an exported file of the personal data we hold about you, including any data you have provided to us. You can also request that we erase any personal data we hold about you. This does not include any data we are obliged to keep for administrative, legal, or security purposes.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class="wp-block-heading">Where your data is sent</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong class="privacy-policy-tutorial">Suggested text: </strong>Visitor comments may be checked through an automated spam detection service.</p>\n<!-- /wp:paragraph -->\n
+posts.2.post_excerpt	s:
+posts.2.post_id	i:3
+posts.2.post_date	s:2026-10-27 08:08:15
+posts.2.post_date_gmt	s:2026-10-27 08:08:15
+posts.2.comment_status	s:closed
+posts.2.ping_status	s:open
+posts.2.post_name	s:privacy-policy
+posts.2.status	s:draft
+posts.2.post_parent	i:0
+posts.2.menu_order	i:0
+posts.2.post_type	s:page
+posts.2.post_password	s:
+posts.2.is_sticky	i:0
+posts.2.postmeta	[1]
+posts.2.postmeta.0	[2]
+posts.2.postmeta.0.key	s:_wp_page_template
+posts.2.postmeta.0.value	s:default
+posts.3	[17]
+posts.3.post_title	s:Navigation
+posts.3.guid	s:http://127.0.0.1:18078/?p=4
+posts.3.post_author	s:
+posts.3.post_content	s:<!-- wp:page-list /-->
+posts.3.post_excerpt	s:
+posts.3.post_id	i:4
+posts.3.post_date	s:2026-12-04 21:50:35
+posts.3.post_date_gmt	s:2026-12-04 21:50:35
+posts.3.comment_status	s:closed
+posts.3.ping_status	s:closed
+posts.3.post_name	s:navigation
+posts.3.status	s:publish
+posts.3.post_parent	i:0
+posts.3.menu_order	i:0
+posts.3.post_type	s:wp_navigation
+posts.3.post_password	s:
+posts.3.is_sticky	i:0
+categories	[1]
+categories.0	[5]
+categories.0.term_id	i:1
+categories.0.category_nicename	s:uncategorized
+categories.0.category_parent	s:
+categories.0.cat_name	s:Uncategorized
+categories.0.category_description	s:
+tags	[0]
+terms	[1]
+terms.0	[6]
+terms.0.term_id	i:1
+terms.0.term_taxonomy	s:category
+terms.0.slug	s:uncategorized
+terms.0.term_parent	s:
+terms.0.term_name	s:Uncategorized
+terms.0.term_description	s:
+base_url	s:http://127.0.0.1:18078
+base_blog_url	s:http://127.0.0.1:18078
+version	s:1.2

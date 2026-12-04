@@ -1,0 +1,23 @@
+sanitize_user	admin	=>	admin
+wp_insert_user	user_login=admin	user_email=admin@default-install.test	display_name=admin	first_name=	last_name=	=>	\N
+get_current_user_id	=>	1
+get_current_user_id	=>	1
+term_exists	uncategorized	category	=>	1
+term_exists	uncategorized	category	=>	1
+post_type_exists	post	=>	1
+post_exists	Hello world!		2026-10-27 08:08:15	post	=>	1
+get_post_type	1	=>	post
+term_exists	uncategorized	category	=>	1
+wp_set_post_terms	1	1	category
+comment_exists	A WordPress Commenter	2026-10-27 08:08:15	=>	1
+post_type_exists	page	=>	1
+post_exists	Sample Page		2026-10-27 08:08:15	page	=>	2
+get_post_type	2	=>	page
+add_post_meta	2	_wp_page_template	s:7:"default";
+post_type_exists	page	=>	1
+post_exists	Privacy Policy		2026-10-27 08:08:15	page	=>	3
+get_post_type	3	=>	page
+add_post_meta	3	_wp_page_template	s:7:"default";
+post_type_exists	wp_navigation	=>	1
+post_exists	Navigation		2026-12-04 21:50:35	wp_navigation	=>	4
+get_post_type	4	=>	wp_navigation

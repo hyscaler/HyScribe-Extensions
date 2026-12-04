@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:wp="http://wordpress.org/export/1.0/">
+<channel>
+<wp:wxr_version>1.0</wp:wxr_version>
+<item><title>By Jane</title><dc:creator>Jane Doe</dc:creator><wp:post_id>1</wp:post_id><wp:post_date>2023-01-01 00:00:00</wp:post_date><wp:status>publish</wp:status><wp:post_type>post</wp:post_type></item>
+<item><title>By Bob</title><dc:creator>Bob Smith</dc:creator><wp:post_id>2</wp:post_id><wp:post_date>2023-01-02 00:00:00</wp:post_date><wp:status>publish</wp:status><wp:post_type>post</wp:post_type></item>
+<item><title>By zero</title><dc:creator>0</dc:creator><wp:post_id>3</wp:post_id><wp:post_date>2023-01-03 00:00:00</wp:post_date><wp:status>publish</wp:status><wp:post_type>post</wp:post_type></item>
+<item><title>Again Jane</title><dc:creator>Jane Doe</dc:creator><wp:post_id>4</wp:post_id><wp:post_date>2023-01-04 00:00:00</wp:post_date><wp:status>publish</wp:status><wp:post_type>post</wp:post_type></item>
+<item><title>By odd</title><dc:creator>Odd%41 &amp;amp; Name!</dc:creator><wp:post_id>5</wp:post_id><wp:post_date>2023-01-05 00:00:00</wp:post_date><wp:status>publish</wp:status><wp:post_type>post</wp:post_type></item>
+<item><title>By Zed</title><dc:creator>zed</dc:creator><wp:post_id>6</wp:post_id><wp:post_date>2023-01-06 00:00:00</wp:post_date><wp:status>publish</wp:status><wp:post_type>post</wp:post_type></item>
+<item><title>By empty</title><dc:creator></dc:creator><wp:post_id>7</wp:post_id><wp:post_date>2023-01-07 00:00:00</wp:post_date><wp:status>publish</wp:status><wp:post_type>post</wp:post_type></item>
+</channel>
+</rss>

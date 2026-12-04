@@ -1,0 +1,145 @@
+sanitize_user	alice	=>	alice
+get_userdata	1	=>	1
+sanitize_user	bob	=>	bob
+wp_insert_user	user_login=bob	user_email=bob@old.example	display_name=Bob "the" O'Builder	first_name=Bob	last_name=B	=>	2
+sanitize_user	carol	=>	carol
+wp_create_user	carol2	=>	3
+sanitize_user	dave	=>	dave
+get_userdata	999	=>	\N
+get_current_user_id	=>	1
+get_current_user_id	=>	1
+sanitize_user	eve	=>	eve
+wp_insert_user	user_login=eve	user_email=bob@old.example	display_name=Eve	first_name=	last_name=	=>	\N
+get_current_user_id	=>	1
+sanitize_user	ghost	=>	ghost
+wp_insert_user	user_login=ghost	user_email=	display_name=\N	first_name=	last_name=	=>	4
+term_exists	uncategorized	category	=>	1
+term_exists	child-cat	category	=>	\N
+category_exists	Parent Cat	=>	\N
+wp_insert_category	category_nicename=child-cat	category_parent=\N	cat_name=Child Cat	category_description=	=>	2
+term_exists	parent-cat	category	=>	\N
+wp_insert_category	category_nicename=parent-cat	category_parent=0	cat_name=Parent Cat	category_description=The parent	=>	3
+add_term_meta	3	color	s:4:"blue";
+add_term_meta	3	arr	a:2:{i:0;s:1:"a";i:5;s:4:"x\\\\y";}
+term_exists	grandchild	category	=>	\N
+category_exists	Parent Cat	=>	3
+wp_insert_category	category_nicename=grandchild	category_parent=3	cat_name=Grandchild	category_description=	=>	4
+term_exists	quote-cat	category	=>	\N
+wp_insert_category	category_nicename=quote-cat	category_parent=0	cat_name=Quote\\'s \\"cat\\" \\\\ back	category_description=It\\'s	=>	5
+term_exists	tag-one	post_tag	=>	\N
+wp_insert_term	Tag One	post_tag	slug=tag-one	description=A \\"tag\\" \\\\o/	=>	6
+add_term_meta	6	object	O:8:"stdClass":1:{s:2:"ID";i:5;}
+term_exists	tag-two	post_tag	=>	\N
+wp_insert_term	Tag Two	post_tag	slug=tag-two	description=	=>	7
+term_exists	post-format-aside	post_format	=>	\N
+wp_insert_term	Aside	post_format	slug=post-format-aside	description=	parent=0	=>	8
+term_exists	main-menu	nav_menu	=>	\N
+wp_insert_term	Main Menu	nav_menu	slug=main-menu	description=	parent=0	=>	9
+term_exists	rock	genre	=>	\N
+wp_insert_term	Rock	genre	slug=rock	description=	parent=0	=>	\N
+term_exists	term-cat	category	=>	\N
+term_exists	parent-cat	category	=>	3
+wp_insert_term	Term Cat	category	slug=term-cat	description=Slash \\\\ and \\'quote\\'	parent=3	=>	10
+add_term_meta	10	weight	d:0.1;
+term_exists	tag-one	post_tag	=>	6
+term_exists	orphan-term	category	=>	\N
+term_exists	no-such-parent	category	=>	\N
+wp_insert_term	Orphan Term	category	slug=orphan-term	description=	parent=0	=>	11
+post_type_exists	page	=>	1
+post_exists	Child Page		2024-01-02 10:00:00	page	=>	0
+sanitize_user	bob	=>	bob
+wp_insert_post	import_id=101	post_author=2	post_date=2024-01-02 10:00:00	post_date_gmt=2024-01-02 10:00:00	post_content=Child content	post_excerpt=	post_title=Child Page	post_status=publish	post_name=child-page	comment_status=closed	ping_status=closed	guid=http://old.example/?page_id=101	post_parent=0	menu_order=2	post_type=page	post_password=	=>	101
+post_type_exists	page	=>	1
+post_exists	Parent Page		2024-01-01 10:00:00	page	=>	0
+sanitize_user	alice	=>	alice
+wp_insert_post	import_id=100	post_author=1	post_date=2024-01-01 10:00:00	post_date_gmt=2024-01-01 10:00:00	post_content=Parent content	post_excerpt=	post_title=Parent Page	post_status=publish	post_name=parent-page	comment_status=closed	ping_status=closed	guid=http://old.example/?page_id=100	post_parent=0	menu_order=1	post_type=page	post_password=	=>	100
+post_type_exists	page	=>	1
+post_exists	Grandchild Page		2024-01-03 10:00:00	page	=>	0
+sanitize_user	nobody	=>	nobody
+get_current_user_id	=>	1
+wp_insert_post	import_id=108	post_author=1	post_date=2024-01-03 10:00:00	post_date_gmt=2024-01-03 10:00:00	post_content=	post_excerpt=	post_title=Grandchild Page	post_status=draft	post_name=grandchild-page	comment_status=closed	ping_status=closed	guid=http://old.example/?page_id=108	post_parent=101	menu_order=0	post_type=page	post_password=	=>	108
+post_type_exists	post	=>	1
+post_exists	Rich post		2024-02-01 08:30:00	post	=>	0
+sanitize_user	carol	=>	carol
+wp_insert_post	import_id=102	post_author=3	post_date=2024-02-01 08:30:00	post_date_gmt=2024-02-01 08:30:00	post_content=<!-- wp:paragraph -->\n<p>Quotes: \\"double\\" and \\'single\\', a back\\\\slash and <a href=\\"http://old.example/blog/page/\\">a link</a>.</p>\n<!-- /wp:paragraph -->	post_excerpt=An \\"excerpt\\"	post_title=Rich post	post_status=publish	post_name=rich-post	comment_status=open	ping_status=open	guid=http://old.example/?p=102	post_parent=0	menu_order=0	post_type=post	post_password=p\\'w	=>	102
+stick_post	102
+term_exists	child-cat	category	=>	2
+term_exists	uncategorized	category	=>	1
+term_exists	tag-one	post_tag	=>	6
+term_exists	legacy-tag	post_tag	=>	\N
+wp_insert_term	Legacy \\ Tag	post_tag	slug=legacy-tag	=>	12
+term_exists	post-format-aside	post_format	=>	8
+term_exists	jazz	genre	=>	\N
+wp_insert_term	Jazz	genre	slug=jazz	=>	\N
+term_exists	new-on-post	category	=>	\N
+wp_insert_term	New On Post	category	slug=new-on-post	=>	13
+wp_set_post_terms	102	2,1,13	category
+wp_set_post_terms	102	6,12	post_tag
+wp_set_post_terms	102	8	post_format
+wp_insert_comment	comment_post_ID=102	comment_author=Ben	comment_author_email=ben@example.com	comment_author_IP=192.0.2.2	comment_author_url=	comment_date=2024-02-02 08:00:00	comment_date_gmt=2024-02-02 08:00:00	comment_content=It\\'s a <strong>reply</strong> \\\\ test	comment_approved=0	comment_type=	comment_parent=0	=>	2
+add_comment_meta	2	rating	s:1:"5";
+add_comment_meta	2	list	a:1:{i:0;s:4:"a\\\\b";}
+add_comment_meta	2	0	s:4:"kept";
+wp_insert_comment	comment_post_ID=102	comment_author=Ann \\"A\\"	comment_author_email=ann@example.com	comment_author_IP=192.0.2.1	comment_author_url=http://ann.example/	comment_date=2024-02-02 09:00:00	comment_date_gmt=2024-02-02 09:00:00	comment_content=Second version of comment 5	comment_approved=1	comment_type=comment	comment_parent=2	user_id=2	=>	3
+wp_insert_comment	comment_post_ID=102	comment_author=Cy	comment_author_email=	comment_author_IP=	comment_author_url=	comment_date=2024-02-03 08:00:00	comment_date_gmt=2024-02-03 08:00:00	comment_content=Parent not in the file	comment_approved=1	comment_type=comment	comment_parent=99	=>	4
+wp_insert_comment	comment_post_ID=102	comment_author=Di	comment_author_email=	comment_author_IP=	comment_author_url=	comment_date=2024-02-04 08:00:00	comment_date_gmt=2024-02-04 08:00:00	comment_content=Parent written 04	comment_approved=1	comment_type=pingback	comment_parent=04	=>	5
+add_post_meta	102	_thumbnail_id	s:1:"1";
+add_post_meta	102	ser\\'	a:1:{s:1:"k";s:3:"v\\'";}
+add_post_meta	102	null	N;
+add_post_meta	102	bool	b:1;
+add_post_meta	102	int	i:5;
+add_post_meta	102	float	s:7:"d:1e20;";
+add_post_meta	102	bad	b:0;
+add_post_meta	102	str	s:5:"hello";
+add_post_meta	102	double	s:10:"s:1:\\"a\\";";
+add_post_meta	102	obj	O:8:"stdClass":2:{s:1:"a";i:1;s:1:"7";a:1:{i:0;O:8:"stdClass":0:{}}}
+add_post_meta	102	space	i:3;
+add_post_meta	102	trail	a:0:{}
+add_post_meta	102	big	i:9223372036854775807;
+add_post_meta	102	plain	s:20:"  plain \\"text\\" \\\\ ";
+add_post_meta	102	dup	a:2:{i:1;s:1:"b";s:2:"01";s:1:"c";}
+post_type_exists	post	=>	1
+post_exists	Imported One		2024-03-01 00:00:00	post	=>	0
+sanitize_user	alice	=>	alice
+wp_insert_post	import_id=1	post_author=1	post_date=2024-03-01 00:00:00	post_date_gmt=2024-03-01 00:00:00	post_content=Its ID is taken here	post_excerpt=	post_title=Imported One	post_status=publish	post_name=imported-one	comment_status=open	ping_status=open	guid=http://old.example/?p=1	post_parent=0	menu_order=0	post_type=post	post_password=	=>	109
+post_type_exists	post	=>	1
+post_type_exists	unknown_type	=>	
+post_type_exists	attachment	=>	1
+post_exists	An image		2024-03-02 00:00:00	attachment	=>	0
+sanitize_user	alice	=>	alice
+post_type_exists	post	=>	1
+post_type_exists	post	=>	1
+post_exists	Zero ID		2024-03-04 00:00:00	post	=>	0
+sanitize_user	alice	=>	alice
+wp_insert_post	import_id=0	post_author=1	post_date=2024-03-04 00:00:00	post_date_gmt=	post_content=	post_excerpt=	post_title=Zero ID	post_status=publish	post_name=	comment_status=	ping_status=	guid=	post_parent=0	menu_order=0	post_type=post	post_password=	=>	110
+post_type_exists	nav_menu_item	=>	1
+term_exists	main-menu	nav_menu	=>	9
+wp_update_nav_menu_item	9	menu-item-object-id=200	menu-item-object=custom	menu-item-parent-id=0	menu-item-position=1	menu-item-type=custom	menu-item-title=Home	menu-item-url=http://old.example/	menu-item-description=	menu-item-attr-title=	menu-item-target=	menu-item-classes=one two 3	menu-item-xfn=	menu-item-status=publish	=>	111
+post_type_exists	nav_menu_item	=>	1
+term_exists	main-menu	nav_menu	=>	9
+wp_update_nav_menu_item	9	menu-item-object-id=100	menu-item-object=page	menu-item-parent-id=0	menu-item-position=3	menu-item-type=post_type	menu-item-title=Parent page link	menu-item-url=\N	menu-item-description=	menu-item-attr-title=	menu-item-target=\N	menu-item-classes=plain	menu-item-xfn=\N	menu-item-status=publish	=>	112
+post_type_exists	nav_menu_item	=>	1
+term_exists	main-menu	nav_menu	=>	9
+wp_update_nav_menu_item	9	menu-item-object-id=3	menu-item-object=category	menu-item-parent-id=111	menu-item-position=2	menu-item-type=taxonomy	menu-item-title=Category link	menu-item-url=\N	menu-item-description=	menu-item-attr-title=	menu-item-target=\N	menu-item-classes=\N	menu-item-xfn=\N	menu-item-status=publish	=>	113
+post_type_exists	nav_menu_item	=>	1
+term_exists	main-menu	nav_menu	=>	9
+post_type_exists	nav_menu_item	=>	1
+post_type_exists	nav_menu_item	=>	1
+post_type_exists	nav_menu_item	=>	1
+term_exists	missing-menu	nav_menu	=>	\N
+post_type_exists	nav_menu_item	=>	1
+term_exists	main-menu	nav_menu	=>	9
+post_type_exists	nav_menu_item	=>	1
+term_exists	main-menu	nav_menu	=>	9
+wp_update_nav_menu_item	9	menu-item-object-id=\N	menu-item-object=\N	menu-item-parent-id=0	menu-item-position=0	menu-item-type=custom	menu-item-title=No meta link	menu-item-url=\N	menu-item-description=	menu-item-attr-title=	menu-item-target=\N	menu-item-classes=7	menu-item-xfn=\N	menu-item-status=publish	=>	114
+post_type_exists	post	=>	1
+post_exists	Late target		2024-05-01 00:00:00	post	=>	0
+sanitize_user	eve	=>	eve
+wp_insert_post	import_id=300	post_author=1	post_date=2024-05-01 00:00:00	post_date_gmt=2024-05-01 00:00:00	post_content=	post_excerpt=	post_title=Late target	post_status=private	post_name=	comment_status=	ping_status=	guid=http://old.example/?p=300	post_parent=0	menu_order=0	post_type=post	post_password=	=>	300
+add_post_meta	300	_thumbnail_id	i:300;
+set_post_parent	101	100
+term_exists	main-menu	nav_menu	=>	9
+wp_update_nav_menu_item	9	menu-item-object-id=300	menu-item-object=post	menu-item-parent-id=112	menu-item-position=4	menu-item-type=post_type	menu-item-title=Late post link	menu-item-url=\N	menu-item-description=	menu-item-attr-title=	menu-item-target=\N	menu-item-classes=\N	menu-item-xfn=\N	menu-item-status=publish	=>	301
+term_exists	main-menu	nav_menu	=>	9
+update_post_meta	112	_menu_item_menu_item_parent	i:113;
+update_post_meta	102	_thumbnail_id	i:109;

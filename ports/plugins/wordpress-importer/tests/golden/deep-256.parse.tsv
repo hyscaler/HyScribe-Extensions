@@ -1,0 +1,14 @@
+simplexml	SimpleXML_parse_error
+authors	[0]
+posts	[1]
+posts.0	[2]
+posts.0.post_title	s:deep
+posts.0.postmeta	[1]
+posts.0.postmeta.0	[1]
+posts.0.postmeta.0.post_id	s:\N
+categories	[0]
+tags	[0]
+terms	[0]
+base_url	s:
+base_blog_url	s:
+version	s:1.2
