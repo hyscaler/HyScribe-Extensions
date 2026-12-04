@@ -6,8 +6,9 @@
 # (tests/golden/activation.tsv), those its first page view writes
 # (first-load.tsv), the head of each page of pages.list as a visitor
 # gets it, with a tag added after that view (head.tsv) and what WordPress answers for what it reads
-# (context.tsv). With its indexables not saved, the heads are checked
-# to be the same. Needs HyScribe's php.sh up over a fresh db.sh up (the
+# (context.tsv), then its activation hook run again over settings it
+# resets (reactivation.tsv). With its indexables not saved, the heads are
+# checked to be the same. Needs HyScribe's php.sh up over a fresh db.sh up (the
 # database is left changed: reset it after) and the pinned archive at
 # target/original/wordpress-seo.28.9.zip or WPSEO_ZIP. Cron is off for the
 # run, through a must-use plugin it removes.
@@ -30,7 +31,7 @@ trap cleanup EXIT
 echo "$sha  $zip" | sha256sum --check --status
 unzip -q "$zip" -d "$work"
 docker exec "$name" mkdir -p "$dir" "$content/mu-plugins"
-for file in snapshot.php activate.php head.php context.php; do
+for file in snapshot.php activate.php head.php context.php reactivate.php; do
   docker cp "$here/$file" "$name:$dir/$file"
 done
 docker cp "$work/wordpress-seo" "$name:$content/plugins/"
@@ -69,6 +70,7 @@ echo "$pages" | docker exec -i "$name" php "$dir/head.php" "$dir/heads" > "$gold
 docker exec "$name" php "$dir/context.php" > "$golden/context.tsv"
 rm -rf "$root/target/wpseo-heads"
 docker cp "$name:$dir/heads" "$root/target/wpseo-heads"
+docker exec -u www-data "$name" php "$dir/reactivate.php" > "$golden/reactivation.tsv"
 
 docker exec "$name" php -r 'require "/var/www/html/wp-load.php"; global $wpdb; foreach ( array( "yoast_indexable", "yoast_indexable_hierarchy", "yoast_primary_term" ) as $t ) { $wpdb->query( "TRUNCATE TABLE {$wpdb->prefix}$t" ); }'
 mu 'add_filter( "Yoast\\WP\\SEO\\should_index_indexables", "__return_false" );'

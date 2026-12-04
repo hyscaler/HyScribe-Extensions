@@ -118,3 +118,19 @@ fn empty_is_php_s() {
         assert!(!parse(text).unwrap().is_empty(), "{text}");
     }
 }
+
+#[test]
+fn a_read_value_is_set_and_written_back() {
+    let text = "{\"a\":[1,-0.5e+3,null,true,false],\"b\":{},\"s\":\"\\/é\\\"\"}";
+    let mut parsed = parse(text).unwrap();
+    assert_eq!(parsed.encode(), text);
+    parsed.set("b", Parsed::Bool(false));
+    parsed.set("c", Parsed::Str("x".into()));
+    let set = "{\"a\":[1,-0.5e+3,null,true,false],\"b\":false,\"s\":\"\\/é\\\"\",\"c\":\"x\"}";
+    assert_eq!(parsed.encode(), set);
+    assert_eq!(parsed.clone().entries().len(), 4);
+    let mut list = parse("[1]").unwrap();
+    list.set("a", Parsed::Null);
+    assert_eq!(list.encode(), "[1]");
+    assert_eq!(list.entries(), Vec::new());
+}
