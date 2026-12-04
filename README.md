@@ -25,8 +25,8 @@ AGPL-3.0-or-later (`LICENSE`), as every file's SPDX header states. HyScribe's ex
 
 A port is a derived work of its original, so its original's licence must allow AGPL-3.0-or-later:
 
-- Allowed: GPL-3.0-or-later and GPL-2.0-or-later (taken as version 3 or later, which GPLv3 section 13 lets be combined with the AGPL), LGPL-2.1-or-later and LGPL-3.0-or-later, and permissive licences such as MIT, BSD, Apache-2.0 and ISC
-- Not ported: GPL-2.0-only code (a GPL-2.0-only plugin or theme, or a GPL-2.0-only library it bundles), code with no licence, and non-free code; such a part is left out or written anew from its behaviour, not its source
+- Allowed: GPL-3.0-or-later and GPL-2.0-or-later (taken as version 3 or later, which GPLv3 section 13 lets be combined with the AGPL; a plugin or theme whose readme or header declares "GPLv2 or later" counts, even when a notice in its code names version 2 alone, HyScribe's ADR 0004 amendment of 2026-12-04), LGPL-2.1-or-later and LGPL-3.0-or-later, and permissive licences such as MIT, BSD, Apache-2.0 and ISC
+- Not ported: code that is GPL-2.0-only by every statement it makes (a GPL-2.0-only plugin or theme, or a GPL-2.0-only library it bundles), code with no licence, and non-free code; such a part is left out or written anew from its behaviour, not its source
 - Before a port starts, its README or `Cargo.toml` names the original, its version and its licence, and lists what the original bundles with each part's licence and whether the port takes it
 - A package ships only the original's files whose licence allows redistribution, with their notices; the original's own credits (its `readme.txt` and licence notices) go into the package beside them
 
