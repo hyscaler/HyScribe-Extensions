@@ -20,16 +20,16 @@ mod settings;
 const FILE: &str = "wordpress-seo/wp-seo.php";
 
 /// `WPSEO_Register_Roles::register()`: each role and its name, copied from
-/// the editor's capabilities. A role already there is left as it is.
+/// the editor's capabilities; a role already there gets the editor's grants
+/// of the capabilities they share.
 const ROLES: [(&str, &str); 2] = [
     ("wpseo_manager", "SEO Manager"),
     ("wpseo_editor", "SEO Editor"),
 ];
 
-/// `WPSEO_Register_Capabilities::register()`, its own capabilities: each
-/// and the roles given it. Core's `view_site_health_checks`, which it also
-/// gives `wpseo_manager`, is left out: a plugin names none of core's.
-const CAPABILITIES: [(&str, &[&str]); 3] = [
+/// `WPSEO_Register_Capabilities::register()`: each capability and the roles
+/// given it, core's `view_site_health_checks` through [`pending`].
+const CAPABILITIES: [(&str, &[&str]); 4] = [
     (
         "wpseo_bulk_edit",
         &["editor", "wpseo_editor", "wpseo_manager"],
@@ -39,6 +39,7 @@ const CAPABILITIES: [(&str, &[&str]); 3] = [
         &["editor", "wpseo_editor", "wpseo_manager"],
     ),
     ("wpseo_manage_options", &["administrator", "wpseo_manager"]),
+    ("view_site_health_checks", &["wpseo_manager"]),
 ];
 
 /// `Cron_Integration` and `Indexable_Permalink_Watcher`'s daily events.
@@ -53,12 +54,21 @@ pub(crate) fn run(served: bool) -> Result<(), String> {
     let first_activated_on = settings(now, auth::current_user())?;
     if served {
         for (role, name) in ROLES {
-            pending::add_role(role, name, "editor").map_err(why)?;
+            match pending::add_role(role, name, "editor") {
+                Ok(false) => pending::sync_role(role, "editor"),
+                added => added,
+            }
+            .map_err(why)?;
         }
     }
     for (cap, holders) in CAPABILITIES {
         for role in holders {
-            roles::add_cap(role, cap, true).map_err(why)?;
+            match (cap.starts_with("wpseo_"), served) {
+                (true, _) => roles::add_cap(role, cap, true),
+                (false, true) => pending::add_cap(role, cap, true),
+                (false, false) => Ok(false),
+            }
+            .map_err(why)?;
         }
     }
     for hook in DAILY {

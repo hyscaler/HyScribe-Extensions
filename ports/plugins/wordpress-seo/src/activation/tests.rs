@@ -5,6 +5,7 @@
 //! `reference/golden.sh`.
 
 use alloc::string::ToString;
+use alloc::vec;
 use alloc::vec::Vec;
 
 use hyscribe_sdk::test::{Event, Host};
@@ -159,16 +160,8 @@ fn daily() -> Vec<(i64, Option<String>, String)> {
         .collect()
 }
 
-/// The expected roles after activation: PHP's, but core's capability
-/// a plugin may not name.
 fn activated_roles() -> Roles {
-    let mut expected = roles(&row(ACTIVATION, "+", "wp_user_roles"));
-    for (name, _, caps) in &mut expected {
-        if name == "wpseo_manager" {
-            caps.retain(|(cap, _)| cap != "view_site_health_checks");
-        }
-    }
-    expected
+    roles(&row(ACTIVATION, "+", "wp_user_roles"))
 }
 
 fn assert_roles(host: &Host<Yoast>, expected: Roles) {
@@ -210,11 +203,20 @@ fn until_the_host_serves_them_no_role_is_added_and_no_uninstall_hook_noted() {
 
 /// The golden's `wpseo` row `which`, its old time back.
 fn reactivated(which: &str) -> String {
-    let line = REACTIVATION
+    let text = REACTIVATION
         .lines()
-        .find(|l| l.starts_with(&format!("{which}\t")));
-    let text = line.unwrap().split_once('\t').unwrap().1;
-    text.replace("%then%", &(NOW - 600).to_string())
+        .find_map(|l| l.strip_prefix(&format!("{which}\t")));
+    text.unwrap().replace("%then%", &(NOW - 600).to_string())
+}
+
+/// The roles held, each role's capabilities in the order given: the test
+/// host puts a capability given again last, where WordPress keeps its place.
+fn sorted(mut roles: Roles) -> Roles {
+    for (_, _, caps) in &mut roles {
+        caps.sort();
+    }
+    roles.sort();
+    roles
 }
 
 #[test]
@@ -224,9 +226,19 @@ fn activating_again_sets_what_php_sets_and_schedules_the_cleanup() {
     let before = unserialize(&reactivated("before")).0.encode();
     host.state(|state| {
         state.options.insert("wpseo".into(), Value::Json(before));
+        state.roles.clear();
+        for (name, display, caps) in roles(&reactivated("roles-before")) {
+            state.roles.insert(name, (display, caps));
+        }
     });
     assert_eq!(run(true), Ok(()));
     assert_eq!(held(&host, "wpseo"), reactivated("after"));
+    let held = host.state(|state| state.roles.clone());
+    let held = held
+        .into_iter()
+        .map(|(name, (display, caps))| (name, display, caps));
+    let expected = sorted(roles(&reactivated("roles-after")));
+    assert_eq!(sorted(held.collect()), expected);
     let mut expected = daily();
     expected.push((NOW + 86400, None, CLEANUP.to_string()));
     assert_eq!(events(&host), expected);
@@ -249,7 +261,6 @@ fn activating_again_sets_what_php_sets_and_schedules_the_cleanup() {
         crons,
         events(&host).into_iter().map(minutes).collect::<Vec<_>>()
     );
-    assert_roles(&host, activated_roles());
     assert_eq!(run(true), Ok(()));
     assert_eq!(events(&host).len(), 3);
 }
@@ -315,6 +326,24 @@ fn the_uninstall_hook_is_noted_once_over_what_uninstall_plugins_holds() {
         pending::register_uninstall_hook(FILE, "__return_false"),
         Ok(())
     );
+}
+
+#[test]
+fn a_role_is_synced_only_where_it_exists_and_only_in_what_it_shares() {
+    let host = site();
+    assert_eq!(pending::sync_role("nobody", "editor"), Ok(false));
+    host.state(|state| {
+        state
+            .roles
+            .insert("own".into(), ("Own".into(), vec![("read".into(), false)]));
+    });
+    assert_eq!(pending::sync_role("own", "editor"), Ok(true));
+    let own = host.state(|state| state.roles.get("own").cloned());
+    assert_eq!(own, Some(("Own".into(), vec![("read".into(), true)])));
+    host.state(|state| state.fails.insert("roles.cap"));
+    assert!(pending::sync_role("own", "editor").is_err());
+    host.state(|state| state.fails.insert("roles.get"));
+    assert!(pending::sync_role("own", "editor").is_err());
 }
 
 #[test]

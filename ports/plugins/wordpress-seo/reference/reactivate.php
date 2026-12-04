@@ -3,9 +3,11 @@
 //
 // Yoast SEO's activation hook run again over its own settings, as an
 // activation after an earlier one runs it: the settings it resets are set
-// otherwise first and `first_activated_on` ten minutes back. Prints the
-// `wpseo` option before and after, its old time as %then%, and Yoast's
-// cron events after, each timestamp as its distance from now in minutes.
+// otherwise first, `first_activated_on` ten minutes back, and the SEO
+// Editor role without `upload_files` and denied `edit_posts`. Prints the
+// `wpseo` option and the roles before and after, its old time as %then%,
+// and Yoast's cron events after, each timestamp as its distance from now
+// in minutes.
 
 define( 'WP_ADMIN', true );
 $_SERVER['HTTP_HOST']   = '127.0.0.1:8081';
@@ -28,10 +30,15 @@ $wpseo  = array_merge(
 	)
 );
 update_option( 'wpseo', $wpseo );
+get_role( 'wpseo_editor' )->remove_cap( 'upload_files' );
+get_role( 'wpseo_editor' )->add_cap( 'edit_posts', false );
 $masked = fn() => str_replace( 'i:' . $then . ';', 'i:%then%;', serialize( get_option( 'wpseo' ) ) );
+$roles  = fn() => serialize( get_option( 'wp_user_roles' ) );
 echo "before\t", $masked(), "\n";
+echo "roles-before\t", $roles(), "\n";
 do_action( 'activate_wordpress-seo/wp-seo.php', false );
 echo "after\t", $masked(), "\n";
+echo "roles-after\t", $roles(), "\n";
 $now = time();
 foreach ( _get_cron_array() as $timestamp => $hooks ) {
 	foreach ( $hooks as $hook => $events ) {
