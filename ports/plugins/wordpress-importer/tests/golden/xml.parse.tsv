@@ -1,0 +1,127 @@
+simplexml	ok
+authors	[3]
+authors.123	[6]
+authors.123.author_id	i:7
+authors.123.author_login	s:123
+authors.123.author_email	s:
+authors.123.author_display_name	s:Replaced
+authors.123.author_first_name	s:
+authors.123.author_last_name	s:
+authors.a.b	[6]
+authors.a.b.author_id	i:1000
+authors.a.b.author_login	s:a.b
+authors.a.b.author_email	s:
+authors.a.b.author_display_name	s:
+authors.a.b.author_first_name	s:
+authors.a.b.author_last_name	s:
+authors.second-channel	[6]
+authors.second-channel.author_id	i:0
+authors.second-channel.author_login	s:second-channel
+authors.second-channel.author_email	s:
+authors.second-channel.author_display_name	s:
+authors.second-channel.author_first_name	s:
+authors.second-channel.author_last_name	s:
+posts	[2]
+posts.0	[21]
+posts.0.post_title	s:Text  and  é😀 <tags>
+posts.0.guid	s:g1
+posts.0.post_author	s:someone
+posts.0.post_content	s:CDATA ]]> split and text & more
+posts.0.post_excerpt	s:default excerpt namespace
+posts.0.post_id	i:-7
+posts.0.post_date	s:
+posts.0.post_date_gmt	s:
+posts.0.comment_status	s:
+posts.0.ping_status	s:
+posts.0.post_name	s:
+posts.0.status	s:publish
+posts.0.post_parent	i:0
+posts.0.menu_order	i:1
+posts.0.post_type	s:post
+posts.0.post_password	s:
+posts.0.is_sticky	i:1
+posts.0.attachment_url	s:
+posts.0.terms	[3]
+posts.0.terms.0	[3]
+posts.0.terms.0.name	s:Tag & more
+posts.0.terms.0.slug	s:a&b
+posts.0.terms.0.domain	s:post_tag
+posts.0.terms.1	[3]
+posts.0.terms.1.name	s:No domain
+posts.0.terms.1.slug	s:no-domain
+posts.0.terms.1.domain	s:
+posts.0.terms.2	[3]
+posts.0.terms.2.name	s:Attribute whitespace
+posts.0.terms.2.slug	s:spaced\nvalue
+posts.0.terms.2.domain	s:  category 
+posts.0.postmeta	[2]
+posts.0.postmeta.0	[2]
+posts.0.postmeta.0.key	s:k
+posts.0.postmeta.0.value	s:line1\nline2\nline3
+posts.0.postmeta.1	[2]
+posts.0.postmeta.1.key	s:
+posts.0.postmeta.1.value	s:no key
+posts.0.comments	[1]
+posts.0.comments.0	[13]
+posts.0.comments.0.comment_id	i:3
+posts.0.comments.0.comment_author	s:
+posts.0.comments.0.comment_author_email	s:
+posts.0.comments.0.comment_author_IP	s:
+posts.0.comments.0.comment_author_url	s:
+posts.0.comments.0.comment_date	s:
+posts.0.comments.0.comment_date_gmt	s:
+posts.0.comments.0.comment_content	s:
+posts.0.comments.0.comment_approved	s:
+posts.0.comments.0.comment_type	s:
+posts.0.comments.0.comment_parent	s: 1
+posts.0.comments.0.comment_user_id	i:0
+posts.0.comments.0.commentmeta	[1]
+posts.0.comments.0.commentmeta.0	[2]
+posts.0.comments.0.commentmeta.0.key	s:m
+posts.0.comments.0.commentmeta.0.value	s:
+posts.1	[17]
+posts.1.post_title	s:Default:namespace item
+posts.1.guid	s:
+posts.1.post_author	s:
+posts.1.post_content	s:
+posts.1.post_excerpt	s:
+posts.1.post_id	i:2
+posts.1.post_date	s:
+posts.1.post_date_gmt	s:
+posts.1.comment_status	s:
+posts.1.ping_status	s:
+posts.1.post_name	s:
+posts.1.status	s:
+posts.1.post_parent	i:0
+posts.1.menu_order	i:0
+posts.1.post_type	s:
+posts.1.post_password	s:
+posts.1.is_sticky	i:0
+categories	[1]
+categories.0	[5]
+categories.0.term_id	i:9223372036854775807
+categories.0.category_nicename	s:big
+categories.0.category_parent	s:
+categories.0.cat_name	s:Big <id>
+categories.0.category_description	s:
+tags	[1]
+tags.0	[4]
+tags.0.term_id	i:0
+tags.0.tag_slug	s:t
+tags.0.tag_name	s:
+tags.0.tag_description	s:
+terms	[1]
+terms.0	[7]
+terms.0.term_id	i:0
+terms.0.term_taxonomy	s:x
+terms.0.slug	s:
+terms.0.term_parent	s:
+terms.0.term_name	s:
+terms.0.term_description	s:
+terms.0.termmeta	[1]
+terms.0.termmeta.0	[2]
+terms.0.termmeta.0.key	s:
+terms.0.termmeta.0.value	s:
+base_url	s:http://a.example/
+base_blog_url	s:http://a.example/
+version	s:1.1

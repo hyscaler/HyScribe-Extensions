@@ -3,3 +3,4 @@
 /ports/*/*/fuzz/corpus/
 /ports/*/*/fuzz/artifacts/
 /.claude/
+/ports/plugins/wordpress-importer/tests/ttd/

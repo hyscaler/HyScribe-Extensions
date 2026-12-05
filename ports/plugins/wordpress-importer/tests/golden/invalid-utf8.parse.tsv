@@ -1,0 +1,11 @@
+simplexml	SimpleXML_parse_error
+authors	[0]
+posts	[1]
+posts.0	[1]
+posts.0.post_title	s:bad ÿþ bytes
+categories	[0]
+tags	[0]
+terms	[0]
+base_url	s:
+base_blog_url	s:
+version	s:1.2

@@ -1,0 +1,822 @@
+simplexml	ok
+authors	[5]
+authors.alice	[6]
+authors.alice.author_id	i:6
+authors.alice.author_login	s:alice
+authors.alice.author_email	s:alice@old.example
+authors.alice.author_display_name	s:Alice
+authors.alice.author_first_name	s:Alice
+authors.alice.author_last_name	s:A
+authors.bob	[6]
+authors.bob.author_id	i:3
+authors.bob.author_login	s:bob
+authors.bob.author_email	s:bob@old.example
+authors.bob.author_display_name	s:Bob "the" O'Builder
+authors.bob.author_first_name	s:Bob
+authors.bob.author_last_name	s:B
+authors.carol	[6]
+authors.carol.author_id	i:4
+authors.carol.author_login	s:carol
+authors.carol.author_email	s:carol@old.example
+authors.carol.author_display_name	s:Carol
+authors.carol.author_first_name	s:
+authors.carol.author_last_name	s:
+authors.dave	[6]
+authors.dave.author_id	i:5
+authors.dave.author_login	s:dave
+authors.dave.author_email	s:dave@old.example
+authors.dave.author_display_name	s:Dave
+authors.dave.author_first_name	s:
+authors.dave.author_last_name	s:
+authors.eve	[6]
+authors.eve.author_id	i:0
+authors.eve.author_login	s:eve
+authors.eve.author_email	s:bob@old.example
+authors.eve.author_display_name	s:Eve
+authors.eve.author_first_name	s:
+authors.eve.author_last_name	s:
+posts	[20]
+posts.0	[17]
+posts.0.post_title	s:Child Page
+posts.0.guid	s:http://old.example/?page_id=101
+posts.0.post_author	s:bob
+posts.0.post_content	s:Child content
+posts.0.post_excerpt	s:
+posts.0.post_id	i:101
+posts.0.post_date	s:2024-01-02 10:00:00
+posts.0.post_date_gmt	s:2024-01-02 10:00:00
+posts.0.comment_status	s:closed
+posts.0.ping_status	s:closed
+posts.0.post_name	s:child-page
+posts.0.status	s:publish
+posts.0.post_parent	i:100
+posts.0.menu_order	i:2
+posts.0.post_type	s:page
+posts.0.post_password	s:
+posts.0.is_sticky	i:0
+posts.1	[17]
+posts.1.post_title	s:Parent Page
+posts.1.guid	s:http://old.example/?page_id=100
+posts.1.post_author	s:alice
+posts.1.post_content	s:Parent content
+posts.1.post_excerpt	s:
+posts.1.post_id	i:100
+posts.1.post_date	s:2024-01-01 10:00:00
+posts.1.post_date_gmt	s:2024-01-01 10:00:00
+posts.1.comment_status	s:closed
+posts.1.ping_status	s:closed
+posts.1.post_name	s:parent-page
+posts.1.status	s:publish
+posts.1.post_parent	i:0
+posts.1.menu_order	i:1
+posts.1.post_type	s:page
+posts.1.post_password	s:
+posts.1.is_sticky	i:0
+posts.2	[17]
+posts.2.post_title	s:Grandchild Page
+posts.2.guid	s:http://old.example/?page_id=108
+posts.2.post_author	s:nobody
+posts.2.post_content	s:
+posts.2.post_excerpt	s:
+posts.2.post_id	i:108
+posts.2.post_date	s:2024-01-03 10:00:00
+posts.2.post_date_gmt	s:2024-01-03 10:00:00
+posts.2.comment_status	s:closed
+posts.2.ping_status	s:closed
+posts.2.post_name	s:grandchild-page
+posts.2.status	s:draft
+posts.2.post_parent	i:101
+posts.2.menu_order	i:0
+posts.2.post_type	s:page
+posts.2.post_password	s:
+posts.2.is_sticky	i:0
+posts.3	[20]
+posts.3.post_title	s:Rich post
+posts.3.guid	s:http://old.example/?p=102
+posts.3.post_author	s:carol
+posts.3.post_content	s:<!-- wp:paragraph -->\n<p>Quotes: "double" and 'single', a back\\slash and <a href="http://old.example/blog/page/">a link</a>.</p>\n<!-- /wp:paragraph -->
+posts.3.post_excerpt	s:An "excerpt"
+posts.3.post_id	i:102
+posts.3.post_date	s:2024-02-01 08:30:00
+posts.3.post_date_gmt	s:2024-02-01 08:30:00
+posts.3.comment_status	s:open
+posts.3.ping_status	s:open
+posts.3.post_name	s:rich-post
+posts.3.status	s:publish
+posts.3.post_parent	i:0
+posts.3.menu_order	i:0
+posts.3.post_type	s:post
+posts.3.post_password	s:p'w
+posts.3.is_sticky	i:1
+posts.3.terms	[7]
+posts.3.terms.0	[3]
+posts.3.terms.0.name	s:Child Cat
+posts.3.terms.0.slug	s:child-cat
+posts.3.terms.0.domain	s:category
+posts.3.terms.1	[3]
+posts.3.terms.1.name	s:Uncategorized
+posts.3.terms.1.slug	s:uncategorized
+posts.3.terms.1.domain	s:category
+posts.3.terms.2	[3]
+posts.3.terms.2.name	s:Tag One
+posts.3.terms.2.slug	s:tag-one
+posts.3.terms.2.domain	s:post_tag
+posts.3.terms.3	[3]
+posts.3.terms.3.name	s:Legacy \\ Tag
+posts.3.terms.3.slug	s:legacy-tag
+posts.3.terms.3.domain	s:tag
+posts.3.terms.4	[3]
+posts.3.terms.4.name	s:Aside
+posts.3.terms.4.slug	s:post-format-aside
+posts.3.terms.4.domain	s:post_format
+posts.3.terms.5	[3]
+posts.3.terms.5.name	s:Jazz
+posts.3.terms.5.slug	s:jazz
+posts.3.terms.5.domain	s:genre
+posts.3.terms.6	[3]
+posts.3.terms.6.name	s:New On Post
+posts.3.terms.6.slug	s:new-on-post
+posts.3.terms.6.domain	s:category
+posts.3.postmeta	[20]
+posts.3.postmeta.0	[2]
+posts.3.postmeta.0.key	s:_edit_last
+posts.3.postmeta.0.value	s:2
+posts.3.postmeta.1	[2]
+posts.3.postmeta.1.key	s:_edit_last
+posts.3.postmeta.1.value	s:77
+posts.3.postmeta.2	[2]
+posts.3.postmeta.2.key	s:_edit_lock
+posts.3.postmeta.2.value	s:1700000000:1
+posts.3.postmeta.3	[2]
+posts.3.postmeta.3.key	s:_thumbnail_id
+posts.3.postmeta.3.value	s:1
+posts.3.postmeta.4	[2]
+posts.3.postmeta.4.key	s:0
+posts.3.postmeta.4.value	s:zero
+posts.3.postmeta.5	[2]
+posts.3.postmeta.5.key	s:
+posts.3.postmeta.5.value	s:empty
+posts.3.postmeta.6	[2]
+posts.3.postmeta.6.key	s:ser'
+posts.3.postmeta.6.value	s:a:1:{s:1:"k";s:2:"v'";}
+posts.3.postmeta.7	[2]
+posts.3.postmeta.7.key	s:null
+posts.3.postmeta.7.value	s:N;
+posts.3.postmeta.8	[2]
+posts.3.postmeta.8.key	s:bool
+posts.3.postmeta.8.value	s:b:1;
+posts.3.postmeta.9	[2]
+posts.3.postmeta.9.key	s:int
+posts.3.postmeta.9.value	s:i:+5;
+posts.3.postmeta.10	[2]
+posts.3.postmeta.10.key	s:float
+posts.3.postmeta.10.value	s:d:1e20;
+posts.3.postmeta.11	[2]
+posts.3.postmeta.11.key	s:bad
+posts.3.postmeta.11.value	s:a:1:{i:0;}
+posts.3.postmeta.12	[2]
+posts.3.postmeta.12.key	s:str
+posts.3.postmeta.12.value	s:s:5:"hello";
+posts.3.postmeta.13	[2]
+posts.3.postmeta.13.key	s:double
+posts.3.postmeta.13.value	s:s:8:"s:1:"a";";
+posts.3.postmeta.14	[2]
+posts.3.postmeta.14.key	s:obj
+posts.3.postmeta.14.value	s:O:8:"Whatever":2:{s:1:"a";i:1;i:7;a:1:{i:0;O:3:"Foo":0:{}}}
+posts.3.postmeta.15	[2]
+posts.3.postmeta.15.key	s:space
+posts.3.postmeta.15.value	s:  i:3;\n
+posts.3.postmeta.16	[2]
+posts.3.postmeta.16.key	s:trail
+posts.3.postmeta.16.value	s:a:0:{}x}
+posts.3.postmeta.17	[2]
+posts.3.postmeta.17.key	s:big
+posts.3.postmeta.17.value	s:i:99999999999999999999;
+posts.3.postmeta.18	[2]
+posts.3.postmeta.18.key	s:plain
+posts.3.postmeta.18.value	s:  plain "text" \\ 
+posts.3.postmeta.19	[2]
+posts.3.postmeta.19.key	s:dup
+posts.3.postmeta.19.value	s:a:3:{i:1;s:1:"a";s:1:"1";s:1:"b";s:2:"01";s:1:"c";}
+posts.3.comments	[5]
+posts.3.comments.0	[13]
+posts.3.comments.0.comment_id	i:5
+posts.3.comments.0.comment_author	s:Ann "A"
+posts.3.comments.0.comment_author_email	s:ann@example.com
+posts.3.comments.0.comment_author_IP	s:192.0.2.1
+posts.3.comments.0.comment_author_url	s:http://ann.example/
+posts.3.comments.0.comment_date	s:2024-02-02 09:00:00
+posts.3.comments.0.comment_date_gmt	s:2024-02-02 09:00:00
+posts.3.comments.0.comment_content	s:First version of comment 5
+posts.3.comments.0.comment_approved	s:1
+posts.3.comments.0.comment_type	s:comment
+posts.3.comments.0.comment_parent	s:4
+posts.3.comments.0.comment_user_id	i:3
+posts.3.comments.0.commentmeta	[0]
+posts.3.comments.1	[13]
+posts.3.comments.1.comment_id	i:4
+posts.3.comments.1.comment_author	s:Ben
+posts.3.comments.1.comment_author_email	s:ben@example.com
+posts.3.comments.1.comment_author_IP	s:192.0.2.2
+posts.3.comments.1.comment_author_url	s:
+posts.3.comments.1.comment_date	s:2024-02-02 08:00:00
+posts.3.comments.1.comment_date_gmt	s:2024-02-02 08:00:00
+posts.3.comments.1.comment_content	s:It's a <strong>reply</strong> \\ test
+posts.3.comments.1.comment_approved	s:0
+posts.3.comments.1.comment_type	s:
+posts.3.comments.1.comment_parent	s:0
+posts.3.comments.1.comment_user_id	i:0
+posts.3.comments.1.commentmeta	[3]
+posts.3.comments.1.commentmeta.0	[2]
+posts.3.comments.1.commentmeta.0.key	s:rating
+posts.3.comments.1.commentmeta.0.value	s:5
+posts.3.comments.1.commentmeta.1	[2]
+posts.3.comments.1.commentmeta.1.key	s:list
+posts.3.comments.1.commentmeta.1.value	s:a:1:{i:0;s:3:"a\\b";}
+posts.3.comments.1.commentmeta.2	[2]
+posts.3.comments.1.commentmeta.2.key	s:0
+posts.3.comments.1.commentmeta.2.value	s:kept
+posts.3.comments.2	[13]
+posts.3.comments.2.comment_id	i:6
+posts.3.comments.2.comment_author	s:Cy
+posts.3.comments.2.comment_author_email	s:
+posts.3.comments.2.comment_author_IP	s:
+posts.3.comments.2.comment_author_url	s:
+posts.3.comments.2.comment_date	s:2024-02-03 08:00:00
+posts.3.comments.2.comment_date_gmt	s:2024-02-03 08:00:00
+posts.3.comments.2.comment_content	s:Parent not in the file
+posts.3.comments.2.comment_approved	s:1
+posts.3.comments.2.comment_type	s:comment
+posts.3.comments.2.comment_parent	s:99
+posts.3.comments.2.comment_user_id	i:2
+posts.3.comments.2.commentmeta	[0]
+posts.3.comments.3	[13]
+posts.3.comments.3.comment_id	i:7
+posts.3.comments.3.comment_author	s:Di
+posts.3.comments.3.comment_author_email	s:
+posts.3.comments.3.comment_author_IP	s:
+posts.3.comments.3.comment_author_url	s:
+posts.3.comments.3.comment_date	s:2024-02-04 08:00:00
+posts.3.comments.3.comment_date_gmt	s:2024-02-04 08:00:00
+posts.3.comments.3.comment_content	s:Parent written 04
+posts.3.comments.3.comment_approved	s:1
+posts.3.comments.3.comment_type	s:pingback
+posts.3.comments.3.comment_parent	s:04
+posts.3.comments.3.comment_user_id	i:9
+posts.3.comments.3.commentmeta	[0]
+posts.3.comments.4	[13]
+posts.3.comments.4.comment_id	i:5
+posts.3.comments.4.comment_author	s:Ann "A"
+posts.3.comments.4.comment_author_email	s:ann@example.com
+posts.3.comments.4.comment_author_IP	s:192.0.2.1
+posts.3.comments.4.comment_author_url	s:http://ann.example/
+posts.3.comments.4.comment_date	s:2024-02-02 09:00:00
+posts.3.comments.4.comment_date_gmt	s:2024-02-02 09:00:00
+posts.3.comments.4.comment_content	s:Second version of comment 5
+posts.3.comments.4.comment_approved	s:1
+posts.3.comments.4.comment_type	s:comment
+posts.3.comments.4.comment_parent	s:4
+posts.3.comments.4.comment_user_id	i:3
+posts.3.comments.4.commentmeta	[0]
+posts.4	[17]
+posts.4.post_title	s:Imported One
+posts.4.guid	s:http://old.example/?p=1
+posts.4.post_author	s:alice
+posts.4.post_content	s:Its ID is taken here
+posts.4.post_excerpt	s:
+posts.4.post_id	i:1
+posts.4.post_date	s:2024-03-01 00:00:00
+posts.4.post_date_gmt	s:2024-03-01 00:00:00
+posts.4.comment_status	s:open
+posts.4.ping_status	s:open
+posts.4.post_name	s:imported-one
+posts.4.status	s:publish
+posts.4.post_parent	i:0
+posts.4.menu_order	i:0
+posts.4.post_type	s:post
+posts.4.post_password	s:
+posts.4.is_sticky	i:0
+posts.5	[17]
+posts.5.post_title	s:Auto draft
+posts.5.guid	s:
+posts.5.post_author	s:alice
+posts.5.post_content	s:
+posts.5.post_excerpt	s:
+posts.5.post_id	i:105
+posts.5.post_date	s:
+posts.5.post_date_gmt	s:
+posts.5.comment_status	s:
+posts.5.ping_status	s:
+posts.5.post_name	s:
+posts.5.status	s:auto-draft
+posts.5.post_parent	i:0
+posts.5.menu_order	i:0
+posts.5.post_type	s:post
+posts.5.post_password	s:
+posts.5.is_sticky	i:0
+posts.6	[17]
+posts.6.post_title	s:Unknown type
+posts.6.guid	s:
+posts.6.post_author	s:alice
+posts.6.post_content	s:
+posts.6.post_excerpt	s:
+posts.6.post_id	i:106
+posts.6.post_date	s:
+posts.6.post_date_gmt	s:
+posts.6.comment_status	s:
+posts.6.ping_status	s:
+posts.6.post_name	s:
+posts.6.status	s:publish
+posts.6.post_parent	i:0
+posts.6.menu_order	i:0
+posts.6.post_type	s:unknown_type
+posts.6.post_password	s:
+posts.6.is_sticky	i:0
+posts.7	[19]
+posts.7.post_title	s:An image
+posts.7.guid	s:http://old.example/wp-content/uploads/2020/01/a.jpg
+posts.7.post_author	s:alice
+posts.7.post_content	s:
+posts.7.post_excerpt	s:
+posts.7.post_id	i:107
+posts.7.post_date	s:2024-03-02 00:00:00
+posts.7.post_date_gmt	s:
+posts.7.comment_status	s:
+posts.7.ping_status	s:
+posts.7.post_name	s:
+posts.7.status	s:inherit
+posts.7.post_parent	i:102
+posts.7.menu_order	i:0
+posts.7.post_type	s:attachment
+posts.7.post_password	s:
+posts.7.is_sticky	i:0
+posts.7.attachment_url	s:http://old.example/wp-content/uploads/2020/01/a.jpg
+posts.7.postmeta	[1]
+posts.7.postmeta.0	[2]
+posts.7.postmeta.0.key	s:_wp_attached_file
+posts.7.postmeta.0.value	s:2020/01/a.jpg
+posts.8	[17]
+posts.8.post_title	s:Duplicate ID
+posts.8.guid	s:
+posts.8.post_author	s:alice
+posts.8.post_content	s:
+posts.8.post_excerpt	s:
+posts.8.post_id	i:102
+posts.8.post_date	s:2024-03-03 00:00:00
+posts.8.post_date_gmt	s:
+posts.8.comment_status	s:
+posts.8.ping_status	s:
+posts.8.post_name	s:
+posts.8.status	s:publish
+posts.8.post_parent	i:0
+posts.8.menu_order	i:0
+posts.8.post_type	s:post
+posts.8.post_password	s:
+posts.8.is_sticky	i:0
+posts.9	[17]
+posts.9.post_title	s:Zero ID
+posts.9.guid	s:
+posts.9.post_author	s:alice
+posts.9.post_content	s:
+posts.9.post_excerpt	s:
+posts.9.post_id	i:0
+posts.9.post_date	s:2024-03-04 00:00:00
+posts.9.post_date_gmt	s:
+posts.9.comment_status	s:
+posts.9.ping_status	s:
+posts.9.post_name	s:
+posts.9.status	s:publish
+posts.9.post_parent	i:0
+posts.9.menu_order	i:0
+posts.9.post_type	s:post
+posts.9.post_password	s:
+posts.9.is_sticky	i:0
+posts.10	[19]
+posts.10.post_title	s:Home
+posts.10.guid	s:
+posts.10.post_author	s:alice
+posts.10.post_content	s:
+posts.10.post_excerpt	s:
+posts.10.post_id	i:200
+posts.10.post_date	s:2024-04-01 00:00:00
+posts.10.post_date_gmt	s:
+posts.10.comment_status	s:
+posts.10.ping_status	s:
+posts.10.post_name	s:
+posts.10.status	s:publish
+posts.10.post_parent	i:0
+posts.10.menu_order	i:1
+posts.10.post_type	s:nav_menu_item
+posts.10.post_password	s:
+posts.10.is_sticky	i:0
+posts.10.terms	[1]
+posts.10.terms.0	[3]
+posts.10.terms.0.name	s:Main Menu
+posts.10.terms.0.slug	s:main-menu
+posts.10.terms.0.domain	s:nav_menu
+posts.10.postmeta	[8]
+posts.10.postmeta.0	[2]
+posts.10.postmeta.0.key	s:_menu_item_type
+posts.10.postmeta.0.value	s:custom
+posts.10.postmeta.1	[2]
+posts.10.postmeta.1.key	s:_menu_item_menu_item_parent
+posts.10.postmeta.1.value	s:0
+posts.10.postmeta.2	[2]
+posts.10.postmeta.2.key	s:_menu_item_object_id
+posts.10.postmeta.2.value	s:200
+posts.10.postmeta.3	[2]
+posts.10.postmeta.3.key	s:_menu_item_object
+posts.10.postmeta.3.value	s:custom
+posts.10.postmeta.4	[2]
+posts.10.postmeta.4.key	s:_menu_item_target
+posts.10.postmeta.4.value	s:
+posts.10.postmeta.5	[2]
+posts.10.postmeta.5.key	s:_menu_item_classes
+posts.10.postmeta.5.value	s:a:3:{i:0;s:3:"one";i:1;s:3:"two";i:2;i:3;}
+posts.10.postmeta.6	[2]
+posts.10.postmeta.6.key	s:_menu_item_xfn
+posts.10.postmeta.6.value	s:
+posts.10.postmeta.7	[2]
+posts.10.postmeta.7.key	s:_menu_item_url
+posts.10.postmeta.7.value	s:http://old.example/
+posts.11	[19]
+posts.11.post_title	s:Parent page link
+posts.11.guid	s:
+posts.11.post_author	s:alice
+posts.11.post_content	s:
+posts.11.post_excerpt	s:
+posts.11.post_id	i:201
+posts.11.post_date	s:2024-04-01 00:00:01
+posts.11.post_date_gmt	s:
+posts.11.comment_status	s:
+posts.11.ping_status	s:
+posts.11.post_name	s:
+posts.11.status	s:publish
+posts.11.post_parent	i:0
+posts.11.menu_order	i:3
+posts.11.post_type	s:nav_menu_item
+posts.11.post_password	s:
+posts.11.is_sticky	i:0
+posts.11.terms	[1]
+posts.11.terms.0	[3]
+posts.11.terms.0.name	s:Main Menu
+posts.11.terms.0.slug	s:main-menu
+posts.11.terms.0.domain	s:nav_menu
+posts.11.postmeta	[5]
+posts.11.postmeta.0	[2]
+posts.11.postmeta.0.key	s:_menu_item_type
+posts.11.postmeta.0.value	s:post_type
+posts.11.postmeta.1	[2]
+posts.11.postmeta.1.key	s:_menu_item_menu_item_parent
+posts.11.postmeta.1.value	s:202
+posts.11.postmeta.2	[2]
+posts.11.postmeta.2.key	s:_menu_item_object_id
+posts.11.postmeta.2.value	s:100
+posts.11.postmeta.3	[2]
+posts.11.postmeta.3.key	s:_menu_item_object
+posts.11.postmeta.3.value	s:page
+posts.11.postmeta.4	[2]
+posts.11.postmeta.4.key	s:_menu_item_classes
+posts.11.postmeta.4.value	s:plain
+posts.12	[19]
+posts.12.post_title	s:Category link
+posts.12.guid	s:
+posts.12.post_author	s:alice
+posts.12.post_content	s:
+posts.12.post_excerpt	s:
+posts.12.post_id	i:202
+posts.12.post_date	s:2024-04-01 00:00:02
+posts.12.post_date_gmt	s:
+posts.12.comment_status	s:
+posts.12.ping_status	s:
+posts.12.post_name	s:
+posts.12.status	s:publish
+posts.12.post_parent	i:0
+posts.12.menu_order	i:2
+posts.12.post_type	s:nav_menu_item
+posts.12.post_password	s:
+posts.12.is_sticky	i:0
+posts.12.terms	[1]
+posts.12.terms.0	[3]
+posts.12.terms.0.name	s:Main Menu
+posts.12.terms.0.slug	s:main-menu
+posts.12.terms.0.domain	s:nav_menu
+posts.12.postmeta	[4]
+posts.12.postmeta.0	[2]
+posts.12.postmeta.0.key	s:_menu_item_type
+posts.12.postmeta.0.value	s:taxonomy
+posts.12.postmeta.1	[2]
+posts.12.postmeta.1.key	s:_menu_item_menu_item_parent
+posts.12.postmeta.1.value	s:200
+posts.12.postmeta.2	[2]
+posts.12.postmeta.2.key	s:_menu_item_object_id
+posts.12.postmeta.2.value	s:11
+posts.12.postmeta.3	[2]
+posts.12.postmeta.3.key	s:_menu_item_object
+posts.12.postmeta.3.value	s:category
+posts.13	[19]
+posts.13.post_title	s:Late post link
+posts.13.guid	s:
+posts.13.post_author	s:alice
+posts.13.post_content	s:
+posts.13.post_excerpt	s:
+posts.13.post_id	i:203
+posts.13.post_date	s:2024-04-01 00:00:03
+posts.13.post_date_gmt	s:
+posts.13.comment_status	s:
+posts.13.ping_status	s:
+posts.13.post_name	s:
+posts.13.status	s:publish
+posts.13.post_parent	i:0
+posts.13.menu_order	i:4
+posts.13.post_type	s:nav_menu_item
+posts.13.post_password	s:
+posts.13.is_sticky	i:0
+posts.13.terms	[1]
+posts.13.terms.0	[3]
+posts.13.terms.0.name	s:Main Menu
+posts.13.terms.0.slug	s:main-menu
+posts.13.terms.0.domain	s:nav_menu
+posts.13.postmeta	[5]
+posts.13.postmeta.0	[2]
+posts.13.postmeta.0.key	s:_menu_item_type
+posts.13.postmeta.0.value	s:post_type
+posts.13.postmeta.1	[2]
+posts.13.postmeta.1.key	s:_menu_item_menu_item_parent
+posts.13.postmeta.1.value	s:201
+posts.13.postmeta.2	[2]
+posts.13.postmeta.2.key	s:_menu_item_object_id
+posts.13.postmeta.2.value	s:300
+posts.13.postmeta.3	[2]
+posts.13.postmeta.3.key	s:_menu_item_object
+posts.13.postmeta.3.value	s:post
+posts.13.postmeta.4	[2]
+posts.13.postmeta.4.key	s:_menu_item_type
+posts.13.postmeta.4.value	s:post_type
+posts.14	[18]
+posts.14.post_title	s:Draft link
+posts.14.guid	s:
+posts.14.post_author	s:
+posts.14.post_content	s:
+posts.14.post_excerpt	s:
+posts.14.post_id	i:204
+posts.14.post_date	s:
+posts.14.post_date_gmt	s:
+posts.14.comment_status	s:
+posts.14.ping_status	s:
+posts.14.post_name	s:
+posts.14.status	s:draft
+posts.14.post_parent	i:0
+posts.14.menu_order	i:0
+posts.14.post_type	s:nav_menu_item
+posts.14.post_password	s:
+posts.14.is_sticky	i:0
+posts.14.terms	[1]
+posts.14.terms.0	[3]
+posts.14.terms.0.name	s:Main Menu
+posts.14.terms.0.slug	s:main-menu
+posts.14.terms.0.domain	s:nav_menu
+posts.15	[18]
+posts.15.post_title	s:No menu
+posts.15.guid	s:
+posts.15.post_author	s:
+posts.15.post_content	s:
+posts.15.post_excerpt	s:
+posts.15.post_id	i:205
+posts.15.post_date	s:
+posts.15.post_date_gmt	s:
+posts.15.comment_status	s:
+posts.15.ping_status	s:
+posts.15.post_name	s:
+posts.15.status	s:publish
+posts.15.post_parent	i:0
+posts.15.menu_order	i:0
+posts.15.post_type	s:nav_menu_item
+posts.15.post_password	s:
+posts.15.is_sticky	i:0
+posts.15.terms	[1]
+posts.15.terms.0	[3]
+posts.15.terms.0.name	s:Uncategorized
+posts.15.terms.0.slug	s:uncategorized
+posts.15.terms.0.domain	s:category
+posts.16	[18]
+posts.16.post_title	s:Missing menu
+posts.16.guid	s:
+posts.16.post_author	s:
+posts.16.post_content	s:
+posts.16.post_excerpt	s:
+posts.16.post_id	i:206
+posts.16.post_date	s:
+posts.16.post_date_gmt	s:
+posts.16.comment_status	s:
+posts.16.ping_status	s:
+posts.16.post_name	s:
+posts.16.status	s:publish
+posts.16.post_parent	i:0
+posts.16.menu_order	i:0
+posts.16.post_type	s:nav_menu_item
+posts.16.post_password	s:
+posts.16.is_sticky	i:0
+posts.16.terms	[1]
+posts.16.terms.0	[3]
+posts.16.terms.0.name	s:Missing
+posts.16.terms.0.slug	s:missing-menu
+posts.16.terms.0.domain	s:nav_menu
+posts.17	[19]
+posts.17.post_title	s:Lost term link
+posts.17.guid	s:
+posts.17.post_author	s:
+posts.17.post_content	s:
+posts.17.post_excerpt	s:
+posts.17.post_id	i:207
+posts.17.post_date	s:
+posts.17.post_date_gmt	s:
+posts.17.comment_status	s:
+posts.17.ping_status	s:
+posts.17.post_name	s:
+posts.17.status	s:publish
+posts.17.post_parent	i:0
+posts.17.menu_order	i:0
+posts.17.post_type	s:nav_menu_item
+posts.17.post_password	s:
+posts.17.is_sticky	i:0
+posts.17.terms	[1]
+posts.17.terms.0	[3]
+posts.17.terms.0.name	s:Main Menu
+posts.17.terms.0.slug	s:main-menu
+posts.17.terms.0.domain	s:nav_menu
+posts.17.postmeta	[2]
+posts.17.postmeta.0	[2]
+posts.17.postmeta.0.key	s:_menu_item_type
+posts.17.postmeta.0.value	s:taxonomy
+posts.17.postmeta.1	[2]
+posts.17.postmeta.1.key	s:_menu_item_object_id
+posts.17.postmeta.1.value	s:999
+posts.18	[19]
+posts.18.post_title	s:No meta link
+posts.18.guid	s:
+posts.18.post_author	s:
+posts.18.post_content	s:
+posts.18.post_excerpt	s:
+posts.18.post_id	i:208
+posts.18.post_date	s:
+posts.18.post_date_gmt	s:
+posts.18.comment_status	s:
+posts.18.ping_status	s:
+posts.18.post_name	s:
+posts.18.status	s:publish
+posts.18.post_parent	i:0
+posts.18.menu_order	i:0
+posts.18.post_type	s:nav_menu_item
+posts.18.post_password	s:
+posts.18.is_sticky	i:0
+posts.18.terms	[1]
+posts.18.terms.0	[3]
+posts.18.terms.0.name	s:Main Menu
+posts.18.terms.0.slug	s:main-menu
+posts.18.terms.0.domain	s:nav_menu
+posts.18.postmeta	[3]
+posts.18.postmeta.0	[2]
+posts.18.postmeta.0.key	s:_menu_item_type
+posts.18.postmeta.0.value	s:custom
+posts.18.postmeta.1	[2]
+posts.18.postmeta.1.key	s:_menu_item_menu_item_parent
+posts.18.postmeta.1.value	s:555
+posts.18.postmeta.2	[2]
+posts.18.postmeta.2.key	s:_menu_item_classes
+posts.18.postmeta.2.value	s:i:7;
+posts.19	[18]
+posts.19.post_title	s:Late target
+posts.19.guid	s:http://old.example/?p=300
+posts.19.post_author	s:eve
+posts.19.post_content	s:
+posts.19.post_excerpt	s:
+posts.19.post_id	i:300
+posts.19.post_date	s:2024-05-01 00:00:00
+posts.19.post_date_gmt	s:2024-05-01 00:00:00
+posts.19.comment_status	s:
+posts.19.ping_status	s:
+posts.19.post_name	s:
+posts.19.status	s:private
+posts.19.post_parent	i:9999
+posts.19.menu_order	i:0
+posts.19.post_type	s:post
+posts.19.post_password	s:
+posts.19.is_sticky	i:0
+posts.19.postmeta	[1]
+posts.19.postmeta.0	[2]
+posts.19.postmeta.0.key	s:_thumbnail_id
+posts.19.postmeta.0.value	s:i:300;
+categories	[5]
+categories.0	[5]
+categories.0.term_id	i:1
+categories.0.category_nicename	s:uncategorized
+categories.0.category_parent	s:
+categories.0.cat_name	s:Uncategorized
+categories.0.category_description	s:
+categories.1	[5]
+categories.1.term_id	i:10
+categories.1.category_nicename	s:child-cat
+categories.1.category_parent	s:Parent Cat
+categories.1.cat_name	s:Child Cat
+categories.1.category_description	s:
+categories.2	[6]
+categories.2.term_id	i:11
+categories.2.category_nicename	s:parent-cat
+categories.2.category_parent	s:0
+categories.2.cat_name	s:Parent Cat
+categories.2.category_description	s:The parent
+categories.2.termmeta	[4]
+categories.2.termmeta.0	[2]
+categories.2.termmeta.0.key	s:color
+categories.2.termmeta.0.value	s:blue
+categories.2.termmeta.1	[2]
+categories.2.termmeta.1.key	s:0
+categories.2.termmeta.1.value	s:zero key
+categories.2.termmeta.2	[2]
+categories.2.termmeta.2.key	s:
+categories.2.termmeta.2.value	s:empty key
+categories.2.termmeta.3	[2]
+categories.2.termmeta.3.key	s:arr
+categories.2.termmeta.3.value	s:a:2:{i:0;s:1:"a";s:1:"5";s:3:"x\\y";}
+categories.3	[5]
+categories.3.term_id	i:12
+categories.3.category_nicename	s:grandchild
+categories.3.category_parent	s:Parent Cat
+categories.3.cat_name	s:Grandchild
+categories.3.category_description	s:
+categories.4	[5]
+categories.4.term_id	i:13
+categories.4.category_nicename	s:quote-cat
+categories.4.category_parent	s:
+categories.4.cat_name	s:Quote's "cat" \\ back
+categories.4.category_description	s:It's
+tags	[2]
+tags.0	[5]
+tags.0.term_id	i:20
+tags.0.tag_slug	s:tag-one
+tags.0.tag_name	s:Tag One
+tags.0.tag_description	s:A "tag" \\o/
+tags.0.termmeta	[1]
+tags.0.termmeta.0	[2]
+tags.0.termmeta.0.key	s:object
+tags.0.termmeta.0.value	s:O:7:"WP_Post":1:{s:2:"ID";i:5;}
+tags.1	[4]
+tags.1.term_id	i:21
+tags.1.tag_slug	s:tag-two
+tags.1.tag_name	s:Tag Two
+tags.1.tag_description	s:
+terms	[6]
+terms.0	[6]
+terms.0.term_id	i:30
+terms.0.term_taxonomy	s:post_format
+terms.0.slug	s:post-format-aside
+terms.0.term_parent	s:
+terms.0.term_name	s:Aside
+terms.0.term_description	s:
+terms.1	[6]
+terms.1.term_id	i:31
+terms.1.term_taxonomy	s:nav_menu
+terms.1.slug	s:main-menu
+terms.1.term_parent	s:
+terms.1.term_name	s:Main Menu
+terms.1.term_description	s:
+terms.2	[6]
+terms.2.term_id	i:32
+terms.2.term_taxonomy	s:genre
+terms.2.slug	s:rock
+terms.2.term_parent	s:
+terms.2.term_name	s:Rock
+terms.2.term_description	s:
+terms.3	[7]
+terms.3.term_id	i:33
+terms.3.term_taxonomy	s:category
+terms.3.slug	s:term-cat
+terms.3.term_parent	s:parent-cat
+terms.3.term_name	s:Term Cat
+terms.3.term_description	s:Slash \\ and 'quote'
+terms.3.termmeta	[1]
+terms.3.termmeta.0	[2]
+terms.3.termmeta.0.key	s:weight
+terms.3.termmeta.0.value	s:d:0.1;
+terms.4	[7]
+terms.4.term_id	i:34
+terms.4.term_taxonomy	s:post_tag
+terms.4.slug	s:tag-one
+terms.4.term_parent	s:
+terms.4.term_name	s:Tag One
+terms.4.term_description	s:
+terms.4.termmeta	[1]
+terms.4.termmeta.0	[2]
+terms.4.termmeta.0.key	s:never
+terms.4.termmeta.0.value	s:not added: the term exists
+terms.5	[6]
+terms.5.term_id	i:35
+terms.5.term_taxonomy	s:category
+terms.5.slug	s:orphan-term
+terms.5.term_parent	s:no-such-parent
+terms.5.term_name	s:Orphan Term
+terms.5.term_description	s:
+base_url	s:http://old.example
+base_blog_url	s:http://old.example/blog
+version	s:1.2

@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# name, file under corpus/ (or ttd/, from fetch-ttd.sh), fetch attachments, the
+# author form as JSON rows of [login, user_map, user_new], or - to only read the file
+default	default.xml	0	[["admin","1",""]]
+default-new	default.xml	0	[["admin","0",""]]
+posts	posts.xml	0	[["alice","1",""],["bob","0",""],["carol","0","carol2"],["dave","999",""],["eve","0",""],["ghost","0",""]]
+posts-no-form	posts.xml	0	[]
+xml	xml.xml	0	[["123","0",""],["a.b","1",""]]
+wxr10	wxr10.xml	0	[["Jane Doe","0","jane"],["Bob Smith","0",""],["zed","1",""],["Odd Name","0",""]]
+wxr11-no-authors	wxr11-no-authors.xml	0	[["Jane Doe","0",""],["zed","0","zed"],["Bob Smith","0","zed"],["Bob Smith","0",""]]
+ttd	ttd/themeunittestdata.wordpress.xml	0	[["themedemos","0",""],["themereviewteam","0",""]]
+bad-version	bad-version.xml	0	-
+bom	bom.xml	0	-
+control-char	control-char.xml	0	-
+doctype	doctype.xml	0	-
+empty	empty.xml	0	-
+entity-expansion	entity-expansion.xml	0	-
+external-entity	external-entity.xml	0	-
+invalid-utf8	invalid-utf8.xml	0	-
+latin1	latin1.xml	0	-
+latin1-ascii	latin1-ascii.xml	0	-
+leading-space	leading-space.xml	0	-
+malformed	malformed.xml	0	-
+not-rss	not-rss.xml	0	-
+no-version	no-version.xml	0	-
+undeclared-entity	undeclared-entity.xml	0	-
+wp-not-on-root	wp-not-on-root.xml	0	-
+deep-250	deep-250.xml	0	-
+deep-251	deep-251.xml	0	-
+deep-252	deep-252.xml	0	-
+deep-253	deep-253.xml	0	-
+deep-254	deep-254.xml	0	-
+deep-255	deep-255.xml	0	-
+deep-256	deep-256.xml	0	-

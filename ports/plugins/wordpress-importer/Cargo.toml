@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# WordPress Importer 0.9.7 ported to HyScribe: its WXR reader and the
+# import's steps as pure code, not wired to a site yet. The original,
+# wordpress-importer.0.9.7.zip from wordpress.org (SHA-256
+# d1b4d5c516351a5433fd98a58e1ff965c7822048d63de38840b6c7c506f422a6), is
+# GPL-2.0-or-later: its plugin header and readme.txt say "License: GPLv2 or
+# later" (HyScribe's ADR 0004 amendment of 2026-12-04), so the port may be
+# AGPL-3.0-or-later. What it bundles, each with its licence and whether the
+# port takes it:
+# - its own PHP (wordpress-importer.php, class-wp-import.php, compat.php,
+#   parsers.php, parsers/): GPL-2.0-or-later; the SimpleXML reader and the
+#   import's steps ported, the other readers and the admin screens not
+# - php-toolkit (WordPress's XML, ByteStream, Encoding and DataLiberation
+#   components, used by its fallback reader and URL rewriting): its XML
+#   folder carries the GPL version 2 text (LICENSE.md) and states no
+#   version of its own, the rest no notice; not ported
+# - php-toolkit/vendor/composer: MIT; not ported
+# - php-toolkit/DataLiberation/vendor-patched (brick/math, psr/log,
+#   psr/event-dispatcher, rowbot/url, rowbot/idna, rowbot/punycode,
+#   symfony polyfills and deprecation-contracts): MIT; not ported
+# Tested natively against PHP's goldens.
+[package]
+name = "hyscribe-plugin-wordpress-importer"
+description = "WordPress Importer 0.9.7's WXR reader and import steps ported for HyScribe"
+version = "0.9.7"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The XML tree; DTDs refused, no entity is ever fetched.
+roxmltree = { version = "=0.21.2", default-features = false, features = ["positions"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+
+[dev-dependencies]
+# The goldens' author forms are JSON.
+serde_json = { version = "=1.0.154", default-features = false, features = ["alloc"] }

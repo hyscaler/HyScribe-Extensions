@@ -1,0 +1,206 @@
+int	12	12
+int	 12	12
+int	\n\t 12abc	12
+int	+7	7
+int	-7	-7
+int	-0	0
+int	0x1A	0
+int	1.9	1
+int	-1.9	-1
+int	.5	0
+int	+.5	0
+int	1.	1
+int	1e3	1000
+int	1E3	1000
+int	1e+3	1000
+int	1e-3	0
+int	2.5e2xyz	250
+int	1e	1
+int	1e+	1
+int	1.5e	1
+int	-	0
+int	+	0
+int	abc	0
+int		0
+int	9223372036854775807	9223372036854775807
+int	9223372036854775808	9223372036854775807
+int	-9223372036854775808	-9223372036854775808
+int	-9223372036854775809	-9223372036854775808
+int	99999999999999999999	9223372036854775807
+int	-99999999999999999999	-9223372036854775808
+int	99999999999999999999.5	9223372036854775807
+int	1e999	0
+int	-1e999	0
+int	00012	12
+int	1 2	1
+float	1.5	1
+float	-1.5	-1
+float	9.2233720368547758E+18	-9223372036854775808
+float	1e19	-8446744073709551616
+float	-1e19	8446744073709551616
+float	1e20	7766279631452241920
+float	-1e20	-7766279631452241920
+float	1.8446744073709552E+19	0
+float	3e19	-6893488147419103232
+float	-3e19	6893488147419103232
+float	1e300	0
+key	5	int
+key	05	string
+key	-5	int
+key	-0	string
+key	0	int
+key	 5	string
+key	5 	string
+key	9223372036854775807	int
+key	9223372036854775808	string
+key	-9223372036854775808	int
+key	-9223372036854775809	string
+key	1.5	string
+key		string
+key	abc	string
+stub	http://old.example/wp-content/uploads/2020/01/a.jpg	http://old.example/wp-content/uploads/2020/01/a
+stub	http://old.example/wp-content/uploads/2020/01/a.b.c.png	http://old.example/wp-content/uploads/2020/01/a.b.c
+stub	http://old.example/wp-content/uploads/2020/01/noext	http://old.example/wp-content/uploads/2020/01/noext
+stub	http://old.example/wp-content/uploads/2020/01/.jpg	http://old.example/wp-content/uploads/2020/01/.jpg
+stub	http://old.example/wp-content/uploads/2020/01/a.jpg?ver=2	http://old.example/wp-content/uploads/2020/01/a
+stub	http://old.example/wp-content/uploads/2020/01/dir/	http://old.example/wp-content/uploads/2020/01/dir
+stub	http://old.example	http:/old
+stub	http://old.example/	http:/old
+stub	/a.jpg	//a
+stub	a.jpg	./a
+stub	//a.jpg	//a
+stub	/	//
+stub	a/b//c.gif	a/b/c
+stub	trailing.	./trailing
+addslashes	It's "quoted" \\ and \0 nul	It\\'s \\"quoted\\" \\\\ and \\0 nul
+trim	\t\n\r\0 x \v	x
+serialized	N;	1
+serialized	 N; 	1
+serialized	b:1;	1
+serialized	b:;	0
+serialized	i:5;	1
+serialized	i:5	0
+serialized	i:-5;	1
+serialized	d:1.5E+5;	1
+serialized	d:INF;	0
+serialized	s:1:"a";	1
+serialized	s:1:"a;	0
+serialized	s:x:"a";	0
+serialized	a:0:{}	1
+serialized	a:0:{	0
+serialized	a::{}	0
+serialized	O:8:"stdClass":0:{}	1
+serialized	E:7:"Foo:Bar";	1
+serialized	C:3:"Foo":0:{}	0
+serialized	x:1;	0
+serialized	i;5;	0
+serialized	abc	0
+serialized		0
+meta	plain text	s:10:"plain text";	s:10:"plain text";	0	1
+meta	N;	N;	N;	0	0
+meta	b:0;	b:0;	b:0;	0	0
+meta	b:1;	b:1;	b:1;	1	1
+meta	b:2;	b:0;	b:0;	0	0
+meta	i:42;	i:42;	i:42;	42	1
+meta	i:+5;	i:5;	i:5;	5	1
+meta	i:-5;	i:-5;	i:-5;	-5	1
+meta	i:5x;	s:5:"i:5x;";	s:5:"i:5x;";	0	1
+meta	i:99999999999999999999;	i:9223372036854775807;	i:9223372036854775807;	9223372036854775807	1
+meta	i:-99999999999999999999;	i:-9223372036854775808;	i:-9223372036854775808;	-9223372036854775808	1
+meta	d:0.1;	d:0.1;	d:0.1;	0	1
+meta	d:1;	d:1;	d:1;	1	1
+meta	d:-0;	d:-0;	d:-0;	0	0
+meta	d:.5;	d:0.5;	d:0.5;	0	1
+meta	d:5.;	d:5;	d:5;	5	1
+meta	d:1e20;	s:7:"d:1e20;";	s:7:"d:1e20;";	0	1
+meta	d:1.5E-7;	d:1.5E-7;	d:1.5E-7;	0	1
+meta	d:1e16;	s:7:"d:1e16;";	s:7:"d:1e16;";	0	1
+meta	d:1e17;	s:7:"d:1e17;";	s:7:"d:1e17;";	0	1
+meta	d:123456789012345678;	d:1.2345678901234568E+17;	d:1.2345678901234568E+17;	123456789012345680	1
+meta	d:NAN;	s:6:"d:NAN;";	s:6:"d:NAN;";	0	1
+meta	d:INF;	s:6:"d:INF;";	s:6:"d:INF;";	0	1
+meta	d:-INF;	s:7:"d:-INF;";	s:7:"d:-INF;";	0	1
+meta	d:+INF;	s:7:"d:+INF;";	s:7:"d:+INF;";	0	1
+meta	d:.;	b:0;	b:0;	0	0
+meta	d:1e;	s:5:"d:1e;";	s:5:"d:1e;";	0	1
+meta	d:1.2.3;	b:0;	b:0;	0	0
+meta	d:0.0001;	d:0.0001;	d:0.0001;	0	1
+meta	d:0.00001;	d:1.0E-5;	d:1.0E-5;	0	1
+meta	s:5:"hello";	s:5:"hello";	s:5:"hello";	0	1
+meta	s:5:"hell";	b:0;	b:0;	0	0
+meta	s:6:"héllo";	s:6:"héllo";	s:6:"héllo";	0	1
+meta	s:2:"é";	s:2:"é";	s:2:"é";	0	1
+meta	s:0:"";	s:0:"";	s:0:"";	0	0
+meta	s:3:"a\\b";	s:3:"a\\b";	s:4:"a\\\\b";	0	1
+meta	s:8:"s:1:"a";";	s:8:"s:1:"a";";	s:10:"s:1:\\"a\\";";	0	1
+meta	  i:3;\n	i:3;	i:3;	3	1
+meta	a:0:{}	a:0:{}	a:0:{}	0	0
+meta	a:1:{i:0;s:1:"a";}	a:1:{i:0;s:1:"a";}	a:1:{i:0;s:1:"a";}	1	1
+meta	a:2:{i:0;s:1:"a";s:1:"5";i:7;}	a:2:{i:0;s:1:"a";i:5;i:7;}	a:2:{i:0;s:1:"a";i:5;i:7;}	1	1
+meta	a:2:{s:1:"k";s:2:"v'";s:2:"05";s:1:"x";}	a:2:{s:1:"k";s:2:"v'";s:2:"05";s:1:"x";}	a:2:{s:1:"k";s:3:"v\\'";s:2:"05";s:1:"x";}	1	1
+meta	a:2:{i:1;s:1:"a";s:1:"1";s:1:"b";}	a:1:{i:1;s:1:"b";}	a:1:{i:1;s:1:"b";}	1	1
+meta	a:1:{i:0;}	b:0;	b:0;	0	0
+meta	a:1:{i:0;i:1;	b:0;	b:0;	0	0
+meta	a:2:{i:0;i:1;}	b:0;	b:0;	0	0
+meta	a:1:{N;i:1;}	b:0;	b:0;	0	0
+meta	a:1:{b:1;i:1;}	b:0;	b:0;	0	0
+meta	a:1:{d:1.5;i:1;}	b:0;	b:0;	0	0
+meta	a:0:{}x}	a:0:{}	a:0:{}	0	0
+meta	a:1:{i:0;a:1:{i:0;a:0:{}}}	a:1:{i:0;a:1:{i:0;a:0:{}}}	a:1:{i:0;a:1:{i:0;a:0:{}}}	1	1
+meta	O:8:"stdClass":1:{s:1:"a";i:1;}	O:8:"stdClass":1:{s:1:"a";i:1;}	O:8:"stdClass":1:{s:1:"a";i:1;}	1	1
+meta	O:8:"stdClass":2:{i:5;i:1;s:1:"5";i:2;}	O:8:"stdClass":1:{s:1:"5";i:2;}	O:8:"stdClass":1:{s:1:"5";i:2;}	1	1
+meta	O:7:"WP_Post":1:{s:2:"ID";i:5;}	O:8:"stdClass":1:{s:2:"ID";i:5;}	O:8:"stdClass":1:{s:2:"ID";i:5;}	1	1
+meta	O:8:"Whatever":2:{s:1:"a";i:1;i:7;a:1:{i:0;O:3:"Foo":0:{}}}	O:8:"stdClass":2:{s:1:"a";i:1;s:1:"7";a:1:{i:0;O:8:"stdClass":0:{}}}	O:8:"stdClass":2:{s:1:"a";i:1;s:1:"7";a:1:{i:0;O:8:"stdClass":0:{}}}	1	1
+meta	O:3:"Foo":0:{}trailing}	O:8:"stdClass":0:{}	O:8:"stdClass":0:{}	1	1
+meta	s:20:"O:3:"Foo":1:{i:0;}";	b:0;	b:0;	0	0
+meta	x:1;	s:4:"x:1;";	s:4:"x:1;";	0	1
+meta	b:1;x	s:5:"b:1;x";	s:5:"b:1;x";	0	1
+meta	i:;	s:3:"i:;";	s:3:"i:;";	0	1
+meta	s:-1:"";	s:8:"s:-1:"";";	s:10:"s:-1:\\"\\";";	0	1
+meta	s:99999999999999999999999:"a";	b:0;	b:0;	0	0
+meta	a:-1:{}	s:7:"a:-1:{}";	s:7:"a:-1:{}";	0	1
+meta	O:8:"stdClass":0:{	s:18:"O:8:"stdClass":0:{";	s:20:"O:8:\\"stdClass\\":0:{";	0	1
+classes	plain	plain
+classes		
+classes	a:2:{i:0;s:3:"one";i:1;s:3:"two";}	one two
+classes	a:3:{i:0;s:1:"a";i:1;i:5;i:2;b:1;}	a 5 1
+classes	a:2:{i:0;b:0;i:1;N;}	 
+classes	a:1:{i:0;a:0:{}}	Array
+classes	i:7;	7
+classes	b:1;	1
+classes	b:0;	
+classes	N;	\N
+classes	a:0:{}	
+meta	O:0:"":0:{}	b:0;	b:0;	0	0
+meta	O:5:"a"b"c":0:{}	b:0;	b:0;	0	0
+meta	O:8:"STDCLASS":0:{}	O:8:"stdClass":0:{}	O:8:"stdClass":0:{}	1	1
+meta	a:1:{i:0;b:1}	b:0;	b:0;	0	0
+meta	a:1:{i:0;i:1}	b:0;	b:0;	0	0
+meta	a:1:{i:0;d:1}	b:0;	b:0;	0	0
+meta	a:1:{i:0;s:1}	b:0;	b:0;	0	0
+meta	a:1:{i:0;	b:0;	b:0;	0	0
+meta	a:1:{i:0;N}	b:0;	b:0;	0	0
+meta	a:1:{i:0;i:x;}	b:0;	b:0;	0	0
+meta	a:1:{i:x;i:1;}	b:0;	b:0;	0	0
+meta	a:1:{i:0;a:x:{}}	b:0;	b:0;	0	0
+meta	a:1:{i:0;x:1;}	b:0;	b:0;	0	0
+meta	a:1:[}	b:0;	b:0;	0	0
+meta	a:1:{i:0;O:x:"stdClass":0:{}}	b:0;	b:0;	0	0
+meta	a:1:{i:0;O:8:stdClass:0:{}}	b:0;	b:0;	0	0
+meta	a:1:{i:0;O:99:"std";}	b:0;	b:0;	0	0
+meta	a:1:{i:0;O:8:"stdClassx:0:{}}	b:0;	b:0;	0	0
+meta	a:1:{i:0;O:8:"stdClass":x:{}}	b:0;	b:0;	0	0
+meta	a:1:{i:0;O:8:"stdClass":1:{x}}	b:0;	b:0;	0	0
+meta	a:1:{i:0;O:8:"stdClass":1:{i:0;x}}	b:0;	b:0;	0	0
+meta	a:1:{i:0;s:1:a;}	b:0;	b:0;	0	0
+meta	a:1:{i:0;s:18446744073709551615:"a";}	b:0;	b:0;	0	0
+meta	a:1:{i:0;s:9:"a";}	b:0;	b:0;	0	0
+meta	a:1:{i:0;s:1:"é";}	b:0;	b:0;	0	0
+meta	a:3:{i:0;d:NAN;i:1;d:INF;i:2;d:-INF;}	a:3:{i:0;d:NAN;i:1;d:INF;i:2;d:-INF;}	a:3:{i:0;d:NAN;i:1;d:INF;i:2;d:-INF;}	1	1
+float	27670116110564327424	-9223372036854775808
+float	-27670116110564327424	-9223372036854775808
+serialized	b:1}	0
+meta	b:1}	s:4:"b:1}";	s:4:"b:1}";	0	1
+meta	a:1:{i:0;O::"Foo":0:{}}	b:0;	b:0;	0	0
+meta	a:1:{i:0;O:1x"a":0:{}}	b:0;	b:0;	0	0
+meta	a:1:{i:0;d:inf;}	b:0;	b:0;	0	0
