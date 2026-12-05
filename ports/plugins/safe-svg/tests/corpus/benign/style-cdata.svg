@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
+  <style type="text/css"><![CDATA[
+    .st0 { fill: #FF0000; }
+    .st1 { stroke: url(#g); }
+  ]]></style>
+  <rect class="st0" width="10" height="10" style="fill: blue; opacity: .5"/>
+</svg>

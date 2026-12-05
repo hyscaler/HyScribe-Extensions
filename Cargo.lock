@@ -172,6 +172,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyscribe-plugin-safe-svg"
+version = "2.5.2"
+
+[[package]]
 name = "hyscribe-plugin-wordpress-importer"
 version = "0.9.7"
 dependencies = [

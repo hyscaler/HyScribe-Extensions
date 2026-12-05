@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 300 80" width="300" height="80" role="img" aria-labelledby="t">
+  <title id="t">Example Co.</title>
+  <defs><linearGradient id="lg"><stop offset="0" stop-color="#0a6"/><stop offset="1" stop-color="#06a"/></linearGradient></defs>
+  <g fill="url(#lg)"><circle cx="40" cy="40" r="32"/><path d="M28 40l8 8 16-16" stroke="#fff" stroke-width="6" fill="none" stroke-linejoin="round"/></g>
+  <text x="90" y="52" font-family="Helvetica, Arial, sans-serif" font-size="34" letter-spacing="1">Example Co.</text>
+</svg>

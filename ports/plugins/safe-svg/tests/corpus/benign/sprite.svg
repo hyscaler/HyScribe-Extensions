@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="display:none">
+  <symbol id="icon-a" viewBox="0 0 24 24"><path d="M12 2L2 22h20z"/></symbol>
+  <symbol id="icon-b" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></symbol>
+  <use xlink:href="#icon-a" x="0" y="0" width="24" height="24"/>
+  <use href="#icon-b" x="30"/>
+  <use href="#missing"/>
+  <g id="twice"><rect width="1" height="1"/></g>
+  <use href="#twice"/><use href="#twice"/>
+</svg>

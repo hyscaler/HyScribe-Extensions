@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60">
+  <text x="10" y="20" font-family="Georgia, serif" font-size="14" text-anchor="start">Hello <tspan font-weight="bold">bold</tspan> world</text>
+  <text x="10" y="40"> <tspan>a</tspan> <tspan>b</tspan> </text>
+  <text x="10" y="55" xml:space="preserve">  two   spaces  </text>
+  <title>A title &amp; more</title>
+  <desc>Description with &lt;markup&gt; and "quotes" and 'apostrophes'</desc>
+</svg>

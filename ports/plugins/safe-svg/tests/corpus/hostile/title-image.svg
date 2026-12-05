@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><title><image src="javascript:alert(1)"/><image src="x.png" srcset="a.png 1x, javascript:alert(2) 2x"/><image srcset="javascript:alert(3)"/><image src="https://ok.example/a.png"/></title><desc><a href="javascript:x">d</a></desc></svg>
