@@ -163,7 +163,7 @@ fn dropped(input: &str) -> String {
 #[test]
 fn blanks_go_as_libxml2_guesses_them_ignorable() {
     for (input, kept) in [
-        ("<svg>x<g> <a/></g></svg>", "<svg>x<g><a></a></g></svg>"),
+        ("<svg> x<g> <a/></g></svg>", "<svg> x<g><a></a></g></svg>"),
         (
             "<svg><g space=\"preserve\"> <a/></g></svg>",
             "<svg><g space=\"preserve\"><a></a></g></svg>",
@@ -173,6 +173,10 @@ fn blanks_go_as_libxml2_guesses_them_ignorable() {
             "<svg xml:space=\"preserve\"><g xml:space=\"default\"><a></a></g></svg>",
         ),
         ("<svg><g/>\r<g/></svg>", "<svg><g></g><g></g></svg>"),
+        (
+            "<svg><g/>x<g/> <g/></svg>",
+            "<svg><g></g>x<g></g><g></g></svg>",
+        ),
         (
             "<svg><g/> x<g/> <g/></svg>",
             "<svg><g></g> x<g></g> <g></g></svg>",

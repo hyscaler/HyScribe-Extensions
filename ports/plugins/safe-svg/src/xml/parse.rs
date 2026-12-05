@@ -27,11 +27,9 @@ pub(crate) enum Blanks {
 }
 
 /// How a piece of text reached the tree, which decides whether
-/// `areBlanks()` is asked and what it checks.
+/// `areBlanks()` is asked.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Piece {
-    /// Spaces and line feeds up to a `<`.
-    Spaces,
     /// Text that starts with white space.
     Checked,
     /// Text that starts with anything else.
@@ -577,23 +575,6 @@ impl<'a> Parser<'a> {
         let mut i = start;
         loop {
             loop {
-                while self.at(i) == b' ' {
-                    i += 1;
-                }
-                if self.at(i) != b'\n' {
-                    break;
-                }
-                while self.at(i) == b'\n' {
-                    i += 1;
-                }
-            }
-            if self.at(i) == b'<' {
-                // Never empty: the run starts at text or after a line end.
-                self.pos = i;
-                self.deliver(start, i, Piece::Spaces);
-                return Ok(());
-            }
-            loop {
                 while is_char_data(self.at(i)) {
                     i += 1;
                 }
@@ -612,14 +593,12 @@ impl<'a> Parser<'a> {
                 i += 1;
             }
             self.pos = i;
-            if i > start {
-                let piece = if is_blank(self.at(start)) {
-                    Piece::Checked
-                } else {
-                    Piece::Plain
-                };
-                self.deliver(start, i, piece);
-            }
+            let piece = if is_blank(self.at(start)) {
+                Piece::Checked
+            } else {
+                Piece::Plain
+            };
+            self.deliver(start, i, piece);
             start = i;
             if self.at(i) == b'\r' && self.at(i + 1) == b'\n' {
                 // libxml2 goes round again after a line end without its
@@ -682,7 +661,7 @@ impl<'a> Parser<'a> {
             self.characters(text);
             return;
         }
-        if self.are_blanks(text, piece) {
+        if self.are_blanks(text) {
             return;
         }
         self.characters(text);
@@ -693,11 +672,8 @@ impl<'a> Parser<'a> {
 
     /// `areBlanks()` without a DTD: white space before a tag that is not
     /// the element's only content, and not next to text.
-    fn are_blanks(&self, text: &str, piece: Piece) -> bool {
-        if matches!(self.spaces.last(), Some(1 | -2)) {
-            return false;
-        }
-        if piece == Piece::Checked && !text.bytes().all(is_blank) {
+    fn are_blanks(&self, text: &str) -> bool {
+        if matches!(self.spaces.last(), Some(1 | -2)) || !text.bytes().all(is_blank) {
             return false;
         }
         let (raw, next) = (self.at(self.pos), self.at(self.pos + 1));
