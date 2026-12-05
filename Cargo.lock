@@ -152,6 +152,8 @@ dependencies = [
 [[package]]
 name = "hyscribe-plugin-maintenance"
 version = "4.33.0"
+name = "hyscribe-plugin-google-sitemap-generator"
+version = "4.1.26"
 dependencies = [
  "hyscribe-sdk",
 ]

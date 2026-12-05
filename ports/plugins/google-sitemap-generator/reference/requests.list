@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The requests golden.sh records, `state<TAB>path[<TAB>header]`. States:
+# plain (default install, plain permalinks), pretty (content, `/%postname%/`,
+# default options), all (every sitemap on), custom (own name, priorities,
+# exclusions), paged (two entries to a page), ttd (Theme Test Data, plain
+# permalinks, every sitemap on).
+plain	/?xml_sitemap=params=
+plain	/?xml_sitemap=params=misc
+plain	/?xml_sitemap=params=pt-post-p1-2023-11
+plain	/?xml_sitemap=params=pt-page-p1-2023-11
+plain	/?xml_sitemap=params=tax-category-1
+plain	/?xml_sitemap=params=authors
+plain	/?xml_sitemap=params=archives
+plain	/?xml_sitemap=params=nothing
+plain	/?xml_sitemap=params=index
+plain	/?xml_sitemap=params=;html=true
+plain	/?xml_sitemap=params=;zip=true
+pretty	/sitemap.xml
+pretty	/sitemap-misc.xml
+pretty	/sitemap1.xml
+pretty	/post-sitemap.xml
+pretty	/post-sitemap2.xml
+pretty	/page-sitemap.xml
+pretty	/category-sitemap.xml
+pretty	/post_tag-sitemap.xml
+pretty	/authors-sitemap.xml
+pretty	/archives-sitemap.xml
+pretty	/book-sitemap.xml
+pretty	/nothing-sitemap.xml
+pretty	/sitemap.html
+pretty	/sitemap.xml.gz
+pretty	/post-sitemap.xml	Accept-Encoding: gzip
+pretty	/wp-sitemap.xml
+pretty	/robots.txt
+all	/sitemap.xml
+all	/sitemap-misc.xml
+all	/post-sitemap.xml
+all	/page-sitemap.xml
+all	/book-sitemap.xml
+all	/category-sitemap.xml
+all	/post_tag-sitemap.xml
+all	/authors-sitemap.xml
+all	/archives-sitemap.xml
+all	/robots.txt
+custom	/mymap.xml
+custom	/mymap-misc.xml
+custom	/post-sitemap.xml
+custom	/page-sitemap.xml
+custom	/wp-sitemap.xml
+custom	/robots.txt
+paged	/sitemap.xml
+paged	/post-sitemap.xml
+paged	/post-sitemap2.xml
+paged	/post-sitemap3.xml
+paged	/post-sitemap9.xml
+paged	/category-sitemap.xml
+paged	/category-sitemap2.xml
+ttd	/?xml_sitemap=params=
+ttd	/?xml_sitemap=params=misc
+ttd	/?xml_sitemap=params=pt-post-p1-2023-11
+ttd	/?xml_sitemap=params=pt-page-p1-2023-11
+ttd	/?xml_sitemap=params=tax-category-1
+ttd	/?xml_sitemap=params=tax-post_tag-1
+ttd	/?xml_sitemap=params=authors
+ttd	/?xml_sitemap=params=archives

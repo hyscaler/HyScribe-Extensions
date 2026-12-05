@@ -1,0 +1,23 @@
+User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: http://h/wp-sitemap.xml\n	User-agent: *\nDisallow: /\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\n\nSitemap: http://h/wp-sitemap.xml\n
+User-agent: *\nDisallow: /\nAllow: /x\n	User-agent: *\nDisallow: /\nAllow: /x\n
+User-agent: *\nAllow: /\n	User-agent: *\nDisallow: /\n
+User-agent: *\nAllow: /*\nAllow: /?*$\nAllow: **$\nAllow: /*$*\n	User-agent: *\nDisallow: /\nAllow: /?*$\n
+User-agent: *\nAllow: /\nDisallow: /a\n	User-agent: *\nDisallow: /\nDisallow: /a\n
+User-agent: Bot\nAllow: /\n\nUser-agent: *\nDisallow:\n	User-agent: Bot\nAllow: /\n\nUser-agent: *\nDisallow: /\nDisallow:\n
+User-agent: Bot\nUser-agent: *\n\nUser-agent: Other\nDisallow: /z\n	User-agent: Bot\nUser-agent: *\n\nUser-agent: Other\nDisallow: /\nDisallow: /z\n
+User-agent: Bot\nDisallow: /a # note\n	User-agent: Bot\nDisallow: /\nDisallow: /a # note\n\nUser-agent: *\nDisallow: /\n
+User-agent: Bot\nDisallow:\n	User-agent: Bot\nDisallow:\n\nUser-agent: *\nDisallow: /\n
+User-agent: Bot\nAllow: /\n	User-agent: Bot\nAllow: /\n\nUser-agent: *\nDisallow: /\n
+# nothing\nDisallow: /x\n	# nothing\nDisallow: /x\n\nUser-agent: *\nDisallow: /\n
+User-agent:\t*  \r\nDisallow: /q\r\n	User-agent:\t*  \nDisallow: /\nDisallow: /q\n
+USER-AGENT: *\nDISALLOW:   /\nALLOW: /y\n	USER-AGENT: *\nDISALLOW:   /\nALLOW: /y\n
+	\nUser-agent: *\nDisallow: /\n
+\n\n	\n\n\nUser-agent: *\nDisallow: /\n
+User-agent: x\nAllow: /a\nDisallow: /b\nAllow:\n	User-agent: x\nDisallow: /\nAllow: /a\nDisallow: /b\nAllow:\n\nUser-agent: *\nDisallow: /\n
+User-agent: *\nDisallow: /a\nUser-agent: Bot\nAllow: /\n	User-agent: *\nDisallow: /\nDisallow: /a\nUser-agent: Bot\nAllow: /\n
+User-agent: *   # all\n  Disallow: /m   \nAllow:/\n	User-agent: *   # all\nDisallow: /\n  Disallow: /m   \n
+User-agent: *\nDisallow: /wp-admin/\n\nSitemap: http://h/s.xml\nUser-agent: Bing\nDisallow: /p\n	User-agent: *\nDisallow: /\nDisallow: /wp-admin/\n\nSitemap: http://h/s.xml\nUser-agent: Bing\nDisallow: /\nDisallow: /p\n
+Sitemap: http://h/s.xml\n	Sitemap: http://h/s.xml\n\nUser-agent: *\nDisallow: /\n
+User-agent: * x\nDisallow: /a\n	User-agent: * x\nDisallow: /\nDisallow: /a\n\nUser-agent: *\nDisallow: /\n
+User-agent: *\nDisallow:/\n	User-agent: *\nDisallow:/\n
+User-agent: *\nAllow: *\nAllow: /*\n	User-agent: *\nDisallow: /\n

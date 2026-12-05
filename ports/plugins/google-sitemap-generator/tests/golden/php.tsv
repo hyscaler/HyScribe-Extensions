@@ -1,0 +1,547 @@
+round	0.0	0.0	0.0
+round	0.04	0.0	0.0
+round	0.05	0.1	0.1
+round	0.1	0.1	0.1
+round	0.15	0.2	0.2
+round	0.25	0.3	0.3
+round	0.35	0.4	0.4
+round	0.45	0.5	0.5
+round	0.55	0.6	0.6
+round	0.65	0.7	0.7
+round	0.75	0.8	0.8
+round	0.85	0.9	0.9
+round	0.95	1.0	1.0
+round	1.0	1.0	1.0
+round	0.33333	0.3	0.3
+round	0.666667	0.7	0.7
+round	2.5	2.5	2.5
+round	0.049999	0.0	0.0
+round	0.0500001	0.1	0.1
+round	0.3333333333333333	0.3	0.3
+round	0.6666666666666666	0.7	0.7
+round	0.14285714285714285	0.1	0.1
+round	0.285	0.3	0.3
+round	1.005	1.0	1.0
+round	0.12345678901234566	0.1	0.1
+round	0.25	0.3	0.3
+round	0.375	0.4	0.4
+round	0.41666666666666663	0.4	0.4
+round	0.7777777777777778	0.8	0.8
+round	-0.25	-0.3	-0.3
+round	-0.35	-0.4	-0.4
+round	12.25	12.3	12.3
+round	99.95	100.0	100.0
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.25	0.3	0.3
+round	1.75	1.8	1.8
+round	0.14285714285714288	0.1	0.1
+round	1.0	1.0	1.0
+round	0.1	0.1	0.1
+round	0.7	0.7	0.7
+round	0.07692307692307693	0.1	0.1
+round	0.5384615384615384	0.5	0.5
+round	0.0625	0.1	0.1
+round	0.4375	0.4	0.4
+round	0.052631578947368425	0.1	0.1
+round	0.3684210526315789	0.4	0.4
+round	0.0	0.0	0.0
+round	0.3181818181818182	0.3	0.3
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.4	0.4	0.4
+round	2.8	2.8	2.8
+round	0.25	0.3	0.3
+round	1.75	1.8	1.8
+round	0.18181818181818182	0.2	0.2
+round	1.2727272727272727	1.3	1.3
+round	0.14285714285714288	0.1	0.1
+round	1.0	1.0	1.0
+round	0.11764705882352942	0.1	0.1
+round	0.823529411764706	0.8	0.8
+round	0.1	0.1	0.1
+round	0.7	0.7	0.7
+round	0.08695652173913043	0.1	0.1
+round	0.6086956521739131	0.6	0.6
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.5	0.5	0.5
+round	3.5	3.5	3.5
+round	0.33333333333333337	0.3	0.3
+round	2.333333333333333	2.3	2.3
+round	0.25	0.3	0.3
+round	1.75	1.8	1.8
+round	0.2	0.2	0.2
+round	1.4000000000000001	1.4	1.4
+round	0.16666666666666669	0.2	0.2
+round	1.1666666666666665	1.2	1.2
+round	0.14285714285714288	0.1	0.1
+round	1.0	1.0	1.0
+round	0.125	0.1	0.1
+round	0.875	0.9	0.9
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.5714285714285715	0.6	0.6
+round	4.0	4.0	4.0
+round	0.4	0.4	0.4
+round	2.8	2.8	2.8
+round	0.3076923076923077	0.3	0.3
+round	2.1538461538461537	2.2	2.2
+round	0.25	0.3	0.3
+round	1.75	1.8	1.8
+round	0.2105263157894737	0.2	0.2
+round	1.4736842105263157	1.5	1.5
+round	0.18181818181818182	0.2	0.2
+round	1.2727272727272727	1.3	1.3
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.625	0.6	0.6
+round	4.375	4.4	4.4
+round	0.45454545454545453	0.5	0.5
+round	3.181818181818182	3.2	3.2
+round	0.35714285714285715	0.4	0.4
+round	2.5	2.5	2.5
+round	0.29411764705882354	0.3	0.3
+round	2.058823529411765	2.1	2.1
+round	0.25	0.3	0.3
+round	1.75	1.8	1.8
+round	0.21739130434782608	0.2	0.2
+round	1.5217391304347827	1.5	1.5
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.6666666666666667	0.7	0.7
+round	4.666666666666666	4.7	4.7
+round	0.5	0.5	0.5
+round	3.5	3.5	3.5
+round	0.4	0.4	0.4
+round	2.8000000000000003	2.8	2.8
+round	0.33333333333333337	0.3	0.3
+round	2.333333333333333	2.3	2.3
+round	0.28571428571428575	0.3	0.3
+round	2.0	2.0	2.0
+round	0.25	0.3	0.3
+round	1.75	1.8	1.8
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.7	0.7	0.7
+round	4.8999999999999995	4.9	4.9
+round	0.5384615384615384	0.5	0.5
+round	3.769230769230769	3.8	3.8
+round	0.4375	0.4	0.4
+round	3.0625	3.1	3.1
+round	0.368421052631579	0.4	0.4
+round	2.5789473684210527	2.6	2.6
+round	0.3181818181818182	0.3	0.3
+round	2.2272727272727275	2.2	2.2
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.7272727272727273	0.7	0.7
+round	5.090909090909091	5.1	5.1
+round	0.5714285714285715	0.6	0.6
+round	4.0	4.0	4.0
+round	0.4705882352941177	0.5	0.5
+round	3.294117647058824	3.3	3.3
+round	0.4	0.4	0.4
+round	2.8	2.8	2.8
+round	0.34782608695652173	0.3	0.3
+round	2.4347826086956523	2.4	2.4
+round	1.0	1.0	1.0
+round	6.999999999999999	7.0	7.0
+round	0.75	0.8	0.8
+round	5.25	5.3	5.3
+round	0.6	0.6	0.6
+round	4.2	4.2	4.2
+round	0.5	0.5	0.5
+round	3.4999999999999996	3.5	3.5
+round	0.42857142857142855	0.4	0.4
+round	3.0	3.0	3.0
+round	0.375	0.4	0.4
+round	2.625	2.6	2.6
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.7692307692307692	0.8	0.8
+round	5.384615384615384	5.4	5.4
+round	0.625	0.6	0.6
+round	4.375	4.4	4.4
+round	0.5263157894736842	0.5	0.5
+round	3.6842105263157894	3.7	3.7
+round	0.45454545454545453	0.5	0.5
+round	3.181818181818182	3.2	3.2
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.7857142857142857	0.8	0.8
+round	5.5	5.5	5.5
+round	0.6470588235294117	0.6	0.6
+round	4.529411764705883	4.5	4.5
+round	0.55	0.6	0.6
+round	3.85	3.9	3.9
+round	0.4782608695652174	0.5	0.5
+round	3.347826086956522	3.3	3.3
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.8	0.8	0.8
+round	5.6000000000000005	5.6	5.6
+round	0.6666666666666667	0.7	0.7
+round	4.666666666666666	4.7	4.7
+round	0.5714285714285715	0.6	0.6
+round	4.0	4.0	4.0
+round	0.5	0.5	0.5
+round	3.5	3.5	3.5
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.8125	0.8	0.8
+round	5.6875	5.7	5.7
+round	0.6842105263157895	0.7	0.7
+round	4.789473684210526	4.8	4.8
+round	0.5909090909090909	0.6	0.6
+round	4.136363636363637	4.1	4.1
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.823529411764706	0.8	0.8
+round	5.764705882352942	5.8	5.8
+round	0.7	0.7	0.7
+round	4.8999999999999995	4.9	4.9
+round	0.6086956521739131	0.6	0.6
+round	4.260869565217392	4.3	4.3
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.8333333333333333	0.8	0.8
+round	5.833333333333333	5.8	5.8
+round	0.7142857142857143	0.7	0.7
+round	5.0	5.0	5.0
+round	0.625	0.6	0.6
+round	4.375	4.4	4.4
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.8421052631578948	0.8	0.8
+round	5.894736842105263	5.9	5.9
+round	0.7272727272727273	0.7	0.7
+round	5.090909090909091	5.1	5.1
+round	1.0	1.0	1.0
+round	7.000000000000001	7.0	7.0
+round	0.85	0.9	0.9
+round	5.95	6.0	6.0
+round	0.7391304347826088	0.7	0.7
+round	5.173913043478261	5.2	5.2
+round	1.0	1.0	1.0
+round	6.999999999999999	7.0	7.0
+round	0.8571428571428571	0.9	0.9
+round	6.0	6.0	6.0
+round	0.75	0.8	0.8
+round	5.25	5.3	5.3
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.8636363636363636	0.9	0.9
+round	6.045454545454546	6.0	6.0
+round	1.0	1.0	1.0
+round	7.0	7.0	7.0
+round	0.8695652173913043	0.9	0.9
+round	6.086956521739131	6.1	6.1
+date	Y-m-d\TH:i:sP	0	1970-01-01T00:00:00+00:00
+date	Y-m-d\TH:i:sP	1	1970-01-01T00:00:01+00:00
+date	Y-m-d\TH:i:sP	86399	1970-01-01T23:59:59+00:00
+date	Y-m-d\TH:i:sP	951782400	2000-02-29T00:00:00+00:00
+date	Y-m-d\TH:i:sP	1700000000	2023-11-14T22:13:20+00:00
+date	Y-m-d\TH:i:sP	1709251200	2024-03-01T00:00:00+00:00
+date	Y-m-d\TH:i:sP	1735689599	2024-12-31T23:59:59+00:00
+date	Y-m-d\TH:i:sP	1741132800	2025-03-05T00:00:00+00:00
+date	Y-m-d\TH:i:sP	2000000000	2033-05-18T03:33:20+00:00
+date	Y-m-d\TH:i:sP	4102444800	2100-01-01T00:00:00+00:00
+date	Y-m-d\TH:i:sP	-1	1969-12-31T23:59:59+00:00
+date	Y-m-d\TH:i:sP	-31536000	1969-01-01T00:00:00+00:00
+date	Y-m-d\TH:i:sP	1234567890	2009-02-13T23:31:30+00:00
+date	Y-m-d\TH:i:s+00:00	0	1970-01-01T00:00:00+00:00
+date	Y-m-d\TH:i:s+00:00	1	1970-01-01T00:00:01+00:00
+date	Y-m-d\TH:i:s+00:00	86399	1970-01-01T23:59:59+00:00
+date	Y-m-d\TH:i:s+00:00	951782400	2000-02-29T00:00:00+00:00
+date	Y-m-d\TH:i:s+00:00	1700000000	2023-11-14T22:13:20+00:00
+date	Y-m-d\TH:i:s+00:00	1709251200	2024-03-01T00:00:00+00:00
+date	Y-m-d\TH:i:s+00:00	1735689599	2024-12-31T23:59:59+00:00
+date	Y-m-d\TH:i:s+00:00	1741132800	2025-03-05T00:00:00+00:00
+date	Y-m-d\TH:i:s+00:00	2000000000	2033-05-18T03:33:20+00:00
+date	Y-m-d\TH:i:s+00:00	4102444800	2100-01-01T00:00:00+00:00
+date	Y-m-d\TH:i:s+00:00	-1	1969-12-31T23:59:59+00:00
+date	Y-m-d\TH:i:s+00:00	-31536000	1969-01-01T00:00:00+00:00
+date	Y-m-d\TH:i:s+00:00	1234567890	2009-02-13T23:31:30+00:00
+date	F j, Y	0	January 1, 1970
+date	F j, Y	1	January 1, 1970
+date	F j, Y	86399	January 1, 1970
+date	F j, Y	951782400	February 29, 2000
+date	F j, Y	1700000000	November 14, 2023
+date	F j, Y	1709251200	March 1, 2024
+date	F j, Y	1735689599	December 31, 2024
+date	F j, Y	1741132800	March 5, 2025
+date	F j, Y	2000000000	May 18, 2033
+date	F j, Y	4102444800	January 1, 2100
+date	F j, Y	-1	December 31, 1969
+date	F j, Y	-31536000	January 1, 1969
+date	F j, Y	1234567890	February 13, 2009
+date	g:i a	0	12:00 am
+date	g:i a	1	12:00 am
+date	g:i a	86399	11:59 pm
+date	g:i a	951782400	12:00 am
+date	g:i a	1700000000	10:13 pm
+date	g:i a	1709251200	12:00 am
+date	g:i a	1735689599	11:59 pm
+date	g:i a	1741132800	12:00 am
+date	g:i a	2000000000	3:33 am
+date	g:i a	4102444800	12:00 am
+date	g:i a	-1	11:59 pm
+date	g:i a	-31536000	12:00 am
+date	g:i a	1234567890	11:31 pm
+date	F j, Y g:i a	0	January 1, 1970 12:00 am
+date	F j, Y g:i a	1	January 1, 1970 12:00 am
+date	F j, Y g:i a	86399	January 1, 1970 11:59 pm
+date	F j, Y g:i a	951782400	February 29, 2000 12:00 am
+date	F j, Y g:i a	1700000000	November 14, 2023 10:13 pm
+date	F j, Y g:i a	1709251200	March 1, 2024 12:00 am
+date	F j, Y g:i a	1735689599	December 31, 2024 11:59 pm
+date	F j, Y g:i a	1741132800	March 5, 2025 12:00 am
+date	F j, Y g:i a	2000000000	May 18, 2033 3:33 am
+date	F j, Y g:i a	4102444800	January 1, 2100 12:00 am
+date	F j, Y g:i a	-1	December 31, 1969 11:59 pm
+date	F j, Y g:i a	-31536000	January 1, 1969 12:00 am
+date	F j, Y g:i a	1234567890	February 13, 2009 11:31 pm
+date	d/m/Y	0	01/01/1970
+date	d/m/Y	1	01/01/1970
+date	d/m/Y	86399	01/01/1970
+date	d/m/Y	951782400	29/02/2000
+date	d/m/Y	1700000000	14/11/2023
+date	d/m/Y	1709251200	01/03/2024
+date	d/m/Y	1735689599	31/12/2024
+date	d/m/Y	1741132800	05/03/2025
+date	d/m/Y	2000000000	18/05/2033
+date	d/m/Y	4102444800	01/01/2100
+date	d/m/Y	-1	31/12/1969
+date	d/m/Y	-31536000	01/01/1969
+date	d/m/Y	1234567890	13/02/2009
+date	D, d M Y H:i:s O	0	Thu, 01 Jan 1970 00:00:00 +0000
+date	D, d M Y H:i:s O	1	Thu, 01 Jan 1970 00:00:01 +0000
+date	D, d M Y H:i:s O	86399	Thu, 01 Jan 1970 23:59:59 +0000
+date	D, d M Y H:i:s O	951782400	Tue, 29 Feb 2000 00:00:00 +0000
+date	D, d M Y H:i:s O	1700000000	Tue, 14 Nov 2023 22:13:20 +0000
+date	D, d M Y H:i:s O	1709251200	Fri, 01 Mar 2024 00:00:00 +0000
+date	D, d M Y H:i:s O	1735689599	Tue, 31 Dec 2024 23:59:59 +0000
+date	D, d M Y H:i:s O	1741132800	Wed, 05 Mar 2025 00:00:00 +0000
+date	D, d M Y H:i:s O	2000000000	Wed, 18 May 2033 03:33:20 +0000
+date	D, d M Y H:i:s O	4102444800	Fri, 01 Jan 2100 00:00:00 +0000
+date	D, d M Y H:i:s O	-1	Wed, 31 Dec 1969 23:59:59 +0000
+date	D, d M Y H:i:s O	-31536000	Wed, 01 Jan 1969 00:00:00 +0000
+date	D, d M Y H:i:s O	1234567890	Fri, 13 Feb 2009 23:31:30 +0000
+date	l jS \of F Y h:i:s A	0	Thursday 1st of January 1970 12:00:00 AM
+date	l jS \of F Y h:i:s A	1	Thursday 1st of January 1970 12:00:01 AM
+date	l jS \of F Y h:i:s A	86399	Thursday 1st of January 1970 11:59:59 PM
+date	l jS \of F Y h:i:s A	951782400	Tuesday 29th of February 2000 12:00:00 AM
+date	l jS \of F Y h:i:s A	1700000000	Tuesday 14th of November 2023 10:13:20 PM
+date	l jS \of F Y h:i:s A	1709251200	Friday 1st of March 2024 12:00:00 AM
+date	l jS \of F Y h:i:s A	1735689599	Tuesday 31st of December 2024 11:59:59 PM
+date	l jS \of F Y h:i:s A	1741132800	Wednesday 5th of March 2025 12:00:00 AM
+date	l jS \of F Y h:i:s A	2000000000	Wednesday 18th of May 2033 03:33:20 AM
+date	l jS \of F Y h:i:s A	4102444800	Friday 1st of January 2100 12:00:00 AM
+date	l jS \of F Y h:i:s A	-1	Wednesday 31st of December 1969 11:59:59 PM
+date	l jS \of F Y h:i:s A	-31536000	Wednesday 1st of January 1969 12:00:00 AM
+date	l jS \of F Y h:i:s A	1234567890	Friday 13th of February 2009 11:31:30 PM
+date	N w z t L y	0	4 4 0 31 0 70
+date	N w z t L y	1	4 4 0 31 0 70
+date	N w z t L y	86399	4 4 0 31 0 70
+date	N w z t L y	951782400	2 2 59 29 1 00
+date	N w z t L y	1700000000	2 2 317 30 0 23
+date	N w z t L y	1709251200	5 5 60 31 1 24
+date	N w z t L y	1735689599	2 2 365 31 1 24
+date	N w z t L y	1741132800	3 3 63 31 0 25
+date	N w z t L y	2000000000	3 3 137 31 0 33
+date	N w z t L y	4102444800	5 5 0 31 0 00
+date	N w z t L y	-1	3 3 364 31 0 69
+date	N w z t L y	-31536000	3 3 0 31 0 69
+date	N w z t L y	1234567890	5 5 43 28 0 09
+date	G h H i s a A	0	0 12 00 00 00 am AM
+date	G h H i s a A	1	0 12 00 00 01 am AM
+date	G h H i s a A	86399	23 11 23 59 59 pm PM
+date	G h H i s a A	951782400	0 12 00 00 00 am AM
+date	G h H i s a A	1700000000	22 10 22 13 20 pm PM
+date	G h H i s a A	1709251200	0 12 00 00 00 am AM
+date	G h H i s a A	1735689599	23 11 23 59 59 pm PM
+date	G h H i s a A	1741132800	0 12 00 00 00 am AM
+date	G h H i s a A	2000000000	3 03 03 33 20 am AM
+date	G h H i s a A	4102444800	0 12 00 00 00 am AM
+date	G h H i s a A	-1	23 11 23 59 59 pm PM
+date	G h H i s a A	-31536000	0 12 00 00 00 am AM
+date	G h H i s a A	1234567890	23 11 23 31 30 pm PM
+date	e T I Z	0	UTC GMT 0 0
+date	e T I Z	1	UTC GMT 0 0
+date	e T I Z	86399	UTC GMT 0 0
+date	e T I Z	951782400	UTC GMT 0 0
+date	e T I Z	1700000000	UTC GMT 0 0
+date	e T I Z	1709251200	UTC GMT 0 0
+date	e T I Z	1735689599	UTC GMT 0 0
+date	e T I Z	1741132800	UTC GMT 0 0
+date	e T I Z	2000000000	UTC GMT 0 0
+date	e T I Z	4102444800	UTC GMT 0 0
+date	e T I Z	-1	UTC GMT 0 0
+date	e T I Z	-31536000	UTC GMT 0 0
+date	e T I Z	1234567890	UTC GMT 0 0
+date	U	0	0
+date	U	1	1
+date	U	86399	86399
+date	U	951782400	951782400
+date	U	1700000000	1700000000
+date	U	1709251200	1709251200
+date	U	1735689599	1735689599
+date	U	1741132800	1741132800
+date	U	2000000000	2000000000
+date	U	4102444800	4102444800
+date	U	-1	-1
+date	U	-31536000	-31536000
+date	U	1234567890	1234567890
+date	c	0	1970-01-01T00:00:00+00:00
+date	c	1	1970-01-01T00:00:01+00:00
+date	c	86399	1970-01-01T23:59:59+00:00
+date	c	951782400	2000-02-29T00:00:00+00:00
+date	c	1700000000	2023-11-14T22:13:20+00:00
+date	c	1709251200	2024-03-01T00:00:00+00:00
+date	c	1735689599	2024-12-31T23:59:59+00:00
+date	c	1741132800	2025-03-05T00:00:00+00:00
+date	c	2000000000	2033-05-18T03:33:20+00:00
+date	c	4102444800	2100-01-01T00:00:00+00:00
+date	c	-1	1969-12-31T23:59:59+00:00
+date	c	-31536000	1969-01-01T00:00:00+00:00
+date	c	1234567890	2009-02-13T23:31:30+00:00
+date	r	0	Thu, 01 Jan 1970 00:00:00 +0000
+date	r	1	Thu, 01 Jan 1970 00:00:01 +0000
+date	r	86399	Thu, 01 Jan 1970 23:59:59 +0000
+date	r	951782400	Tue, 29 Feb 2000 00:00:00 +0000
+date	r	1700000000	Tue, 14 Nov 2023 22:13:20 +0000
+date	r	1709251200	Fri, 01 Mar 2024 00:00:00 +0000
+date	r	1735689599	Tue, 31 Dec 2024 23:59:59 +0000
+date	r	1741132800	Wed, 05 Mar 2025 00:00:00 +0000
+date	r	2000000000	Wed, 18 May 2033 03:33:20 +0000
+date	r	4102444800	Fri, 01 Jan 2100 00:00:00 +0000
+date	r	-1	Wed, 31 Dec 1969 23:59:59 +0000
+date	r	-31536000	Wed, 01 Jan 1969 00:00:00 +0000
+date	r	1234567890	Fri, 13 Feb 2009 23:31:30 +0000
+date	jS	0	1st
+date	jS	1	1st
+date	jS	86399	1st
+date	jS	951782400	29th
+date	jS	1700000000	14th
+date	jS	1709251200	1st
+date	jS	1735689599	31st
+date	jS	1741132800	5th
+date	jS	2000000000	18th
+date	jS	4102444800	1st
+date	jS	-1	31st
+date	jS	-31536000	1st
+date	jS	1234567890	13th
+date	Y n	0	1970 1
+date	Y n	1	1970 1
+date	Y n	86399	1970 1
+date	Y n	951782400	2000 2
+date	Y n	1700000000	2023 11
+date	Y n	1709251200	2024 3
+date	Y n	1735689599	2024 12
+date	Y n	1741132800	2025 3
+date	Y n	2000000000	2033 5
+date	Y n	4102444800	2100 1
+date	Y n	-1	1969 12
+date	Y n	-31536000	1969 1
+date	Y n	1234567890	2009 2
+date	\Y\m	0	Ym
+date	\Y\m	1	Ym
+date	\Y\m	86399	Ym
+date	\Y\m	951782400	Ym
+date	\Y\m	1700000000	Ym
+date	\Y\m	1709251200	Ym
+date	\Y\m	1735689599	Ym
+date	\Y\m	1741132800	Ym
+date	\Y\m	2000000000	Ym
+date	\Y\m	4102444800	Ym
+date	\Y\m	-1	Ym
+date	\Y\m	-31536000	Ym
+date	\Y\m	1234567890	Ym
+date	Ymd	0	19700101
+date	Ymd	1	19700101
+date	Ymd	86399	19700101
+date	Ymd	951782400	20000229
+date	Ymd	1700000000	20231114
+date	Ymd	1709251200	20240301
+date	Ymd	1735689599	20241231
+date	Ymd	1741132800	20250305
+date	Ymd	2000000000	20330518
+date	Ymd	4102444800	21000101
+date	Ymd	-1	19691231
+date	Ymd	-31536000	19690101
+date	Ymd	1234567890	20090213
+date	x-Q-q	0	1970-Q-q
+date	x-Q-q	1	1970-Q-q
+date	x-Q-q	86399	1970-Q-q
+date	x-Q-q	951782400	2000-Q-q
+date	x-Q-q	1700000000	2023-Q-q
+date	x-Q-q	1709251200	2024-Q-q
+date	x-Q-q	1735689599	2024-Q-q
+date	x-Q-q	1741132800	2025-Q-q
+date	x-Q-q	2000000000	2033-Q-q
+date	x-Q-q	4102444800	2100-Q-q
+date	x-Q-q	-1	1969-Q-q
+date	x-Q-q	-31536000	1969-Q-q
+date	x-Q-q	1234567890	2009-Q-q
+mysql		0
+mysql	0000-00-00 00:00:00	0
+mysql	2023-11-14 22:13:20	1700000000
+mysql	2024-02-29 23:59:59	1709251199
+mysql	2023-02-31 10:00:00	1677837600
+mysql	2023-04-31	1682899200
+mysql	1970-01-01 00:00:00	0
+mysql	1969-12-31 23:59:59	-1
+mysql	2023-13-01 00:00:00	0
+mysql	2023-00-10	0
+mysql	0-1-1	0
+mysql	2023-1-5 1:2:3	1672880523
+mysql	not-a-date	0
+mysql	2023-11-14 x:y:z	1699920000
+mysql	2023-11	0
+mysql	 2023-11-14 05:06:07 	1699938367
+mysql	2023-11-14 05	1699938000
+mysql	2038-01-19 03:14:08	2147483648
+mysql	9999-12-31 23:59:59	253402300799
+mysql	2023-+1-05	1672876800
+mysql	2023-11-14T05:06:07	0
+strrpos	post-p1-2023-11	-1	12
+strrpos	post-p1-2023-11	-2	12
+strrpos	post-p1-2023-11	-4	7
+strrpos	post-p1-2023-11	0	12
+strrpos	post-p1-2023-11	3	12
+strrpos	my-type-p2-2023-11	-1	15
+strrpos	my-type-p2-2023-11	-2	15
+strrpos	my-type-p2-2023-11	-4	10
+strrpos	my-type-p2-2023-11	0	15
+strrpos	my-type-p2-2023-11	3	15
+strrpos	a-b	-1	1
+strrpos	a-b	-2	1
+strrpos	a-b	-4	error
+strrpos	a-b	0	1
+strrpos	a-b	3	false
+strrpos	-a	-1	0
+strrpos	-a	-2	0
+strrpos	-a	-4	error
+strrpos	-a	0	0
+strrpos	-a	3	error
+strrpos	abc	-1	false
+strrpos	abc	-2	false
+strrpos	abc	-4	error
+strrpos	abc	0	false
+strrpos	abc	3	false
+strrpos	a-b-c-d-e-f	-1	9
+strrpos	a-b-c-d-e-f	-2	9
+strrpos	a-b-c-d-e-f	-4	7
+strrpos	a-b-c-d-e-f	0	9
+strrpos	a-b-c-d-e-f	3	9
+strrpos	category-1	-1	8
+strrpos	category-1	-2	8
+strrpos	category-1	-4	false
+strrpos	category-1	0	8
+strrpos	category-1	3	8
+strrpos	-	-1	0
+strrpos	-	-2	error
+strrpos	-	-4	error
+strrpos	-	0	0
+strrpos	-	3	error
