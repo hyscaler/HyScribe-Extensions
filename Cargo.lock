@@ -136,6 +136,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyscribe-plugin-disable-comments"
+version = "2.9.2"
+dependencies = [
+ "hyscribe-sdk",
+]
+
+[[package]]
 name = "hyscribe-plugin-elementor"
 version = "4.4.2"
 dependencies = [
