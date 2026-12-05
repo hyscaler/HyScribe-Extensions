@@ -156,6 +156,11 @@ name = "hyscribe-plugin-google-sitemap-generator"
 version = "4.1.26"
 dependencies = [
  "hyscribe-sdk",
+name = "hyscribe-plugin-redirection"
+version = "5.10.1"
+dependencies = [
+ "hyscribe-sdk",
+ "serde_json",
 ]
 
 [[package]]
