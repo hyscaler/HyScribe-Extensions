@@ -150,16 +150,28 @@ dependencies = [
 ]
 
 [[package]]
-name = "hyscribe-plugin-maintenance"
-version = "4.33.0"
 name = "hyscribe-plugin-google-sitemap-generator"
 version = "4.1.26"
 dependencies = [
  "hyscribe-sdk",
+]
+
+[[package]]
+name = "hyscribe-plugin-maintenance"
+version = "4.33.0"
+dependencies = [
+ "hyscribe-sdk",
+]
+
+[[package]]
 name = "hyscribe-plugin-redirection"
 version = "5.10.1"
 dependencies = [
  "hyscribe-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "hyscribe-plugin-wordpress-importer"
 version = "0.9.7"
 dependencies = [
