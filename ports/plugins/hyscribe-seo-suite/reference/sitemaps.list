@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The requests golden.sh records the sitemaps for, with pretty permalinks.
+/sitemap_index.xml
+/post-sitemap.xml
+/page-sitemap.xml
+/category-sitemap.xml
+/post_tag-sitemap.xml
+/author-sitemap.xml
+/nothing-sitemap.xml

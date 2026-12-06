@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Paths whose head golden.sh records over plain permalinks, then with the
+# content of content.php added (the posts 101 to 111 exist from there on).
+/
+/?p=1
+/?page_id=2
+/?cat=1
+/?tag=news
+/?s=hello
+/?s=nothing
+/?p=999
+/?paged=2
