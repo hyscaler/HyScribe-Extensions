@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# WPForms Lite's manifest (HyScribe's ADR 0022): the options, post type and
+# shortcode its port uses.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-form-builder"
+version = "2.0.5"
+sdk = "0.7"
+replaces = "wpforms-lite/wpforms.php"
+replaces_versions = ">=2.0"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Form Builder"
+description = "Drop-in port for WPForms Lite. Shows saved forms with the wpforms shortcode, with the original's markup and styles."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["wpforms_settings", "wpforms_crypto_secret_key", "blogname"]
+post_types = ["wpforms"]
+
+[hooks]
+shortcodes = ["wpforms"]
+
+[request]
+client = true
