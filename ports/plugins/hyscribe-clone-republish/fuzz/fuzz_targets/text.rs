@@ -10,7 +10,11 @@ use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
     let text = String::from_utf8_lossy(data);
-    let _ = (int_of_text(&text), is_numeric(&text), sanitize_text_field(&text));
+    let _ = (
+        int_of_text(&text),
+        is_numeric(&text),
+        sanitize_text_field(&text),
+    );
     let (a, b) = text.split_once('\n').unwrap_or((&text, ""));
     let _ = version_compare(a, b);
 });

@@ -11,14 +11,12 @@ publish = false
 [package.metadata]
 cargo-fuzz = true
 
+# Its own workspace root, outside the repository's workspace.
 [workspace]
 
 [dependencies]
 libfuzzer-sys = "0.4"
 hyscribe-theme-hello-elementor = { path = ".." }
-
-# Its own workspace root, outside the repository's workspace.
-[workspace]
 
 [[bin]]
 name = "version_compare"

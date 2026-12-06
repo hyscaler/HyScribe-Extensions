@@ -41,6 +41,24 @@ impl Wp for Same {
     fn do_blocks(&self, text: &str) -> String {
         text.into()
     }
+    fn wp_get_attachment_url(&self, _: u64) -> Option<String> {
+        None
+    }
+    fn wp_get_attachment_image_src(&self, _: u64, _: &str) -> Option<String> {
+        None
+    }
+    fn get_post_field(&self, _: &str, _: u64) -> Option<String> {
+        None
+    }
+    fn get_post_meta(&self, _: u64, _: &str) -> String {
+        String::new()
+    }
+    fn dynamic_sidebar(&self, _: &str) -> String {
+        String::new()
+    }
+    fn do_shortcode_linked(&self, text: &str, _: &mut dyn FnMut(&str, u64) -> String) -> String {
+        text.into()
+    }
 }
 
 fuzz_target!(|data: &[u8]| {

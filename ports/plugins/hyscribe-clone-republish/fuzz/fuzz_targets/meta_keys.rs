@@ -14,9 +14,8 @@ fuzz_target!(|data: &[u8]| {
     let text = String::from_utf8_lossy(data).into_owned();
     let _ = parse(&text);
     let (list, keys) = text.split_once('\n').unwrap_or((&text, ""));
-    let settings = read(|name| {
-        (name == "duplicate_post_blacklist").then(|| Value::Text(list.into()))
-    });
+    let settings =
+        read(&|name| (name == "duplicate_post_blacklist").then(|| Value::Text(list.into())));
     if let Ok(settings) = settings {
         let keys: Vec<String> = keys.split('\n').map(String::from).collect();
         let _ = clone_meta_keys(&settings, &keys);

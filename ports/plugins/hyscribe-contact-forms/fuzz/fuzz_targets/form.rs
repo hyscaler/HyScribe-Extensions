@@ -11,12 +11,10 @@ use hyscribe_plugin_contact_forms::form::{ContactForm, Page, form_html};
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
-    let form = ContactForm {
-        id: 1,
-        locale: "en_US".into(),
-        form: String::from_utf8_lossy(data).into_owned(),
-        ..ContactForm::default()
-    };
+    let mut form = ContactForm::default();
+    form.id = 1;
+    form.locale = "en_US".into();
+    form.form = String::from_utf8_lossy(data).into_owned();
     let page = Page {
         request_uri: "/".into(),
         home: "http://site.test".into(),
