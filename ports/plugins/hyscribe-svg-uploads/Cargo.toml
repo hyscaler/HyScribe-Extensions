@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Safe SVG 2.5.2's sanitizer and the dimensions it writes to an SVG's
+# attachment metadata, as pure code for a HyScribe plugin component (its
+# hooks wait for the media hooks the SDK does not have yet). The original,
+# safe-svg.2.5.2.zip from wordpress.org (SHA-256
+# 1a8611c7861ad9ee357432876b7caee7a12fc6c3176fb130085a114844f5df40), is
+# GPL-2.0-or-later: its plugin header says "License: GPL-2.0-or-later" and
+# its readme.txt "License: GPL-2.0-or-later", so the port may be
+# AGPL-3.0-or-later. What it bundles, each with its licence and whether the
+# port takes it:
+# - its own PHP (safe-svg.php, includes/): GPL-2.0-or-later; ported in part
+# - vendor/enshrined/svg-sanitize 1.1.0: GPL-2.0-or-later by its
+#   composer.json ("license": ["GPL-2.0-or-later"], in
+#   vendor/composer/installed.json); its LICENSE file is the GNU GPL
+#   version 2 text and its sources carry no notices; ported (the sanitizer,
+#   its allow lists and its reference checks)
+# - vendor/composer (the autoloader): MIT; not ported
+# - its block editor scripts and styles (dist/, includes/blocks/) and
+#   assets/safe-svg.css: GPL-2.0-or-later with the plugin; not ported
+# Tested natively; the goldens come from PHP Safe SVG (reference/).
+[package]
+name = "hyscribe-plugin-svg-uploads"
+description = "HyScribe SVG Uploads: a drop-in port of Safe SVG 2.5.2's sanitizer, as pure code for HyScribe"
+version = "2.5.2"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

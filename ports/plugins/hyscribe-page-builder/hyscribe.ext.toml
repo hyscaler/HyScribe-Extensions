@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Elementor's manifest (ADR 0022): it stands in for elementor/elementor.php
+# and asks for the hook its front end scripts register on.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-page-builder"
+version = "4.4.2"
+sdk = "0.1"
+replaces = "elementor/elementor.php"
+replaces_versions = "=4.4.2"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Page Builder"
+description = "Drop-in port for Elementor. Renders pages built with its element data as HTML with their stylesheets."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[hooks]
+actions = ["wp_enqueue_scripts"]

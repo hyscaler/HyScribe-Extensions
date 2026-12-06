@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Disable Comments' manifest (ADR 0022): its option and version option, and
+# the three filters that close comments and pings and zero the count.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-comment-control"
+version = "2.9.2"
+sdk = "0.7"
+replaces = "disable-comments/disable-comments.php"
+replaces_versions = "=2.9.2"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Comment Control"
+description = "Drop-in port for Disable Comments. Closes comments and pings on the whole site or on chosen post types."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["disable_comments_options", "disable_comment_version"]
+
+[hooks]
+filters = ["comments_open", "pings_open", "get_comments_number"]

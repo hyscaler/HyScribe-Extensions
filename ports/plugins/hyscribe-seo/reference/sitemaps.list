@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The requests sitemaps.sh records, `state<TAB>path`: the default install
+# with plain permalinks, then with content and pretty permalinks, then
+# with two entries to a page, then with archives set to noindex; `ttd`
+# over the Theme Test Data.
+plain	/?sitemap=1
+plain	/?sitemap=post
+plain	/?sitemap=page
+plain	/?sitemap=category
+plain	/?sitemap=author
+plain	/?sitemap=post_tag
+plain	/?sitemap=nothing
+plain	/?sitemap=post&sitemap_n=1
+plain	/?sitemap=post&sitemap_n=2
+plain	/?yoast-sitemap-xsl=main
+plain	/?yoast-sitemap-css=1
+content	/sitemap_index.xml
+content	/post-sitemap.xml
+content	/page-sitemap.xml
+content	/category-sitemap.xml
+content	/post_tag-sitemap.xml
+content	/author-sitemap.xml
+content	/book-sitemap.xml
+content	/attachment-sitemap.xml
+content	/post-sitemap1.xml
+content	/post-sitemap2.xml
+content	/nothing-sitemap.xml
+content	/main-sitemap.xsl
+content	/main-sitemap.css
+paged	/sitemap_index.xml
+paged	/post-sitemap.xml
+paged	/post-sitemap2.xml
+paged	/post-sitemap3.xml
+paged	/post-sitemap4.xml
+paged	/post-sitemap5.xml
+paged	/post-sitemap9.xml
+paged	/page-sitemap.xml
+paged	/page-sitemap2.xml
+paged	/page-sitemap3.xml
+paged	/category-sitemap.xml
+paged	/category-sitemap2.xml
+paged	/category-sitemap3.xml
+paged	/category-sitemap9.xml
+paged	/post_tag-sitemap.xml
+paged	/author-sitemap.xml
+paged	/author-sitemap2.xml
+paged	/author-sitemap3.xml
+archives	/sitemap_index.xml
+archives	/post-sitemap.xml
+archives	/book-sitemap.xml
+ttd	/?sitemap=1
+ttd	/?sitemap=post
+ttd	/?sitemap=page
+ttd	/?sitemap=category
+ttd	/?sitemap=post_tag
+ttd	/?sitemap=author
+ttd	/?sitemap=post_format
+ttd	/?sitemap=attachment

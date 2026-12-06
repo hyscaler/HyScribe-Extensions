@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Redirection's manifest (HyScribe's ADR 0022): its options, the scheme its
+# options' token is drawn with, its four tables and its log cleanup event.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-redirects"
+version = "5.10.1"
+sdk = "0.7"
+replaces = "redirection/redirection.php"
+replaces_versions = ">=5.10"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Redirects"
+description = "Drop-in port for Redirection. Matches the request address against stored redirect rules and answers with the rule's action."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["redirection_options", "redirection_lookup", "redirection_post", "redirection_root", "redirection_index", "redirection_version"]
+hash_schemes = ["redirection_token"]
+
+[database]
+own = ["redirection_items", "redirection_groups", "redirection_logs", "redirection_404"]
+
+[hooks]
+actions = ["redirection_log_delete"]

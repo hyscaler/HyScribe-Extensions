@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Yoast SEO's manifest (ADR 0022): it stands in for wordpress-seo/wp-seo.php.
+# It reads its own settings, a post's
+# Yoast meta and featured image, categories and tags, and its author's public
+# profile with Yoast's own user meta, and adds the head's hooks; the sitemaps'
+# (`wp_sitemaps_enabled`, `template_redirect`) come with their XML, whose
+# rows it reads with the authors' update times and the front page options. Its
+# six tables, its settings, its own capabilities and its daily events are made at
+# activation; its two roles, copied from the editor's capabilities, core's
+# view_site_health_checks for one of them and its uninstall hook wait for the
+# host to make them. The indexable watchers' hooks and reads are granted ahead
+# of the host firing those hooks; nothing is added on them yet. They also read
+# `blog_public` and `permalink_structure`, which need a read-only option grant
+# the host does not take yet.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-seo"
+version = "28.9.0"
+sdk = "0.7"
+replaces = "wordpress-seo/wp-seo.php"
+replaces_versions = "=28.9"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe SEO"
+description = "Drop-in port for Yoast SEO. Prints the search engine head of each page and serves the XML sitemaps."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["wpseo", "wpseo_titles", "wpseo_social", "wpseo_llmstxt", "wpseo_tracking_only", "wpseo_taxonomy_meta", "show_avatars", "yoast_migrations_free"]
+
+[meta]
+read = ["_yoast_wpseo_*", "_thumbnail_id"]
+
+[taxonomies]
+read = ["category", "post_tag", "post_format"]
+
+[users]
+profiles = true
+# Only `wp_hash()` of the login is printed, as Yoast's schema ids publish it.
+logins = true
+meta = ["wpseo_pronouns", "wpseo_title", "wpseo_metadesc", "wpseo_noindex_author", "_yoast_wpseo_profile_updated"]
+
+[roles]
+names = ["wpseo_manager", "wpseo_editor"]
+capabilities = ["wpseo_bulk_edit", "wpseo_edit_advanced_metadata", "wpseo_manage_options"]
+
+[database]
+# Yoast's own tables, made at activation; its uninstall drops none.
+own = ["yoast_migrations", "yoast_indexable", "yoast_primary_term", "yoast_indexable_hierarchy", "yoast_seo_links", "yoast_expiring_store"]
+# The watchers' public post dates and a term's taxonomy and posts; the
+# sitemaps' posts, term dates, authors and front page options.
+read = ["posts", "term_relationships", "term_taxonomy", "users", "usermeta", "options"]
+
+[hooks]
+# The daily events and the cleanup scheduled at activation fire with no callback yet.
+actions = ["wpseo-reindex", "wpseo_permalink_structure_check", "wpseo_start_cleanup_indexables", "wp_head", "wp_insert_post", "save_post", "delete_post", "created_term", "edited_term", "delete_term", "user_register", "profile_update", "deleted_user", "update_option_wpseo_titles", "update_option_blog_public", "update_option_blogdescription"]
+filters = ["pre_get_document_title", "wp_robots"]

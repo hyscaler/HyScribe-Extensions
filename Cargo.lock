@@ -134,7 +134,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "hyscribe-plugin-contact-form-7"
+name = "hyscribe-plugin-comment-control"
+version = "2.9.2"
+dependencies = [
+ "hyscribe-sdk",
+]
+
+[[package]]
+name = "hyscribe-plugin-contact-forms"
 version = "6.2.6"
 dependencies = [
  "hyscribe-sdk",
@@ -143,35 +150,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "hyscribe-plugin-disable-comments"
-version = "2.9.2"
-dependencies = [
- "hyscribe-sdk",
-]
-
-[[package]]
-name = "hyscribe-plugin-elementor"
-version = "4.4.2"
-dependencies = [
- "hyscribe-sdk",
-]
-
-[[package]]
-name = "hyscribe-plugin-google-sitemap-generator"
-version = "4.1.26"
-dependencies = [
- "hyscribe-sdk",
-]
-
-[[package]]
-name = "hyscribe-plugin-maintenance"
+name = "hyscribe-plugin-maintenance-mode"
 version = "4.33.0"
 dependencies = [
  "hyscribe-sdk",
 ]
 
 [[package]]
-name = "hyscribe-plugin-redirection"
+name = "hyscribe-plugin-page-builder"
+version = "4.4.2"
+dependencies = [
+ "hyscribe-sdk",
+]
+
+[[package]]
+name = "hyscribe-plugin-redirects"
 version = "5.10.1"
 dependencies = [
  "hyscribe-sdk",
@@ -179,11 +172,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "hyscribe-plugin-safe-svg"
+name = "hyscribe-plugin-seo"
+version = "28.9.0"
+dependencies = [
+ "hyscribe-sdk",
+]
+
+[[package]]
+name = "hyscribe-plugin-svg-uploads"
 version = "2.5.2"
 
 [[package]]
-name = "hyscribe-plugin-wordpress-importer"
+name = "hyscribe-plugin-wxr-importer"
 version = "0.9.7"
 dependencies = [
  "roxmltree",
@@ -191,15 +191,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "hyscribe-plugin-wordpress-seo"
-version = "28.9.0"
+name = "hyscribe-plugin-xml-sitemaps"
+version = "4.1.26"
 dependencies = [
  "hyscribe-sdk",
 ]
 
 [[package]]
 name = "hyscribe-sdk"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "askama",
  "dlmalloc",
