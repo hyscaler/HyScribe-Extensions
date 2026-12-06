@@ -7,6 +7,7 @@ use alloc::string::String;
 
 use serde_json::Value;
 
+use super::Site;
 use crate::css::{
     self, Attr, Combined, Decls, DeviceCss, Selectors, css_of, css_value, get, s, typography,
 };
@@ -38,7 +39,7 @@ fn sides(
 }
 
 /// The CSS of a Heading block.
-pub fn css(attr: &Attr, id: &str) -> Result<DeviceCss, Refused> {
+pub fn css(attr: &Attr, id: &str, _: &Site) -> Result<DeviceCss, Refused> {
     for font in [
         "headLoadGoogleFonts",
         "subHeadLoadGoogleFonts",

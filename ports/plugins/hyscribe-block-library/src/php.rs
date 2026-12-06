@@ -31,6 +31,11 @@ pub fn empty(value: &Value) -> bool {
     }
 }
 
+/// A value as PHP's `if ( $value )` reads it.
+pub fn truthy(value: &Value) -> bool {
+    !empty(value)
+}
+
 /// PHP 8's white space around a number: `" \t\n\r\v\f"`.
 const SPACE: [char; 6] = [' ', '\t', '\n', '\r', '\u{b}', '\u{c}'];
 
@@ -61,6 +66,54 @@ fn numeric_text(text: &str) -> bool {
         !e.is_empty() && digits(e)
     });
     mantissa_ok && exponent_ok
+}
+
+/// The float value of a number or numeric string.
+pub fn number(value: &Value) -> Option<f64> {
+    match value {
+        Value::Number(n) => n.as_f64(),
+        Value::String(s) if numeric_text(s) => s.trim_matches(SPACE).parse().ok(),
+        _ => None,
+    }
+}
+
+/// An operand of PHP's arithmetic. A string that is not numeric is a
+/// `TypeError` there, so it is refused here.
+pub fn operand(value: &Value) -> Result<f64, Refused> {
+    match value {
+        Value::Null => Ok(0.0),
+        Value::Bool(flag) => Ok(f64::from(u8::from(*flag))),
+        other => number(other).ok_or_else(|| Refused::new("a non-numeric value in arithmetic")),
+    }
+}
+
+/// `$value / 2`: an integer where both are integers and it divides, else a float.
+pub fn half(value: &Value) -> Result<Value, Refused> {
+    let divided = operand(value)? / 2.0;
+    let whole = value
+        .as_i64()
+        .or_else(|| {
+            value
+                .as_str()
+                .and_then(|s| s.trim_matches(SPACE).parse().ok())
+        })
+        .or_else(|| value.as_bool().map(i64::from))
+        .or_else(|| value.is_null().then_some(0));
+    Ok(match whole {
+        Some(int) if int % 2 == 0 => Value::from(int / 2),
+        _ => Value::from(divided),
+    })
+}
+
+/// `$value > 0`. A string that is not numeric is compared as text with
+/// `"0"` in PHP 8; only the empty one is allowed.
+pub fn above_zero(value: &Value) -> Result<bool, Refused> {
+    match value {
+        Value::Null => Ok(false),
+        Value::Bool(flag) => Ok(*flag),
+        Value::String(s) if s.is_empty() => Ok(false),
+        other => operand(other).map(|n| n > 0.0),
+    }
 }
 
 /// A float as PHP writes it with `precision` -1 (a whole one without its

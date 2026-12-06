@@ -12,21 +12,81 @@ use crate::css::{Attr, DeviceCss};
 use crate::php::{self, Refused};
 
 mod advanced_heading;
+mod buttons;
+mod icon_list;
+mod image;
+
+/// What a site decides that the blocks' rules and defaults depend on.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Site {
+    /// `is_rtl()`.
+    pub rtl: bool,
+    /// The `uag_btn_inherit_from_theme` setting is `enabled`.
+    pub buttons_inherit_theme: bool,
+}
 
 /// A block ported: its slug, the recorded defaults of its `attributes.php`
 /// and the rules of its `frontend.css.php`.
 struct Block {
     slug: &'static str,
     defaults: &'static str,
-    css: fn(&Attr, &str) -> Result<DeviceCss, Refused>,
+    css: fn(&Attr, &str, &Site) -> Result<DeviceCss, Refused>,
 }
 
 /// The blocks ported.
-const BLOCKS: [Block; 1] = [Block {
-    slug: "advanced-heading",
-    defaults: include_str!("defaults/advanced-heading.json"),
-    css: advanced_heading::css,
-}];
+const BLOCKS: [Block; 6] = [
+    Block {
+        slug: "advanced-heading",
+        defaults: include_str!("defaults/advanced-heading.json"),
+        css: advanced_heading::css,
+    },
+    Block {
+        slug: "buttons",
+        defaults: include_str!("defaults/buttons.json"),
+        css: buttons::css,
+    },
+    Block {
+        slug: "buttons-child",
+        defaults: include_str!("defaults/buttons-child.json"),
+        css: buttons::child_css,
+    },
+    Block {
+        slug: "image",
+        defaults: include_str!("defaults/image.json"),
+        css: image::css,
+    },
+    Block {
+        slug: "icon-list",
+        defaults: include_str!("defaults/icon-list.json"),
+        css: icon_list::css,
+    },
+    Block {
+        slug: "icon-list-child",
+        defaults: include_str!("defaults/icon-list-child.json"),
+        css: icon_list::child_css,
+    },
+];
+
+/// The defaults of a block's `attributes.php` on this site.
+fn defaults_of(block: &Block, site: &Site) -> Attr {
+    let mut defaults: Attr = serde_json::from_str(block.defaults).unwrap_or_default();
+    if defaults.contains_key("inheritFromTheme") {
+        defaults.insert(
+            String::from("inheritFromTheme"),
+            Value::Bool(site.buttons_inherit_theme),
+        );
+    }
+    defaults
+}
+
+/// The defaults of the block `slug`, which is one of the blocks ported.
+fn defaults_for(slug: &str, site: &Site) -> Attr {
+    BLOCKS
+        .iter()
+        .find(|block| block.slug == slug)
+        .map(|block| defaults_of(block, site))
+        .unwrap_or_default()
+}
 
 /// `gbs_filter_placeholder_attributes()`: the placeholder float of a global
 /// block style is taken as an empty string.
@@ -67,15 +127,15 @@ fn block_id(attrs: &Attr) -> Result<String, Refused> {
 
 /// The CSS of a block of `uagb/<slug>`, `None` for a block the port does not
 /// style: its saved attributes are `attrs`.
-pub fn css(slug: &str, attrs: &Value) -> Result<Option<DeviceCss>, Refused> {
+pub fn css(slug: &str, attrs: &Value, site: &Site) -> Result<Option<DeviceCss>, Refused> {
     let Some(block) = BLOCKS.iter().find(|block| block.slug == slug) else {
         return Ok(None);
     };
-    let defaults: Attr = serde_json::from_str(block.defaults).unwrap_or_default();
+    let defaults = defaults_of(block, site);
     let saved = attrs.as_object().cloned().unwrap_or_default();
     let id = block_id(&saved)?;
     let attrs = with_defaults(&defaults, without_placeholders(&saved));
-    (block.css)(&attrs, &id).map(Some)
+    (block.css)(&attrs, &id, site).map(Some)
 }
 
 #[cfg(test)]

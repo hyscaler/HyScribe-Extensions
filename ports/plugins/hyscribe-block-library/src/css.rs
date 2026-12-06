@@ -82,6 +82,16 @@ impl Selectors {
         }
     }
 
+    /// `$selectors[ $selector ][ $property ] = $value`, the selector made if new.
+    pub fn put(&mut self, selector: &str, property: &str, value: Value) {
+        match self.0.iter_mut().find(|(name, _)| name == selector) {
+            Some((_, own)) => own.set(property, value),
+            None => self
+                .0
+                .push((String::from(selector), Decls::of([(property, value)]))),
+        }
+    }
+
     /// `$selectors[ $selector ] = array_merge( $selectors[ $selector ], $decls )`
     /// where `$selector` may be new.
     pub fn merge_into(&mut self, selector: &str, decls: &Decls) {
@@ -358,6 +368,155 @@ pub fn border(attr: &Attr, prefix: &str, device: &str) -> Result<Decls, Refused>
         return Ok(Decls::default());
     }
     Ok(css)
+}
+
+/// `UAGB_Helper::get_css_value( $attr[ $value ], 'px' )`.
+pub fn px(attr: &Attr, value: &str) -> Result<Value, Refused> {
+    css_value(get(attr, value), &s("px"))
+}
+
+/// `! empty( $first ) ? $first : $second`.
+pub fn first_set(first: &Value, second: &Value) -> Value {
+    if php::empty(first) {
+        second.clone()
+    } else {
+        first.clone()
+    }
+}
+
+/// `UAGB_Block_Helper::uag_generate_deprecated_border_css()`: the border of
+/// a block from its older single width, radius, colour and style attributes.
+pub fn deprecated_border(
+    current: &Decls,
+    (width, radius, color, style): (&Value, &Value, &Value, &Value),
+) -> Result<Decls, Refused> {
+    let mut out = Decls::default();
+    let current_style = current.get("border-style").filter(|style| !style.is_null());
+    if current.is_empty() || current_style.is_none_or(|style| style.as_str() == Some("default")) {
+        return Ok(out);
+    }
+    let numeric_or_empty = |v: &Value| if php::is_numeric(v) { v.clone() } else { s("") };
+    let (width, radius) = (numeric_or_empty(width), numeric_or_empty(radius));
+    let own_or = |property: &str, fallback: &Value| -> Result<Value, Refused> {
+        match current.get(property) {
+            Some(v) if !php::empty(v) || php::is_int_zero(v) => Ok(v.clone()),
+            _ => css_value(fallback, &s("px")),
+        }
+    };
+    for side in ["top", "left", "right", "bottom"] {
+        let property = format!("border-{side}-width");
+        out.set(&property, own_or(&property, &width)?);
+    }
+    for corner in ["top-left", "top-right", "bottom-left", "bottom-right"] {
+        let property = format!("border-{corner}-radius");
+        out.set(&property, own_or(&property, &radius)?);
+    }
+    let kept = |property: &str, fallback: &Value| match current.get(property) {
+        Some(v) if !php::empty(v) => v.clone(),
+        _ => fallback.clone(),
+    };
+    out.set("border-color", kept("border-color", color));
+    out.set("border-style", kept("border-style", style));
+    Ok(out)
+}
+
+/// `UAGB_Block_Helper::generate_shadow_css()` with its default units.
+pub fn shadow(
+    (horizontal, vertical, blur, spread): (&Value, &Value, &Value, &Value),
+    color: &Value,
+    position: &Value,
+    alt_color: &Value,
+) -> Result<String, Refused> {
+    if php::empty(color) && php::empty(alt_color) {
+        return Ok(String::new());
+    }
+    let unit = s("px");
+    let part = |value: &Value| -> Result<(Value, String), Refused> {
+        let shown = css_value(value, &unit)?;
+        let shown = if shown == s("") {
+            Value::from(0)
+        } else {
+            shown
+        };
+        // With a unit, `css_value` has already written the number out.
+        let text = php::text(&shown).unwrap_or_default();
+        Ok((shown, text))
+    };
+    let (horizontal, vertical, blur, spread) = (
+        part(horizontal)?,
+        part(vertical)?,
+        part(blur)?,
+        part(spread)?,
+    );
+    if [&horizontal, &vertical, &blur, &spread]
+        .iter()
+        .all(|(value, _)| php::is_int_zero(value))
+    {
+        return Ok(String::new());
+    }
+    let mut out = format!("{} {} {}", horizontal.1, vertical.1, blur.1);
+    if !php::empty(&spread.0) {
+        out.push(' ');
+        out.push_str(&spread.1);
+    }
+    out.push(' ');
+    out.push_str(&php::text(&first_set(color, alt_color))?);
+    // `isset` is true for the default 'outset' only where the key is absent.
+    let position = if position.is_null() {
+        s("outset")
+    } else {
+        position.clone()
+    };
+    if position.as_str() != Some("outset") {
+        out.push(' ');
+        out.push_str(&php::text(&position)?);
+    }
+    Ok(out)
+}
+
+/// The gradient `UAGB_Block_Helper::uag_get_background_obj()` builds for a
+/// background object of type `gradient`.
+pub struct Gradient<'a> {
+    /// `gradientValue`.
+    pub value: &'a Value,
+    /// `gradientColor1` and `gradientColor2`.
+    pub colors: (&'a Value, &'a Value),
+    /// `gradientType`.
+    pub kind: &'a Value,
+    /// `gradientLocation1`, `gradientLocation2` and `gradientAngle`.
+    pub place: (&'a Value, &'a Value, &'a Value),
+    /// `selectGradient`.
+    pub select: &'a Value,
+}
+
+/// `uag_get_background_obj()` for a gradient: `background` and `background-clip`.
+pub fn gradient_background(gradient: &Gradient<'_>) -> Result<Decls, Refused> {
+    let (first, second) = gradient.colors;
+    let (at1, at2, angle) = gradient.place;
+    let kind = gradient.kind.as_str();
+    let css = match (gradient.select.as_str(), kind) {
+        (Some("basic"), _) => php::text(gradient.value)?,
+        (Some("advanced"), Some("linear")) => format!(
+            "linear-gradient({}deg, {} {}%, {} {}%)",
+            php::text(angle)?,
+            php::text(first)?,
+            php::text(at1)?,
+            php::text(second)?,
+            php::text(at2)?
+        ),
+        (Some("advanced"), Some("radial")) => format!(
+            "radial-gradient( at center center, {} {}%, {} {}%)",
+            php::text(first)?,
+            php::text(at1)?,
+            php::text(second)?,
+            php::text(at2)?
+        ),
+        _ => String::new(),
+    };
+    Ok(Decls::of([
+        ("background", Value::String(css + ";")),
+        ("background-clip", s("padding-box")),
+    ]))
 }
 
 #[cfg(test)]
