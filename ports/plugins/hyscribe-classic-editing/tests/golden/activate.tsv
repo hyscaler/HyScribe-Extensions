@@ -1,0 +1,4 @@
+fresh	classic-editor-replace	"classic"
+fresh	classic-editor-allow-users	"disallow"
+kept	classic-editor-replace	"block"
+kept	classic-editor-allow-users	"allow"

@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# HyScribe Classic Editing's manifest (ADR 0022): its two options and the one
+# filter that gives every post type the classic editor.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-classic-editing"
+version = "1.7.0"
+sdk = "0.7"
+replaces = "classic-editor/classic-editor.php"
+replaces_versions = "=1.7.0"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Classic Editing"
+description = "Drop-in port for Classic Editor. Keeps its default editor setting and gives every post type the classic editor while users cannot choose their own."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["classic-editor-replace", "classic-editor-allow-users"]
+
+[hooks]
+filters = ["use_block_editor_for_post_type"]
