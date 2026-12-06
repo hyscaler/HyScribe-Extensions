@@ -4,7 +4,7 @@
 //! of what the request and the site answer through [`Site`].
 
 use alloc::format;
-use alloc::string::String;
+use alloc::string::{String, ToString};
 
 use hyscribe_sdk::format::{esc_attr, esc_html};
 use hyscribe_sdk::i18n::translate;

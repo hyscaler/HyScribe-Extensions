@@ -3,6 +3,8 @@
 //! The Integration page (`admin/integration.php`) without services: they talk to
 //! outside services and are not ported, so Contact Form 7 adds no menu item for it.
 
+use alloc::string::String;
+
 use hyscribe_sdk::format::esc_html;
 use hyscribe_sdk::i18n::translate;
 
