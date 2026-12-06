@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Spectra Legacy's manifest (ADR 0022): it stands in for
+# ultimate-addons-for-gutenberg/ultimate-addons-for-gutenberg.php and asks for
+# the hooks its per post styles register on.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-block-library"
+version = "2.20.7"
+sdk = "0.1"
+replaces = "ultimate-addons-for-gutenberg/ultimate-addons-for-gutenberg.php"
+replaces_versions = "=2.20.7"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Block Library"
+description = "Drop-in port for Spectra Legacy. Prints the per post styles of its blocks and the stylesheet they load."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[hooks]
+actions = ["wp_enqueue_scripts", "wp_head"]

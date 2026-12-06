@@ -1,0 +1,41 @@
+# HyScribe Block Library
+
+Drop-in port for Spectra Legacy 2.20.7 by Brainstorm Force, GPLv2 or later.
+
+HyScribe Block Library is a HyScribe plugin that ports the WordPress plugin Spectra Legacy. NetTantra Technologies is the author of this port. The original is credited below and is not shown as the author.
+
+## Credit
+
+- Original: Spectra Legacy 2.20.7, https://wordpress.org/plugins/ultimate-addons-for-gutenberg/
+- Pinned archive: https://downloads.wordpress.org/plugin/ultimate-addons-for-gutenberg.2.20.7.zip (SHA-256 9b4d17e74c45d654171c9c485c0fadf0c8d3488819ac4ac951f9959dce098820)
+- Original authors and copyright holders: plugin header author: Brainstorm Force; readme contributor: brainstormforce. The plugin states no copyright line of its own.
+- Original licence: the only statement is in readme.txt, "License: GPLv2 or later", with the URI https://www.gnu.org/licenses/gpl-2.0.html. The plugin header and the code carry no licence notice and the archive has no licence file.
+- This port is AGPL-3.0-or-later. The original's copyright notices stay in the code, and a package carries the original's licence notices.
+
+## Independence
+
+HyScribe Block Library is an independent port. It is not made, endorsed, sponsored or supported by the authors of Spectra, and their names and marks belong to them. Compatibility identifiers (the plugin file in `replaces`, option names, post meta keys, block names, handles and CSS classes) keep the original's names so that sites and themes keep working.
+
+## What is ported and what is left out
+
+Spectra Legacy 2.20.7's per post styles (`hyscribe-plugin-block-library`), for the Advanced Heading block (`uagb/advanced-heading`): on a single post or page whose content has blocks, the conditional style, the `<style id="uagb-style-frontend-ID">` of its blocks' rules for the desktop, tablet and mobile widths, and the `uagb-block-css` stylesheet (`dist/style-blocks.css`, packaged unchanged) when a block of Spectra's is there, matched against 36 PHP pages with the file generation setting off, its default. The block parser is WordPress's, ported with its quirks.
+
+Refused, not guessed: Google Fonts of a heading, units the port cannot prove safe, numbers PHP would print in exponent form, masonry galleries, reusable blocks, template parts, patterns, and a page with page level CSS of its own. The page then gets none of the styles. Fuzz target `page`.
+
+Not ported yet: every other block's rules (container, image, buttons, info box, icon list and the rest), the blocks' scripts and their dependencies, archives, the 404 page, block theme templates and widget areas, file generation mode, Google Fonts, the animation, visibility and display condition extensions, the dynamic blocks with PHP render callbacks (post grid, forms, table of contents and others), and everything in the admin. Not wired to a site yet.
+
+## Bundled third-party parts
+
+What the original's archive bundles, each with its licence and whether this port takes it:
+
+- Spectra's own PHP (classes/, includes/blocks/, blocks-config/), "GPLv2 or later" with the plugin: the rules of Advanced Heading are ported; its attribute defaults are recorded from PHP by reference/golden.sh
+- dist/style-blocks.css, its compiled front end styles, "GPLv2 or later" with the plugin: packaged unchanged (public.sha256, checked by build.sh)
+- lib/ (astra-notices, batch-processing, bsf-analytics, nps-survey, one-onboarding, utm-analytics, zip-ai, zipwp-images, uagb-webfont): Brainstorm Force libraries of the admin, onboarding, analytics and templates, no licence statement of their own: not taken
+- assets/js and assets/css (aos, slick, swiper, isotope, countUp, imagesloaded, js-cookie, lottie): not taken, as the block ported needs none
+- The parts readme.txt credits, Rating Star Component (ISC), Slick, Lottie and Striptags (MIT), FontAwesome v6 (CC BY 4.0) and dnd kit (MIT): editor or icon parts, not taken
+
+No part taken is GPL-2.0-only, unlicensed or non-free.
+
+## Release notes
+
+See [CHANGELOG.md](CHANGELOG.md).

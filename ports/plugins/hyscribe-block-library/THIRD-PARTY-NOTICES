@@ -1,0 +1,5 @@
+Third party notices for the file of Spectra Legacy 2.20.7 this package ships unchanged in public/.
+
+public/dist/style-blocks.css is Spectra Legacy's own compiled front end stylesheet. Its readme.txt states "License: GPLv2 or later" (https://www.gnu.org/licenses/gpl-2.0.html) and the file carries no notice of a third party part.
+
+readme.txt's credits name Rating Star Component (ISC), Slick, Lottie and Striptags (MIT), FontAwesome v6 (CC BY 4.0) and dnd kit (MIT) for the original's editor and icon parts. None of them is in this package.
