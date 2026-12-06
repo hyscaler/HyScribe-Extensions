@@ -7,7 +7,8 @@
 # its mail instead of sending it. Each script rolls back what it writes.
 # Needs HyScribe's reference/default-install/php.sh up over a fresh db.sh
 # up, unzip and sha256sum; CF7_ZIP=<file> reads the pinned archive from
-# there instead of target/original/contact-form-7.6.2.6.zip.
+# there instead of target/original/contact-form-7.6.2.6.zip. Names given
+# (`admin` for admin-golden.php) record only those.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../../.." && pwd)
@@ -34,7 +35,12 @@ for script in "$here"/*-golden.php; do
   "$DOCKER" exec -i "$NAME" sh -c "cat > $DIR/$(basename "$script")" < "$script"
 done
 mkdir -p "$here/../tests/golden"
-for script in "$here"/*-golden.php; do
+scripts=("$here"/*-golden.php)
+if [ $# -gt 0 ]; then
+  scripts=()
+  for name in "$@"; do scripts+=("$here/$name-golden.php"); done
+fi
+for script in "${scripts[@]}"; do
   out="$here/../tests/golden/$(basename "$script" -golden.php).tsv"
   "$DOCKER" exec -w "$WP" "$NAME" php "$DIR/$(basename "$script")" > "$out"
   echo "$(basename "$out"): $(wc -l < "$out") lines"

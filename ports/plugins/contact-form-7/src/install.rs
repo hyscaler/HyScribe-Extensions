@@ -11,7 +11,7 @@ use alloc::vec::Vec;
 use hyscribe_sdk::i18n::{translate, translate_with_context};
 use hyscribe_sdk::{ObjectKind, Value, auth, clock, context, meta, options, posts, query};
 
-use crate::form::POST_TYPE;
+use crate::form::{ContactForm, POST_TYPE};
 use crate::json::Json;
 use crate::{VERSION, why};
 
@@ -239,6 +239,15 @@ fn contact_form_hash(user: u64, post: u64, time: i64, home: &str) -> String {
     digest.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// `add_post_meta( $id, '_hash', wpcf7_generate_contact_form_hash( $id ),
+/// true )` on a site of `home`: the time it was made at.
+pub(crate) fn add_hash(id: u64, home: &str) -> Result<i64, String> {
+    let now = clock::time().map_err(why)?;
+    let hash = contact_form_hash(auth::current_user(), id, now, home);
+    meta::add(ObjectKind::Post, id, "_hash", &Value::Text(hash), true).map_err(why)?;
+    Ok(now)
+}
+
 /// PHP's truthiness of an option's value.
 fn truthy(value: &Value) -> bool {
     match value {
@@ -277,19 +286,36 @@ pub(crate) fn install() -> Result<(), String> {
     Ok(())
 }
 
-/// The first form, `get_template()` then `save()`: the `bulk_validate`
-/// entry of the option after it.
-fn save([admin_email, home]: [String; 2]) -> Result<Json, String> {
-    let sender = format!("[_site_title] <{}>", from_email(&admin_email, &home));
+/// `WPCF7_ContactForm::get_template()` of a site of `admin_email` and
+/// `home`, in `locale`.
+pub(crate) fn get_template(admin_email: &str, home: &str, locale: &str) -> ContactForm {
+    let sender = format!("[_site_title] <{}>", from_email(admin_email, home));
     let (mail, mail_2) = mails(&sender);
     let messages = MESSAGES
         .iter()
         .map(|(key, text)| (*key, Json::Text(translate(text))));
+    ContactForm {
+        id: 0,
+        title: String::new(),
+        locale: locale.into(),
+        form: default_form(),
+        additional_settings: String::new(),
+        mail,
+        mail_2,
+        messages: Json::map(messages.collect()),
+    }
+}
+
+/// The first form, `get_template()` then `save()`: the `bulk_validate`
+/// entry of the option after it.
+fn save([admin_email, home]: [String; 2]) -> Result<Json, String> {
+    let locale = context::determine_locale().map_err(why)?;
+    let form = get_template(&admin_email, &home, &locale);
     let props = [
-        ("form", Json::Text(default_form())),
-        ("mail", mail),
-        ("mail_2", mail_2),
-        ("messages", Json::map(messages.collect())),
+        ("form", Json::Text(form.form)),
+        ("mail", form.mail),
+        ("mail_2", form.mail_2),
+        ("messages", form.messages),
         ("additional_settings", Json::text("")),
     ];
     let mut flat = Vec::new();
@@ -300,8 +326,7 @@ fn save([admin_email, home]: [String; 2]) -> Result<Json, String> {
         .iter()
         .map(|(key, value)| (format!("_{key}"), slash(value)))
         .collect();
-    let locale = context::determine_locale().map_err(why)?;
-    meta_input.push(("_locale".into(), Json::Text(locale)));
+    meta_input.push(("_locale".into(), Json::Text(form.locale)));
     let title = fill(&translate("Contact form %d").replace("%d", "%s"), &["1"]);
     let content = crate::text::trim(&flat.join("\n")).to_string();
     let postarr = Json::map(Vec::from([
@@ -312,9 +337,7 @@ fn save([admin_email, home]: [String; 2]) -> Result<Json, String> {
         ("meta_input", Json::Map(meta_input)),
     ]));
     let id = posts::insert(&postarr.encode()).map_err(why)?;
-    let now = clock::time().map_err(why)?;
-    let hash = contact_form_hash(auth::current_user(), id, now, &home);
-    meta::add(ObjectKind::Post, id, "_hash", &Value::Text(hash), true).map_err(why)?;
+    let now = add_hash(id, &home)?;
     let number = |n: i64| Json::Number(n.to_string());
     Ok(Json::map(Vec::from([
         ("timestamp", number(now)),
