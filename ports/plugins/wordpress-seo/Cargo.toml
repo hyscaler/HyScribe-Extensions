@@ -20,7 +20,8 @@
 #   not packaged (the front end with default settings loads none of them)
 # - lib/orm.php (Idiorm, BSD-2-Clause, notice kept in the file), lib/model.php
 #   and lib/migrations (derived from Paris and Ruckusing, no notice in the
-#   archive): not taken, as the port has no tables of its own
+#   archive): not taken; the schema its own src/config/migrations build is
+#   ported as one dbDelta() (src/tables.sql)
 # - vendor/composer (Composer's autoloader, MIT) and vendor_prefixed:
 #   guzzlehttp/guzzle, psr7 and promises, psr/container, http-client,
 #   http-factory, http-message and log, league/oauth2-client and

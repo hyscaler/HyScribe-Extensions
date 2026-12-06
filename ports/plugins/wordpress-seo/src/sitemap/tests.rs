@@ -8,8 +8,14 @@ use std::collections::BTreeMap;
 use super::*;
 use crate::tests::unescape;
 
-const ROWS: &str = include_str!("../../tests/golden/sitemap-rows.tsv");
-const SITEMAPS: &str = include_str!("../../tests/golden/sitemaps.tsv");
+const ROWS: [&str; 2] = [
+    include_str!("../../tests/golden/sitemap-rows.tsv"),
+    include_str!("../../tests/golden/sitemap-rows-ttd.tsv"),
+];
+const SITEMAPS: [&str; 2] = [
+    include_str!("../../tests/golden/sitemaps.tsv"),
+    include_str!("../../tests/golden/sitemaps-ttd.tsv"),
+];
 const URLS: &str = include_str!("../../tests/golden/sitemap-urls.tsv");
 
 /// `esc_url()`'s answers, by what it was asked.
@@ -31,7 +37,7 @@ impl State {
     fn new(state: &str) -> State {
         let mut rows: BTreeMap<String, Vec<Vec<String>>> = BTreeMap::new();
         let mut esc = BTreeMap::new();
-        for line in ROWS.lines() {
+        for line in ROWS.iter().flat_map(|rows| rows.lines()) {
             let fields: Vec<String> = line.split('\t').map(unescape).collect();
             if fields[1] != state {
                 continue;
@@ -236,7 +242,7 @@ fn request(path: &str) -> Option<(String, u64)> {
 fn the_sitemaps_are_the_ones_php_serves() {
     let mut served = 0;
     let mut missing = 0;
-    for line in SITEMAPS.lines() {
+    for line in SITEMAPS.iter().flat_map(|sitemaps| sitemaps.lines()) {
         let f: Vec<String> = line.split('\t').map(unescape).collect();
         let Some((name, page)) = request(&f[1]) else {
             continue;
@@ -262,13 +268,13 @@ fn the_sitemaps_are_the_ones_php_serves() {
             }
         }
     }
-    assert_eq!((served, missing), (29, 10));
+    assert_eq!((served, missing), (35, 12));
 }
 
 #[test]
 fn the_stylesheets_are_served_as_php_serves_them() {
     let mut css = 0;
-    for line in SITEMAPS.lines() {
+    for line in SITEMAPS[0].lines() {
         let f: Vec<String> = line.split('\t').map(unescape).collect();
         if f[1].contains("xsl") {
             assert_eq!((f[2].as_str(), f[10].as_str()), ("404", ""));

@@ -3,13 +3,15 @@
 # with wp-seo.php's name and headers. It reads its own settings, a post's
 # Yoast meta and featured image, categories and tags, and its author's public
 # profile with Yoast's own user meta, and adds the head's hooks; the sitemaps'
-# (`wp_sitemaps_enabled`, `template_redirect`) come with their XML.
+# (`wp_sitemaps_enabled`, `template_redirect`) come with their XML. Its six
+# tables are made at activation. The indexable watchers' hooks and reads are
+# granted ahead of the host firing those hooks; nothing is added on them yet.
 
 [extension]
 kind = "plugin"
 id = "wordpress-seo"
 version = "28.9.0"
-sdk = "0.6"
+sdk = "0.7"
 replaces = "wordpress-seo/wp-seo.php"
 replaces_versions = "=28.9"
 compatibility = "partial"
@@ -21,13 +23,13 @@ author_uri = "https://yoa.st/1uk"
 plugin_uri = "https://yoa.st/1uj"
 
 [capabilities]
-options = ["wpseo", "wpseo_titles", "wpseo_social", "wpseo_taxonomy_meta", "show_avatars"]
+options = ["wpseo", "wpseo_titles", "wpseo_social", "wpseo_taxonomy_meta", "show_avatars", "yoast_migrations_free"]
 
 [meta]
 read = ["_yoast_wpseo_*", "_thumbnail_id"]
 
 [taxonomies]
-read = ["category", "post_tag"]
+read = ["category", "post_tag", "post_format"]
 
 [users]
 profiles = true
@@ -35,6 +37,12 @@ profiles = true
 logins = true
 meta = ["wpseo_pronouns", "wpseo_title", "wpseo_metadesc", "wpseo_noindex_author"]
 
+[database]
+# Yoast's own tables, made at activation; its uninstall drops none.
+own = ["yoast_migrations", "yoast_indexable", "yoast_primary_term", "yoast_indexable_hierarchy", "yoast_seo_links", "yoast_expiring_store"]
+# The watchers' public post dates and a term's taxonomy and posts.
+read = ["posts", "term_relationships", "term_taxonomy"]
+
 [hooks]
-actions = ["wp_head"]
+actions = ["wp_head", "wp_insert_post", "delete_post", "created_term", "edited_term", "delete_term", "user_register", "profile_update", "deleted_user", "update_option_wpseo_titles", "update_option_blog_public", "update_option_blogdescription"]
 filters = ["pre_get_document_title", "wp_robots"]

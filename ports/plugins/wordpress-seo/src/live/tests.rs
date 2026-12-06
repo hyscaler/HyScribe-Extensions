@@ -76,7 +76,7 @@ impl Wp for Recorder {
 /// The plugin's `init` with its sitemaps on or off, as `Host::init` runs it.
 fn register(host: &Host<Yoast>, sitemaps: bool) -> Result<(), String> {
     host.state(|state| state.registering = true);
-    let done = super::init(sitemaps);
+    let done = super::init(sitemaps, false);
     host.state(|state| state.registering = false);
     done
 }

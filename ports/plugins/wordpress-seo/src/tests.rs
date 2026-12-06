@@ -147,9 +147,7 @@ pub(crate) fn post(c: &BTreeMap<String, String>, key: &str, author: User) -> Pos
 }
 
 #[test]
-fn the_plugin_refuses_activation() {
-    assert!(Yoast::activate().unwrap_err().contains("tables"));
-    assert_eq!(Yoast::deactivate(), Ok(()));
+fn the_plugin_answers_unknown_callbacks_with_an_error() {
     assert_eq!(
         Yoast::invoke(99, Vec::new()),
         Err("no such callback".into())

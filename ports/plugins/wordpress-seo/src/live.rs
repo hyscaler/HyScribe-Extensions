@@ -48,7 +48,7 @@ const QUERY_VARS: [&str; 4] = [
 /// The type of the answers WordPress prints when no other is sent.
 const HTML: (&str, &str) = ("Content-Type", "text/html; charset=UTF-8");
 
-fn why(error: SdkError) -> String {
+pub(crate) fn why(error: SdkError) -> String {
     format!("{error:?}")
 }
 
@@ -74,9 +74,9 @@ const SITEMAP_HOOKS: [Added; 2] = [
     ("template_redirect", Callback::Sitemaps, 0, true),
 ];
 
-/// The hooks Yoast adds, and with `sitemaps` its sitemaps' rules and
-/// query vars.
-pub(crate) fn init(sitemaps: bool) -> Result<(), String> {
+/// The hooks Yoast adds, with `sitemaps` its sitemaps' rules and query
+/// vars, and with `watching` its indexable watchers.
+pub(crate) fn init(sitemaps: bool, watching: bool) -> Result<(), String> {
     let mut added: Vec<Added> = HOOKS.to_vec();
     if sitemaps {
         added.extend(SITEMAP_HOOKS);
@@ -87,10 +87,22 @@ pub(crate) fn init(sitemaps: bool) -> Result<(), String> {
             rewrite::add_query_var(name).map_err(why)?;
         }
     }
-    for (hook, callback, priority, action) in added {
+    let mut added: Vec<(&str, Callback, i32, bool, u32)> = added
+        .into_iter()
+        .map(|(hook, callback, priority, action)| {
+            (hook, callback, priority, action, u32::from(!action))
+        })
+        .collect();
+    if watching {
+        let watchers = crate::watch::WATCHERS.into_iter();
+        added.extend(
+            watchers.map(|(hook, callback, priority, args)| (hook, callback, priority, true, args)),
+        );
+    }
+    for (hook, callback, priority, action, args) in added {
         let added = match action {
-            true => hooks::on_action(hook, callback, priority, 0),
-            false => hooks::on_filter(hook, callback, priority, 1),
+            true => hooks::on_action(hook, callback, priority, args),
+            false => hooks::on_filter(hook, callback, priority, args),
         };
         added.map_err(why)?;
     }
@@ -279,7 +291,7 @@ fn option(name: &str) -> Result<Option<Value>, String> {
 }
 
 /// Yoast's option `name` as stored: none when it is not.
-fn stored(name: &str) -> Result<Option<Parsed>, String> {
+pub(crate) fn stored(name: &str) -> Result<Option<Parsed>, String> {
     let parsed = |value| match value {
         None => Ok(None),
         Some(Value::Json(json)) => parse(&json)
@@ -626,10 +638,25 @@ const TERM_VARS: [(&str, [&str; 2]); 2] = [
 ];
 
 /// The text at `key` of a JSON object.
-fn field(object: &Parsed, key: &str) -> String {
+pub(crate) fn field(object: &Parsed, key: &str) -> String {
     match object.get(key) {
         Some(Parsed::Str(text) | Parsed::Number(text)) => text.clone(),
         _ => String::new(),
+    }
+}
+
+/// Whether `wpseo_taxonomy_meta`, which holds Yoast's settings of each term
+/// by taxonomy and ID, holds some of the term's; one it cannot read is taken as holding some.
+pub(crate) fn own_settings(taxonomy: &str, id: u64) -> bool {
+    let settings = match option("wpseo_taxonomy_meta") {
+        Ok(None) => Parsed::Null,
+        Ok(Some(Value::Json(json))) => parse(&json).unwrap_or(Parsed::Bool(true)),
+        _ => Parsed::Bool(true),
+    };
+    match settings.get(taxonomy) {
+        Some(terms @ Parsed::Map(_)) => terms.get(&format!("{id}")).is_some(),
+        Some(other) => !other.is_empty(),
+        None => !matches!(settings, Parsed::Map(_)) && !settings.is_empty(),
     }
 }
 
@@ -660,18 +687,7 @@ fn term() -> Result<Page, String> {
         Value::Json(json) => parse(&json).unwrap_or(Parsed::Null),
         _ => Parsed::Null,
     };
-    // `wpseo_taxonomy_meta` holds Yoast's settings of each term, by taxonomy and ID.
-    // One it cannot read is taken as holding some.
-    let settings = match option("wpseo_taxonomy_meta") {
-        Ok(None) => Parsed::Null,
-        Ok(Some(Value::Json(json))) => parse(&json).unwrap_or(Parsed::Bool(true)),
-        _ => Parsed::Bool(true),
-    };
-    let own = match settings.get(&taxonomy) {
-        Some(terms @ Parsed::Map(_)) => terms.get(&format!("{id}")).is_some(),
-        Some(other) => !other.is_empty(),
-        None => !matches!(settings, Parsed::Map(_)) && !settings.is_empty(),
-    };
+    let own = own_settings(&taxonomy, id);
     let name = field(&term, "name");
     let plain = field(&term, "parent") == "0" && field(&term, "description").is_empty();
     match reads::get_term_link(id, &taxonomy).map_err(why)? {
