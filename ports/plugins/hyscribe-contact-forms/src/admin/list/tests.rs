@@ -75,7 +75,6 @@ fn find_args_are_prepare_items_s() {
         page: "wpcf7".into(),
         query: query.into(),
         posted: "[]".into(),
-        post: false,
         filtered: false,
         answer: String::new(),
     };
@@ -120,7 +119,6 @@ fn unknown_orders_and_bracketed_urls() {
         page: "wpcf7".into(),
         query: query.into(),
         posted: "[]".into(),
-        post: false,
         filtered: false,
         answer: String::new(),
     };

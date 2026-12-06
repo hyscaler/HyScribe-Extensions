@@ -125,69 +125,6 @@ impl Json {
     }
 }
 
-impl Json {
-    /// The value as `wp_json_encode( $value, JSON_PRETTY_PRINT )` writes
-    /// it: indented, slashes and characters past ASCII escaped.
-    pub(crate) fn pretty(&self) -> String {
-        let mut out = String::new();
-        self.write_pretty(&mut out, 0);
-        out
-    }
-
-    fn write_pretty(&self, out: &mut String, depth: usize) {
-        let indent = |out: &mut String, depth: usize| {
-            out.push('\n');
-            out.push_str(&"    ".repeat(depth));
-        };
-        match self {
-            Json::List(items) if !items.is_empty() => {
-                out.push('[');
-                for (n, item) in items.iter().enumerate() {
-                    out.push_str(if n > 0 { "," } else { "" });
-                    indent(out, depth + 1);
-                    item.write_pretty(out, depth + 1);
-                }
-                indent(out, depth);
-                out.push(']');
-            }
-            Json::Map(entries) if !entries.is_empty() => {
-                out.push('{');
-                for (n, (key, item)) in entries.iter().enumerate() {
-                    out.push_str(if n > 0 { "," } else { "" });
-                    indent(out, depth + 1);
-                    out.push_str(&escaped(key));
-                    out.push_str(": ");
-                    item.write_pretty(out, depth + 1);
-                }
-                indent(out, depth);
-                out.push('}');
-            }
-            Json::Text(text) => out.push_str(&escaped(text)),
-            other => other.write(out),
-        }
-    }
-}
-
-/// A string as `json_encode()` escapes it without flags.
-fn escaped(text: &str) -> String {
-    let mut plain = String::new();
-    write_text(text, &mut plain);
-    let mut out = String::with_capacity(plain.len());
-    for c in plain.chars() {
-        match c {
-            '/' => out.push_str("\\/"),
-            c if c.is_ascii() => out.push(c),
-            c => {
-                let mut units = [0; 2];
-                for unit in c.encode_utf16(&mut units) {
-                    out.push_str(&format!("\\u{unit:04x}"));
-                }
-            }
-        }
-    }
-    out
-}
-
 /// A string as `json_encode()` escapes it with those flags.
 fn write_text(text: &str, out: &mut String) {
     out.push('"');

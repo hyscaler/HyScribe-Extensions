@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! `wpcf7_load_contact_form_admin()`'s save, copy and delete and
-//! `wpcf7_load_bulk_validate_page()`, with their nonces and capability
-//! checks, as a plan of what to write and where to go.
+//! `wpcf7_load_contact_form_admin()`'s save, copy and delete, with their nonces and
+//! capability checks, as a plan of what to write and where to go.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -11,8 +10,7 @@ use alloc::vec::Vec;
 use hyscribe_sdk::i18n::translate;
 
 use super::url::Url;
-use super::validator::{self, Env};
-use super::{Site, no_null, request};
+use super::{Site, no_null};
 use crate::form::{ContactForm, valid_locale};
 use crate::install::{MESSAGES, flatten};
 use crate::json::Json;
@@ -30,9 +28,6 @@ pub(crate) struct Write {
     pub(crate) content: String,
     /// Each `_<property>` and `_locale`, unslashed, its value as JSON.
     pub(crate) meta: Vec<(String, String)>,
-    /// A save's `_config_validation`, deleted and then written when
-    /// errors were found; none for a copy, which leaves it.
-    pub(crate) validation: Option<Option<Json>>,
 }
 
 /// Where the browser goes once a form is written, on the contact form
@@ -60,8 +55,6 @@ pub(crate) enum Plan {
     Write(Write, Then),
     /// The forms deleted, one after another, then what follows.
     Delete(Vec<u64>, alloc::boxed::Box<Plan>),
-    /// Every form validated, as [`bulk`] does, then a redirect there.
-    Validate(String),
 }
 
 /// `wpcf7_superglobal()`' reading of a value: whitespace and NUL bytes off
@@ -227,56 +220,7 @@ fn write(id: Option<u64>, form: &ContactForm) -> Write {
         title: form.title.clone(),
         content: trim(&flat.join("\n")).into(),
         meta,
-        validation: None,
     }
-}
-
-/// `validate()` of `form` on the site: the `_config_validation` its
-/// `save()` writes, none when it has no error.
-pub(crate) fn validated(site: &dyn Site, form: &ContactForm) -> Result<Option<Json>, String> {
-    let [admin_email, home] = site.site();
-    let strip = |text: &str| site.strip_all_tags(text, false);
-    let env = Env {
-        admin_email: &admin_email,
-        home: &home,
-        captcha: site.captcha(),
-        strip_all_tags: &strip,
-    };
-    Ok(validator::validate(form, &env)?.stored())
-}
-
-/// A form's id with what it keeps in `_config_validation`, none when it has no error.
-type Validated = (u64, Option<Json>);
-
-/// The bulk validation of `forms`: what each keeps in `_config_validation`,
-/// and the `wpcf7` option `current` with the `bulk_validate` result at `now`.
-pub(crate) fn bulk(
-    site: &dyn Site,
-    forms: &[ContactForm],
-    current: &Json,
-    now: i64,
-) -> Result<(Vec<Validated>, Json), String> {
-    let mut kept = Vec::new();
-    for form in forms {
-        kept.push((form.id, validated(site, form)?));
-    }
-    let invalid = kept.iter().filter(|(_, errors)| errors.is_some()).count();
-    let count = |n: usize| Json::Number(n.to_string());
-    let result = Json::map(Vec::from([
-        ("timestamp", Json::Number(now.to_string())),
-        ("version", Json::text(crate::VERSION)),
-        ("count_valid", count(kept.len() - invalid)),
-        ("count_invalid", count(invalid)),
-    ]));
-    let mut option = match current {
-        Json::Map(entries) => entries.clone(),
-        _ => Vec::new(),
-    };
-    match option.iter_mut().find(|(key, _)| key == "bulk_validate") {
-        Some(entry) => entry.1 = result,
-        None => option.push(("bulk_validate".into(), result)),
-    }
-    Ok((kept, Json::Map(option)))
 }
 
 /// `wpcf7_save_contact_form()` of the posted form over `form`, the
@@ -286,7 +230,7 @@ fn save_form(site: &dyn Site, id: i64, form: Option<ContactForm>) -> Result<Opti
         return Ok(None);
     };
     if let Some(title) = text(posted(site, "post_title")) {
-        let title = site.strip_all_tags(&title, true)?;
+        let title = site.strip_all_tags(&title)?;
         form.title = match strip_ws(&title) {
             "" => translate("Untitled"),
             title => title.into(),
@@ -317,9 +261,7 @@ fn save_form(site: &dyn Site, id: i64, form: Option<ContactForm>) -> Result<Opti
     form.messages = sanitize_messages(&posted(site, "wpcf7-messages").unwrap_or_default());
     let settings = text(posted(site, "wpcf7-additional-settings")).unwrap_or_default();
     form.additional_settings = trim(&settings).into();
-    let mut write = write(u64::try_from(id).ok(), &form);
-    write.validation = Some(validated(site, &form)?);
-    Ok(Some(write))
+    Ok(Some(write(u64::try_from(id).ok(), &form)))
 }
 
 /// `check_admin_referer( $action )`'s refusal of a nonce that is not the
@@ -362,18 +304,6 @@ pub(crate) fn plan(
     let wpcf7 = Url::parse(&site.page_url("wpcf7"))?;
     let list = || Plan::Redirect(wpcf7.text());
     let not_allowed = |text: &str| Plan::Die(translate(text), 500);
-    if action == "validate" && request(site, "page") == "wpcf7" && site.method() == "POST" {
-        if let Some(die) = expired(site, "wpcf7-bulk-validate") {
-            return Ok(Some(die));
-        }
-        if !site.can("wpcf7_edit_contact_forms", None) {
-            return Ok(Some(not_allowed(
-                "You are not allowed to validate configuration.",
-            )));
-        }
-        let url = wpcf7.with(&[("message", "validated")]);
-        return Ok(Some(Plan::Validate(url.text())));
-    }
     match action {
         "save" => {
             check(&read(&site.post()))?;

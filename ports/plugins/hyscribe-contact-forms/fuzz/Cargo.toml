@@ -19,9 +19,6 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 hyscribe-plugin-contact-forms = { path = ".." }
 
-# Its own workspace root, outside the repository's workspace.
-[workspace]
-
 [[bin]]
 name = "scan"
 path = "fuzz_targets/scan.rs"

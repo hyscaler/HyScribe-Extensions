@@ -4,8 +4,8 @@
 # per extension, each built into its own `.hyx` package.
 [workspace]
 resolver = "3"
-members = ["ports/plugins/hyscribe-contact-forms", "ports/plugins/hyscribe-comment-control", "ports/plugins/hyscribe-page-builder", "ports/plugins/hyscribe-xml-sitemaps", "ports/plugins/hyscribe-maintenance-mode", "ports/plugins/hyscribe-redirects", "ports/plugins/hyscribe-svg-uploads", "ports/plugins/hyscribe-wxr-importer", "ports/plugins/hyscribe-seo", "ports/themes/hello-elementor", "ports/themes/twentytwentyone"]
-exclude = ["ports/plugins/hyscribe-contact-forms/fuzz", "ports/plugins/hyscribe-comment-control/fuzz", "ports/plugins/hyscribe-page-builder/fuzz", "ports/plugins/hyscribe-xml-sitemaps/fuzz", "ports/plugins/hyscribe-maintenance-mode/fuzz", "ports/plugins/hyscribe-redirects/fuzz", "ports/plugins/hyscribe-svg-uploads/fuzz", "ports/plugins/hyscribe-wxr-importer/fuzz", "ports/plugins/hyscribe-seo/fuzz", "ports/themes/hello-elementor/fuzz", "ports/themes/twentytwentyone/fuzz"]
+members = ["ports/plugins/hyscribe-comment-control", "ports/plugins/hyscribe-contact-forms", "ports/plugins/hyscribe-maintenance-mode", "ports/plugins/hyscribe-page-builder", "ports/plugins/hyscribe-redirects", "ports/plugins/hyscribe-seo", "ports/plugins/hyscribe-svg-uploads", "ports/plugins/hyscribe-wxr-importer", "ports/plugins/hyscribe-xml-sitemaps", "ports/themes/hello-elementor", "ports/themes/twentytwentyone"]
+exclude = ["ports/plugins/hyscribe-comment-control/fuzz", "ports/plugins/hyscribe-contact-forms/fuzz", "ports/plugins/hyscribe-maintenance-mode/fuzz", "ports/plugins/hyscribe-page-builder/fuzz", "ports/plugins/hyscribe-redirects/fuzz", "ports/plugins/hyscribe-seo/fuzz", "ports/plugins/hyscribe-svg-uploads/fuzz", "ports/plugins/hyscribe-wxr-importer/fuzz", "ports/plugins/hyscribe-xml-sitemaps/fuzz", "ports/themes/hello-elementor/fuzz", "ports/themes/twentytwentyone/fuzz"]
 
 [workspace.package]
 edition = "2024"

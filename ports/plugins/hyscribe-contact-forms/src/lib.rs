@@ -32,7 +32,6 @@ mod formatter;
 mod install;
 mod json;
 mod mail;
-mod md5;
 mod rest;
 mod sha256;
 mod submission;
@@ -55,7 +54,6 @@ hyscribe_sdk::callbacks! {
         Forms => admin::host::forms,
         AddNew => admin::host::add_new,
         MapMetaCap => admin::host::map_meta_cap,
-        AdminScripts => admin::host::admin_scripts,
     }
 }
 
@@ -198,7 +196,6 @@ impl Plugin for ContactForm7 {
                 "{}",
             ),
             hooks::on_filter("map_meta_cap", Cb::MapMetaCap, 10, 4),
-            hooks::on_action("admin_enqueue_scripts", Cb::AdminScripts, 10, 1),
             admin::host::menu(),
         ];
         done.into_iter()

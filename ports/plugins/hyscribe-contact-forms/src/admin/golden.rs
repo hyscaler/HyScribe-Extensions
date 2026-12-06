@@ -52,15 +52,13 @@ pub(crate) fn forms() -> Vec<Form> {
 }
 
 /// A recorded screen: its name, user, page, query and PHP's answer.
-#[derive(Clone)]
 pub(crate) struct Case {
     pub(crate) name: String,
     pub(crate) user: u64,
     pub(crate) page: String,
     pub(crate) query: String,
-    /// `$_POST` as JSON, of a POST request.
+    /// `$_POST` as JSON.
     pub(crate) posted: String,
-    pub(crate) post: bool,
     /// The site has `DISALLOW_UNFILTERED_HTML`.
     pub(crate) filtered: bool,
     pub(crate) answer: String,
@@ -76,34 +74,9 @@ pub(crate) fn pages() -> Vec<Case> {
             page: f[3].into(),
             query: unhex(f[4]),
             posted: "[]".into(),
-            post: false,
             filtered: f[5] == "1",
             answer: unhex(f[6]),
         }
-    })
-    .collect()
-}
-
-/// The menus recorded: each case's name, user and the menu as JSON.
-pub(crate) fn menus() -> Vec<(String, u64, Json)> {
-    let rows = GOLDEN.lines().filter(|line| line.starts_with("menu\t"));
-    rows.map(|line| {
-        let f: Vec<&str> = line.split('\t').collect();
-        (
-            f[1].into(),
-            f[2].parse().unwrap(),
-            Json::parse(&unhex(f[3])).unwrap(),
-        )
-    })
-    .collect()
-}
-
-/// The inline scripts recorded after each page, by case.
-pub(crate) fn scripts() -> Vec<(String, Json)> {
-    let rows = GOLDEN.lines().filter(|line| line.starts_with("script\t"));
-    rows.map(|line| {
-        let f: Vec<&str> = line.split('\t').collect();
-        (f[1].into(), Json::parse(&unhex(f[2])).unwrap())
     })
     .collect()
 }
@@ -119,7 +92,6 @@ pub(crate) fn saves() -> Vec<Case> {
             page: "wpcf7".into(),
             query: unhex(f[3]),
             posted: unhex(f[4]),
-            post: true,
             filtered: f[5] == "1",
             answer: unhex(f[6]),
         }
@@ -143,7 +115,6 @@ pub(crate) struct Golden {
     pub(crate) uri: String,
     pub(crate) args: Vec<(String, String)>,
     pub(crate) posted: Json,
-    pub(crate) post: bool,
     pub(crate) filtered: bool,
     pub(crate) validated: (String, u64),
     /// `admin_url( 'admin.php' )`.
@@ -171,7 +142,7 @@ impl Golden {
             let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
             (urldecode(name), urldecode(value))
         });
-        let validated = match case.name.contains("validated") {
+        let validated = match case.name.starts_with("list-validated") {
             true => ("6.2.6".into(), 1),
             false => (String::new(), 0),
         };
@@ -180,7 +151,6 @@ impl Golden {
             uri: format!("/wp-admin/admin.php?{query}"),
             args: args.collect(),
             posted: Json::parse(&fill(&case.posted)).unwrap(),
-            post: case.post,
             filtered: case.filtered,
             validated,
             nonces: Default::default(),
@@ -245,7 +215,7 @@ impl Site for Golden {
     fn verify_nonce(&self, nonce: &str, action: &str) -> bool {
         nonce == format!("%nonce:{action}%")
     }
-    fn strip_all_tags(&self, text: &str, _: bool) -> Result<String, String> {
+    fn strip_all_tags(&self, text: &str) -> Result<String, String> {
         if text == "%fail%" {
             return Err("wp_strip_all_tags failed".into());
         }
@@ -267,23 +237,6 @@ impl Site for Golden {
     }
     fn bulk_validate(&self) -> (String, u64) {
         self.validated.clone()
-    }
-    fn method(&self) -> String {
-        String::from(if self.post { "POST" } else { "GET" })
-    }
-    fn site(&self) -> [String; 2] {
-        [
-            "admin@default-install.test".into(),
-            "http://127.0.0.1:8081".into(),
-        ]
-    }
-    fn captcha(&self) -> bool {
-        false
-    }
-    fn rest_url(&self, path: &str) -> Result<String, String> {
-        Ok(format!(
-            "http://127.0.0.1:8081/index.php?rest_route=/{path}"
-        ))
     }
 }
 

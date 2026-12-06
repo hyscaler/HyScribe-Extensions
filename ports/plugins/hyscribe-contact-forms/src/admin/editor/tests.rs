@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use super::*;
-use crate::admin::golden::{Golden, forms, pages, same, scripts};
+use crate::admin::golden::{Golden, forms, pages, same};
 
 #[test]
 fn editors_are_php_s() {
@@ -77,42 +77,4 @@ fn a_bracketed_url_is_refused() {
     assert_eq!(page(&site, &editing), refused);
     assert_eq!(crate::admin::integration::page(&site), refused);
     assert_eq!(crate::admin::list::validate_page(&site, 1), refused);
-}
-
-#[test]
-fn scripts_are_php_s() {
-    let all = forms();
-    let template = crate::install::get_template("", "", "en_US");
-    let cases = pages();
-    for (name, php) in scripts() {
-        let case = cases.iter().find(|case| case.name == name).unwrap();
-        let site = Golden::new(case);
-        let found = site
-            .arg("post")
-            .and_then(|id| all.iter().find(|form| form.form.id.to_string() == id));
-        let editor = case.answer.contains("id=\"wpcf7-contact-form-editor\"");
-        let editing = match found {
-            Some(form) => Some((
-                Editing {
-                    form: &form.form,
-                    hash: "",
-                    initial: false,
-                },
-                crate::admin::validator::Errors::restore(&form.errors),
-            )),
-            None if editor => Some((
-                Editing {
-                    form: &template,
-                    hash: "",
-                    initial: true,
-                },
-                Default::default(),
-            )),
-            None => None,
-        };
-        let editing = editing.as_ref().map(|(editing, errors)| (editing, errors));
-        let printed = site.masked(&script(&site, editing).unwrap());
-        let php = php.items().last().map(|code| code.string());
-        assert_eq!(Some(printed), php, "{name}");
-    }
 }

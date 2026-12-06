@@ -24,15 +24,11 @@ post_types = ["wpcf7_contact_form"]
 mail = true
 hash_schemes = ["wpcf7_submission"]
 
-[transients]
-names = ["dash_v2_*"]
-site = ["update_plugins"]
-
 [meta]
 keys = ["_form", "_mail", "_mail_2", "_messages", "_additional_settings", "_locale", "_hash", "_config_validation"]
 
 [hooks]
-actions = ["wp_enqueue_scripts", "admin_enqueue_scripts"]
+actions = ["wp_enqueue_scripts"]
 shortcodes = ["contact-form-7"]
 sensitive = ["map_meta_cap"]
 

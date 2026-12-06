@@ -57,29 +57,8 @@ fn compare(plan: &Plan, php: &Json, name: &str) {
                 assert_eq!(found.map(|(_, value)| value), Some(&value), "{name} {key}");
             }
             assert_eq!(stored.len(), write.meta.len(), "{name}");
-            assert_eq!(kept(row), write.validation.clone().flatten(), "{name}");
             let url = redirect(then, id).replace(&NEW.to_string(), "%new%");
             assert_eq!(php.get("redirect"), Some(&Json::Text(url)), "{name}");
-        }
-        Plan::Validate(url) => {
-            assert_eq!(
-                php.get("redirect"),
-                Some(&Json::Text(url.clone())),
-                "{name}"
-            );
-            let site = Golden::new(&saves().remove(0));
-            let all: Vec<ContactForm> = forms().into_iter().map(|form| form.form).collect();
-            let (validated, option) = bulk(&site, &all, &Json::Null, 1).unwrap();
-            for (id, errors) in validated {
-                let row = rows.get(&format!("post {id}")).unwrap();
-                assert_eq!(kept(row), errors, "{name} {id}");
-            }
-            let mut result = option.get("bulk_validate").unwrap().clone();
-            if let Json::Map(entries) = &mut result {
-                entries[0].1 = Json::text("%now%");
-            }
-            let php_result = php.get("option").unwrap().get("bulk_validate");
-            assert_eq!(php_result, Some(&result), "{name}");
         }
         Plan::Delete(ids, then) => {
             for form in forms() {
@@ -90,15 +69,6 @@ fn compare(plan: &Plan, php: &Json, name: &str) {
             compare(then, php, name);
         }
     }
-}
-
-/// A row's `_config_validation`.
-fn kept(row: &Json) -> Option<Json> {
-    let meta = row.get("meta").unwrap().items();
-    let found = meta
-        .iter()
-        .find(|pair| pair.items()[0].string() == "_config_validation");
-    found.map(|pair| pair.items()[1].clone())
 }
 
 #[test]
@@ -122,7 +92,7 @@ fn saves_are_php_s() {
         compare(&planned.unwrap().unwrap(), &php, &case.name);
         seen += 1;
     }
-    assert_eq!(seen, 31);
+    assert_eq!(seen, 25);
 }
 
 #[test]
@@ -145,7 +115,6 @@ fn site(user: u64, query: &str, posted: &str) -> Golden {
         page: "wpcf7".into(),
         query: query.into(),
         posted: posted.into(),
-        post: true,
         filtered: false,
         answer: String::new(),
     })

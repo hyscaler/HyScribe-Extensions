@@ -10,14 +10,12 @@ use alloc::vec::Vec;
 use hyscribe_sdk::i18n::translate;
 use hyscribe_sdk::{
     ObjectKind, SdkError, Value, admin, auth, context, format as wp, meta, options, posts, query,
-    superglobals, transients,
+    superglobals,
 };
 
-use super::dashboard;
 use super::editor::{self, Editing};
 use super::list::{self, Listed, Row};
 use super::save::{self, Plan};
-use super::validator::Errors;
 use super::{Site, request};
 use crate::form::{ContactForm, POST_TYPE};
 use crate::json::Json;
@@ -37,13 +35,6 @@ fn request_superglobal() -> Result<String, SdkError> {
     ))
 }
 
-/// `superglobals::server( 'REQUEST_METHOD' )` on an admin page (SDK 0.8).
-fn request_method() -> Result<String, SdkError> {
-    Err(SdkError::Invalid(
-        "$_SERVER['REQUEST_METHOD'] on an admin page is SDK 0.8's".into(),
-    ))
-}
-
 /// `wp_safe_redirect()` or `wp_die()` from an admin action (SDK 0.8).
 fn leave(_: &Plan) -> Result<Value, SdkError> {
     Err(SdkError::Invalid(
@@ -51,38 +42,13 @@ fn leave(_: &Plan) -> Result<Value, SdkError> {
     ))
 }
 
-/// `wp_add_inline_script( 'wpcf7-admin', $code, 'before' )` on an admin
-/// page, which the host does not serve.
-fn admin_script(_: &str) -> Result<(), SdkError> {
+/// `wp_update_post()` and `update_post_meta()` of a form, or
+/// `wp_delete_post( $id, true )`, which the SDK does not serve.
+fn change(_: u64) -> Result<Value, SdkError> {
     Err(SdkError::Invalid(
-        "scripts on hs-admin's extension pages are not served".into(),
+        "wp_update_post() and wp_delete_post() are not served".into(),
     ))
 }
-
-/// The host calls being added to the SDK, by their WordPress names:
-/// stubs that refuse until they land, which tests replace.
-pub(crate) struct Pending {
-    /// `get_user_option( $option )` of the current user.
-    pub(crate) get_user_option: fn(&str) -> Result<Option<Value>, SdkError>,
-    /// `get_date_from_gmt( $date_gmt )`.
-    pub(crate) get_date_from_gmt: fn(&str) -> Result<String, SdkError>,
-    /// `wp_update_post( $postarr )`, slashed: the post's ID, 0 for none.
-    pub(crate) wp_update_post: fn(&str) -> Result<u64, SdkError>,
-    /// `wp_delete_post( $id, $force_delete )`.
-    pub(crate) wp_delete_post: fn(u64, bool) -> Result<bool, SdkError>,
-}
-
-fn not_yet<T>(name: &str) -> Result<T, SdkError> {
-    Err(SdkError::Invalid(format!("{name}() is not served yet")))
-}
-
-/// [`Pending`]'s stubs.
-const PENDING: Pending = Pending {
-    get_user_option: |_| not_yet("get_user_option"),
-    get_date_from_gmt: |_| not_yet("get_date_from_gmt"),
-    wp_update_post: |_| not_yet("wp_update_post"),
-    wp_delete_post: |_, _| not_yet("wp_delete_post"),
-};
 
 /// What the SDK answers for a request to an admin page, read once.
 pub(crate) struct Host {
@@ -90,13 +56,9 @@ pub(crate) struct Host {
     uri: String,
     get: String,
     post: String,
-    method: String,
     request: Json,
     locale: String,
     validated: (String, u64),
-    /// The `wpcf7` option.
-    option: Json,
-    calls: &'static Pending,
     /// The `admin_email` and `home` options.
     site: [String; 2],
 }
@@ -109,11 +71,10 @@ fn text(value: Value) -> String {
 }
 
 impl Host {
-    /// The request, its `$_GET`, `$_REQUEST` and method as given.
+    /// The request, its `$_GET` and `$_REQUEST` as given.
     pub(crate) fn read(
         get: Result<String, SdkError>,
         request: Result<String, SdkError>,
-        method: Result<String, SdkError>,
     ) -> Result<Host, SdkError> {
         let admin = text(context::get(
             "admin_url",
@@ -123,13 +84,13 @@ impl Host {
         let read: Result<Vec<Option<Value>>, SdkError> =
             names.iter().map(|name| options::get(name)).collect();
         let mut read = read?.into_iter().map(|value| value.unwrap_or(Value::Null));
-        let option = match read.next() {
+        let bulk = match read.next() {
             Some(Value::Json(json)) => Json::parse(&json).unwrap_or_default(),
             _ => Json::Null,
         };
         let mut text_of = || read.next().map(text).unwrap_or_default();
         let site = [text_of(), text_of()];
-        let bulk = option.get("bulk_validate").cloned().unwrap_or_default();
+        let bulk = bulk.get("bulk_validate").cloned().unwrap_or_default();
         let version = bulk.get("version").map(Json::string).unwrap_or_default();
         let invalid = bulk
             .get("count_invalid")
@@ -139,13 +100,10 @@ impl Host {
             uri: context::request_uri()?,
             get: get?,
             post: superglobals::post()?,
-            method: method?,
             request: Json::parse(&request?).unwrap_or_default(),
             locale: context::determine_locale()?,
             site,
             validated: (version, invalid),
-            option,
-            calls: &PENDING,
         })
     }
 }
@@ -188,28 +146,14 @@ impl Site for Host {
     fn verify_nonce(&self, nonce: &str, action: &str) -> bool {
         auth::verify_nonce(nonce, action) > 0
     }
-    fn strip_all_tags(&self, text: &str, remove_breaks: bool) -> Result<String, String> {
-        wp::wp_strip_all_tags(text, remove_breaks).map_err(why)
+    fn strip_all_tags(&self, text: &str) -> Result<String, String> {
+        wp::wp_strip_all_tags(text, true).map_err(why)
     }
     fn locale(&self) -> String {
         self.locale.clone()
     }
     fn bulk_validate(&self) -> (String, u64) {
         self.validated.clone()
-    }
-    fn method(&self) -> String {
-        self.method.clone()
-    }
-    fn site(&self) -> [String; 2] {
-        self.site.clone()
-    }
-    fn rest_url(&self, path: &str) -> Result<String, String> {
-        context::get_rest_url(path).map_err(why)
-    }
-    fn captcha(&self) -> bool {
-        ["recaptcha", "turnstile"]
-            .iter()
-            .any(|service| self.option.get(service).is_some_and(Json::truthy))
     }
 }
 
@@ -235,59 +179,9 @@ pub(crate) fn menu() -> Result<(), SdkError> {
     added.into_iter().collect()
 }
 
-/// `wpcf7_admin_dashboard_page()`.
+/// `wpcf7_admin_dashboard_page()`, whose widgets are not ported.
 pub(crate) fn dashboard(_: Vec<Value>) -> Answer {
-    dashboard_of(Host::read(
-        get_superglobal(),
-        request_superglobal(),
-        request_method(),
-    ))
-}
-
-/// [`dashboard`] of what the request answered.
-fn dashboard_of(site: Result<Host, SdkError>) -> Answer {
-    let site = site.map_err(why)?;
-    for name in ["closedpostboxes", "metaboxhidden", "meta-box-order"] {
-        let name = format!("{name}_toplevel_page_wpcf7-dashboard");
-        if (site.calls.get_user_option)(&name).map_err(why)?.is_some() {
-            return Err(format!(
-                "the dashboard with the user option {name} is not ported"
-            ));
-        }
-    }
-    let forms = query::Query::new()
-        .var("post_type", &hyscribe_sdk::json::string(POST_TYPE))
-        .var("post_status", "\"any\"")
-        .var("posts_per_page", "-1");
-    let key = dashboard::news_key(&site.locale);
-    let read = |(name, site): (&str, bool)| match site {
-        true => transients::get_site(name),
-        false => transients::get(name),
-    };
-    let held: Result<Vec<Option<Value>>, SdkError> =
-        [(key.as_str(), false), ("update_plugins", true)]
-            .into_iter()
-            .map(read)
-            .collect();
-    let mut held = held.map_err(why)?.into_iter();
-    let (news, updates) = (held.next().flatten(), held.next().flatten());
-    let updates = match updates {
-        Some(Value::Json(json)) => Json::parse(&json).unwrap_or_default(),
-        _ => Json::Null,
-    };
-    let services = ["sendinblue", "turnstile", "recaptcha", "stripe"];
-    let board = dashboard::Board {
-        forms: forms.posts().map_err(why)?.total,
-        news: news.map(text),
-        integrations: services
-            .iter()
-            .any(|name| site.option.get(name).is_some_and(Json::truthy)),
-        update: updates
-            .get("response")
-            .and_then(|response| response.get("contact-form-7/wp-contact-form-7.php"))
-            .is_some(),
-    };
-    dashboard::page(&site, &board).map(Value::Text)
+    Err("Contact Form 7's dashboard is not ported".into())
 }
 
 /// A form by its ID, none for no form or a failed read.
@@ -302,101 +196,23 @@ fn single(id: u64, key: &str) -> Option<Value> {
     values.and_then(|values| values.into_iter().next())
 }
 
-/// `save()` of the configuration validator: `_config_validation`
-/// deleted, then the errors found written.
-fn keep_validation(id: u64, errors: &Option<Json>) -> Result<(), String> {
-    let key = "_config_validation";
-    meta::delete(ObjectKind::Post, id, key, None).map_err(why)?;
-    if let Some(errors) = errors {
-        let value = Value::Json(errors.encode());
-        meta::update(ObjectKind::Post, id, key, &value, None).map_err(why)?;
-    }
-    Ok(())
-}
-
-/// Every form, as `WPCF7_ContactForm::find()` reads them.
-fn all_forms() -> Result<Vec<ContactForm>, String> {
-    let query = query::Query::new()
-        .var("post_type", &hyscribe_sdk::json::string(POST_TYPE))
-        .var("post_status", "\"any\"")
-        .var("posts_per_page", "-1")
-        .var("orderby", "\"ID\"")
-        .var("order", "\"ASC\"");
-    let found = query.posts().map_err(why)?;
-    Ok(found
-        .posts
-        .iter()
-        .filter_map(|post| find(post.id))
-        .collect())
-}
-
-/// A form's `_config_validation`.
-fn stored(id: u64) -> Json {
-    match single(id, "_config_validation") {
-        Some(Value::Json(json)) => Json::parse(&json).unwrap_or_default(),
-        _ => Json::Null,
-    }
-}
-
 /// Runs a plan: the writes it makes, then where it sends the browser.
 fn run(site: &Host, plan: Plan) -> Answer {
     match plan {
-        Plan::Write(write, then) => {
-            let [_, home] = &site.site;
-            let id = match write.id {
-                Some(id) => update(site, &write, id, home).map(|()| id)?,
-                None => insert(&write, home)?,
-            };
-            if let Some(errors) = &write.validation {
-                keep_validation(id, errors)?;
+        Plan::Write(write, then) => match write.id {
+            Some(id) => change(id).map_err(why),
+            None => {
+                let [_, home] = &site.site;
+                let id = insert(&write, home)?;
+                leave(&Plan::Redirect(save::redirect(&then, id))).map_err(why)
             }
-            leave(&Plan::Redirect(save::redirect(&then, id))).map_err(why)
-        }
-        Plan::Validate(url) => {
-            let now = hyscribe_sdk::clock::time().map_err(why)?;
-            let (kept, option) = save::bulk(site, &all_forms()?, &site.option, now)?;
-            for (id, errors) in &kept {
-                keep_validation(*id, errors)?;
-            }
-            options::set("wpcf7", &Value::Json(option.encode()), None).map_err(why)?;
-            leave(&Plan::Redirect(url)).map_err(why)
-        }
-        Plan::Delete(ids, then) => {
-            for id in ids {
-                if !(site.calls.wp_delete_post)(id, true).map_err(why)? {
-                    let die = Plan::Die(translate("Error in deleting."), 500);
-                    return leave(&die).map_err(why);
-                }
-            }
-            run(site, *then)
-        }
+        },
+        Plan::Delete(ids, then) => match ids.first() {
+            Some(id) => change(*id).map_err(why),
+            None => run(site, *then),
+        },
         plan => leave(&plan).map_err(why),
     }
-}
-
-/// `save()` of a form saved before: `wp_update_post()`, then its meta and a
-/// missing `_hash`, unless the post is gone.
-fn update(site: &Host, write: &save::Write, id: u64, home: &str) -> Result<(), String> {
-    let slashed = |text: &str| crate::install::slash(&Json::text(text));
-    let postarr = Json::map(Vec::from([
-        ("ID", Json::Number(id.to_string())),
-        ("post_status", Json::text("publish")),
-        ("post_title", slashed(&write.title)),
-        ("post_content", slashed(&write.content)),
-    ]));
-    let id = (site.calls.wp_update_post)(&postarr.encode()).map_err(why)?;
-    if id == 0 {
-        return Ok(());
-    }
-    for (key, value) in &write.meta {
-        let value = match Json::parse(value).unwrap_or_default() {
-            Json::Text(text) => Value::Text(text),
-            other => Value::Json(other.encode()),
-        };
-        meta::update(ObjectKind::Post, id, key, &value, None).map_err(why)?;
-    }
-    crate::install::add_hash(id, home)?;
-    Ok(())
 }
 
 /// `save()` of a new form: `wp_insert_post()` with its meta, then its
@@ -428,11 +244,7 @@ fn insert(write: &save::Write, home: &str) -> Result<u64, String> {
 /// `wpcf7_admin_management_page()` after its `load-` action: a save, copy
 /// or delete, the editor of a form, the validation page or the list.
 pub(crate) fn forms(_: Vec<Value>) -> Answer {
-    forms_of(Host::read(
-        get_superglobal(),
-        request_superglobal(),
-        request_method(),
-    ))
+    forms_of(Host::read(get_superglobal(), request_superglobal()))
 }
 
 /// [`forms`] of what the request answered.
@@ -465,8 +277,7 @@ fn forms_of(site: Result<Host, SdkError>) -> Answer {
         let all = found(&[("posts_per_page", "-1".into())])?;
         return list::validate_page(&site, all.total).map(Value::Text);
     }
-    let option = (site.calls.get_user_option)("wpcf7_contact_forms_per_page").map_err(why)?;
-    let per_page = list::per_page(option.map(text).as_deref());
+    let per_page = list::per_page(None);
     let args = list::find_args(&site, per_page);
     let args: Vec<(&str, String)> = args.into_iter().collect();
     let page = found(&args)?;
@@ -475,13 +286,21 @@ fn forms_of(site: Result<Host, SdkError>) -> Answer {
         let Some(form) = find(post.id) else {
             continue;
         };
-        let errors = Errors::restore(&stored(post.id)).count();
+        let errors = match single(post.id, "_config_validation") {
+            Some(Value::Json(json)) => Json::parse(&json)
+                .unwrap_or_default()
+                .items()
+                .iter()
+                .map(|errors| errors.items().len())
+                .sum(),
+            _ => 0,
+        };
         let author =
             hyscribe_sdk::reads::get_the_author_meta("display_name", post.author).map_err(why)?;
         rows.push(Row {
             form,
             author: Some(author),
-            date: (site.calls.get_date_from_gmt)(&post.date_gmt).map_err(why)?,
+            date: post.date_gmt,
             errors,
         });
     }
@@ -494,11 +313,7 @@ fn forms_of(site: Result<Host, SdkError>) -> Answer {
 
 /// `wpcf7_admin_add_new_page()`: the editor of the template.
 pub(crate) fn add_new(_: Vec<Value>) -> Answer {
-    add_new_of(Host::read(
-        get_superglobal(),
-        request_superglobal(),
-        request_method(),
-    ))
+    add_new_of(Host::read(get_superglobal(), request_superglobal()))
 }
 
 /// [`add_new`] of what the request answered.
@@ -516,48 +331,6 @@ fn add_new_of(site: Result<Host, SdkError>) -> Answer {
         initial: true,
     };
     editor::page(&site, &editing).map(Value::Text)
-}
-
-/// `wpcf7_admin_enqueue_scripts( $hook_suffix )`: on Contact Form 7's
-/// pages, the `wpcf7` object before its admin script, with the form edited.
-pub(crate) fn admin_scripts(args: Vec<Value>) -> Answer {
-    let suffix = match args.first() {
-        Some(Value::Text(suffix)) => suffix.clone(),
-        _ => String::new(),
-    };
-    if !suffix.contains("wpcf7") {
-        return Ok(Value::Null);
-    }
-    admin_scripts_of(Host::read(
-        get_superglobal(),
-        request_superglobal(),
-        request_method(),
-    ))
-}
-
-/// [`admin_scripts`] of what the request answered.
-fn admin_scripts_of(site: Result<Host, SdkError>) -> Answer {
-    let site = site.map_err(why)?;
-    let page = request(&site, "page");
-    let [email, home] = &site.site;
-    let template = crate::install::get_template(email, home, &site.locale);
-    let form = match page.as_str() {
-        "wpcf7" => find(crate::post_id(&request(&site, "post"))),
-        "wpcf7-new" => Some(template),
-        _ => None,
-    };
-    let errors = match &form {
-        Some(form) if page == "wpcf7" => Errors::restore(&stored(form.id)),
-        _ => Errors::default(),
-    };
-    let editing = form.as_ref().map(|form| Editing {
-        form,
-        hash: "",
-        initial: page == "wpcf7-new",
-    });
-    let code = editor::script(&site, editing.as_ref().map(|editing| (editing, &errors)))?;
-    admin_script(&code).map_err(why)?;
-    Ok(Value::Null)
 }
 
 /// `wpcf7_map_meta_cap( $caps, $cap )`: Contact Form 7's capabilities
