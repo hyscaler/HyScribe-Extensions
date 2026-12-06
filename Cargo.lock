@@ -127,6 +127,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
+name = "hyscribe-plugin-block-library"
+version = "2.20.7"
+dependencies = [
+ "hyscribe-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "hyscribe-plugin-classic-editing"
 version = "1.7.0"
 dependencies = [
@@ -210,6 +218,13 @@ dependencies = [
 [[package]]
 name = "hyscribe-plugin-seo"
 version = "28.9.0"
+dependencies = [
+ "hyscribe-sdk",
+]
+
+[[package]]
+name = "hyscribe-plugin-seo-suite"
+version = "1.0.283"
 dependencies = [
  "hyscribe-sdk",
 ]
