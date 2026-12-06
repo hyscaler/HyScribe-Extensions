@@ -1,0 +1,1430 @@
+admin-rich	user	2
+admin-rich	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich	taxonomies	["category","post_tag","post_format"]
+admin-rich	terms	["category",["news","uncategorized"]]
+admin-rich	terms	["post_tag",["t-one","t-two"]]
+admin-rich	terms	["post_format",[]]
+admin-rich	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich	meta	["_pingme",["1"]]
+admin-rich	meta	["_encloseme",["1"]]
+admin-rich	meta	["_trackbackme",["1"]]
+admin-rich	meta	["_thumbnail_id",["5"]]
+admin-rich	meta	["dup_key",["first","second"]]
+admin-rich	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich	meta	["empty_key",[""]]
+admin-rich	meta	["zero_key",["0"]]
+admin-rich	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-rich	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"draft","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich	call-terms	["%new%",[],"post_format",false]
+admin-rich	call-meta	["%new%","_pingme","1"]
+admin-rich	call-meta	["%new%","_encloseme","1"]
+admin-rich	call-meta	["%new%","_trackbackme","1"]
+admin-rich	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich	call-meta	["%new%","dup_key","first"]
+admin-rich	call-meta	["%new%","dup_key","second"]
+admin-rich	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich	call-meta	["%new%","empty_key",""]
+admin-rich	call-meta	["%new%","zero_key","0"]
+admin-rich	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-fresh	user	2
+admin-rich-fresh	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-fresh	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-fresh	taxonomies	["category","post_tag","post_format"]
+admin-rich-fresh	terms	["category",["news","uncategorized"]]
+admin-rich-fresh	terms	["post_tag",["t-one","t-two"]]
+admin-rich-fresh	terms	["post_format",[]]
+admin-rich-fresh	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-fresh	meta	["_pingme",["1"]]
+admin-rich-fresh	meta	["_encloseme",["1"]]
+admin-rich-fresh	meta	["_trackbackme",["1"]]
+admin-rich-fresh	meta	["_thumbnail_id",["5"]]
+admin-rich-fresh	meta	["dup_key",["first","second"]]
+admin-rich-fresh	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-fresh	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-fresh	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-fresh	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-fresh	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-fresh	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-fresh	meta	["empty_key",[""]]
+admin-rich-fresh	meta	["zero_key",["0"]]
+admin-rich-fresh	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-fresh	option	false
+admin-rich-fresh	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-fresh	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"draft","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-fresh	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-fresh	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-fresh	call-terms	["%new%",[],"post_format",false]
+admin-rich-fresh	call-meta	["%new%","_pingme","1"]
+admin-rich-fresh	call-meta	["%new%","_encloseme","1"]
+admin-rich-fresh	call-meta	["%new%","_trackbackme","1"]
+admin-rich-fresh	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-fresh	call-meta	["%new%","dup_key","first"]
+admin-rich-fresh	call-meta	["%new%","dup_key","second"]
+admin-rich-fresh	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-fresh	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-fresh	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-fresh	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-fresh	call-meta	["%new%","empty_key",""]
+admin-rich-fresh	call-meta	["%new%","zero_key","0"]
+admin-rich-fresh	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-publish-page	user	2
+admin-rich-publish-page	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-publish-page	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-publish-page	taxonomies	["category","post_tag","post_format"]
+admin-rich-publish-page	terms	["category",["news","uncategorized"]]
+admin-rich-publish-page	terms	["post_tag",["t-one","t-two"]]
+admin-rich-publish-page	terms	["post_format",[]]
+admin-rich-publish-page	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-publish-page	meta	["_pingme",["1"]]
+admin-rich-publish-page	meta	["_encloseme",["1"]]
+admin-rich-publish-page	meta	["_trackbackme",["1"]]
+admin-rich-publish-page	meta	["_thumbnail_id",["5"]]
+admin-rich-publish-page	meta	["dup_key",["first","second"]]
+admin-rich-publish-page	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-publish-page	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-publish-page	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-publish-page	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-publish-page	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-publish-page	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-publish-page	meta	["empty_key",[""]]
+admin-rich-publish-page	meta	["zero_key",["0"]]
+admin-rich-publish-page	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-publish-page	option	{"duplicate_post_status":"publish","duplicate_post_redirect":"to_page","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-rich-publish-page	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-publish-page	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"publish","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-publish-page	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-publish-page	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-publish-page	call-terms	["%new%",[],"post_format",false]
+admin-rich-publish-page	call-meta	["%new%","_pingme","1"]
+admin-rich-publish-page	call-meta	["%new%","_encloseme","1"]
+admin-rich-publish-page	call-meta	["%new%","_trackbackme","1"]
+admin-rich-publish-page	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-publish-page	call-meta	["%new%","dup_key","first"]
+admin-rich-publish-page	call-meta	["%new%","dup_key","second"]
+admin-rich-publish-page	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-publish-page	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-publish-page	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-publish-page	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-publish-page	call-meta	["%new%","empty_key",""]
+admin-rich-publish-page	call-meta	["%new%","zero_key","0"]
+admin-rich-publish-page	call-redirect	"http://127.0.0.1:18073/wp-admin/post.php?action=edit&post=%new%"
+admin-rich-suffix	user	2
+admin-rich-suffix	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-suffix	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-suffix	taxonomies	["category","post_tag","post_format"]
+admin-rich-suffix	terms	["category",["news","uncategorized"]]
+admin-rich-suffix	terms	["post_tag",["t-one","t-two"]]
+admin-rich-suffix	terms	["post_format",[]]
+admin-rich-suffix	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-suffix	meta	["_pingme",["1"]]
+admin-rich-suffix	meta	["_encloseme",["1"]]
+admin-rich-suffix	meta	["_trackbackme",["1"]]
+admin-rich-suffix	meta	["_thumbnail_id",["5"]]
+admin-rich-suffix	meta	["dup_key",["first","second"]]
+admin-rich-suffix	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-suffix	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-suffix	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-suffix	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-suffix	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-suffix	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-suffix	meta	["empty_key",[""]]
+admin-rich-suffix	meta	["zero_key",["0"]]
+admin-rich-suffix	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-suffix	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"Copy","duplicate_post_editor":"classic"}
+admin-rich-suffix	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-suffix	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"draft","post_title":"Hello <b>world</b> &amp; more -- Copy","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-suffix	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-suffix	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-suffix	call-terms	["%new%",[],"post_format",false]
+admin-rich-suffix	call-meta	["%new%","_pingme","1"]
+admin-rich-suffix	call-meta	["%new%","_encloseme","1"]
+admin-rich-suffix	call-meta	["%new%","_trackbackme","1"]
+admin-rich-suffix	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-suffix	call-meta	["%new%","dup_key","first"]
+admin-rich-suffix	call-meta	["%new%","dup_key","second"]
+admin-rich-suffix	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-suffix	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-suffix	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-suffix	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-suffix	call-meta	["%new%","empty_key",""]
+admin-rich-suffix	call-meta	["%new%","zero_key","0"]
+admin-rich-suffix	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-suffix-entities	user	2
+admin-rich-suffix-entities	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-suffix-entities	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-suffix-entities	taxonomies	["category","post_tag","post_format"]
+admin-rich-suffix-entities	terms	["category",["news","uncategorized"]]
+admin-rich-suffix-entities	terms	["post_tag",["t-one","t-two"]]
+admin-rich-suffix-entities	terms	["post_format",[]]
+admin-rich-suffix-entities	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-suffix-entities	meta	["_pingme",["1"]]
+admin-rich-suffix-entities	meta	["_encloseme",["1"]]
+admin-rich-suffix-entities	meta	["_trackbackme",["1"]]
+admin-rich-suffix-entities	meta	["_thumbnail_id",["5"]]
+admin-rich-suffix-entities	meta	["dup_key",["first","second"]]
+admin-rich-suffix-entities	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-suffix-entities	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-suffix-entities	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-suffix-entities	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-suffix-entities	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-suffix-entities	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-suffix-entities	meta	["empty_key",[""]]
+admin-rich-suffix-entities	meta	["zero_key",["0"]]
+admin-rich-suffix-entities	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-suffix-entities	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"C&oacute;pia &amp; <b>x</b> \"q\" 's'","duplicate_post_editor":"classic"}
+admin-rich-suffix-entities	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-suffix-entities	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"draft","post_title":"Hello <b>world</b> &amp; more -- C&oacute;pia &amp; &lt;b&gt;x&lt;/b&gt; &quot;q&quot; &#039;s&#039;","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-suffix-entities	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-suffix-entities	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-suffix-entities	call-terms	["%new%",[],"post_format",false]
+admin-rich-suffix-entities	call-meta	["%new%","_pingme","1"]
+admin-rich-suffix-entities	call-meta	["%new%","_encloseme","1"]
+admin-rich-suffix-entities	call-meta	["%new%","_trackbackme","1"]
+admin-rich-suffix-entities	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-suffix-entities	call-meta	["%new%","dup_key","first"]
+admin-rich-suffix-entities	call-meta	["%new%","dup_key","second"]
+admin-rich-suffix-entities	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-suffix-entities	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-suffix-entities	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-suffix-entities	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-suffix-entities	call-meta	["%new%","empty_key",""]
+admin-rich-suffix-entities	call-meta	["%new%","zero_key","0"]
+admin-rich-suffix-entities	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-gutenberg	user	2
+admin-rich-gutenberg	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-gutenberg	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-gutenberg	taxonomies	["category","post_tag","post_format"]
+admin-rich-gutenberg	terms	["category",["news","uncategorized"]]
+admin-rich-gutenberg	terms	["post_tag",["t-one","t-two"]]
+admin-rich-gutenberg	terms	["post_format",[]]
+admin-rich-gutenberg	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-gutenberg	meta	["_pingme",["1"]]
+admin-rich-gutenberg	meta	["_encloseme",["1"]]
+admin-rich-gutenberg	meta	["_trackbackme",["1"]]
+admin-rich-gutenberg	meta	["_thumbnail_id",["5"]]
+admin-rich-gutenberg	meta	["dup_key",["first","second"]]
+admin-rich-gutenberg	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-gutenberg	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-gutenberg	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-gutenberg	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-gutenberg	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-gutenberg	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-gutenberg	meta	["empty_key",[""]]
+admin-rich-gutenberg	meta	["zero_key",["0"]]
+admin-rich-gutenberg	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-gutenberg	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"gutenberg"}
+admin-rich-gutenberg	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-gutenberg	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It\\'s a \\\"test\\\" \\\\ end \\\\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"draft","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-gutenberg	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-gutenberg	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-gutenberg	call-terms	["%new%",[],"post_format",false]
+admin-rich-gutenberg	call-meta	["%new%","_pingme","1"]
+admin-rich-gutenberg	call-meta	["%new%","_encloseme","1"]
+admin-rich-gutenberg	call-meta	["%new%","_trackbackme","1"]
+admin-rich-gutenberg	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-gutenberg	call-meta	["%new%","dup_key","first"]
+admin-rich-gutenberg	call-meta	["%new%","dup_key","second"]
+admin-rich-gutenberg	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-gutenberg	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-gutenberg	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-gutenberg	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-gutenberg	call-meta	["%new%","empty_key",""]
+admin-rich-gutenberg	call-meta	["%new%","zero_key","0"]
+admin-rich-gutenberg	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-all	user	2
+admin-rich-all	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-all	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-all	taxonomies	["category","post_tag","post_format"]
+admin-rich-all	terms	["category",["news","uncategorized"]]
+admin-rich-all	terms	["post_tag",["t-one","t-two"]]
+admin-rich-all	terms	["post_format",[]]
+admin-rich-all	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-all	meta	["_pingme",["1"]]
+admin-rich-all	meta	["_encloseme",["1"]]
+admin-rich-all	meta	["_trackbackme",["1"]]
+admin-rich-all	meta	["_thumbnail_id",["5"]]
+admin-rich-all	meta	["dup_key",["first","second"]]
+admin-rich-all	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-all	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-all	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-all	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-all	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-all	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-all	meta	["empty_key",[""]]
+admin-rich-all	meta	["zero_key",["0"]]
+admin-rich-all	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-all	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"all"}
+admin-rich-all	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-all	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"draft","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-all	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-all	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-all	call-terms	["%new%",[],"post_format",false]
+admin-rich-all	call-meta	["%new%","_pingme","1"]
+admin-rich-all	call-meta	["%new%","_encloseme","1"]
+admin-rich-all	call-meta	["%new%","_trackbackme","1"]
+admin-rich-all	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-all	call-meta	["%new%","dup_key","first"]
+admin-rich-all	call-meta	["%new%","dup_key","second"]
+admin-rich-all	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-all	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-all	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-all	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-all	call-meta	["%new%","empty_key",""]
+admin-rich-all	call-meta	["%new%","zero_key","0"]
+admin-rich-all	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-private	user	2
+admin-rich-private	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-private	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-private	taxonomies	["category","post_tag","post_format"]
+admin-rich-private	terms	["category",["news","uncategorized"]]
+admin-rich-private	terms	["post_tag",["t-one","t-two"]]
+admin-rich-private	terms	["post_format",[]]
+admin-rich-private	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-private	meta	["_pingme",["1"]]
+admin-rich-private	meta	["_encloseme",["1"]]
+admin-rich-private	meta	["_trackbackme",["1"]]
+admin-rich-private	meta	["_thumbnail_id",["5"]]
+admin-rich-private	meta	["dup_key",["first","second"]]
+admin-rich-private	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-private	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-private	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-private	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-private	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-private	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-private	meta	["empty_key",[""]]
+admin-rich-private	meta	["zero_key",["0"]]
+admin-rich-private	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-private	option	{"duplicate_post_status":"private","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-rich-private	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-private	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"private","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-private	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-private	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-private	call-terms	["%new%",[],"post_format",false]
+admin-rich-private	call-meta	["%new%","_pingme","1"]
+admin-rich-private	call-meta	["%new%","_encloseme","1"]
+admin-rich-private	call-meta	["%new%","_trackbackme","1"]
+admin-rich-private	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-private	call-meta	["%new%","dup_key","first"]
+admin-rich-private	call-meta	["%new%","dup_key","second"]
+admin-rich-private	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-private	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-private	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-private	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-private	call-meta	["%new%","empty_key",""]
+admin-rich-private	call-meta	["%new%","zero_key","0"]
+admin-rich-private	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-pending	user	2
+admin-rich-pending	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-pending	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-pending	taxonomies	["category","post_tag","post_format"]
+admin-rich-pending	terms	["category",["news","uncategorized"]]
+admin-rich-pending	terms	["post_tag",["t-one","t-two"]]
+admin-rich-pending	terms	["post_format",[]]
+admin-rich-pending	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-pending	meta	["_pingme",["1"]]
+admin-rich-pending	meta	["_encloseme",["1"]]
+admin-rich-pending	meta	["_trackbackme",["1"]]
+admin-rich-pending	meta	["_thumbnail_id",["5"]]
+admin-rich-pending	meta	["dup_key",["first","second"]]
+admin-rich-pending	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-pending	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-pending	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-pending	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-pending	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-pending	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-pending	meta	["empty_key",[""]]
+admin-rich-pending	meta	["zero_key",["0"]]
+admin-rich-pending	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-pending	option	{"duplicate_post_status":"pending","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-rich-pending	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-pending	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"pending","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-pending	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-pending	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-pending	call-terms	["%new%",[],"post_format",false]
+admin-rich-pending	call-meta	["%new%","_pingme","1"]
+admin-rich-pending	call-meta	["%new%","_encloseme","1"]
+admin-rich-pending	call-meta	["%new%","_trackbackme","1"]
+admin-rich-pending	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-pending	call-meta	["%new%","dup_key","first"]
+admin-rich-pending	call-meta	["%new%","dup_key","second"]
+admin-rich-pending	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-pending	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-pending	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-pending	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-pending	call-meta	["%new%","empty_key",""]
+admin-rich-pending	call-meta	["%new%","zero_key","0"]
+admin-rich-pending	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-statusentity	user	2
+admin-rich-statusentity	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-statusentity	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-statusentity	taxonomies	["category","post_tag","post_format"]
+admin-rich-statusentity	terms	["category",["news","uncategorized"]]
+admin-rich-statusentity	terms	["post_tag",["t-one","t-two"]]
+admin-rich-statusentity	terms	["post_format",[]]
+admin-rich-statusentity	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-statusentity	meta	["_pingme",["1"]]
+admin-rich-statusentity	meta	["_encloseme",["1"]]
+admin-rich-statusentity	meta	["_trackbackme",["1"]]
+admin-rich-statusentity	meta	["_thumbnail_id",["5"]]
+admin-rich-statusentity	meta	["dup_key",["first","second"]]
+admin-rich-statusentity	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-statusentity	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-statusentity	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-statusentity	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-statusentity	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-statusentity	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-statusentity	meta	["empty_key",[""]]
+admin-rich-statusentity	meta	["zero_key",["0"]]
+admin-rich-statusentity	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-statusentity	option	{"duplicate_post_status":"a&b","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-rich-statusentity	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-statusentity	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"a&amp;b","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-statusentity	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-statusentity	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-statusentity	call-terms	["%new%",[],"post_format",false]
+admin-rich-statusentity	call-meta	["%new%","_pingme","1"]
+admin-rich-statusentity	call-meta	["%new%","_encloseme","1"]
+admin-rich-statusentity	call-meta	["%new%","_trackbackme","1"]
+admin-rich-statusentity	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-statusentity	call-meta	["%new%","dup_key","first"]
+admin-rich-statusentity	call-meta	["%new%","dup_key","second"]
+admin-rich-statusentity	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-statusentity	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-statusentity	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-statusentity	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-statusentity	call-meta	["%new%","empty_key",""]
+admin-rich-statusentity	call-meta	["%new%","zero_key","0"]
+admin-rich-statusentity	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-zerostatus	user	2
+admin-rich-zerostatus	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-zerostatus	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-zerostatus	taxonomies	["category","post_tag","post_format"]
+admin-rich-zerostatus	terms	["category",["news","uncategorized"]]
+admin-rich-zerostatus	terms	["post_tag",["t-one","t-two"]]
+admin-rich-zerostatus	terms	["post_format",[]]
+admin-rich-zerostatus	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-zerostatus	meta	["_pingme",["1"]]
+admin-rich-zerostatus	meta	["_encloseme",["1"]]
+admin-rich-zerostatus	meta	["_trackbackme",["1"]]
+admin-rich-zerostatus	meta	["_thumbnail_id",["5"]]
+admin-rich-zerostatus	meta	["dup_key",["first","second"]]
+admin-rich-zerostatus	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-zerostatus	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-zerostatus	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-zerostatus	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-zerostatus	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-zerostatus	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-zerostatus	meta	["empty_key",[""]]
+admin-rich-zerostatus	meta	["zero_key",["0"]]
+admin-rich-zerostatus	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-zerostatus	option	{"duplicate_post_status":"0","duplicate_post_redirect":"0","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-rich-zerostatus	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-zerostatus	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"draft","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-zerostatus	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-zerostatus	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-zerostatus	call-terms	["%new%",[],"post_format",false]
+admin-rich-zerostatus	call-meta	["%new%","_pingme","1"]
+admin-rich-zerostatus	call-meta	["%new%","_encloseme","1"]
+admin-rich-zerostatus	call-meta	["%new%","_trackbackme","1"]
+admin-rich-zerostatus	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-zerostatus	call-meta	["%new%","dup_key","first"]
+admin-rich-zerostatus	call-meta	["%new%","dup_key","second"]
+admin-rich-zerostatus	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-zerostatus	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-zerostatus	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-zerostatus	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-zerostatus	call-meta	["%new%","empty_key",""]
+admin-rich-zerostatus	call-meta	["%new%","zero_key","0"]
+admin-rich-zerostatus	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-emptyopts	user	2
+admin-rich-emptyopts	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-emptyopts	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-emptyopts	taxonomies	["category","post_tag","post_format"]
+admin-rich-emptyopts	terms	["category",["news","uncategorized"]]
+admin-rich-emptyopts	terms	["post_tag",["t-one","t-two"]]
+admin-rich-emptyopts	terms	["post_format",[]]
+admin-rich-emptyopts	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-emptyopts	meta	["_pingme",["1"]]
+admin-rich-emptyopts	meta	["_encloseme",["1"]]
+admin-rich-emptyopts	meta	["_trackbackme",["1"]]
+admin-rich-emptyopts	meta	["_thumbnail_id",["5"]]
+admin-rich-emptyopts	meta	["dup_key",["first","second"]]
+admin-rich-emptyopts	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-emptyopts	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-emptyopts	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-emptyopts	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-emptyopts	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-emptyopts	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-emptyopts	meta	["empty_key",[""]]
+admin-rich-emptyopts	meta	["zero_key",["0"]]
+admin-rich-emptyopts	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-emptyopts	option	[]
+admin-rich-emptyopts	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-emptyopts	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"draft","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-emptyopts	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-emptyopts	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-emptyopts	call-terms	["%new%",[],"post_format",false]
+admin-rich-emptyopts	call-meta	["%new%","_pingme","1"]
+admin-rich-emptyopts	call-meta	["%new%","_encloseme","1"]
+admin-rich-emptyopts	call-meta	["%new%","_trackbackme","1"]
+admin-rich-emptyopts	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-emptyopts	call-meta	["%new%","dup_key","first"]
+admin-rich-emptyopts	call-meta	["%new%","dup_key","second"]
+admin-rich-emptyopts	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-emptyopts	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-emptyopts	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-emptyopts	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-emptyopts	call-meta	["%new%","empty_key",""]
+admin-rich-emptyopts	call-meta	["%new%","zero_key","0"]
+admin-rich-emptyopts	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-unknown-redirect	user	2
+admin-rich-unknown-redirect	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-unknown-redirect	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-unknown-redirect	taxonomies	["category","post_tag","post_format"]
+admin-rich-unknown-redirect	terms	["category",["news","uncategorized"]]
+admin-rich-unknown-redirect	terms	["post_tag",["t-one","t-two"]]
+admin-rich-unknown-redirect	terms	["post_format",[]]
+admin-rich-unknown-redirect	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-unknown-redirect	meta	["_pingme",["1"]]
+admin-rich-unknown-redirect	meta	["_encloseme",["1"]]
+admin-rich-unknown-redirect	meta	["_trackbackme",["1"]]
+admin-rich-unknown-redirect	meta	["_thumbnail_id",["5"]]
+admin-rich-unknown-redirect	meta	["dup_key",["first","second"]]
+admin-rich-unknown-redirect	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-unknown-redirect	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-unknown-redirect	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-unknown-redirect	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-unknown-redirect	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-unknown-redirect	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-unknown-redirect	meta	["empty_key",[""]]
+admin-rich-unknown-redirect	meta	["zero_key",["0"]]
+admin-rich-unknown-redirect	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-unknown-redirect	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"elsewhere","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-rich-unknown-redirect	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-unknown-redirect	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"draft","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-unknown-redirect	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-unknown-redirect	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-unknown-redirect	call-terms	["%new%",[],"post_format",false]
+admin-rich-unknown-redirect	call-meta	["%new%","_pingme","1"]
+admin-rich-unknown-redirect	call-meta	["%new%","_encloseme","1"]
+admin-rich-unknown-redirect	call-meta	["%new%","_trackbackme","1"]
+admin-rich-unknown-redirect	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-unknown-redirect	call-meta	["%new%","dup_key","first"]
+admin-rich-unknown-redirect	call-meta	["%new%","dup_key","second"]
+admin-rich-unknown-redirect	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-unknown-redirect	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-unknown-redirect	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-unknown-redirect	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-unknown-redirect	call-meta	["%new%","empty_key",""]
+admin-rich-unknown-redirect	call-meta	["%new%","zero_key","0"]
+admin-rich-unknown-redirect	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-intstatus	user	2
+admin-rich-intstatus	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-intstatus	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-intstatus	taxonomies	["category","post_tag","post_format"]
+admin-rich-intstatus	terms	["category",["news","uncategorized"]]
+admin-rich-intstatus	terms	["post_tag",["t-one","t-two"]]
+admin-rich-intstatus	terms	["post_format",[]]
+admin-rich-intstatus	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-intstatus	meta	["_pingme",["1"]]
+admin-rich-intstatus	meta	["_encloseme",["1"]]
+admin-rich-intstatus	meta	["_trackbackme",["1"]]
+admin-rich-intstatus	meta	["_thumbnail_id",["5"]]
+admin-rich-intstatus	meta	["dup_key",["first","second"]]
+admin-rich-intstatus	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-intstatus	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-intstatus	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-intstatus	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-intstatus	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-intstatus	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-intstatus	meta	["empty_key",[""]]
+admin-rich-intstatus	meta	["zero_key",["0"]]
+admin-rich-intstatus	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-intstatus	option	{"duplicate_post_status":5,"duplicate_post_redirect":7,"duplicate_post_suffix":9,"duplicate_post_editor":1}
+admin-rich-intstatus	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-intstatus	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"5","post_title":"Hello <b>world</b> &amp; more -- 9","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-intstatus	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-intstatus	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-intstatus	call-terms	["%new%",[],"post_format",false]
+admin-rich-intstatus	call-meta	["%new%","_pingme","1"]
+admin-rich-intstatus	call-meta	["%new%","_encloseme","1"]
+admin-rich-intstatus	call-meta	["%new%","_trackbackme","1"]
+admin-rich-intstatus	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-intstatus	call-meta	["%new%","dup_key","first"]
+admin-rich-intstatus	call-meta	["%new%","dup_key","second"]
+admin-rich-intstatus	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-intstatus	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-intstatus	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-intstatus	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-intstatus	call-meta	["%new%","empty_key",""]
+admin-rich-intstatus	call-meta	["%new%","zero_key","0"]
+admin-rich-intstatus	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-post	user	2
+admin-rich-post	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-post	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-post	taxonomies	["category","post_tag","post_format"]
+admin-rich-post	terms	["category",["news","uncategorized"]]
+admin-rich-post	terms	["post_tag",["t-one","t-two"]]
+admin-rich-post	terms	["post_format",[]]
+admin-rich-post	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-post	meta	["_pingme",["1"]]
+admin-rich-post	meta	["_encloseme",["1"]]
+admin-rich-post	meta	["_trackbackme",["1"]]
+admin-rich-post	meta	["_thumbnail_id",["5"]]
+admin-rich-post	meta	["dup_key",["first","second"]]
+admin-rich-post	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-post	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-post	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-post	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-post	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-post	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-post	meta	["empty_key",[""]]
+admin-rich-post	meta	["zero_key",["0"]]
+admin-rich-post	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-post	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-rich-post	req	{"get":null,"post":"5","post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-post	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"draft","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-post	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-post	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-post	call-terms	["%new%",[],"post_format",false]
+admin-rich-post	call-meta	["%new%","_pingme","1"]
+admin-rich-post	call-meta	["%new%","_encloseme","1"]
+admin-rich-post	call-meta	["%new%","_trackbackme","1"]
+admin-rich-post	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-post	call-meta	["%new%","dup_key","first"]
+admin-rich-post	call-meta	["%new%","dup_key","second"]
+admin-rich-post	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-post	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-post	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-post	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-post	call-meta	["%new%","empty_key",""]
+admin-rich-post	call-meta	["%new%","zero_key","0"]
+admin-rich-post	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-both	user	2
+admin-rich-both	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-both	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-rich-both	taxonomies	["category","post_tag","post_format"]
+admin-rich-both	terms	["category",["news","uncategorized"]]
+admin-rich-both	terms	["post_tag",["t-one","t-two"]]
+admin-rich-both	terms	["post_format",[]]
+admin-rich-both	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-rich-both	meta	["_pingme",["1"]]
+admin-rich-both	meta	["_encloseme",["1"]]
+admin-rich-both	meta	["_trackbackme",["1"]]
+admin-rich-both	meta	["_thumbnail_id",["5"]]
+admin-rich-both	meta	["dup_key",["first","second"]]
+admin-rich-both	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-rich-both	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-rich-both	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-rich-both	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-rich-both	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-rich-both	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-rich-both	meta	["empty_key",[""]]
+admin-rich-both	meta	["zero_key",["0"]]
+admin-rich-both	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-rich-both	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-rich-both	req	{"get":"5","post":"6","post_id":5,"action":"dt-duplicate-page-5","nonce":"a8c533e692","nonce_ok":true}
+admin-rich-both	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"draft","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-rich-both	call-terms	["%new%",["news","uncategorized"],"category",false]
+admin-rich-both	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+admin-rich-both	call-terms	["%new%",[],"post_format",false]
+admin-rich-both	call-meta	["%new%","_pingme","1"]
+admin-rich-both	call-meta	["%new%","_encloseme","1"]
+admin-rich-both	call-meta	["%new%","_trackbackme","1"]
+admin-rich-both	call-meta	["%new%","_thumbnail_id","5"]
+admin-rich-both	call-meta	["%new%","dup_key","first"]
+admin-rich-both	call-meta	["%new%","dup_key","second"]
+admin-rich-both	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+admin-rich-both	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+admin-rich-both	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+admin-rich-both	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+admin-rich-both	call-meta	["%new%","empty_key",""]
+admin-rich-both	call-meta	["%new%","zero_key","0"]
+admin-rich-both	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-rich-noparam	user	2
+admin-rich-noparam	post	null
+admin-rich-noparam	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:0":false,"read_post:0":false}
+admin-rich-noparam	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-rich-noparam	req	{"get":null,"post":null,"post_id":0,"action":"dt-duplicate-page-0","nonce":"afcbde3452","nonce_ok":true}
+admin-rich-noparam	call-die	"Error! Post creation failed, could not find original post: 0"
+admin-page	user	2
+admin-page	post	{"id":9,"author":2,"comment_status":"closed","ping_status":"closed","content":"Page body","excerpt":"","parent":0,"password":"","title":"A page","type":"page","to_ping":"","menu_order":-2}
+admin-page	type	{"name":"page","show_ui":true,"create":"edit_pages","publish":"publish_pages"}
+admin-page	taxonomies	[]
+admin-page	metakeys	["_wp_page_template"]
+admin-page	meta	["_wp_page_template",["default"]]
+admin-page	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_pages":true,"publish_pages":true,"edit_post:9":true,"read_post:9":true}
+admin-page	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-page	req	{"get":"9","post":null,"post_id":9,"action":"dt-duplicate-page-9","nonce":"7fd05b1b00","nonce_ok":true}
+admin-page	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"Page body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"A page","post_type":"page","to_ping":"","menu_order":-2}
+admin-page	call-meta	["%new%","_wp_page_template","default"]
+admin-page	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php?post_type=page"
+admin-page-topage	user	2
+admin-page-topage	post	{"id":9,"author":2,"comment_status":"closed","ping_status":"closed","content":"Page body","excerpt":"","parent":0,"password":"","title":"A page","type":"page","to_ping":"","menu_order":-2}
+admin-page-topage	type	{"name":"page","show_ui":true,"create":"edit_pages","publish":"publish_pages"}
+admin-page-topage	taxonomies	[]
+admin-page-topage	metakeys	["_wp_page_template"]
+admin-page-topage	meta	["_wp_page_template",["default"]]
+admin-page-topage	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_pages":true,"publish_pages":true,"edit_post:9":true,"read_post:9":true}
+admin-page-topage	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_page","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-page-topage	req	{"get":"9","post":null,"post_id":9,"action":"dt-duplicate-page-9","nonce":"7fd05b1b00","nonce_ok":true}
+admin-page-topage	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"Page body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"A page","post_type":"page","to_ping":"","menu_order":-2}
+admin-page-topage	call-meta	["%new%","_wp_page_template","default"]
+admin-page-topage	call-redirect	"http://127.0.0.1:18073/wp-admin/post.php?action=edit&post=%new%"
+admin-child	user	2
+admin-child	post	{"id":10,"author":5,"comment_status":"closed","ping_status":"closed","content":"","excerpt":"","parent":9,"password":"","title":"Child page","type":"page","to_ping":"","menu_order":0}
+admin-child	type	{"name":"page","show_ui":true,"create":"edit_pages","publish":"publish_pages"}
+admin-child	taxonomies	[]
+admin-child	metakeys	[]
+admin-child	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_pages":true,"publish_pages":true,"edit_post:10":true,"read_post:10":true}
+admin-child	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-child	req	{"get":"10","post":null,"post_id":10,"action":"dt-duplicate-page-10","nonce":"d2a5d35143","nonce_ok":true}
+admin-child	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"","post_excerpt":"","post_parent":9,"post_password":"","post_status":"draft","post_title":"Child page","post_type":"page","to_ping":"","menu_order":0}
+admin-child	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php?post_type=page"
+admin-private	user	2
+admin-private	post	{"id":11,"author":2,"comment_status":"open","ping_status":"open","content":"Private body","excerpt":"","parent":0,"password":"","title":"Private note","type":"post","to_ping":"","menu_order":0}
+admin-private	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-private	taxonomies	["category","post_tag","post_format"]
+admin-private	terms	["category",["uncategorized"]]
+admin-private	terms	["post_tag",[]]
+admin-private	terms	["post_format",[]]
+admin-private	metakeys	[]
+admin-private	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:11":true,"read_post:11":true}
+admin-private	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-private	req	{"get":"11","post":null,"post_id":11,"action":"dt-duplicate-page-11","nonce":"623c0b79e8","nonce_ok":true}
+admin-private	call-insert	{"comment_status":"open","ping_status":"open","post_author":2,"post_content":"Private body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"Private note","post_type":"post","to_ping":"","menu_order":0}
+admin-private	call-terms	["%new%",["uncategorized"],"category",false]
+admin-private	call-terms	["%new%",[],"post_tag",false]
+admin-private	call-terms	["%new%",[],"post_format",false]
+admin-private	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-book	user	2
+admin-book	post	{"id":12,"author":2,"comment_status":"closed","ping_status":"closed","content":"Book body","excerpt":"","parent":0,"password":"","title":"A book","type":"book","to_ping":"","menu_order":0}
+admin-book	type	{"name":"book","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-book	taxonomies	["post_tag","genre"]
+admin-book	terms	["post_tag",["t-one"]]
+admin-book	terms	["genre",["fiction"]]
+admin-book	metakeys	[]
+admin-book	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:12":true,"read_post:12":true}
+admin-book	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-book	req	{"get":"12","post":null,"post_id":12,"action":"dt-duplicate-page-12","nonce":"ba81ef374c","nonce_ok":true}
+admin-book	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"Book body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"A book","post_type":"book","to_ping":"","menu_order":0}
+admin-book	call-terms	["%new%",["t-one"],"post_tag",false]
+admin-book	call-terms	["%new%",["fiction"],"genre",false]
+admin-book	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php?post_type=book"
+admin-book-topage	user	2
+admin-book-topage	post	{"id":12,"author":2,"comment_status":"closed","ping_status":"closed","content":"Book body","excerpt":"","parent":0,"password":"","title":"A book","type":"book","to_ping":"","menu_order":0}
+admin-book-topage	type	{"name":"book","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-book-topage	taxonomies	["post_tag","genre"]
+admin-book-topage	terms	["post_tag",["t-one"]]
+admin-book-topage	terms	["genre",["fiction"]]
+admin-book-topage	metakeys	[]
+admin-book-topage	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:12":true,"read_post:12":true}
+admin-book-topage	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_page","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-book-topage	req	{"get":"12","post":null,"post_id":12,"action":"dt-duplicate-page-12","nonce":"ba81ef374c","nonce_ok":true}
+admin-book-topage	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"Book body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"A book","post_type":"book","to_ping":"","menu_order":0}
+admin-book-topage	call-terms	["%new%",["t-one"],"post_tag",false]
+admin-book-topage	call-terms	["%new%",["fiction"],"genre",false]
+admin-book-topage	call-redirect	"http://127.0.0.1:18073/wp-admin/post.php?action=edit&post=%new%"
+admin-empty	user	2
+admin-empty	post	{"id":15,"author":3,"comment_status":"open","ping_status":"open","content":"","excerpt":"","parent":0,"password":"","title":"","type":"post","to_ping":"","menu_order":0}
+admin-empty	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-empty	taxonomies	["category","post_tag","post_format"]
+admin-empty	terms	["category",["uncategorized"]]
+admin-empty	terms	["post_tag",[]]
+admin-empty	terms	["post_format",[]]
+admin-empty	metakeys	[]
+admin-empty	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:15":true,"read_post:15":true}
+admin-empty	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-empty	req	{"get":"15","post":null,"post_id":15,"action":"dt-duplicate-page-15","nonce":"c1cbd403a6","nonce_ok":true}
+admin-empty	call-terms	["%new%",["uncategorized"],"category",false]
+admin-empty	call-terms	["%new%",[],"post_tag",false]
+admin-empty	call-terms	["%new%",[],"post_format",false]
+admin-empty	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-missing	user	2
+admin-missing	post	null
+admin-missing	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:99999":false,"read_post:99999":false}
+admin-missing	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-missing	req	{"get":"99999","post":null,"post_id":99999,"action":"dt-duplicate-page-99999","nonce":"c425b4683f","nonce_ok":true}
+admin-missing	call-die	"Error! Post creation failed, could not find original post: 99999"
+admin-zero	user	2
+admin-zero	post	null
+admin-zero	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:0":false,"read_post:0":false}
+admin-zero	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-zero	req	{"get":"0","post":null,"post_id":0,"action":"dt-duplicate-page-0","nonce":"afcbde3452","nonce_ok":true}
+admin-zero	call-die	"Error! Post creation failed, could not find original post: 0"
+admin-text-id	user	2
+admin-text-id	post	null
+admin-text-id	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:0":false,"read_post:0":false}
+admin-text-id	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-text-id	req	{"get":"abc","post":null,"post_id":0,"action":"dt-duplicate-page-0","nonce":"afcbde3452","nonce_ok":true}
+admin-text-id	call-die	"Error! Post creation failed, could not find original post: 0"
+admin-array-id	user	2
+admin-array-id	post	{"id":1,"author":1,"comment_status":"open","ping_status":"open","content":"<!-- wp:paragraph -->\n<p>Welcome to WordPress. This is your first post. Edit or delete it, then start writing!</p>\n<!-- /wp:paragraph -->","excerpt":"","parent":0,"password":"","title":"Hello world!","type":"post","to_ping":"","menu_order":0}
+admin-array-id	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-array-id	taxonomies	["category","post_tag","post_format"]
+admin-array-id	terms	["category",["uncategorized"]]
+admin-array-id	terms	["post_tag",[]]
+admin-array-id	terms	["post_format",[]]
+admin-array-id	metakeys	[]
+admin-array-id	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:1":true,"read_post:1":true}
+admin-array-id	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-array-id	req	{"get":["7"],"post":null,"post_id":1,"action":"dt-duplicate-page-1","nonce":"95108338e2","nonce_ok":true}
+admin-array-id	call-insert	{"comment_status":"open","ping_status":"open","post_author":2,"post_content":"<!-- wp:paragraph -->\n<p>Welcome to WordPress. This is your first post. Edit or delete it, then start writing!</p>\n<!-- /wp:paragraph -->","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"Hello world!","post_type":"post","to_ping":"","menu_order":0}
+admin-array-id	call-terms	["%new%",["uncategorized"],"category",false]
+admin-array-id	call-terms	["%new%",[],"post_tag",false]
+admin-array-id	call-terms	["%new%",[],"post_format",false]
+admin-array-id	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+admin-emptyarray-id	user	2
+admin-emptyarray-id	post	null
+admin-emptyarray-id	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:0":false,"read_post:0":false}
+admin-emptyarray-id	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-emptyarray-id	req	{"get":[],"post":null,"post_id":0,"action":"dt-duplicate-page-0","nonce":"afcbde3452","nonce_ok":true}
+admin-emptyarray-id	call-die	"Error! Post creation failed, could not find original post: 0"
+admin-nonce-bad	user	2
+admin-nonce-bad	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-nonce-bad	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-nonce-bad	taxonomies	["category","post_tag","post_format"]
+admin-nonce-bad	terms	["category",["news","uncategorized"]]
+admin-nonce-bad	terms	["post_tag",["t-one","t-two"]]
+admin-nonce-bad	terms	["post_format",[]]
+admin-nonce-bad	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-nonce-bad	meta	["_pingme",["1"]]
+admin-nonce-bad	meta	["_encloseme",["1"]]
+admin-nonce-bad	meta	["_trackbackme",["1"]]
+admin-nonce-bad	meta	["_thumbnail_id",["5"]]
+admin-nonce-bad	meta	["dup_key",["first","second"]]
+admin-nonce-bad	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-nonce-bad	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-nonce-bad	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-nonce-bad	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-nonce-bad	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-nonce-bad	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-nonce-bad	meta	["empty_key",[""]]
+admin-nonce-bad	meta	["zero_key",["0"]]
+admin-nonce-bad	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-nonce-bad	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-nonce-bad	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"abcdef0123","nonce_ok":false}
+admin-nonce-bad	call-die	"Security check issue, Please try again."
+admin-nonce-none	user	2
+admin-nonce-none	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-nonce-none	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-nonce-none	taxonomies	["category","post_tag","post_format"]
+admin-nonce-none	terms	["category",["news","uncategorized"]]
+admin-nonce-none	terms	["post_tag",["t-one","t-two"]]
+admin-nonce-none	terms	["post_format",[]]
+admin-nonce-none	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-nonce-none	meta	["_pingme",["1"]]
+admin-nonce-none	meta	["_encloseme",["1"]]
+admin-nonce-none	meta	["_trackbackme",["1"]]
+admin-nonce-none	meta	["_thumbnail_id",["5"]]
+admin-nonce-none	meta	["dup_key",["first","second"]]
+admin-nonce-none	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-nonce-none	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-nonce-none	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-nonce-none	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-nonce-none	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-nonce-none	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-nonce-none	meta	["empty_key",[""]]
+admin-nonce-none	meta	["zero_key",["0"]]
+admin-nonce-none	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-nonce-none	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-nonce-none	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"","nonce_ok":false}
+admin-nonce-none	call-die	"Security check issue, Please try again."
+admin-nonce-other	user	2
+admin-nonce-other	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+admin-nonce-other	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+admin-nonce-other	taxonomies	["category","post_tag","post_format"]
+admin-nonce-other	terms	["category",["news","uncategorized"]]
+admin-nonce-other	terms	["post_tag",["t-one","t-two"]]
+admin-nonce-other	terms	["post_format",[]]
+admin-nonce-other	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+admin-nonce-other	meta	["_pingme",["1"]]
+admin-nonce-other	meta	["_encloseme",["1"]]
+admin-nonce-other	meta	["_trackbackme",["1"]]
+admin-nonce-other	meta	["_thumbnail_id",["5"]]
+admin-nonce-other	meta	["dup_key",["first","second"]]
+admin-nonce-other	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+admin-nonce-other	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+admin-nonce-other	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+admin-nonce-other	meta	["ser_mid",["xO:3:\"abc\""]]
+admin-nonce-other	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+admin-nonce-other	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+admin-nonce-other	meta	["empty_key",[""]]
+admin-nonce-other	meta	["zero_key",["0"]]
+admin-nonce-other	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+admin-nonce-other	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-nonce-other	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"3e1a96cada","nonce_ok":false}
+admin-nonce-other	call-die	"Security check issue, Please try again."
+editor-rich	user	3
+editor-rich	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+editor-rich	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+editor-rich	taxonomies	["category","post_tag","post_format"]
+editor-rich	terms	["category",["news","uncategorized"]]
+editor-rich	terms	["post_tag",["t-one","t-two"]]
+editor-rich	terms	["post_format",[]]
+editor-rich	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+editor-rich	meta	["_pingme",["1"]]
+editor-rich	meta	["_encloseme",["1"]]
+editor-rich	meta	["_trackbackme",["1"]]
+editor-rich	meta	["_thumbnail_id",["5"]]
+editor-rich	meta	["dup_key",["first","second"]]
+editor-rich	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+editor-rich	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+editor-rich	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+editor-rich	meta	["ser_mid",["xO:3:\"abc\""]]
+editor-rich	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+editor-rich	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+editor-rich	meta	["empty_key",[""]]
+editor-rich	meta	["zero_key",["0"]]
+editor-rich	caps	{"manage_options":false,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+editor-rich	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+editor-rich	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"1fb00c3b60","nonce_ok":true}
+editor-rich	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":3,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"draft","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+editor-rich	call-terms	["%new%",["news","uncategorized"],"category",false]
+editor-rich	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+editor-rich	call-terms	["%new%",[],"post_format",false]
+editor-rich	call-meta	["%new%","_pingme","1"]
+editor-rich	call-meta	["%new%","_encloseme","1"]
+editor-rich	call-meta	["%new%","_trackbackme","1"]
+editor-rich	call-meta	["%new%","_thumbnail_id","5"]
+editor-rich	call-meta	["%new%","dup_key","first"]
+editor-rich	call-meta	["%new%","dup_key","second"]
+editor-rich	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+editor-rich	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+editor-rich	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+editor-rich	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+editor-rich	call-meta	["%new%","empty_key",""]
+editor-rich	call-meta	["%new%","zero_key","0"]
+editor-rich	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+editor-rich-publish	user	3
+editor-rich-publish	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+editor-rich-publish	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+editor-rich-publish	taxonomies	["category","post_tag","post_format"]
+editor-rich-publish	terms	["category",["news","uncategorized"]]
+editor-rich-publish	terms	["post_tag",["t-one","t-two"]]
+editor-rich-publish	terms	["post_format",[]]
+editor-rich-publish	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+editor-rich-publish	meta	["_pingme",["1"]]
+editor-rich-publish	meta	["_encloseme",["1"]]
+editor-rich-publish	meta	["_trackbackme",["1"]]
+editor-rich-publish	meta	["_thumbnail_id",["5"]]
+editor-rich-publish	meta	["dup_key",["first","second"]]
+editor-rich-publish	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+editor-rich-publish	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+editor-rich-publish	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+editor-rich-publish	meta	["ser_mid",["xO:3:\"abc\""]]
+editor-rich-publish	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+editor-rich-publish	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+editor-rich-publish	meta	["empty_key",[""]]
+editor-rich-publish	meta	["zero_key",["0"]]
+editor-rich-publish	caps	{"manage_options":false,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+editor-rich-publish	option	{"duplicate_post_status":"publish","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+editor-rich-publish	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"1fb00c3b60","nonce_ok":true}
+editor-rich-publish	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":3,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"publish","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+editor-rich-publish	call-terms	["%new%",["news","uncategorized"],"category",false]
+editor-rich-publish	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+editor-rich-publish	call-terms	["%new%",[],"post_format",false]
+editor-rich-publish	call-meta	["%new%","_pingme","1"]
+editor-rich-publish	call-meta	["%new%","_encloseme","1"]
+editor-rich-publish	call-meta	["%new%","_trackbackme","1"]
+editor-rich-publish	call-meta	["%new%","_thumbnail_id","5"]
+editor-rich-publish	call-meta	["%new%","dup_key","first"]
+editor-rich-publish	call-meta	["%new%","dup_key","second"]
+editor-rich-publish	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+editor-rich-publish	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+editor-rich-publish	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+editor-rich-publish	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+editor-rich-publish	call-meta	["%new%","empty_key",""]
+editor-rich-publish	call-meta	["%new%","zero_key","0"]
+editor-rich-publish	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+editor-page	user	3
+editor-page	post	{"id":9,"author":2,"comment_status":"closed","ping_status":"closed","content":"Page body","excerpt":"","parent":0,"password":"","title":"A page","type":"page","to_ping":"","menu_order":-2}
+editor-page	type	{"name":"page","show_ui":true,"create":"edit_pages","publish":"publish_pages"}
+editor-page	taxonomies	[]
+editor-page	metakeys	["_wp_page_template"]
+editor-page	meta	["_wp_page_template",["default"]]
+editor-page	caps	{"manage_options":false,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_pages":true,"publish_pages":true,"edit_post:9":true,"read_post:9":true}
+editor-page	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+editor-page	req	{"get":"9","post":null,"post_id":9,"action":"dt-duplicate-page-9","nonce":"9fb6edd3d2","nonce_ok":true}
+editor-page	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":3,"post_content":"Page body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"A page","post_type":"page","to_ping":"","menu_order":-2}
+editor-page	call-meta	["%new%","_wp_page_template","default"]
+editor-page	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php?post_type=page"
+editor-private	user	3
+editor-private	post	{"id":11,"author":2,"comment_status":"open","ping_status":"open","content":"Private body","excerpt":"","parent":0,"password":"","title":"Private note","type":"post","to_ping":"","menu_order":0}
+editor-private	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+editor-private	taxonomies	["category","post_tag","post_format"]
+editor-private	terms	["category",["uncategorized"]]
+editor-private	terms	["post_tag",[]]
+editor-private	terms	["post_format",[]]
+editor-private	metakeys	[]
+editor-private	caps	{"manage_options":false,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:11":true,"read_post:11":true}
+editor-private	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+editor-private	req	{"get":"11","post":null,"post_id":11,"action":"dt-duplicate-page-11","nonce":"6cc08188ea","nonce_ok":true}
+editor-private	call-insert	{"comment_status":"open","ping_status":"open","post_author":3,"post_content":"Private body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"Private note","post_type":"post","to_ping":"","menu_order":0}
+editor-private	call-terms	["%new%",["uncategorized"],"category",false]
+editor-private	call-terms	["%new%",[],"post_tag",false]
+editor-private	call-terms	["%new%",[],"post_format",false]
+editor-private	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+editor-book	user	3
+editor-book	post	{"id":12,"author":2,"comment_status":"closed","ping_status":"closed","content":"Book body","excerpt":"","parent":0,"password":"","title":"A book","type":"book","to_ping":"","menu_order":0}
+editor-book	type	{"name":"book","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+editor-book	taxonomies	["post_tag","genre"]
+editor-book	terms	["post_tag",["t-one"]]
+editor-book	terms	["genre",["fiction"]]
+editor-book	metakeys	[]
+editor-book	caps	{"manage_options":false,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:12":true,"read_post:12":true}
+editor-book	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+editor-book	req	{"get":"12","post":null,"post_id":12,"action":"dt-duplicate-page-12","nonce":"c72882e87d","nonce_ok":true}
+editor-book	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":3,"post_content":"Book body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"A book","post_type":"book","to_ping":"","menu_order":0}
+editor-book	call-terms	["%new%",["t-one"],"post_tag",false]
+editor-book	call-terms	["%new%",["fiction"],"genre",false]
+editor-book	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php?post_type=book"
+editor-nonce-bad	user	3
+editor-nonce-bad	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+editor-nonce-bad	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+editor-nonce-bad	taxonomies	["category","post_tag","post_format"]
+editor-nonce-bad	terms	["category",["news","uncategorized"]]
+editor-nonce-bad	terms	["post_tag",["t-one","t-two"]]
+editor-nonce-bad	terms	["post_format",[]]
+editor-nonce-bad	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+editor-nonce-bad	meta	["_pingme",["1"]]
+editor-nonce-bad	meta	["_encloseme",["1"]]
+editor-nonce-bad	meta	["_trackbackme",["1"]]
+editor-nonce-bad	meta	["_thumbnail_id",["5"]]
+editor-nonce-bad	meta	["dup_key",["first","second"]]
+editor-nonce-bad	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+editor-nonce-bad	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+editor-nonce-bad	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+editor-nonce-bad	meta	["ser_mid",["xO:3:\"abc\""]]
+editor-nonce-bad	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+editor-nonce-bad	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+editor-nonce-bad	meta	["empty_key",[""]]
+editor-nonce-bad	meta	["zero_key",["0"]]
+editor-nonce-bad	caps	{"manage_options":false,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:5":true,"read_post:5":true}
+editor-nonce-bad	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+editor-nonce-bad	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"abcdef0123","nonce_ok":false}
+editor-nonce-bad	call-die	"Security check issue, Please try again."
+editor-secret	user	3
+editor-secret	post	{"id":13,"author":2,"comment_status":"closed","ping_status":"closed","content":"Secret body","excerpt":"","parent":0,"password":"","title":"A secret","type":"secret","to_ping":"","menu_order":0}
+editor-secret	type	{"name":"secret","show_ui":true,"create":"edit_secrets","publish":"publish_secrets"}
+editor-secret	taxonomies	[]
+editor-secret	metakeys	["secret_meta"]
+editor-secret	meta	["secret_meta",["classified"]]
+editor-secret	caps	{"manage_options":false,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_secrets":false,"publish_secrets":false,"edit_post:13":false,"read_post:13":false}
+editor-secret	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+editor-secret	req	{"get":"13","post":null,"post_id":13,"action":"dt-duplicate-page-13","nonce":"a42ec25df4","nonce_ok":true}
+editor-secret	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":3,"post_content":"Secret body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"A secret","post_type":"secret","to_ping":"","menu_order":0}
+editor-secret	call-meta	["%new%","secret_meta","classified"]
+editor-secret	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php?post_type=secret"
+editor-hidden	user	3
+editor-hidden	post	{"id":14,"author":2,"comment_status":"closed","ping_status":"closed","content":"Hidden body","excerpt":"","parent":0,"password":"","title":"Hidden row","type":"hidden","to_ping":"","menu_order":0}
+editor-hidden	type	{"name":"hidden","show_ui":false,"create":"edit_posts","publish":"publish_posts"}
+editor-hidden	taxonomies	[]
+editor-hidden	metakeys	[]
+editor-hidden	caps	{"manage_options":false,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:14":true,"read_post:14":true}
+editor-hidden	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+editor-hidden	req	{"get":"14","post":null,"post_id":14,"action":"dt-duplicate-page-14","nonce":"56ddb7ba3b","nonce_ok":true}
+editor-hidden	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":3,"post_content":"Hidden body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"Hidden row","post_type":"hidden","to_ping":"","menu_order":0}
+editor-hidden	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php?post_type=hidden"
+admin-secret	user	2
+admin-secret	post	{"id":13,"author":2,"comment_status":"closed","ping_status":"closed","content":"Secret body","excerpt":"","parent":0,"password":"","title":"A secret","type":"secret","to_ping":"","menu_order":0}
+admin-secret	type	{"name":"secret","show_ui":true,"create":"edit_secrets","publish":"publish_secrets"}
+admin-secret	taxonomies	[]
+admin-secret	metakeys	["secret_meta"]
+admin-secret	meta	["secret_meta",["classified"]]
+admin-secret	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_secrets":false,"publish_secrets":false,"edit_post:13":false,"read_post:13":true}
+admin-secret	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-secret	req	{"get":"13","post":null,"post_id":13,"action":"dt-duplicate-page-13","nonce":"dc9286b549","nonce_ok":true}
+admin-secret	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"Secret body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"A secret","post_type":"secret","to_ping":"","menu_order":0}
+admin-secret	call-meta	["%new%","secret_meta","classified"]
+admin-secret	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php?post_type=secret"
+admin-hidden	user	2
+admin-hidden	post	{"id":14,"author":2,"comment_status":"closed","ping_status":"closed","content":"Hidden body","excerpt":"","parent":0,"password":"","title":"Hidden row","type":"hidden","to_ping":"","menu_order":0}
+admin-hidden	type	{"name":"hidden","show_ui":false,"create":"edit_posts","publish":"publish_posts"}
+admin-hidden	taxonomies	[]
+admin-hidden	metakeys	[]
+admin-hidden	caps	{"manage_options":true,"edit_others_posts":true,"edit_posts":true,"publish_posts":true,"edit_post:14":true,"read_post:14":true}
+admin-hidden	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+admin-hidden	req	{"get":"14","post":null,"post_id":14,"action":"dt-duplicate-page-14","nonce":"e8cec7698c","nonce_ok":true}
+admin-hidden	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":2,"post_content":"Hidden body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"Hidden row","post_type":"hidden","to_ping":"","menu_order":0}
+admin-hidden	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php?post_type=hidden"
+author-own	user	5
+author-own	post	{"id":6,"author":5,"comment_status":"open","ping_status":"open","content":"Body","excerpt":"","parent":0,"password":"","title":"Author post","type":"post","to_ping":"","menu_order":0}
+author-own	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+author-own	taxonomies	["category","post_tag","post_format"]
+author-own	terms	["category",["uncategorized"]]
+author-own	terms	["post_tag",[]]
+author-own	terms	["post_format",[]]
+author-own	metakeys	["_pingme","_encloseme"]
+author-own	meta	["_pingme",["1"]]
+author-own	meta	["_encloseme",["1"]]
+author-own	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":true,"publish_posts":true,"edit_post:6":true,"read_post:6":true}
+author-own	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+author-own	req	{"get":"6","post":null,"post_id":6,"action":"dt-duplicate-page-6","nonce":"548fe318cd","nonce_ok":true}
+author-own	call-insert	{"comment_status":"open","ping_status":"open","post_author":5,"post_content":"Body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"Author post","post_type":"post","to_ping":"","menu_order":0}
+author-own	call-terms	["%new%",["uncategorized"],"category",false]
+author-own	call-terms	["%new%",[],"post_tag",false]
+author-own	call-terms	["%new%",[],"post_format",false]
+author-own	call-meta	["%new%","_pingme","1"]
+author-own	call-meta	["%new%","_encloseme","1"]
+author-own	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+author-own-publish	user	5
+author-own-publish	post	{"id":6,"author":5,"comment_status":"open","ping_status":"open","content":"Body","excerpt":"","parent":0,"password":"","title":"Author post","type":"post","to_ping":"","menu_order":0}
+author-own-publish	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+author-own-publish	taxonomies	["category","post_tag","post_format"]
+author-own-publish	terms	["category",["uncategorized"]]
+author-own-publish	terms	["post_tag",[]]
+author-own-publish	terms	["post_format",[]]
+author-own-publish	metakeys	["_pingme","_encloseme"]
+author-own-publish	meta	["_pingme",["1"]]
+author-own-publish	meta	["_encloseme",["1"]]
+author-own-publish	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":true,"publish_posts":true,"edit_post:6":true,"read_post:6":true}
+author-own-publish	option	{"duplicate_post_status":"publish","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+author-own-publish	req	{"get":"6","post":null,"post_id":6,"action":"dt-duplicate-page-6","nonce":"548fe318cd","nonce_ok":true}
+author-own-publish	call-insert	{"comment_status":"open","ping_status":"open","post_author":5,"post_content":"Body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"publish","post_title":"Author post","post_type":"post","to_ping":"","menu_order":0}
+author-own-publish	call-terms	["%new%",["uncategorized"],"category",false]
+author-own-publish	call-terms	["%new%",[],"post_tag",false]
+author-own-publish	call-terms	["%new%",[],"post_format",false]
+author-own-publish	call-meta	["%new%","_pingme","1"]
+author-own-publish	call-meta	["%new%","_encloseme","1"]
+author-own-publish	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+author-own-child	user	5
+author-own-child	post	{"id":10,"author":5,"comment_status":"closed","ping_status":"closed","content":"","excerpt":"","parent":9,"password":"","title":"Child page","type":"page","to_ping":"","menu_order":0}
+author-own-child	type	{"name":"page","show_ui":true,"create":"edit_pages","publish":"publish_pages"}
+author-own-child	taxonomies	[]
+author-own-child	metakeys	[]
+author-own-child	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":true,"publish_posts":true,"edit_pages":false,"publish_pages":false,"edit_post:10":false,"read_post:10":true}
+author-own-child	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_page","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+author-own-child	req	{"get":"10","post":null,"post_id":10,"action":"dt-duplicate-page-10","nonce":"3b182129e4","nonce_ok":true}
+author-own-child	call-die	"Unauthorized Access."
+author-others	user	5
+author-others	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+author-others	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+author-others	taxonomies	["category","post_tag","post_format"]
+author-others	terms	["category",["news","uncategorized"]]
+author-others	terms	["post_tag",["t-one","t-two"]]
+author-others	terms	["post_format",[]]
+author-others	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+author-others	meta	["_pingme",["1"]]
+author-others	meta	["_encloseme",["1"]]
+author-others	meta	["_trackbackme",["1"]]
+author-others	meta	["_thumbnail_id",["5"]]
+author-others	meta	["dup_key",["first","second"]]
+author-others	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+author-others	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+author-others	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+author-others	meta	["ser_mid",["xO:3:\"abc\""]]
+author-others	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+author-others	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+author-others	meta	["empty_key",[""]]
+author-others	meta	["zero_key",["0"]]
+author-others	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":true,"publish_posts":true,"edit_post:5":false,"read_post:5":true}
+author-others	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+author-others	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"eb24876fa1","nonce_ok":true}
+author-others	call-die	"Unauthorized Access."
+author-private	user	5
+author-private	post	{"id":11,"author":2,"comment_status":"open","ping_status":"open","content":"Private body","excerpt":"","parent":0,"password":"","title":"Private note","type":"post","to_ping":"","menu_order":0}
+author-private	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+author-private	taxonomies	["category","post_tag","post_format"]
+author-private	terms	["category",["uncategorized"]]
+author-private	terms	["post_tag",[]]
+author-private	terms	["post_format",[]]
+author-private	metakeys	[]
+author-private	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":true,"publish_posts":true,"edit_post:11":false,"read_post:11":false}
+author-private	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+author-private	req	{"get":"11","post":null,"post_id":11,"action":"dt-duplicate-page-11","nonce":"164701d191","nonce_ok":true}
+author-private	call-die	"Unauthorized Access."
+author-nonce-bad	user	5
+author-nonce-bad	post	{"id":6,"author":5,"comment_status":"open","ping_status":"open","content":"Body","excerpt":"","parent":0,"password":"","title":"Author post","type":"post","to_ping":"","menu_order":0}
+author-nonce-bad	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+author-nonce-bad	taxonomies	["category","post_tag","post_format"]
+author-nonce-bad	terms	["category",["uncategorized"]]
+author-nonce-bad	terms	["post_tag",[]]
+author-nonce-bad	terms	["post_format",[]]
+author-nonce-bad	metakeys	["_pingme","_encloseme"]
+author-nonce-bad	meta	["_pingme",["1"]]
+author-nonce-bad	meta	["_encloseme",["1"]]
+author-nonce-bad	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":true,"publish_posts":true,"edit_post:6":true,"read_post:6":true}
+author-nonce-bad	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+author-nonce-bad	req	{"get":"6","post":null,"post_id":6,"action":"dt-duplicate-page-6","nonce":"abcdef0123","nonce_ok":false}
+author-nonce-bad	call-die	"Security check issue, Please try again."
+author-missing	user	5
+author-missing	post	null
+author-missing	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":true,"publish_posts":true,"edit_post:99999":false,"read_post:99999":false}
+author-missing	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+author-missing	req	{"get":"99999","post":null,"post_id":99999,"action":"dt-duplicate-page-99999","nonce":"a30ff4a8ce","nonce_ok":true}
+author-missing	call-die	"Unauthorized Access."
+contrib-own	user	6
+contrib-own	post	{"id":7,"author":6,"comment_status":"open","ping_status":"open","content":"Draft body","excerpt":"","parent":0,"password":"","title":"Contributor draft","type":"post","to_ping":"","menu_order":0}
+contrib-own	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+contrib-own	taxonomies	["category","post_tag","post_format"]
+contrib-own	terms	["category",["uncategorized"]]
+contrib-own	terms	["post_tag",[]]
+contrib-own	terms	["post_format",[]]
+contrib-own	metakeys	[]
+contrib-own	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":true,"publish_posts":false,"edit_post:7":true,"read_post:7":true}
+contrib-own	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+contrib-own	req	{"get":"7","post":null,"post_id":7,"action":"dt-duplicate-page-7","nonce":"d6e9271c1f","nonce_ok":true}
+contrib-own	call-insert	{"comment_status":"open","ping_status":"open","post_author":6,"post_content":"Draft body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"pending","post_title":"Contributor draft","post_type":"post","to_ping":"","menu_order":0}
+contrib-own	call-terms	["%new%",["uncategorized"],"category",false]
+contrib-own	call-terms	["%new%",[],"post_tag",false]
+contrib-own	call-terms	["%new%",[],"post_format",false]
+contrib-own	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+contrib-own-publish	user	6
+contrib-own-publish	post	{"id":7,"author":6,"comment_status":"open","ping_status":"open","content":"Draft body","excerpt":"","parent":0,"password":"","title":"Contributor draft","type":"post","to_ping":"","menu_order":0}
+contrib-own-publish	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+contrib-own-publish	taxonomies	["category","post_tag","post_format"]
+contrib-own-publish	terms	["category",["uncategorized"]]
+contrib-own-publish	terms	["post_tag",[]]
+contrib-own-publish	terms	["post_format",[]]
+contrib-own-publish	metakeys	[]
+contrib-own-publish	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":true,"publish_posts":false,"edit_post:7":true,"read_post:7":true}
+contrib-own-publish	option	{"duplicate_post_status":"publish","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+contrib-own-publish	req	{"get":"7","post":null,"post_id":7,"action":"dt-duplicate-page-7","nonce":"d6e9271c1f","nonce_ok":true}
+contrib-own-publish	call-insert	{"comment_status":"open","ping_status":"open","post_author":6,"post_content":"Draft body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"pending","post_title":"Contributor draft","post_type":"post","to_ping":"","menu_order":0}
+contrib-own-publish	call-terms	["%new%",["uncategorized"],"category",false]
+contrib-own-publish	call-terms	["%new%",[],"post_tag",false]
+contrib-own-publish	call-terms	["%new%",[],"post_format",false]
+contrib-own-publish	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+contrib-own-pending	user	6
+contrib-own-pending	post	{"id":8,"author":6,"comment_status":"open","ping_status":"open","content":"Pending body","excerpt":"","parent":0,"password":"","title":"Contributor pending","type":"post","to_ping":"","menu_order":0}
+contrib-own-pending	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+contrib-own-pending	taxonomies	["category","post_tag","post_format"]
+contrib-own-pending	terms	["category",["uncategorized"]]
+contrib-own-pending	terms	["post_tag",[]]
+contrib-own-pending	terms	["post_format",[]]
+contrib-own-pending	metakeys	[]
+contrib-own-pending	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":true,"publish_posts":false,"edit_post:8":true,"read_post:8":true}
+contrib-own-pending	option	{"duplicate_post_status":"publish","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+contrib-own-pending	req	{"get":"8","post":null,"post_id":8,"action":"dt-duplicate-page-8","nonce":"197eacba6f","nonce_ok":true}
+contrib-own-pending	call-insert	{"comment_status":"open","ping_status":"open","post_author":6,"post_content":"Pending body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"pending","post_title":"Contributor pending","post_type":"post","to_ping":"","menu_order":0}
+contrib-own-pending	call-terms	["%new%",["uncategorized"],"category",false]
+contrib-own-pending	call-terms	["%new%",[],"post_tag",false]
+contrib-own-pending	call-terms	["%new%",[],"post_format",false]
+contrib-own-pending	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+contrib-others	user	6
+contrib-others	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+contrib-others	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+contrib-others	taxonomies	["category","post_tag","post_format"]
+contrib-others	terms	["category",["news","uncategorized"]]
+contrib-others	terms	["post_tag",["t-one","t-two"]]
+contrib-others	terms	["post_format",[]]
+contrib-others	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+contrib-others	meta	["_pingme",["1"]]
+contrib-others	meta	["_encloseme",["1"]]
+contrib-others	meta	["_trackbackme",["1"]]
+contrib-others	meta	["_thumbnail_id",["5"]]
+contrib-others	meta	["dup_key",["first","second"]]
+contrib-others	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+contrib-others	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+contrib-others	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+contrib-others	meta	["ser_mid",["xO:3:\"abc\""]]
+contrib-others	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+contrib-others	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+contrib-others	meta	["empty_key",[""]]
+contrib-others	meta	["zero_key",["0"]]
+contrib-others	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":true,"publish_posts":false,"edit_post:5":false,"read_post:5":true}
+contrib-others	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+contrib-others	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"0011d38240","nonce_ok":true}
+contrib-others	call-die	"Unauthorized Access."
+contrib-missing	user	6
+contrib-missing	post	null
+contrib-missing	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":true,"publish_posts":false,"edit_post:99999":false,"read_post:99999":false}
+contrib-missing	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+contrib-missing	req	{"get":"99999","post":null,"post_id":99999,"action":"dt-duplicate-page-99999","nonce":"a67b7c212c","nonce_ok":true}
+contrib-missing	call-die	"Unauthorized Access."
+contrib-zero	user	6
+contrib-zero	post	null
+contrib-zero	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":true,"publish_posts":false,"edit_post:0":false,"read_post:0":false}
+contrib-zero	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+contrib-zero	req	{"get":"0","post":null,"post_id":0,"action":"dt-duplicate-page-0","nonce":"b90b7b1e40","nonce_ok":true}
+contrib-zero	call-die	"Unauthorized Access."
+sub-own	user	7
+sub-own	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+sub-own	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+sub-own	taxonomies	["category","post_tag","post_format"]
+sub-own	terms	["category",["news","uncategorized"]]
+sub-own	terms	["post_tag",["t-one","t-two"]]
+sub-own	terms	["post_format",[]]
+sub-own	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+sub-own	meta	["_pingme",["1"]]
+sub-own	meta	["_encloseme",["1"]]
+sub-own	meta	["_trackbackme",["1"]]
+sub-own	meta	["_thumbnail_id",["5"]]
+sub-own	meta	["dup_key",["first","second"]]
+sub-own	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+sub-own	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+sub-own	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+sub-own	meta	["ser_mid",["xO:3:\"abc\""]]
+sub-own	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+sub-own	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+sub-own	meta	["empty_key",[""]]
+sub-own	meta	["zero_key",["0"]]
+sub-own	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":false,"publish_posts":false,"edit_post:5":false,"read_post:5":true}
+sub-own	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+sub-own	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"7c6f498b80","nonce_ok":true}
+sub-own	call-die	"Unauthorized Access."
+sub-nonce-bad	user	7
+sub-nonce-bad	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+sub-nonce-bad	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+sub-nonce-bad	taxonomies	["category","post_tag","post_format"]
+sub-nonce-bad	terms	["category",["news","uncategorized"]]
+sub-nonce-bad	terms	["post_tag",["t-one","t-two"]]
+sub-nonce-bad	terms	["post_format",[]]
+sub-nonce-bad	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+sub-nonce-bad	meta	["_pingme",["1"]]
+sub-nonce-bad	meta	["_encloseme",["1"]]
+sub-nonce-bad	meta	["_trackbackme",["1"]]
+sub-nonce-bad	meta	["_thumbnail_id",["5"]]
+sub-nonce-bad	meta	["dup_key",["first","second"]]
+sub-nonce-bad	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+sub-nonce-bad	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+sub-nonce-bad	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+sub-nonce-bad	meta	["ser_mid",["xO:3:\"abc\""]]
+sub-nonce-bad	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+sub-nonce-bad	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+sub-nonce-bad	meta	["empty_key",[""]]
+sub-nonce-bad	meta	["zero_key",["0"]]
+sub-nonce-bad	caps	{"manage_options":false,"edit_others_posts":false,"edit_posts":false,"publish_posts":false,"edit_post:5":false,"read_post:5":true}
+sub-nonce-bad	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+sub-nonce-bad	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"abcdef0123","nonce_ok":false}
+sub-nonce-bad	call-die	"Security check issue, Please try again."
+pre-rich-publish	user	8
+pre-rich-publish	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+pre-rich-publish	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+pre-rich-publish	taxonomies	["category","post_tag","post_format"]
+pre-rich-publish	terms	["category",["news","uncategorized"]]
+pre-rich-publish	terms	["post_tag",["t-one","t-two"]]
+pre-rich-publish	terms	["post_format",[]]
+pre-rich-publish	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+pre-rich-publish	meta	["_pingme",["1"]]
+pre-rich-publish	meta	["_encloseme",["1"]]
+pre-rich-publish	meta	["_trackbackme",["1"]]
+pre-rich-publish	meta	["_thumbnail_id",["5"]]
+pre-rich-publish	meta	["dup_key",["first","second"]]
+pre-rich-publish	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+pre-rich-publish	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+pre-rich-publish	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+pre-rich-publish	meta	["ser_mid",["xO:3:\"abc\""]]
+pre-rich-publish	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+pre-rich-publish	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+pre-rich-publish	meta	["empty_key",[""]]
+pre-rich-publish	meta	["zero_key",["0"]]
+pre-rich-publish	caps	{"manage_options":false,"edit_others_posts":true,"edit_posts":true,"publish_posts":false,"edit_post:5":false,"read_post:5":true}
+pre-rich-publish	option	{"duplicate_post_status":"publish","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+pre-rich-publish	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"c2c0d8b827","nonce_ok":true}
+pre-rich-publish	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":8,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"publish","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+pre-rich-publish	call-terms	["%new%",["news","uncategorized"],"category",false]
+pre-rich-publish	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+pre-rich-publish	call-terms	["%new%",[],"post_format",false]
+pre-rich-publish	call-meta	["%new%","_pingme","1"]
+pre-rich-publish	call-meta	["%new%","_encloseme","1"]
+pre-rich-publish	call-meta	["%new%","_trackbackme","1"]
+pre-rich-publish	call-meta	["%new%","_thumbnail_id","5"]
+pre-rich-publish	call-meta	["%new%","dup_key","first"]
+pre-rich-publish	call-meta	["%new%","dup_key","second"]
+pre-rich-publish	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+pre-rich-publish	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+pre-rich-publish	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+pre-rich-publish	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+pre-rich-publish	call-meta	["%new%","empty_key",""]
+pre-rich-publish	call-meta	["%new%","zero_key","0"]
+pre-rich-publish	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+pre-rich-draft	user	8
+pre-rich-draft	post	{"id":5,"author":4,"comment_status":"closed","ping_status":"closed","content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","excerpt":"An excerpt\nwith lines","parent":0,"password":"secret","title":"Hello <b>world</b> &amp; more","type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+pre-rich-draft	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+pre-rich-draft	taxonomies	["category","post_tag","post_format"]
+pre-rich-draft	terms	["category",["news","uncategorized"]]
+pre-rich-draft	terms	["post_tag",["t-one","t-two"]]
+pre-rich-draft	terms	["post_format",[]]
+pre-rich-draft	metakeys	["_pingme","_encloseme","_trackbackme","_thumbnail_id","dup_key","arr_key","ser_obj","ser_inner","ser_mid","breakdance_x","slash_key","empty_key","zero_key"]
+pre-rich-draft	meta	["_pingme",["1"]]
+pre-rich-draft	meta	["_encloseme",["1"]]
+pre-rich-draft	meta	["_trackbackme",["1"]]
+pre-rich-draft	meta	["_thumbnail_id",["5"]]
+pre-rich-draft	meta	["dup_key",["first","second"]]
+pre-rich-draft	meta	["arr_key",[{"a":1,"b":[1,2],"c":"it's"}]]
+pre-rich-draft	meta	["ser_obj",["O:8:\"stdClass\":0:{}"]]
+pre-rich-draft	meta	["ser_inner",["xx C:12:\"ab\" yy"]]
+pre-rich-draft	meta	["ser_mid",["xO:3:\"abc\""]]
+pre-rich-draft	meta	["breakdance_x",["O:8:\"stdClass\":0:{}"]]
+pre-rich-draft	meta	["slash_key",["back\\slash and \"quote\" and 'apos'"]]
+pre-rich-draft	meta	["empty_key",[""]]
+pre-rich-draft	meta	["zero_key",["0"]]
+pre-rich-draft	caps	{"manage_options":false,"edit_others_posts":true,"edit_posts":true,"publish_posts":false,"edit_post:5":false,"read_post:5":true}
+pre-rich-draft	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+pre-rich-draft	req	{"get":"5","post":null,"post_id":5,"action":"dt-duplicate-page-5","nonce":"c2c0d8b827","nonce_ok":true}
+pre-rich-draft	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":8,"post_content":"<!-- wp:paragraph -->\n<p>It's a \"test\" \\ end \\u003c</p>\n<!-- /wp:paragraph -->","post_excerpt":"An excerpt\nwith lines","post_parent":0,"post_password":"secret","post_status":"draft","post_title":"Hello <b>world</b> &amp; more","post_type":"post","to_ping":"http://a.example/\nhttp://b.example/","menu_order":3}
+pre-rich-draft	call-terms	["%new%",["news","uncategorized"],"category",false]
+pre-rich-draft	call-terms	["%new%",["t-one","t-two"],"post_tag",false]
+pre-rich-draft	call-terms	["%new%",[],"post_format",false]
+pre-rich-draft	call-meta	["%new%","_pingme","1"]
+pre-rich-draft	call-meta	["%new%","_encloseme","1"]
+pre-rich-draft	call-meta	["%new%","_trackbackme","1"]
+pre-rich-draft	call-meta	["%new%","_thumbnail_id","5"]
+pre-rich-draft	call-meta	["%new%","dup_key","first"]
+pre-rich-draft	call-meta	["%new%","dup_key","second"]
+pre-rich-draft	call-meta	["%new%","arr_key",{"a":1,"b":[1,2],"c":"it's"}]
+pre-rich-draft	call-meta	["%new%","ser_mid","xO:3:\"abc\""]
+pre-rich-draft	call-meta	["%new%","breakdance_x","O:8:\"stdClass\":0:{}"]
+pre-rich-draft	call-meta	["%new%","slash_key","back\\slash and \"quote\" and 'apos'"]
+pre-rich-draft	call-meta	["%new%","empty_key",""]
+pre-rich-draft	call-meta	["%new%","zero_key","0"]
+pre-rich-draft	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+pre-private-publish	user	8
+pre-private-publish	post	{"id":11,"author":2,"comment_status":"open","ping_status":"open","content":"Private body","excerpt":"","parent":0,"password":"","title":"Private note","type":"post","to_ping":"","menu_order":0}
+pre-private-publish	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+pre-private-publish	taxonomies	["category","post_tag","post_format"]
+pre-private-publish	terms	["category",["uncategorized"]]
+pre-private-publish	terms	["post_tag",[]]
+pre-private-publish	terms	["post_format",[]]
+pre-private-publish	metakeys	[]
+pre-private-publish	caps	{"manage_options":false,"edit_others_posts":true,"edit_posts":true,"publish_posts":false,"edit_post:11":false,"read_post:11":false}
+pre-private-publish	option	{"duplicate_post_status":"publish","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+pre-private-publish	req	{"get":"11","post":null,"post_id":11,"action":"dt-duplicate-page-11","nonce":"c68e05e23b","nonce_ok":true}
+pre-private-publish	call-insert	{"comment_status":"open","ping_status":"open","post_author":8,"post_content":"Private body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"publish","post_title":"Private note","post_type":"post","to_ping":"","menu_order":0}
+pre-private-publish	call-terms	["%new%",["uncategorized"],"category",false]
+pre-private-publish	call-terms	["%new%",[],"post_tag",false]
+pre-private-publish	call-terms	["%new%",[],"post_format",false]
+pre-private-publish	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+pre-own-co	user	8
+pre-own-co	post	{"id":7,"author":6,"comment_status":"open","ping_status":"open","content":"Draft body","excerpt":"","parent":0,"password":"","title":"Contributor draft","type":"post","to_ping":"","menu_order":0}
+pre-own-co	type	{"name":"post","show_ui":true,"create":"edit_posts","publish":"publish_posts"}
+pre-own-co	taxonomies	["category","post_tag","post_format"]
+pre-own-co	terms	["category",["uncategorized"]]
+pre-own-co	terms	["post_tag",[]]
+pre-own-co	terms	["post_format",[]]
+pre-own-co	metakeys	[]
+pre-own-co	caps	{"manage_options":false,"edit_others_posts":true,"edit_posts":true,"publish_posts":false,"edit_post:7":true,"read_post:7":true}
+pre-own-co	option	{"duplicate_post_status":"private","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+pre-own-co	req	{"get":"7","post":null,"post_id":7,"action":"dt-duplicate-page-7","nonce":"aa3e919272","nonce_ok":true}
+pre-own-co	call-insert	{"comment_status":"open","ping_status":"open","post_author":8,"post_content":"Draft body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"private","post_title":"Contributor draft","post_type":"post","to_ping":"","menu_order":0}
+pre-own-co	call-terms	["%new%",["uncategorized"],"category",false]
+pre-own-co	call-terms	["%new%",[],"post_tag",false]
+pre-own-co	call-terms	["%new%",[],"post_format",false]
+pre-own-co	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php"
+pre-secret	user	8
+pre-secret	post	{"id":13,"author":2,"comment_status":"closed","ping_status":"closed","content":"Secret body","excerpt":"","parent":0,"password":"","title":"A secret","type":"secret","to_ping":"","menu_order":0}
+pre-secret	type	{"name":"secret","show_ui":true,"create":"edit_secrets","publish":"publish_secrets"}
+pre-secret	taxonomies	[]
+pre-secret	metakeys	["secret_meta"]
+pre-secret	meta	["secret_meta",["classified"]]
+pre-secret	caps	{"manage_options":false,"edit_others_posts":true,"edit_posts":true,"publish_posts":false,"edit_secrets":false,"publish_secrets":false,"edit_post:13":false,"read_post:13":false}
+pre-secret	option	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+pre-secret	req	{"get":"13","post":null,"post_id":13,"action":"dt-duplicate-page-13","nonce":"ecded2b2a2","nonce_ok":true}
+pre-secret	call-insert	{"comment_status":"closed","ping_status":"closed","post_author":8,"post_content":"Secret body","post_excerpt":"","post_parent":0,"post_password":"","post_status":"draft","post_title":"A secret","post_type":"secret","to_ping":"","menu_order":0}
+pre-secret	call-meta	["%new%","secret_meta","classified"]
+pre-secret	call-redirect	"http://127.0.0.1:18073/wp-admin/edit.php?post_type=secret"

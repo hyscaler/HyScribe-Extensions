@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# HyScribe Quick Clone's manifest (ADR 0022): the one option Duplicate Page
+# stores. It adds no hook yet: the action, the links and the settings page need
+# host calls the SDK does not have (README).
+
+[extension]
+kind = "plugin"
+id = "hyscribe-quick-clone"
+version = "4.5.9"
+sdk = "0.7"
+replaces = "duplicate-page/duplicatepage.php"
+replaces_versions = "=4.5.9"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Quick Clone"
+description = "Drop-in port for Duplicate Page. Copies a post, page or custom post with its terms and meta in one click."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://www.nettantra.com/"
+
+[capabilities]
+options = ["duplicate_page_options"]
