@@ -21,7 +21,7 @@ fn versions_compare_as_php_compares_them() {
             failures.push(format!("{a:?} {b:?}: PHP says {}", fields[2]));
         }
     }
-    assert_eq!(GOLDEN.lines().count(), 68 * 68);
+    assert_eq!(GOLDEN.lines().count(), 73 * 73);
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 

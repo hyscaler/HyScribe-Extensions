@@ -106,3 +106,13 @@ fn values_and_truth() {
         assert_eq!(json.truthy(), truthy, "{json:?}");
     }
 }
+
+#[test]
+fn nesting_stops_after_the_depth_limit() {
+    let nested = |n: usize| "[".repeat(n) + &"]".repeat(n);
+    assert!(p(&nested(32)).is_some());
+    assert_eq!(p(&nested(33)), None);
+    let maps = |n: usize| "{\"a\":".repeat(n) + "1" + &"}".repeat(n);
+    assert!(p(&maps(32)).is_some());
+    assert_eq!(p(&maps(33)), None);
+}

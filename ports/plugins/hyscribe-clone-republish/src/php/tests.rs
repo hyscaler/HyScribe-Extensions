@@ -52,6 +52,7 @@ fn option_values_cast_as_php_casts_them() {
     assert_eq!(int_of(Some(&Value::Int(7))), 7);
     assert_eq!(int_of(Some(&Value::Float(2.9))), 2);
     assert_eq!(int_of(Some(&Value::Float(f64::NAN))), 0);
+    assert_eq!(int_of(Some(&Value::Float(f64::INFINITY))), 0);
     assert_eq!(int_of(Some(&Value::Text("1abc".into()))), 1);
     assert_eq!(int_of(Some(&json("[1]"))), 1);
     assert_eq!(int_of(Some(&json("[]"))), 0);

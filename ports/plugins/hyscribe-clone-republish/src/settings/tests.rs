@@ -109,3 +109,13 @@ fn options_that_php_reads_oddly_are_refused() {
         Value::Json("[true]".into())
     ));
 }
+
+#[test]
+fn a_text_with_a_number_in_front_adds_nothing() {
+    let s = settings(&site(&[(
+        "duplicate_post_increase_menu_order_by",
+        Value::Text("5abc".into()),
+    )]))
+    .unwrap();
+    assert_eq!(s.menu_order_increase, 0);
+}

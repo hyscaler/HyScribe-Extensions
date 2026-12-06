@@ -22,6 +22,7 @@ fn action_of(name: &str) -> Action {
 /// the oracle prints it.
 fn outcome(case: &crate::json::Json) -> String {
     let action = action_of(text(case, "action"));
+    let wire = format!("duplicate_post_{}", text(case, "action"));
     let (nonce, kind) = (text(case, "nonce"), text(case, "kind"));
     let id = match kind {
         "missing" => 999_999,
@@ -39,9 +40,9 @@ fn outcome(case: &crate::json::Json) -> String {
             _ => Some(post_param),
         },
         post_post: (kind == "post-param").then_some(post_param),
-        action: Some(action.name()),
+        action: Some(wire.as_str()),
     };
-    let nonce_ok = |name: &str| nonce == "valid" && name == format!("{}_{id}", action.name());
+    let nonce_ok = |name: &str| nonce == "valid" && name == format!("{wire}_{id}");
     let find = |_: i64| {
         (kind != "missing" && kind != "negative").then(|| Original {
             post_type: match kind {

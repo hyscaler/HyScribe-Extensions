@@ -384,3 +384,17 @@ fn a_title_prefix_with_markup_is_not_followed() {
     let plan = clone_plan(&settings(&map).unwrap(), &source, "", 0, &User::default());
     assert!(matches!(plan, Err(Refusal::Unserved(_))));
 }
+
+#[test]
+fn post_format_is_added_only_where_supported_and_missing() {
+    let settings = settings(&site(&[])).unwrap();
+    let only = |list: &[&str], formats: bool| {
+        clone_taxonomies(
+            &settings,
+            &list.iter().map(|s| (*s).into()).collect::<Vec<_>>(),
+            formats,
+        )
+    };
+    assert_eq!(only(&["category"], false), ["category"]);
+    assert_eq!(only(&["post_format"], true), ["post_format"]);
+}

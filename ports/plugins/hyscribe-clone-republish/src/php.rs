@@ -37,10 +37,8 @@ fn numeric_prefix(text: &str) -> Option<(&str, bool, bool)> {
     let mut float = false;
     if bytes.get(at) == Some(&b'.') {
         fraction = digits(at + 1);
-        if whole + fraction > 0 {
-            at += 1 + fraction;
-            float = true;
-        }
+        at += 1 + fraction;
+        float = true;
     }
     if whole + fraction == 0 {
         return None;

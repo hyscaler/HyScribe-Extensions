@@ -134,7 +134,6 @@ fn without_post_format(stored: Option<Value>) -> Result<Option<String>, String> 
                 .collect::<Result<_, _>>()?,
             _ => return Err(unserved(Unserved("not a list"))),
         },
-        Some(Value::Text(text)) if empty(&text) => return Ok(None),
         Some(other) => alloc::vec![(String::from("0"), text_of(Some(&other)).map_err(unserved)?)],
     };
     if !entries.iter().any(|(_, s)| s == "post_format") {

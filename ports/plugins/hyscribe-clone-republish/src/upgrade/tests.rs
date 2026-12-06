@@ -162,6 +162,7 @@ fn values_that_are_not_text_read_as_php_reads_them() {
     for (value, empty) in table {
         assert_eq!(is_empty(value.as_ref()), empty, "{value:?}");
     }
+    assert_eq!(quote(" "), "\" \"");
     assert_eq!(quote("a\"\\\n\r\t\u{1}é"), "\"a\\\"\\\\\\n\\r\\t\\u0001é\"");
     assert_eq!(without_post_format(Some(Value::Int(0))), Ok(None));
     assert_eq!(
