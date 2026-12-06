@@ -2,6 +2,8 @@
 
 use super::*;
 use crate::admin::golden::{Case, Golden};
+use crate::json::Json;
+use hyscribe_sdk::i18n::translate;
 
 fn site(user: u64, query: &str) -> Golden {
     Golden::new(&Case {
@@ -10,6 +12,7 @@ fn site(user: u64, query: &str) -> Golden {
         page: "wpcf7".into(),
         query: query.into(),
         posted: "[]".into(),
+        post: false,
         filtered: false,
         answer: String::new(),
     })
@@ -89,4 +92,31 @@ fn a_posted_array_is_no_argument() {
     let mut site = site(1, "a=1");
     site.posted = crate::json::Json::parse("{\"a\":[1]}").unwrap();
     assert_eq!(site.arg("a"), None);
+}
+
+#[test]
+fn menu_badges_are_php_s() {
+    let mut seen = 0;
+    for (name, user, php) in crate::admin::golden::menus() {
+        let mut case = crate::admin::golden::pages().remove(0);
+        (case.name, case.user) = (name.clone(), user);
+        let site = Golden::new(&case);
+        let titled = |item: &Json| item.items()[0].string();
+        let [top, sub] = [php.items()[0], php.items()[1]];
+        let contact = format!("{}{}", translate("Contact"), change_notice(&site, ""));
+        assert_eq!(titled(top.items()[0]), contact, "{name}");
+        let slugs = ["wpcf7-dashboard", "wpcf7", "wpcf7-new", "wpcf7-integration"];
+        for item in sub.items() {
+            let slug = item.items()[2].string();
+            assert!(slugs.contains(&slug.as_str()));
+            let plain = titled(item).split(" <span").next().unwrap().to_string();
+            assert_eq!(
+                titled(item),
+                plain + &change_notice(&site, &slug),
+                "{name} {slug}"
+            );
+        }
+        seen += 1;
+    }
+    assert_eq!(seen, 5);
 }

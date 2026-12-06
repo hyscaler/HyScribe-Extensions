@@ -147,7 +147,7 @@ impl ContactForm {
     }
 
     /// `additional_setting( $name )`'s first value.
-    fn pref(&self, name: &str) -> Option<&str> {
+    pub(crate) fn pref(&self, name: &str) -> Option<&str> {
         self.additional_settings.split('\n').find_map(|line| {
             let (key, value) = line.split_once(':')?;
             let key = key.trim_end_matches([' ', '\t']);

@@ -224,9 +224,9 @@ fn is_tel(value: &str) -> bool {
 }
 
 /// A schema rule: its field, its check and its error.
-struct Rule {
-    field: String,
-    check: Check,
+pub(crate) struct Rule {
+    pub(crate) field: String,
+    pub(crate) check: Check,
     error: Error,
 }
 
@@ -239,7 +239,7 @@ enum Error {
 }
 
 /// What a rule checks.
-enum Check {
+pub(crate) enum Check {
     Required,
     Email,
     Url,
@@ -275,6 +275,119 @@ impl Check {
 fn threshold(option: Option<String>) -> Option<usize> {
     let option = option.filter(|text| crate::text::truthy(text))?;
     Some(absint(&option) as usize)
+}
+
+/// The schema's rules, as the modules add them: the checkbox, select,
+/// text and textarea rules, the date and number ones, then the values.
+pub(crate) fn rules(tags: &[FormTag]) -> Result<Vec<Rule>, String> {
+    let required = Error::Message("invalid_required");
+    let mut rules = Vec::new();
+    let rule = |field: &str, check: Check, error: Error| Rule {
+        field: field.into(),
+        check,
+        error,
+    };
+    let too_many = Error::Text("Too many items are selected.");
+    for tag in of(tags, &["checkbox", "radio"]) {
+        if tag.is_required() || tag.kind == "radio" {
+            rules.push(rule(&tag.name, Check::Required, required));
+        }
+        if tag.kind == "radio" || tag.has_option("exclusive") {
+            rules.push(rule(&tag.name, Check::MaxItems(1), too_many));
+        }
+    }
+    for tag in tags.iter().filter(|tag| tag.kind == "select*") {
+        rules.push(rule(&tag.name, Check::Required, required));
+    }
+    let text = of(tags, &["text", "email", "url", "tel"]);
+    for tag in text.chain(of(tags, &["textarea"])) {
+        if tag.is_required() {
+            rules.push(rule(&tag.name, Check::Required, required));
+        }
+        let format = match tag.basetype.as_str() {
+            "email" => Some((Check::Email, "invalid_email")),
+            "url" => Some((Check::Url, "invalid_url")),
+            "tel" => Some((Check::Tel, "invalid_tel")),
+            _ => None,
+        };
+        if let Some((check, status)) = format {
+            rules.push(rule(&tag.name, check, Error::Message(status)));
+        }
+        if let Some(min) = threshold(tag.get_minlength_option()) {
+            let error = Error::Message("invalid_too_short");
+            rules.push(rule(&tag.name, Check::MinLength(min), error));
+        }
+        let default = if tag.basetype == "textarea" {
+            "2000"
+        } else {
+            "400"
+        };
+        let max = threshold(tag.get_maxlength_option(Some(default)));
+        let error = Error::Message("invalid_too_long");
+        rules.extend(max.map(|max| rule(&tag.name, Check::MaxLength(max), error)));
+    }
+    for tag in of(tags, &["date", "number", "range"]).filter(|tag| tag.is_required()) {
+        rules.push(rule(&tag.name, Check::Required, required));
+    }
+    let undefined = Error::Text("Undefined value was submitted through this field.");
+    for kinds in [&["checkbox", "radio"][..], &["select"][..]] {
+        for (field, accept) in accepted_values(tags, kinds)? {
+            rules.push(rule(&field, Check::Enum(accept), undefined));
+        }
+    }
+    Ok(rules)
+}
+
+/// The form-tags of these base types, in order.
+fn of<'b>(tags: &'b [FormTag], kinds: &'b [&str]) -> impl Iterator<Item = &'b FormTag> {
+    tags.iter()
+        .filter(move |tag| kinds.contains(&tag.basetype.as_str()))
+}
+
+/// The enum rules' accepted values by field, a field with free text
+/// left out.
+fn accepted_values(tags: &[FormTag], kinds: &[&str]) -> Result<Vec<(String, Vec<String>)>, String> {
+    let mut fields: Vec<(String, Option<Vec<String>>)> = Vec::new();
+    for tag in of(tags, kinds) {
+        if tag.get_option("data", Pattern::Any).is_some() {
+            return Err("data: options are not ported".into());
+        }
+        if !fields.iter().any(|(name, _)| *name == tag.name) {
+            fields.push((tag.name.clone(), Some(Vec::new())));
+        }
+        for (_, field) in fields.iter_mut().filter(|(name, _)| *name == tag.name) {
+            if tag.has_option("free_text") && tag.basetype != "select" {
+                *field = None;
+            }
+            let skip = usize::from(tag.basetype == "select" && tag.has_option("first_as_label"));
+            if let Some(values) = field {
+                values.extend(tag.values.iter().skip(skip).cloned());
+            }
+        }
+    }
+    // PHP drops blanks and repeats, which no posted value can match.
+    let mut accepted = Vec::new();
+    for (name, values) in fields {
+        let Some(values) = values else { continue };
+        if let Some(value) = values.iter().find(|value| value.contains('&')) {
+            return Err(format!("the value {value:?} needs PHP's entity decoding"));
+        }
+        accepted.push((name, values));
+    }
+    Ok(accepted)
+}
+
+/// `get_pipes( $name )->do_pipe( $text )` over the form-tags named `name`.
+pub(crate) fn do_pipe(tags: &[FormTag], name: &str, text: &str) -> Result<String, String> {
+    let unported = || format!("the value {text:?} needs PHP's canonicalization");
+    let given = canonical(text).ok_or_else(unported)?;
+    let named = tags.iter().filter(|tag| tag.name == name);
+    for (before, after) in named.flat_map(|tag| tag.pipes.iter().flatten()) {
+        if canonical(before).ok_or_else(unported)? == given {
+            return Ok(after.clone());
+        }
+    }
+    Ok(text.into())
 }
 
 impl<'a> Submission<'a> {
@@ -367,18 +480,10 @@ impl<'a> Submission<'a> {
 
     /// `get_pipes( $name )->do_pipe( $value )`.
     fn pipe(&self, name: &str, value: &Json) -> Result<Json, String> {
-        let Json::Text(text) = value else {
-            return Ok(value.clone());
-        };
-        let unported = || format!("the value {text:?} needs PHP's canonicalization");
-        let given = canonical(text).ok_or_else(unported)?;
-        let tags = self.tags.iter().filter(|tag| tag.name == name);
-        for (before, after) in tags.flat_map(|tag| tag.pipes.iter().flatten()) {
-            if canonical(before).ok_or_else(unported)? == given {
-                return Ok(Json::text(after));
-            }
+        match value {
+            Json::Text(text) => do_pipe(&self.tags, name, text).map(Json::Text),
+            other => Ok(other.clone()),
         }
-        Ok(value.clone())
     }
 
     /// `wpcf7_posted_data_checkbox()`: the free text after the last value.
@@ -417,64 +522,6 @@ impl<'a> Submission<'a> {
         Ok(crate::text::trim(&replaced).into())
     }
 
-    /// The schema's rules, as the modules add them: the checkbox, select,
-    /// text and textarea rules, then the checkbox and select values.
-    fn rules(&self) -> Result<Vec<Rule>, String> {
-        let required = Error::Message("invalid_required");
-        let mut rules = Vec::new();
-        let rule = |field: &str, check: Check, error: Error| Rule {
-            field: field.into(),
-            check,
-            error,
-        };
-        let too_many = Error::Text("Too many items are selected.");
-        for tag in self.of(&["checkbox", "radio"]) {
-            if tag.is_required() || tag.kind == "radio" {
-                rules.push(rule(&tag.name, Check::Required, required));
-            }
-            if tag.kind == "radio" || tag.has_option("exclusive") {
-                rules.push(rule(&tag.name, Check::MaxItems(1), too_many));
-            }
-        }
-        for tag in self.tags.iter().filter(|tag| tag.kind == "select*") {
-            rules.push(rule(&tag.name, Check::Required, required));
-        }
-        let text = self.of(&["text", "email", "url", "tel"]);
-        for tag in text.chain(self.of(&["textarea"])) {
-            if tag.is_required() {
-                rules.push(rule(&tag.name, Check::Required, required));
-            }
-            let format = match tag.basetype.as_str() {
-                "email" => Some((Check::Email, "invalid_email")),
-                "url" => Some((Check::Url, "invalid_url")),
-                "tel" => Some((Check::Tel, "invalid_tel")),
-                _ => None,
-            };
-            if let Some((check, status)) = format {
-                rules.push(rule(&tag.name, check, Error::Message(status)));
-            }
-            if let Some(min) = threshold(tag.get_minlength_option()) {
-                let error = Error::Message("invalid_too_short");
-                rules.push(rule(&tag.name, Check::MinLength(min), error));
-            }
-            let default = if tag.basetype == "textarea" {
-                "2000"
-            } else {
-                "400"
-            };
-            let max = threshold(tag.get_maxlength_option(Some(default)));
-            let error = Error::Message("invalid_too_long");
-            rules.extend(max.map(|max| rule(&tag.name, Check::MaxLength(max), error)));
-        }
-        let undefined = Error::Text("Undefined value was submitted through this field.");
-        for kinds in [&["checkbox", "radio"][..], &["select"][..]] {
-            for (field, accept) in self.accepted_values(kinds)? {
-                rules.push(rule(&field, Check::Enum(accept), undefined));
-            }
-        }
-        Ok(rules)
-    }
-
     /// A failed rule's error, as `wpcf7_get_message()` or
     /// `filter_message( __( $text ) )` gives it.
     fn error(&self, error: Error) -> Result<String, String> {
@@ -484,51 +531,10 @@ impl<'a> Submission<'a> {
         }
     }
 
-    /// The form-tags of these base types, in order.
-    fn of<'b>(&'b self, kinds: &'b [&str]) -> impl Iterator<Item = &'b FormTag> {
-        self.tags
-            .iter()
-            .filter(move |tag| kinds.contains(&tag.basetype.as_str()))
-    }
-
-    /// The enum rules' accepted values by field, a field with free text
-    /// left out.
-    fn accepted_values(&self, kinds: &[&str]) -> Result<Vec<(String, Vec<String>)>, String> {
-        let mut fields: Vec<(String, Option<Vec<String>>)> = Vec::new();
-        for tag in self.of(kinds) {
-            if tag.get_option("data", Pattern::Any).is_some() {
-                return Err("data: options are not ported".into());
-            }
-            if !fields.iter().any(|(name, _)| *name == tag.name) {
-                fields.push((tag.name.clone(), Some(Vec::new())));
-            }
-            for (_, field) in fields.iter_mut().filter(|(name, _)| *name == tag.name) {
-                if tag.has_option("free_text") && tag.basetype != "select" {
-                    *field = None;
-                }
-                let skip =
-                    usize::from(tag.basetype == "select" && tag.has_option("first_as_label"));
-                if let Some(values) = field {
-                    values.extend(tag.values.iter().skip(skip).cloned());
-                }
-            }
-        }
-        // PHP drops blanks and repeats, which no posted value can match.
-        let mut accepted = Vec::new();
-        for (name, values) in fields {
-            let Some(values) = values else { continue };
-            if let Some(value) = values.iter().find(|value| value.contains('&')) {
-                return Err(format!("the value {value:?} needs PHP's entity decoding"));
-            }
-            accepted.push((name, values));
-        }
-        Ok(accepted)
-    }
-
     /// `validate()`: each rule over the raw `$_POST`, the first error of a
     /// field kept.
     pub(crate) fn validate(&mut self) -> Result<bool, String> {
-        for rule in self.rules()? {
+        for rule in rules(&self.tags)? {
             let known = self.invalid.iter().any(|(name, ..)| *name == rule.field);
             if known || rule.check.passes(&get_all(&self.post, &rule.field)) {
                 continue;
