@@ -9,8 +9,9 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use hyscribe_sdk::assets::{self, Asset, AssetKind};
-use hyscribe_sdk::{ObjectKind, SdkError, Value, context, hooks, meta, query};
+use hyscribe_sdk::{ObjectKind, SdkError, Value, context, hooks, meta, options, query};
 
+use crate::block::Site;
 use crate::page::{self, Page};
 use crate::{Callback, VERSION};
 
@@ -40,8 +41,9 @@ fn unset(value: &Value) -> bool {
 
 /// The assets of the post or page being shown, `None` on any other page.
 fn shown() -> Result<Option<(u64, Page)>, String> {
-    let single = context::is_single()
+    let (single, rtl) = context::is_single()
         .and_then(|single| if single { Ok(true) } else { context::is_page() })
+        .and_then(|single| context::is_rtl().map(|rtl| (single, rtl)))
         .map_err(why)?;
     if !single {
         return Ok(None);
@@ -54,7 +56,14 @@ fn shown() -> Result<Option<(u64, Page)>, String> {
     if custom.iter().any(|value| !unset(value)) {
         return Err(String::from("a page level stylesheet is not ported"));
     }
-    let page = page::of(&post.content).map_err(|refused| refused.0)?;
+    let site = Site {
+        rtl,
+        buttons_inherit_theme: matches!(
+            options::get("uag_btn_inherit_from_theme").map_err(why)?,
+            Some(Value::Text(text)) if text == "enabled"
+        ),
+    };
+    let page = page::of(&post.content, &site).map_err(|refused| refused.0)?;
     Ok(Some((id, page)))
 }
 

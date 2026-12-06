@@ -117,3 +117,49 @@ fn a_float_is_written_as_php_writes_it_between_the_exponent_bounds() {
     );
     assert!(float_text(1e15).is_err());
 }
+
+#[test]
+fn a_number_is_read_as_php_reads_an_operand() {
+    use serde_json::json;
+    assert_eq!(number(&json!(3)), Some(3.0));
+    assert_eq!(number(&json!(" 2.5 ")), Some(2.5));
+    assert_eq!(number(&json!("1e2")), Some(100.0));
+    assert_eq!(number(&json!("x")), None);
+    assert_eq!(number(&json!("inf")), None);
+    assert_eq!(number(&json!("NaN")), None);
+    assert_eq!(number(&json!(null)), None);
+    assert_eq!(operand(&json!(null)), Ok(0.0));
+    assert_eq!(operand(&json!(true)), Ok(1.0));
+    assert_eq!(operand(&json!("4")), Ok(4.0));
+    assert!(operand(&json!("")).is_err());
+    assert!(operand(&json!([1])).is_err());
+}
+
+#[test]
+fn half_is_an_integer_only_where_both_are_integers_and_it_divides() {
+    use serde_json::json;
+    assert_eq!(half(&json!(10)), Ok(json!(5)));
+    assert_eq!(half(&json!("10")), Ok(json!(5)));
+    assert_eq!(half(&json!(7)), Ok(json!(3.5)));
+    assert_eq!(half(&json!("7.5")), Ok(json!(3.75)));
+    assert_eq!(half(&json!(4.0)), Ok(json!(2.0)));
+    assert_eq!(half(&json!(null)), Ok(json!(0)));
+    assert_eq!(half(&json!(false)), Ok(json!(0)));
+    assert_eq!(half(&json!(true)), Ok(json!(0.5)));
+    assert!(half(&json!("wide")).is_err());
+}
+
+#[test]
+fn above_zero_compares_as_php_does() {
+    use serde_json::json;
+    assert_eq!(above_zero(&json!(null)), Ok(false));
+    assert_eq!(above_zero(&json!(true)), Ok(true));
+    assert_eq!(above_zero(&json!(false)), Ok(false));
+    assert_eq!(above_zero(&json!("")), Ok(false));
+    assert_eq!(above_zero(&json!("2")), Ok(true));
+    assert_eq!(above_zero(&json!(-1)), Ok(false));
+    assert_eq!(above_zero(&json!(0)), Ok(false));
+    assert!(above_zero(&json!("thick")).is_err());
+    assert!(truthy(&json!("a")));
+    assert!(!truthy(&json!("0")));
+}

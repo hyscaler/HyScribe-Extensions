@@ -11,7 +11,8 @@
 # archive bundles, each with its licence and whether the port takes it:
 # - its own PHP (classes/, includes/blocks/*/frontend.css.php and
 #   attributes.php, blocks-config/): "GPLv2 or later" with the plugin; the
-#   per post CSS of the blocks of src/block is ported in part
+#   per post CSS of the blocks of src/block is ported in part (Advanced
+#   Heading, Buttons and its button, Icon List and its item, Image)
 # - dist/style-blocks.css, its compiled front end styles: "GPLv2 or later"
 #   with the plugin; packaged unchanged (public.sha256, checked by build.sh)
 # - lib/ (astra-notices, batch-processing, bsf-analytics, templates library,

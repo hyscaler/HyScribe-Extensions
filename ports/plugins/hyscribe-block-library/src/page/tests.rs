@@ -3,7 +3,11 @@
 //! The stylesheet of each page PHP rendered with Spectra active.
 
 use super::*;
-use crate::tests::{golden, pages};
+use crate::tests::{golden, pages, site_of};
+
+fn of(content: &str) -> Result<Page, Refused> {
+    super::of(content, &Site::default())
+}
 
 /// What the golden head says of a page: the frontend style's text, whether
 /// the conditional style and the blocks' stylesheet link are there.
@@ -33,7 +37,7 @@ fn every_page_gets_the_stylesheet_php_printed() {
     let mut count = 0;
     for (name, id, content) in pages() {
         let expected = printed(&name, id);
-        let page = of(&content).unwrap();
+        let page = super::of(&content, &site_of(&name)).unwrap();
         if page.stylesheet != expected.stylesheet {
             differ.push(format!(
                 "{name}\n{}\n{}",
@@ -45,7 +49,7 @@ fn every_page_gets_the_stylesheet_php_printed() {
         count += 1;
     }
     assert!(differ.is_empty(), "{}", differ.join("\n\n"));
-    assert_eq!(count, 36);
+    assert_eq!(count, 187);
 }
 
 #[test]
@@ -94,4 +98,19 @@ fn what_the_port_cannot_follow_is_refused() {
 #[test]
 fn nesting_past_the_depth_is_refused() {
     assert!(of(&"<!-- wp:a -->".repeat(65)).is_err());
+}
+
+#[test]
+fn a_page_mixing_ported_and_unported_blocks_gets_the_ported_ones_styles() {
+    let heading = "<!-- wp:uagb/advanced-heading {\"block_id\":\"a\",\"classMigrate\":true} /-->";
+    let only = of(heading).unwrap();
+    let mixed = of(&format!(
+        "<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->\
+         <!-- wp:uagb/info-box {{\"block_id\":\"i\"}} /-->{heading}\
+         <!-- wp:uagb/table-of-contents {{\"block_id\":\"t\"}} /-->"
+    ))
+    .unwrap();
+    assert!(!only.stylesheet.is_empty());
+    assert_eq!(mixed, only);
+    assert!(mixed.spectra);
 }

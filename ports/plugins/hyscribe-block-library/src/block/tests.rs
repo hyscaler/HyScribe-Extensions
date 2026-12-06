@@ -6,9 +6,13 @@ use serde_json::json;
 
 use super::*;
 
+fn css(slug: &str, attrs: &Value) -> Result<Option<DeviceCss>, Refused> {
+    super::css(slug, attrs, &Site::default())
+}
+
 #[test]
 fn a_block_the_port_does_not_style_gives_nothing() {
-    assert_eq!(css("container", &json!({"block_id": "x"})).unwrap(), None);
+    assert_eq!(css("info-box", &json!({"block_id": "x"})).unwrap(), None);
     assert_eq!(css("nonsense", &json!({})).unwrap(), None);
 }
 
@@ -84,7 +88,7 @@ fn a_block_id_esc_attr_would_change_is_refused() {
 fn the_defaults_are_the_recorded_ones() {
     for block in &BLOCKS {
         let defaults: Attr = serde_json::from_str(block.defaults).unwrap();
-        assert!(defaults.len() > 50, "{}", block.slug);
+        assert!(!defaults.is_empty(), "{}", block.slug);
     }
 }
 
@@ -152,5 +156,53 @@ fn a_number_php_writes_in_exponent_form_is_refused_wherever_it_is_a_length() {
     for mut attrs in cases {
         attrs["block_id"] = json!("x");
         assert!(css("advanced-heading", &attrs).is_err(), "{attrs}");
+    }
+}
+
+fn every_block(blocks: &[crate::blocks::Block], into: &mut Vec<(String, Value)>) {
+    for block in blocks {
+        if let Some(slug) = block.name.strip_prefix("uagb/") {
+            into.push((slug.to_string(), block.attrs.clone().unwrap_or(Value::Null)));
+        }
+        every_block(&block.inner, into);
+    }
+}
+
+#[test]
+fn a_value_of_the_wrong_kind_in_any_attribute_never_panics() {
+    let bad = [json!([1]), json!(1e20), json!("abc")];
+    let mut blocks = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for (name, _, content) in crate::tests::pages() {
+        let site = crate::tests::site_of(&name);
+        every_block(&crate::blocks::parse(&content).unwrap(), &mut blocks);
+        for (slug, attrs) in blocks.drain(..) {
+            if !seen.insert(format!("{slug}{attrs}{}", site.rtl)) {
+                continue;
+            }
+            let mut keys: Vec<String> = attrs
+                .as_object()
+                .map(|map| map.keys().cloned().collect())
+                .unwrap_or_default();
+            keys.extend(
+                super::BLOCKS
+                    .iter()
+                    .find(|block| block.slug == slug)
+                    .map(|block| {
+                        super::defaults_of(block, &site)
+                            .keys()
+                            .cloned()
+                            .collect::<Vec<_>>()
+                    })
+                    .unwrap_or_default(),
+            );
+            for key in keys.iter().filter(|key| *key != "block_id") {
+                for value in &bad {
+                    let mut changed = attrs.as_object().cloned().unwrap_or_default();
+                    changed.insert(key.clone(), value.clone());
+                    let _ = super::css(&slug, &Value::Object(changed), &site);
+                }
+            }
+        }
     }
 }

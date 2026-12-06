@@ -8,6 +8,9 @@
 # assets serve), with the page ids in tests/golden/ids.tsv. Also the defaults
 # of each block's attributes.php (src/defaults/<slug>.json, from defaults.php).
 #
+# A page named *-rtl is viewed as a right to left site and one named
+# *-inherit-opt* with the buttons' inherit from theme setting on (site.php).
+#
 # Spectra's stylesheet files are off (pages.php sets `_uagb_allow_file_generation`
 # to `disabled`), so the page's styles print inline. The database is dumped
 # first and loaded back after, and the plugin and Spectra's uploads are
@@ -25,14 +28,14 @@ zip=${UAG_ZIP:-$root/target/uag.zip}
 sha=9b4d17e74c45d654171c9c485c0fadf0c8d3488819ac4ac951f9959dce098820
 golden=$here/../tests/golden
 defaults=$here/../src/defaults
-blocks="advanced-heading"
+blocks="advanced-heading buttons buttons-child icon-list icon-list-child image"
 work=$(mktemp -d)
 dir=/tmp/hyscribe-spectra
 content=/var/www/html/wp-content
 sql="mariadb -uroot -preference-only wordpress"
 cleanup() {
   docker exec "$db" sh -c "$sql < /tmp/hyscribe-spectra.sql && rm -f /tmp/hyscribe-spectra.sql" || true
-  docker exec "$name" rm -rf "$dir" "$content/plugins/ultimate-addons-for-gutenberg" "$content/uploads/uag-plugin"
+  docker exec "$name" rm -rf "$dir" "$content/plugins/ultimate-addons-for-gutenberg" "$content/uploads/uag-plugin" "$content/mu-plugins/hyscribe-site.php"
   rm -rf "$work"
 }
 
@@ -47,6 +50,8 @@ done
 docker cp "$here/pages/." "$name:$dir/pages/"
 docker cp "$work/ultimate-addons-for-gutenberg" "$name:$content/plugins/"
 docker exec "$name" chown -R www-data:www-data "$content/plugins/ultimate-addons-for-gutenberg"
+docker exec "$name" mkdir -p "$content/mu-plugins"
+docker cp "$here/site.php" "$name:$content/mu-plugins/hyscribe-site.php"
 docker exec -u www-data "$name" php "$dir/activate.php"
 docker exec -u www-data "$name" php "$dir/pages.php" "$dir/pages" > "$golden/ids.tsv"
 
@@ -59,8 +64,11 @@ done < "$work/defaults.tsv"
 
 rm -f "$golden"/*.head
 while IFS="$tab" read -r page id; do
+  query="page_id=$id"
+  case "$page" in *-rtl) query="$query&hs_rtl=1" ;; esac
+  case "$page" in *-inherit-opt*) query="$query&hs_inherit=1" ;; esac
   for view in 1 2; do
-    curl -fsS "http://127.0.0.1:$port/?page_id=$id" |
+    curl -fsS "http://127.0.0.1:$port/?$query" |
       sed -n '/<head>/,/<\/head>/p' | grep -E 'uag' |
       sed "s#http://127.0.0.1:$port/wp-content/plugins/ultimate-addons-for-gutenberg/#%plugin%/#g" > "$work/$page.$view" || true
   done

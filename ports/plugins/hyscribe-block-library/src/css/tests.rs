@@ -269,3 +269,165 @@ fn a_border_without_a_style_has_radii_only_and_default_has_nothing() {
     );
     assert!(border(&bad, "b", "").is_err());
 }
+
+#[test]
+fn a_property_is_put_in_an_existing_or_a_new_selector() {
+    let mut selectors = Selectors::default();
+    selectors.put("a", "x", json!(1));
+    selectors.put("a", "y", json!(2));
+    selectors.put("b", "x", json!(3));
+    assert_eq!(
+        selectors.get("a"),
+        Some(&Decls::of([("x", json!(1)), ("y", json!(2))]))
+    );
+    assert_eq!(selectors.get("b"), Some(&Decls::of([("x", json!(3))])));
+}
+
+#[test]
+fn a_length_in_pixels_and_the_first_value_set() {
+    let attrs = attr(json!({"a": 5, "b": "x"}));
+    assert_eq!(px(&attrs, "a").unwrap(), json!("5px"));
+    assert_eq!(px(&attrs, "b").unwrap(), json!(""));
+    assert_eq!(first_set(&json!(""), &json!("b")), json!("b"));
+    assert_eq!(first_set(&json!("0"), &json!("b")), json!("b"));
+    assert_eq!(first_set(&json!("a"), &json!("b")), json!("a"));
+}
+
+#[test]
+fn a_shadow_needs_a_colour_and_some_size() {
+    let none = json!("");
+    let size =
+        |h: Value, v: Value, b: Value, sp: Value, color: Value, position: Value, alt: Value| {
+            shadow((&h, &v, &b, &sp), &color, &position, &alt).unwrap()
+        };
+    assert_eq!(
+        size(
+            json!(1),
+            none.clone(),
+            none.clone(),
+            none.clone(),
+            none.clone(),
+            json!("outset"),
+            none.clone()
+        ),
+        ""
+    );
+    assert_eq!(
+        size(
+            none.clone(),
+            none.clone(),
+            none.clone(),
+            none.clone(),
+            json!("red"),
+            json!("outset"),
+            none.clone()
+        ),
+        ""
+    );
+    assert_eq!(
+        size(
+            json!(1),
+            json!(2),
+            json!(3),
+            json!(4),
+            json!("red"),
+            json!("inset"),
+            none.clone()
+        ),
+        "1px 2px 3px 4px red inset"
+    );
+    assert_eq!(
+        size(
+            json!(1),
+            none.clone(),
+            none.clone(),
+            none.clone(),
+            none.clone(),
+            Value::Null,
+            json!("blue")
+        ),
+        "1px 0 0 blue"
+    );
+    assert_eq!(
+        size(
+            json!(0),
+            json!("0"),
+            none.clone(),
+            none.clone(),
+            json!("red"),
+            json!("outset"),
+            none.clone()
+        ),
+        "0px 0px 0 red"
+    );
+    assert!(
+        shadow(
+            (&json!(1e20), &none, &none, &none),
+            &json!("red"),
+            &none,
+            &none
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn the_deprecated_border_fills_what_the_new_one_leaves() {
+    let wide = json!(3);
+    let radius = json!("x");
+    let color = json!("#111");
+    let style = json!("solid");
+    let args = (&wide, &radius, &color, &style);
+    assert!(
+        deprecated_border(&Decls::default(), args)
+            .unwrap()
+            .is_empty()
+    );
+    let default = Decls::of([("border-style", json!("default"))]);
+    assert!(deprecated_border(&default, args).unwrap().is_empty());
+    let unset = Decls::of([("border-style", Value::Null)]);
+    assert!(deprecated_border(&unset, args).unwrap().is_empty());
+    let own = Decls::of([
+        ("border-style", json!("dashed")),
+        ("border-top-width", json!("1px")),
+        ("border-left-width", json!(0)),
+        ("border-color", json!("")),
+    ]);
+    let out = deprecated_border(&own, args).unwrap();
+    assert_eq!(out.get("border-top-width"), Some(&json!("1px")));
+    assert_eq!(out.get("border-left-width"), Some(&json!(0)));
+    assert_eq!(out.get("border-right-width"), Some(&json!("3px")));
+    assert_eq!(out.get("border-top-left-radius"), Some(&json!("")));
+    assert_eq!(out.get("border-color"), Some(&json!("#111")));
+    assert_eq!(out.get("border-style"), Some(&json!("dashed")));
+}
+
+#[test]
+fn a_gradient_background_is_the_gradient_and_its_clip() {
+    let (one, two, at1, at2, angle) = (json!("#1"), json!("#2"), json!(1), json!(2), json!(3));
+    let make = |select: &str, kind: &str| {
+        let (select, kind, value) = (json!(select), json!(kind), json!("v"));
+        gradient_background(&Gradient {
+            value: &value,
+            colors: (&one, &two),
+            kind: &kind,
+            place: (&at1, &at2, &angle),
+            select: &select,
+        })
+        .unwrap()
+        .get("background")
+        .cloned()
+        .unwrap()
+    };
+    assert_eq!(make("basic", ""), json!("v;"));
+    assert_eq!(
+        make("advanced", "linear"),
+        json!("linear-gradient(3deg, #1 1%, #2 2%);")
+    );
+    assert_eq!(
+        make("advanced", "radial"),
+        json!("radial-gradient( at center center, #1 1%, #2 2%);")
+    );
+    assert_eq!(make("advanced", "conic"), json!(";"));
+    assert_eq!(make("", "linear"), json!(";"));
+}

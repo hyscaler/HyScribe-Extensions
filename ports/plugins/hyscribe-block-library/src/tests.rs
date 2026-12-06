@@ -16,6 +16,15 @@ pub(crate) fn golden(file: &str) -> String {
     .unwrap()
 }
 
+/// What the recording made of a page by its name: `-rtl` is a right to left
+/// site, `-inherit-opt` one whose buttons inherit the theme.
+pub(crate) fn site_of(name: &str) -> crate::block::Site {
+    crate::block::Site {
+        rtl: name.ends_with("-rtl"),
+        buttons_inherit_theme: name.contains("-inherit-opt"),
+    }
+}
+
 /// The pages PHP rendered: name, post id and post content.
 pub(crate) fn pages() -> Vec<(String, u64, String)> {
     golden("ids.tsv")

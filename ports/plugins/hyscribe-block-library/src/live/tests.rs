@@ -8,7 +8,7 @@ use hyscribe_sdk::test::Host;
 
 use super::*;
 use crate::BlockLibrary;
-use crate::tests::{golden, pages};
+use crate::tests::{golden, pages, site_of};
 
 fn post(id: u64, content: &str) -> query::Post {
     query::Post {
@@ -22,10 +22,24 @@ fn post(id: u64, content: &str) -> query::Post {
 
 /// A site showing `page` as a page, or as nothing when `shown` is false.
 fn site(id: u64, content: &str, kind: &str) -> Host<BlockLibrary> {
+    site_with(id, content, kind, &crate::block::Site::default())
+}
+
+/// The same site, right to left and with its buttons' setting as `site` says.
+fn site_with(id: u64, content: &str, kind: &str, site: &crate::block::Site) -> Host<BlockLibrary> {
     let host = Host::<BlockLibrary>::new();
     host.init().unwrap();
     host.state(|state| {
         state.conditionals.insert(kind.into());
+        if site.rtl {
+            state.conditionals.insert("is_rtl".into());
+        }
+        if site.buttons_inherit_theme {
+            state.options.insert(
+                "uag_btn_inherit_from_theme".into(),
+                Value::Text("enabled".into()),
+            );
+        }
         state
             .values
             .insert("get_queried_object_id".into(), Value::Int(id as i64));
@@ -37,7 +51,7 @@ fn site(id: u64, content: &str, kind: &str) -> Host<BlockLibrary> {
 #[test]
 fn every_page_prints_the_head_php_printed() {
     for (name, id, content) in pages() {
-        let host = site(id, &content, "is_page");
+        let host = site_with(id, &content, "is_page", &site_of(&name));
         let head = host.action("wp_head", &[]);
         host.action("wp_enqueue_scripts", &[]);
         let expected = golden(&format!("{name}.head"));
@@ -144,6 +158,9 @@ fn a_host_that_fails_is_reported() {
     assert!(BlockLibrary::invoke(u32::from(crate::Callback::Head), Vec::new()).is_err());
     host.state(|s| s.fails.clear());
     host.state(|s| s.fails.insert("meta.get"));
+    assert!(BlockLibrary::invoke(u32::from(crate::Callback::Head), Vec::new()).is_err());
+    host.state(|s| s.fails.clear());
+    host.state(|s| s.fails.insert("options.get"));
     assert!(BlockLibrary::invoke(u32::from(crate::Callback::Head), Vec::new()).is_err());
     host.state(|s| s.fails.clear());
     host.state(|s| s.fails.insert("assets.register"));

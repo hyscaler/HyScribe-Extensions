@@ -7,7 +7,7 @@
 use alloc::format;
 use alloc::string::String;
 
-use crate::block;
+use crate::block::{self, Site};
 use crate::blocks::{self, Block};
 use crate::css::DeviceCss;
 use crate::php::Refused;
@@ -29,7 +29,7 @@ pub struct Page {
 }
 
 /// The CSS of a block and of its inner blocks, `get_block_css_and_js()`.
-fn walk(block: &Block, page: &mut Page) -> Result<DeviceCss, Refused> {
+fn walk(block: &Block, site: &Site, page: &mut Page) -> Result<DeviceCss, Refused> {
     if block.name == "core/gallery"
         && block
             .attrs
@@ -49,12 +49,12 @@ fn walk(block: &Block, page: &mut Page) -> Result<DeviceCss, Refused> {
     if let Some(slug) = block.name.strip_prefix("uagb/") {
         page.spectra = true;
         let attrs = block.attrs.clone().unwrap_or_default();
-        if let Some(own) = block::css(slug, &attrs)? {
+        if let Some(own) = block::css(slug, &attrs, site)? {
             css = own;
         }
     }
     for inner in &block.inner {
-        let more = walk(inner, page)?;
+        let more = walk(inner, site, page)?;
         css.desktop.push_str(&more.desktop);
         css.tablet.push_str(&more.tablet);
         css.mobile.push_str(&more.mobile);
@@ -63,7 +63,7 @@ fn walk(block: &Block, page: &mut Page) -> Result<DeviceCss, Refused> {
 }
 
 /// The assets of a post's content.
-pub fn of(content: &str) -> Result<Page, Refused> {
+pub fn of(content: &str, site: &Site) -> Result<Page, Refused> {
     let mut page = Page {
         has_blocks: content.contains("<!-- wp:"),
         ..Page::default()
@@ -76,7 +76,7 @@ pub fn of(content: &str) -> Result<Page, Refused> {
         if block.attrs.is_none() {
             continue;
         }
-        let css = walk(&block, &mut page)?;
+        let css = walk(&block, site, &mut page)?;
         desktop.push_str(&css.desktop);
         tablet.push_str(&css.tablet);
         mobile.push_str(&css.mobile);
