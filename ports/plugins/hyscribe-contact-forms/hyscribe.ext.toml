@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Contact Form 7's manifest (HyScribe's ADR 0022): the options, post type,
+# meta keys, mail, hash scheme, client details, hooks (map_meta_cap for its
+# own capabilities) and REST namespace its port uses.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-contact-forms"
+version = "6.2.6"
+sdk = "0.6"
+replaces = "contact-form-7/wp-contact-form-7.php"
+replaces_versions = ">=6.2"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Contact Forms"
+description = "Drop-in port for Contact Form 7. Builds contact forms from form-tags, shows them with a shortcode and sends the mail of each submission."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["wpcf7", "admin_email", "disallowed_keys"]
+post_types = ["wpcf7_contact_form"]
+mail = true
+hash_schemes = ["wpcf7_submission"]
+
+[meta]
+keys = ["_form", "_mail", "_mail_2", "_messages", "_additional_settings", "_locale", "_hash", "_config_validation"]
+
+[hooks]
+actions = ["wp_enqueue_scripts"]
+shortcodes = ["contact-form-7"]
+sensitive = ["map_meta_cap"]
+
+[rest]
+namespaces = ["contact-form-7/v1"]
+
+[request]
+client = true

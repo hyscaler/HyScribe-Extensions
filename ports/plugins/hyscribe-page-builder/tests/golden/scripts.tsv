@@ -1,0 +1,240 @@
+basics	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+basics	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+basics	<script id="wp-importmap" type="importmap">
+basics	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+basics	<script>
+basics	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+basics	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+basics	<script id="jquery-ui-core-js-before">
+basics	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+basics	<script id="elementor-frontend-js-before">
+basics	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+basics	<script id="wp-emoji-settings" type="application/json">
+basics	<script type="module">
+columns	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+columns	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+columns	<script id="wp-importmap" type="importmap">
+columns	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+columns	<script>
+columns	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+columns	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+columns	<script id="jquery-ui-core-js-before">
+columns	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+columns	<script id="elementor-frontend-js-before">
+columns	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+columns	<script id="wp-emoji-settings" type="application/json">
+columns	<script type="module">
+defaults	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+defaults	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+defaults	<script id="wp-importmap" type="importmap">
+defaults	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+defaults	<script>
+defaults	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+defaults	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+defaults	<script id="jquery-ui-core-js-before">
+defaults	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+defaults	<script id="elementor-frontend-js-before">
+defaults	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+defaults	<script id="wp-emoji-settings" type="application/json">
+defaults	<script type="module">
+dividers	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+dividers	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+dividers	<script id="wp-importmap" type="importmap">
+dividers	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+dividers	<script>
+dividers	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+dividers	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+dividers	<script id="jquery-ui-core-js-before">
+dividers	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+dividers	<script id="elementor-frontend-js-before">
+dividers	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+dividers	<script id="wp-emoji-settings" type="application/json">
+dividers	<script type="module">
+edge	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+edge	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+edge	<script id="wp-importmap" type="importmap">
+edge	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+edge	<script>
+edge	<script id="swiper-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5">
+edge	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+edge	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+edge	<script id="jquery-ui-core-js-before">
+edge	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+edge	<script id="elementor-frontend-js-before">
+edge	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+edge	<script id="wp-emoji-settings" type="application/json">
+edge	<script type="module">
+galleries	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+galleries	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+galleries	<script id="wp-importmap" type="importmap">
+galleries	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+galleries	<script>
+galleries	<script id="swiper-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/lib/swiper/v8/swiper.min.js?ver=8.4.5">
+galleries	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+galleries	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+galleries	<script id="jquery-ui-core-js-before">
+galleries	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+galleries	<script id="elementor-frontend-js-before">
+galleries	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+galleries	<script id="wp-emoji-settings" type="application/json">
+galleries	<script type="module">
+lists	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+lists	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+lists	<script id="wp-importmap" type="importmap">
+lists	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+lists	<script>
+lists	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+lists	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+lists	<script id="jquery-ui-core-js-before">
+lists	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+lists	<script id="elementor-frontend-js-before">
+lists	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+lists	<script id="wp-emoji-settings" type="application/json">
+lists	<script type="module">
+media	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+media	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+media	<script id="wp-importmap" type="importmap">
+media	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+media	<script>
+media	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+media	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+media	<script id="jquery-ui-core-js-before">
+media	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+media	<script id="elementor-frontend-js-before">
+media	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+media	<script id="wp-emoji-settings" type="application/json">
+media	<script type="module">
+more	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+more	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+more	<script id="wp-importmap" type="importmap">
+more	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+more	<script>
+more	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+more	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+more	<script id="jquery-ui-core-js-before">
+more	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+more	<script id="elementor-frontend-js-before">
+more	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+more	<script id="wp-emoji-settings" type="application/json">
+more	<script type="module">
+readmore	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+readmore	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+readmore	<script id="wp-importmap" type="importmap">
+readmore	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+readmore	<script>
+readmore	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+readmore	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+readmore	<script id="jquery-ui-core-js-before">
+readmore	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+readmore	<script id="elementor-frontend-js-before">
+readmore	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+readmore	<script id="wp-emoji-settings" type="application/json">
+readmore	<script type="module">
+sections	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+sections	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+sections	<script id="wp-importmap" type="importmap">
+sections	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+sections	<script>
+sections	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+sections	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+sections	<script id="jquery-ui-core-js-before">
+sections	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+sections	<script id="elementor-frontend-js-before">
+sections	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+sections	<script id="wp-emoji-settings" type="application/json">
+sections	<script type="module">
+settings	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+settings	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+settings	<script id="wp-importmap" type="importmap">
+settings	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+settings	<script>
+settings	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+settings	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+settings	<script id="jquery-ui-core-js-before">
+settings	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+settings	<script id="elementor-frontend-js-before">
+settings	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+settings	<script id="wp-emoji-settings" type="application/json">
+settings	<script type="module">
+social	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+social	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+social	<script id="wp-importmap" type="importmap">
+social	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+social	<script>
+social	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+social	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+social	<script id="jquery-ui-core-js-before">
+social	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+social	<script id="elementor-frontend-js-before">
+social	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+social	<script id="wp-emoji-settings" type="application/json">
+social	<script type="module">
+stats	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+stats	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+stats	<script id="wp-importmap" type="importmap">
+stats	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+stats	<script>
+stats	<script id="jquery-numerator-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/lib/jquery-numerator/jquery-numerator.min.js?ver=0.2.1">
+stats	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+stats	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+stats	<script id="jquery-ui-core-js-before">
+stats	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+stats	<script id="elementor-frontend-js-before">
+stats	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+stats	<script id="wp-emoji-settings" type="application/json">
+stats	<script type="module">
+styles	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+styles	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+styles	<script id="wp-importmap" type="importmap">
+styles	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+styles	<script>
+styles	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+styles	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+styles	<script id="jquery-ui-core-js-before">
+styles	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+styles	<script id="elementor-frontend-js-before">
+styles	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+styles	<script id="wp-emoji-settings" type="application/json">
+styles	<script type="module">
+tabs	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+tabs	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+tabs	<script id="wp-importmap" type="importmap">
+tabs	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+tabs	<script>
+tabs	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+tabs	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+tabs	<script id="jquery-ui-core-js-before">
+tabs	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+tabs	<script id="elementor-frontend-js-before">
+tabs	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+tabs	<script id="wp-emoji-settings" type="application/json">
+tabs	<script type="module">
+variants	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+variants	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+variants	<script id="wp-importmap" type="importmap">
+variants	<script type="application/ld+json">
+variants	<script type="application/ld+json">
+variants	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+variants	<script>
+variants	<script id="jquery-numerator-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/lib/jquery-numerator/jquery-numerator.min.js?ver=0.2.1">
+variants	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+variants	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+variants	<script id="jquery-ui-core-js-before">
+variants	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+variants	<script id="elementor-frontend-js-before">
+variants	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+variants	<script id="wp-emoji-settings" type="application/json">
+variants	<script type="module">
+videos	<script id="jquery-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery.min.js?ver=3.7.1">
+videos	<script id="jquery-migrate-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1">
+videos	<script id="wp-importmap" type="importmap">
+videos	<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="http://127.0.0.1:8081/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module">
+videos	<script>
+videos	<script id="elementor-webpack-runtime-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.4.2">
+videos	<script id="elementor-frontend-modules-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.4.2">
+videos	<script id="jquery-ui-core-js-before">
+videos	<script id="jquery-ui-core-js" src="http://127.0.0.1:8081/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2">
+videos	<script id="elementor-frontend-js-before">
+videos	<script id="elementor-frontend-js" src="http://127.0.0.1:8081/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.4.2">
+videos	<script id="wp-emoji-settings" type="application/json">
+videos	<script type="module">

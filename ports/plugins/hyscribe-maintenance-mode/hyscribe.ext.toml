@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Maintenance's manifest (HyScribe's ADR 0022): it reads its option and
+# serves the maintenance page from `template_redirect`.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-maintenance-mode"
+version = "4.33.0"
+sdk = "0.7"
+replaces = "maintenance/maintenance.php"
+replaces_versions = "=4.33"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Maintenance Mode"
+description = "Drop-in port for Maintenance. Shows visitors a maintenance page while the site is in maintenance mode."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["mtnc-options"]
+
+[hooks]
+actions = ["template_redirect"]
+filters = ["mtnc_force_display"]
+
+[request]
+client = true

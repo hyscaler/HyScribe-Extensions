@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The contents sitemaps-images.php gives Yoast's image parser,
+# `flag<TAB>content` with `\n`, `\t` and `\\` escaped: `ok` for what the
+# port reads, `refused` for what it leaves to PHP. %P% is a post, %A%,
+# %B% and %C% its image attachments and %D% a PDF attached to it.
+ok	
+ok	No images here.
+ok	<p><img src="http://127.0.0.1:8081/wp-content/uploads/a.jpg" alt="A"></p>
+ok	<IMG SRC="http://127.0.0.1:8081/upper.png">
+ok	<img src='http://127.0.0.1:8081/single.png'/>
+ok	<img src=http://127.0.0.1:8081/unquoted.png alt=x>
+ok	<img src="http://127.0.0.1:8081/first.png" src="http://127.0.0.1:8081/second.png">
+ok	<img src="http://127.0.0.1:8081/q.png?w=10&amp;h=20">
+ok	<img src="http://127.0.0.1:8081/q.png?w=10&#038;h=20&#x26;x=1">
+ok	<img src="/relative/root.png"><img src="relative/plain.png">
+ok	<img src="//127.0.0.1:8081/protocol.png">
+ok	<img src="http://example.com/elsewhere.png"><img src="http://www.127.0.0.1:8081/www.png">
+ok	<img src=""><img alt="no source"><img src>
+ok	<!-- <img src="http://127.0.0.1:8081/commented.png"> --><img src="http://127.0.0.1:8081/after.png">
+ok	<a title="<img src='http://127.0.0.1:8081/in-attribute.png'>">link</a>
+ok	1 < 2 and <img src="http://127.0.0.1:8081/text.png">
+ok	<img src="http://127.0.0.1:8081/a b.png"><img src="http://127.0.0.1:8081/it's.png">
+ok	<img src="http://127.0.0.1:8081/tab\t.png">
+ok	<img\nsrc="http://127.0.0.1:8081/line.png"\nclass="x">
+ok	<img src="http://127.0.0.1:8081/small.jpg?ver=2" class="alignnone size-medium wp-image-%A%">
+ok	<img src="http://127.0.0.1:8081/full.jpg" class="size-full wp-image-%A%">
+ok	<img src="http://127.0.0.1:8081/b-small.png" class="wp-image-%B%"><img src="http://127.0.0.1:8081/c.gif" class="wp-image-%C% size-thumbnail">
+ok	<img src="http://127.0.0.1:8081/gone.jpg" class="wp-image-999999">
+ok	<img src="http://127.0.0.1:8081/pdf.png" class="wp-image-%D%">
+ok	<!-- wp:image {"id":%A%} -->\n<figure class="wp-block-image"><img src="http://127.0.0.1:8081/block.jpg" alt="" class="wp-image-%A%"/></figure>\n<!-- /wp:image -->
+ok	<div><p>Text <b>bold</b></p><figure><img src="http://127.0.0.1:8081/nested.png"></figure></div></p></span>
+refused	<img src="http://127.0.0.1:8081/caf&eacute;.png">
+ok	<img src="http://127.0.0.1:8081/é.png">
+ok	[gallery]
+ok	[gallery ids="%A%,%B%"]
+ok	[gallery include="%C%" ]
+ok	[gallery id="%P%" exclude="%A%"]
+ok	[gallery id="999999"]
+ok	[[gallery]]
+ok	[gallery/]
+ok	[gallery ids="%B%"]content[/gallery]
+ok	[Gallery ids="%A%"][gallery-x ids="%A%"][galleryx ids="%A%"]
+ok	[gallery ids='%C%' columns=2 size="large" link=file]
+ok	[gallery ids="%A%"][gallery ids="%A%,%C%"]
+ok	[gallery ids=" %B% , %A% "]
+ok	[gallery IDS="%A%"]
+ok	[gallery id=0]
+ok	[gallery ids="<b>%A%"]
+ok	[gallery ids="%A%\\x31"]
+ok	[gallery ids="%A%" "quoted" 'single' bare]
+ok	[gallery ids=%B%,%C%]
+ok	<img src="http://127.0.0.1:8081/both.png">[gallery ids="%A%"]
+refused	<script>var a = '<img src="http://127.0.0.1:8081/script.png">';</script>
+refused	<style>img{}</style><img src="http://127.0.0.1:8081/styled.png">
+refused	<!DOCTYPE html><img src="http://127.0.0.1:8081/doctype.png">
+refused	<?php echo 1; ?><img src="http://127.0.0.1:8081/pi.png">
+refused	<img src="http://127.0.0.1:8081/&unknown;.png">
+ok	<img src="http://127.0.0.1:8081/x.png" / class="y">
+ok	<!--> <img src="http://127.0.0.1:8081/odd-comment.png"> -->
+refused	</ img src="http://127.0.0.1:8081/end.png">
+ok	<img src="http://127.0.0.1:8081/a.png"class="wp-image-%B%"><img/src="http://127.0.0.1:8081/b.png"><img src = "http://127.0.0.1:8081/c.png" >
+ok	<img src=http://127.0.0.1:8081/u.png/><img "x" src=http://127.0.0.1:8081/v.png><img = src='http://127.0.0.1:8081/w.png'>
+ok	<img src="http://127.0.0.1:8081/r.png?a=1&amp b=2&c &#65;&#x42;&#X43;" class>
+ok	<p>text</p><div >x</div ><a1>y</a1><é <img src="http://127.0.0.1:8081/l.png">< img src="http://127.0.0.1:8081/not.png">
+ok	<img src="http://127.0.0.1:8081/z.png?0" class="wp-image- wp-image-%A% wp-image-%B%"><img src="/q.png?x=1" class="wp-image-9999">
+ok	<img src="http://127.0.0.1:8081/n.png" class="wp-image-%B%x"><img src="http://127.0.0.1:8081/m.png" class="0">
+ok	[gallery ids="9002,9002 9003"][gallery id=" 9001abc"][gallery id="-5"][gallery id="+9001" exclude="9003,,9004"]
+ok	[gallery ids="" "" '' a="b"c 0="9002" ids2=x]
+ok	[gallery ids="\\x39\\0619002"][gallery ids="\\n\\t\\r\\a\\v\\b\\f\\\\\\8\\xZ"][gallery ids="9002\\"]
+ok	[gallery  ids="9003"][gallery ids="9004"/][gallery ids="9002"]]
+ok	[gallery ids="9003"]x[/gallery]][gallery ids="9004"] tail [gallery ids=9002
+ok	[gallery ids="<a 9002"][gallery ids=9003>]
+ok	<img src="http://127.0.0.1:8081/#.png"><img src="http://127.0.0.1:8081/x.png"/>
+ok	[gallery  ids="9003"​exclude=1]
+refused	[gallery ids="9e3"]

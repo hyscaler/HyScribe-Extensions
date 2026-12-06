@@ -1,0 +1,251 @@
+string	"0.1"	0.1
+json	"0.1"	0.1
+string	"0.5"	0.5
+json	"0.5"	0.5
+string	"40.5"	40.5
+json	"40.5"	40.5
+string	"0.3333333333333333"	0.33333333333333
+json	"0.3333333333333333"	0.3333333333333333
+string	"1e15"	1.0E+15
+json	"1e15"	1000000000000000
+string	"1e14"	1.0E+14
+json	"1e14"	100000000000000
+string	"123456789012345.0"	1.2345678901234E+14
+json	"123456789012345.0"	123456789012345
+string	"1e-5"	1.0E-5
+json	"1e-5"	1.0e-5
+string	"0.0001"	0.0001
+json	"0.0001"	0.0001
+string	"-2.5"	-2.5
+json	"-2.5"	-2.5
+string	"1e25"	1.0E+25
+json	"1e25"	1.0e+25
+string	"-0.0"	-0
+json	"-0.0"	-0
+string	"1.0"	1
+json	"1.0"	1
+string	"100.0"	100
+json	"100.0"	100
+string	"0.30000000000000004"	0.3
+json	"0.30000000000000004"	0.30000000000000004
+string	"1.5e-7"	1.5E-7
+json	"1.5e-7"	1.5e-7
+string	"99999999999999.99"	1.0E+14
+json	"99999999999999.99"	99999999999999.98
+string	"1e400"	INF
+json	"1e400"	error
+string	"-1e400"	-INF
+json	"-1e400"	error
+string	"12345678901234567890"	1.2345678901235E+19
+json	"12345678901234567890"	1.2345678901234567e+19
+string	"2.5e-4"	0.00025
+json	"2.5e-4"	0.00025
+string	"1e16"	1.0E+16
+json	"1e16"	10000000000000000
+string	"1e17"	1.0E+17
+json	"1e17"	1.0e+17
+string	"0.00001234"	1.234E-5
+json	"0.00001234"	1.234e-5
+numeric	""	false
+key	""	string
+numeric	" 1"	true
+key	" 1"	string
+numeric	"1 "	true
+key	"1 "	string
+numeric	"1."	true
+key	"1."	string
+numeric	".5"	true
+key	".5"	string
+numeric	"."	false
+key	"."	string
+numeric	"-"	false
+key	"-"	string
+numeric	"+1"	true
+key	"+1"	string
+numeric	"1e5"	true
+key	"1e5"	string
+numeric	"1e"	false
+key	"1e"	string
+numeric	"e5"	false
+key	"e5"	string
+numeric	"0x1A"	false
+key	"0x1A"	string
+numeric	" "	false
+key	" "	string
+numeric	"1 1"	false
+key	"1 1"	string
+numeric	"\t2\n"	true
+key	"\t2\n"	string
+numeric	"\u000b3"	true
+key	"\u000b3"	string
+numeric	"\f4"	true
+key	"\f4"	string
+numeric	"-.5e-3"	true
+key	"-.5e-3"	string
+numeric	"1e+2"	true
+key	"1e+2"	string
+numeric	"++1"	false
+key	"++1"	string
+numeric	"1.2.3"	false
+key	"1.2.3"	string
+numeric	"abc"	false
+key	"abc"	string
+numeric	"0"	true
+key	"0"	int
+numeric	"00"	true
+key	"00"	string
+numeric	"1\u0000"	false
+key	"1\u0000"	string
+key	"0"	int
+key	"01"	string
+key	"-0"	string
+key	"-1"	int
+key	"9223372036854775807"	int
+key	"9223372036854775808"	string
+key	"1.5"	string
+key	"-"	string
+key	"123"	int
+empty	"null"	true
+empty	"false"	true
+empty	"true"	false
+empty	"0"	true
+empty	"1"	false
+empty	"0.0"	true
+empty	"-0.0"	true
+empty	"0.5"	false
+empty	"\"\""	true
+empty	"\"0\""	true
+empty	"\"00\""	false
+empty	"\"0.0\""	false
+empty	"\" \""	false
+empty	"\"a\""	false
+empty	"[]"	true
+empty	"{}"	true
+empty	"[0]"	false
+empty	"{\"a\":null}"	false
+decode	"[]"	[]
+decode	"{}"	[]
+decode	"[1,2]"	[1,2]
+decode	"{\"a\":1,\"a\":2,\"b\":3}"	{"a":2,"b":3}
+decode	"{\"1\":\"x\",\"0\":\"y\"}"	{"1":"x","0":"y"}
+decode	"{\"01\":1,\"-0\":2,\"-5\":3}"	{"01":1,"-0":2,"-5":3}
+decode	"\"\\u00e9\\ud83d\\ude00\/\""	"\u00e9\ud83d\ude00\/"
+decode	"\"a\\\"b\\\\c\\\/d\\b\\f\\n\\r\\t\""	"a\"b\\c\/d\b\f\n\r\t"
+decode	"1.0"	1
+decode	"-0"	0
+decode	"1E2"	100
+decode	"12345678901234567890"	1.2345678901234567e+19
+decode	"[1.5,0.1,-0.0]"	[1.5,0.1,-0]
+decode	" [ ] "	[]
+decode	"[1,]"	error
+decode	"{\"a\"}"	error
+decode	"01"	error
+decode	"1."	error
+decode	".5"	error
+decode	"-"	error
+decode	"\"\\ud800\""	error
+decode	"\"\\udc00\""	error
+decode	"\"\\ud800\\u0041\""	error
+decode	"\"\\x\""	error
+decode	"tru"	error
+decode	"nul"	error
+decode	"\"\\u004\""	error
+decode	"[1 2]"	error
+decode	"{\"a\":1 \"b\":2}"	error
+decode	"{1:2}"	error
+decode	"\"\u0001\""	error
+decode	"\"\""	""
+decode	"[true,false,null]"	[true,false,null]
+decode	"1e400"	false
+decode	"\"\\u0000\""	"\u0000"
+decode	"{\"\":1}"	{"":1}
+loose	"null \"\""	true
+compare	"null \"\""	0
+loose	"null 0"	true
+compare	"null 0"	0
+loose	"null []"	true
+loose	"null \"a\""	false
+compare	"null \"a\""	-1
+loose	"false \"\""	true
+compare	"false \"\""	0
+loose	"true \"a\""	true
+compare	"true \"a\""	0
+loose	"0 \"\""	false
+compare	"0 \"\""	1
+loose	"0 \"a\""	false
+compare	"0 \"a\""	-1
+loose	"0 \"0\""	true
+compare	"0 \"0\""	0
+loose	"1 \"1.0\""	true
+compare	"1 \"1.0\""	0
+loose	"\"1\" \"01\""	true
+compare	"\"1\" \"01\""	0
+loose	"\"10\" \"1e1\""	true
+compare	"\"10\" \"1e1\""	0
+loose	"\"abc\" \"abd\""	false
+compare	"\"abc\" \"abd\""	-1
+loose	"1.5 \"1.5\""	true
+compare	"1.5 \"1.5\""	0
+loose	"[] \"\""	false
+loose	"[1] [1]"	true
+loose	"{\"a\":1} {\"a\":\"1\"}"	true
+loose	"[1,2] [2,1]"	false
+loose	"\"2\" 1"	false
+compare	"\"2\" 1"	1
+loose	"\"\" 1"	false
+compare	"\"\" 1"	-1
+loose	"\"a\" 1"	false
+compare	"\"a\" 1"	1
+loose	"2 1.5"	false
+compare	"2 1.5"	1
+loose	"[] false"	true
+loose	"\"1\" true"	true
+compare	"\"1\" true"	0
+loose	"[1] true"	true
+loose	"\"b\" null"	false
+compare	"\"b\" null"	1
+loose	"\" 1\" 1"	true
+compare	"\" 1\" 1"	0
+loose	"\"1 \" \"1\""	true
+compare	"\"1 \" \"1\""	0
+float	"\"\""	0
+float	"\" 12abc\""	12
+float	"\"1e3x\""	1000
+float	"\"-.5\""	-0.5
+float	"\"+1.5e+2\""	150
+float	"\"1e\""	1
+float	"\"1e+\""	1
+float	"\"1.e2\""	100
+float	"\".\""	0
+float	"\"-\""	0
+float	"\"abc\""	0
+float	"\"\\t3\""	3
+float	"\"1.5.5\""	1.5
+float	"\"\\n-4x\""	-4
+float	"\"0x1A\""	0
+float	"true"	1
+float	"false"	0
+float	"null"	0
+float	"[]"	0
+float	"[0]"	1
+float	"7"	7
+float	"2.5"	2.5
+float	"\"7\""	7
+floor	"-2.5"	-3
+ceil	"-2.5"	-2
+floor	"2.5"	2
+ceil	"2.5"	3
+floor	"-0.5"	-1
+ceil	"-0.5"	-0
+floor	"3"	3
+ceil	"3"	3
+floor	"-3"	-3
+ceil	"-3"	-3
+floor	"0.5"	0
+ceil	"0.5"	1
+floor	"1e20"	1.0e+20
+ceil	"1e20"	1.0e+20
+floor	"-1e20"	-1.0e+20
+ceil	"-1e20"	-1.0e+20
+floor	"4503599627370495.5"	4503599627370495
+ceil	"4503599627370495.5"	4503599627370496

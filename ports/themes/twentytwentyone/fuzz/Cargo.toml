@@ -17,6 +17,9 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 hyscribe-theme-twentytwentyone = { path = ".." }
 
+# Its own workspace root, outside the repository's workspace.
+[workspace]
+
 [[bin]]
 name = "luminance"
 path = "fuzz_targets/luminance.rs"

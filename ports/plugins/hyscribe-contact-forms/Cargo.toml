@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Contact Form 7 6.2.6 ported to HyScribe as a plugin component (HyScribe's
+# ADR 0022). The original, contact-form-7.6.2.6.zip from wordpress.org
+# (SHA-256 888061ac9498860ea6576ef1f82548e2ecbf55bb8dfaa0631f16149605d1247a),
+# is GPL-2.0-or-later (its readme.txt, license.txt and plugin header), so
+# the port may be AGPL-3.0-or-later. What it bundles, each with its licence
+# and whether the port takes it:
+# - its own PHP, CSS (includes/css), front end scripts (includes/js/index.js,
+#   html5-fallback.js, includes/swv/js/index.js) and block editor script:
+#   GPL-2.0-or-later; ported in part, its CSS and front end scripts packaged
+# - vendor/rocklobsterinc/swv, form-data-tree and functions: MIT (their
+#   composer.json); the rules ported, no file packaged
+# - vendor/symfony/polyfill-mbstring: MIT; not ported (Rust's strings are UTF-8)
+# - vendor/composer (the autoloader): MIT; not ported
+# - includes/js/jquery-ui/themes/smoothness: jQuery UI 1.12.1's theme, MIT;
+#   not packaged (only the HTML5 date fallback, off by default, uses it)
+# - assets/icon.png and icon.svg, the plugin's icon: GPL-2.0-or-later with
+#   the plugin; not packaged (admin only)
+# Tested natively against the SDK's test host.
+[package]
+name = "hyscribe-plugin-contact-forms"
+description = "HyScribe Contact Forms: a drop-in port of Contact Form 7 6.2.6, as a HyScribe plugin component"
+version = "6.2.6"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Arrays cross the SDK as JSON: shortcode attributes, meta and requests,
+# read in order through serde's visitor.
+serde = { version = "=1.0.229", default-features = false, features = ["alloc"] }
+serde_json = { version = "=1.0.154", default-features = false, features = ["alloc"] }
+# Until the SDK is published, a checkout of HyScribe beside this repository.
+hyscribe-sdk = { path = "../../../../HyScribe/crates/hyscribe-sdk" }
+
+# The workspace's lints, with `unsafe_code` denied rather than forbidden:
+# the component's exports, which the SDK's `plugin!` writes for wasm32 only,
+# are allowed it in that one module.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
