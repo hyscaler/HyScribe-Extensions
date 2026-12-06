@@ -79,16 +79,7 @@ impl Json {
                 let _ = write!(out, "{n}");
             }
             Json::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
-            Json::List(items) => {
-                out.push('[');
-                for (n, item) in items.iter().enumerate() {
-                    if n > 0 {
-                        out.push(',');
-                    }
-                    item.write(out);
-                }
-                out.push(']');
-            }
+            Json::List(items) => joined("[]", items.iter(), out, |item, out| item.write(out)),
             Json::Map(entries) => object(entries.iter().map(|(k, v)| (String::from(*k), v)), out),
             Json::Indexed(entries) => {
                 object(entries.iter().map(|(k, v)| (alloc::format!("{k}"), v)), out)
@@ -97,17 +88,30 @@ impl Json {
     }
 }
 
-fn object<'a>(entries: impl Iterator<Item = (String, &'a Json)>, out: &mut String) {
-    out.push('{');
-    for (n, (key, value)) in entries.enumerate() {
+/// `items` written by `each` between the two brackets of `ends`, with commas.
+fn joined<T>(
+    ends: &str,
+    items: impl Iterator<Item = T>,
+    out: &mut String,
+    mut each: impl FnMut(T, &mut String),
+) {
+    let (open, close) = ends.split_at(1);
+    out.push_str(open);
+    for (n, item) in items.enumerate() {
         if n > 0 {
             out.push(',');
         }
+        each(item, out);
+    }
+    out.push_str(close);
+}
+
+fn object<'a>(entries: impl Iterator<Item = (String, &'a Json)>, out: &mut String) {
+    joined("{}", entries, out, |(key, value), out| {
         string(&key, out);
         out.push(':');
         value.write(out);
-    }
-    out.push('}');
+    });
 }
 
 /// A JSON value as [`parse`] reads it, numbers kept as written.
@@ -145,6 +149,48 @@ impl Parsed {
         match self {
             Parsed::Map(entries) => entries.iter().rev().find(|(k, _)| k == key).map(|e| &e.1),
             _ => None,
+        }
+    }
+
+    /// An object's entries; none for any other value.
+    pub fn entries(self) -> Vec<(String, Parsed)> {
+        match self {
+            Parsed::Map(entries) => entries,
+            _ => Vec::new(),
+        }
+    }
+
+    /// Sets an object's `key` in its place, or last when it has none;
+    /// a value that is not an object is left as it is.
+    pub fn set(&mut self, key: &str, value: Parsed) {
+        let Parsed::Map(entries) = self else {
+            return;
+        };
+        match entries.iter_mut().find(|(k, _)| k == key) {
+            Some(entry) => entry.1 = value,
+            None => entries.push((String::from(key), value)),
+        }
+    }
+
+    /// The value as JSON again, its numbers as they were read.
+    pub fn encode(&self) -> String {
+        let mut out = String::new();
+        self.write(&mut out);
+        out
+    }
+
+    fn write(&self, out: &mut String) {
+        match self {
+            Parsed::Null => out.push_str("null"),
+            Parsed::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
+            Parsed::Number(n) => out.push_str(n),
+            Parsed::Str(text) => string(text, out),
+            Parsed::List(items) => joined("[]", items.iter(), out, |item, out| item.write(out)),
+            Parsed::Map(entries) => joined("{}", entries.iter(), out, |(key, value), out| {
+                string(key, out);
+                out.push(':');
+                value.write(out);
+            }),
         }
     }
 }

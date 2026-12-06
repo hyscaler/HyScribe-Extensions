@@ -2,8 +2,9 @@
 
 //! Yoast's indexable watchers (`src/integrations/watchers`): a saved or
 //! deleted post, term or user, or a changed setting, rebuilds or removes
-//! its row of `yoast_indexable`. Only save hooks write, never a page view.
-//! An object the port refuses loses its row, so Yoast's indexing builds it
+//! its row of `yoast_indexable`, and a saved post its primary category
+//! (`Primary_Term_Watcher`). Only save hooks write, never a page view. An
+//! object the port refuses loses its row, so Yoast's indexing builds it
 //! again after a switch back. Off ([`WATCHING`]) until the host fires them.
 
 use alloc::format;
@@ -11,9 +12,10 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use hyscribe_sdk::db::{self, Db, Prepared, prepare};
-use hyscribe_sdk::{Value, clock, context, format as wp, reads};
+use hyscribe_sdk::{ObjectKind, Value, clock, context, cron, format as wp, meta, query, reads};
 
 use crate::Callback;
+use crate::activation::CLEANUP;
 use crate::indexable::{self, Indexable, Options};
 use crate::json::Parsed;
 use crate::live::{field, own_settings, stored, why};
@@ -22,10 +24,12 @@ use crate::live::{field, own_settings, stored, why};
 pub(crate) const WATCHING: bool = false;
 
 /// Each watcher's hook, callback, priority and accepted arguments.
-pub(crate) const WATCHERS: [(&str, Callback, i32, u32); 11] = [
+pub(crate) const WATCHERS: [(&str, Callback, i32, u32); 13] = [
     // `PHP_INT_MAX` in Yoast.
     ("wp_insert_post", Callback::SavedPost, i32::MAX, 1),
     ("delete_post", Callback::DeletedPost, 10, 1),
+    ("save_post", Callback::SavedPrimaryTerms, i32::MAX, 1),
+    ("delete_post", Callback::DeletedPrimaryTerms, 10, 1),
     ("created_term", Callback::SavedTerm, i32::MAX, 1),
     ("edited_term", Callback::SavedTerm, i32::MAX, 1),
     ("delete_term", Callback::DeletedTerm, i32::MAX, 1),
@@ -48,9 +52,13 @@ pub(crate) trait Source: Options {
     fn term(&self, id: u64) -> Result<(indexable::Term, Vec<u64>), String>;
     /// A user, but for what the table answers.
     fn user(&self, id: u64) -> Result<indexable::User, String>;
+    /// `get_post_type()`: none for no post.
+    fn post_type(&self, id: u64) -> Result<Option<String>, String>;
+    /// `WPSEO_Meta::get_value( 'primary_' . $taxonomy, $id )`.
+    fn primary_term(&self, id: u64, taxonomy: &str) -> Result<String, String>;
 }
 
-/// The writes and reads of Yoast's tables.
+/// The writes and reads of Yoast's tables, and its cleanup's event.
 pub(crate) trait Table {
     /// The row of an object, by type, subtype and id.
     fn find(
@@ -63,14 +71,29 @@ pub(crate) trait Table {
     fn save(&mut self, row: &Indexable, existing: Option<u64>) -> Result<u64, String>;
     /// Replaces the ancestors of `id`: each ancestor's row and depth.
     fn ancestors(&mut self, id: u64, ancestors: &[(u64, usize)]) -> Result<(), String>;
-    /// Removes a row with its ancestors and links.
-    fn remove(&mut self, id: u64) -> Result<(), String>;
+    /// Removes a row; a post's with its ancestors and links, and the
+    /// incoming link counts of the rows it linked to.
+    fn remove(&mut self, id: u64, post: bool) -> Result<(), String>;
     /// `maybe_reassign_user_indexables()`.
     fn reassign(&mut self, from: u64, to: u64) -> Result<(), String>;
     /// `Author_Archive_Helper::author_has_public_posts()`.
     fn public_posts(&mut self, author: u64) -> Result<Option<bool>, String>;
     /// Sets the `has_public_posts` of row `id`.
     fn set_public_posts(&mut self, id: u64, public: Option<bool>) -> Result<(), String>;
+    /// The `yoast_primary_term` row of a post and taxonomy.
+    fn primary(&mut self, post: u64, taxonomy: &str) -> Result<Option<u64>, String>;
+    /// Writes the primary term over `existing` or as a new row.
+    fn save_primary(
+        &mut self,
+        existing: Option<u64>,
+        post: u64,
+        term: &str,
+        taxonomy: &str,
+    ) -> Result<(), String>;
+    /// Removes a `yoast_primary_term` row.
+    fn remove_primary(&mut self, id: u64) -> Result<(), String>;
+    /// Schedules the indexables cleanup in five minutes, unless one is due.
+    fn clean_up_later(&mut self) -> Result<(), String>;
 }
 
 /// Saves a built row, or removes the object's row when there is none or
@@ -85,7 +108,7 @@ fn keep(
     let existing = table.find(kind, None, Some(object))?;
     let Ok(Some(row)) = built else {
         return match existing {
-            Some(id) => table.remove(id),
+            Some(id) => table.remove(id, kind == "post"),
             None => Ok(()),
         };
     };
@@ -108,7 +131,7 @@ fn keep(
 }
 
 /// `update_has_public_posts()` of a post's author, whose row is built
-/// when it has none.
+/// when it has none, and `reschedule_cleanup_if_author_has_no_posts()`.
 fn author(site: &dyn Source, table: &mut dyn Table, author: Option<u64>) -> Result<(), String> {
     let Some(author) = author else {
         return Ok(());
@@ -116,7 +139,11 @@ fn author(site: &dyn Source, table: &mut dyn Table, author: Option<u64>) -> Resu
     match table.find("user", None, Some(author))? {
         Some(row) => {
             let public = table.public_posts(author)?;
-            table.set_public_posts(row, public)
+            table.set_public_posts(row, public)?;
+            match public {
+                Some(false) => table.clean_up_later(),
+                _ => Ok(()),
+            }
         }
         None => saved_user(site, table, author),
     }
@@ -136,15 +163,58 @@ pub(crate) fn saved_post(site: &dyn Source, table: &mut dyn Table, id: u64) -> R
 }
 
 /// `Indexable_Post_Watcher::delete_indexable()`, on `delete_post`, while
-/// the post is still there.
+/// the post and its row are still there: its author first, as Yoast counts
+/// the row among the author's public posts.
 pub(crate) fn deleted_post(
     site: &dyn Source,
     table: &mut dyn Table,
     id: u64,
 ) -> Result<(), String> {
     let writer = site.post(id).ok().map(|(post, _)| post.author);
-    deleted(table, "post", id)?;
-    author(site, table, writer)
+    author(site, table, writer)?;
+    deleted(table, "post", id)
+}
+
+/// `get_primary_term_taxonomies()`: the hierarchical taxonomies of a post
+/// type, of core's types and taxonomies.
+fn primary_taxonomies(site: &dyn Source, id: u64) -> Result<&'static [&'static str], String> {
+    Ok(match site.post_type(id)?.as_deref() {
+        Some("post") => &["category"],
+        _ => &[],
+    })
+}
+
+/// `Primary_Term_Watcher::save_primary_terms()` on `save_post`, through
+/// `Primary_Term_Builder::build()`: each primary term the post's meta holds.
+pub(crate) fn saved_primary_terms(
+    site: &dyn Source,
+    table: &mut dyn Table,
+    id: u64,
+) -> Result<(), String> {
+    for taxonomy in primary_taxonomies(site, id)? {
+        let term = site.primary_term(id, taxonomy)?;
+        let existing = table.primary(id, taxonomy)?;
+        match (Parsed::Str(term.clone()).is_empty(), existing) {
+            (true, Some(row)) => table.remove_primary(row)?,
+            (true, None) => {}
+            (false, existing) => table.save_primary(existing, id, &term, taxonomy)?,
+        }
+    }
+    Ok(())
+}
+
+/// `Primary_Term_Watcher::delete_primary_terms()` on `delete_post`.
+pub(crate) fn deleted_primary_terms(
+    site: &dyn Source,
+    table: &mut dyn Table,
+    id: u64,
+) -> Result<(), String> {
+    for taxonomy in primary_taxonomies(site, id)? {
+        if let Some(row) = table.primary(id, taxonomy)? {
+            table.remove_primary(row)?;
+        }
+    }
+    Ok(())
 }
 
 /// `Indexable_Term_Watcher::build_indexable()`, its last change at least
@@ -220,7 +290,7 @@ pub(crate) fn general(site: &dyn Source, table: &mut dyn Table) -> Result<(), St
             (Ok(row), existing) => {
                 table.save(&row, existing)?;
             }
-            (Err(_), Some(id)) => table.remove(id)?,
+            (Err(_), Some(id)) => table.remove(id, false)?,
             (Err(_), None) => {}
         }
     }
@@ -241,6 +311,7 @@ pub(crate) struct Tables {
     indexable: String,
     hierarchy: String,
     links: String,
+    primary: String,
 }
 
 impl Tables {
@@ -251,6 +322,7 @@ impl Tables {
             indexable: format!("{prefix}yoast_indexable"),
             hierarchy: format!("{prefix}yoast_indexable_hierarchy"),
             links: format!("{prefix}yoast_seo_links"),
+            primary: format!("{prefix}yoast_primary_term"),
         })
     }
 
@@ -264,12 +336,17 @@ impl Tables {
 
     /// The first field of a query's first row, as a number.
     fn number(&mut self, query: Prepared) -> Result<Option<u64>, String> {
-        let field = self.db.get_var(query, 0, 0);
+        Ok(self.numbers(query)?.into_iter().next())
+    }
+
+    /// The first field of each row of a query, as numbers; none for `NULL`.
+    fn numbers(&mut self, query: Prepared) -> Result<Vec<u64>, String> {
+        let fields = self.db.get_col(query, 0);
         if !self.db.last_error.is_empty() {
             return Err(self.db.last_error.clone());
         }
-        let text = field.map(|bytes| String::from_utf8_lossy(&bytes).into_owned());
-        Ok(text.and_then(|text| text.parse().ok()))
+        let text = |bytes: Vec<u8>| String::from_utf8_lossy(&bytes).parse().ok();
+        Ok(fields.into_iter().flatten().filter_map(text).collect())
     }
 }
 
@@ -375,15 +452,32 @@ impl Table for Tables {
         Ok(())
     }
 
-    fn remove(&mut self, id: u64) -> Result<(), String> {
+    fn remove(&mut self, id: u64, post: bool) -> Result<(), String> {
         let id = Value::Int(id as i64);
-        for (table, column) in [
-            (self.hierarchy.clone(), "indexable_id"),
-            (self.links.clone(), "indexable_id"),
-            (self.indexable.clone(), "id"),
-        ] {
-            let sql = format!("DELETE FROM %i WHERE {column} = %d");
-            self.run(prepare(&sql, &[Value::Text(table), id.clone()]))?;
+        let links = Value::Text(self.links.clone());
+        let mut targets = Vec::new();
+        if post {
+            let sql = "SELECT target_indexable_id FROM %i WHERE indexable_id = %d";
+            targets = self.numbers(prepare(sql, &[links.clone(), id.clone()]))?;
+            for table in [self.hierarchy.clone(), self.links.clone()] {
+                let sql = "DELETE FROM %i WHERE indexable_id = %d";
+                self.run(prepare(sql, &[Value::Text(table), id.clone()]))?;
+            }
+        }
+        let sql = "DELETE FROM %i WHERE id = %d";
+        self.run(prepare(sql, &[Value::Text(self.indexable.clone()), id]))?;
+        // `update_incoming_links_for_related_indexables()`.
+        for target in targets {
+            let count = "SELECT COUNT(id) FROM %i WHERE target_indexable_id = %d";
+            let target = Value::Int(target as i64);
+            let count = self.number(prepare(count, &[links.clone(), target.clone()]))?;
+            let set = "UPDATE %i SET incoming_link_count = %d WHERE id = %d";
+            let args = [
+                Value::Text(self.indexable.clone()),
+                Value::Int(count.unwrap_or(0) as i64),
+                target,
+            ];
+            self.run(prepare(set, &args))?;
         }
         Ok(())
     }
@@ -425,6 +519,57 @@ impl Table for Tables {
         let sql = format!("UPDATE %i SET has_public_posts = {mark}, updated_at = %s WHERE id = %d");
         self.run(prepare(&sql, &values))
     }
+
+    fn primary(&mut self, post: u64, taxonomy: &str) -> Result<Option<u64>, String> {
+        let sql = "SELECT id FROM %i WHERE post_id = %d AND taxonomy = %s LIMIT 1";
+        let args = [
+            Value::Text(self.primary.clone()),
+            Value::Int(post as i64),
+            taxonomy.into(),
+        ];
+        self.number(prepare(sql, &args))
+    }
+
+    fn save_primary(
+        &mut self,
+        existing: Option<u64>,
+        post: u64,
+        term: &str,
+        taxonomy: &str,
+    ) -> Result<(), String> {
+        let now = Value::Text(now(true)?);
+        let mut args = Vec::from([
+            Value::Text(self.primary.clone()),
+            term.into(),
+            Value::Int(post as i64),
+            taxonomy.into(),
+            now.clone(),
+        ]);
+        let sql = match existing {
+            Some(id) => {
+                args.push(Value::Int(id as i64));
+                "UPDATE %i SET term_id = %s, post_id = %d, taxonomy = %s, blog_id = 1, updated_at = %s WHERE id = %d"
+            }
+            None => {
+                args.push(now);
+                "INSERT INTO %i (term_id, post_id, taxonomy, blog_id, updated_at, created_at) VALUES (%s, %d, %s, 1, %s, %s)"
+            }
+        };
+        self.run(prepare(sql, &args))
+    }
+
+    fn remove_primary(&mut self, id: u64) -> Result<(), String> {
+        let args = [Value::Text(self.primary.clone()), Value::Int(id as i64)];
+        self.run(prepare("DELETE FROM %i WHERE id = %d", &args))
+    }
+
+    fn clean_up_later(&mut self) -> Result<(), String> {
+        if cron::next(CLEANUP, &[]).is_some() {
+            return Ok(());
+        }
+        let now = clock::time().map_err(why)?;
+        cron::schedule(now + 300, None, CLEANUP, &[]).map_err(why)
+    }
 }
 
 /// What the host answers the builders.
@@ -456,13 +601,33 @@ fn text(name: &str) -> Result<String, String> {
     }
 }
 
+/// The published posts with a password, which a visitor's `WP_Query` lists:
+/// the dates leave them out without reading `post_password`.
+fn protected() -> Result<Vec<u64>, String> {
+    let query = query::Query::new()
+        .var("post_type", "\"any\"")
+        .var("post_status", "\"publish\"")
+        .var("has_password", "true")
+        .var("nopaging", "true")
+        .var("no_found_rows", "true");
+    let found = query.posts().map_err(why)?;
+    Ok(found.posts.iter().map(|post| post.id).collect())
+}
+
 /// The newest change and first publication of the public posts, joined
 /// with `join` and chosen by `filter`, by `get_object_timestamps()`.
 fn dates(join: &str, filter: &str, args: &[Value]) -> Result<indexable::Dates, String> {
     let mut values = alloc::vec![table("posts")?];
     values.extend_from_slice(args);
+    let protected = protected()?;
+    let mut unprotected = String::new();
+    if !protected.is_empty() {
+        let marks = alloc::vec!["%d"; protected.len()].join(", ");
+        unprotected = format!(" AND p.ID NOT IN ({marks})");
+        values.extend(protected.into_iter().map(|id| Value::Int(id as i64)));
+    }
     let sql = format!(
-        "SELECT MAX(p.post_modified_gmt), MIN(p.post_date_gmt) FROM %i AS p {join}WHERE p.post_status IN ('publish') AND p.post_password = ''{filter}"
+        "SELECT MAX(p.post_modified_gmt), MIN(p.post_date_gmt) FROM %i AS p {join}WHERE p.post_status IN ('publish'){filter}{unprotected}"
     );
     let mut db = Db::default();
     let row = db.get_row(prepare(&sql, &values), 0);
@@ -565,6 +730,21 @@ impl Source for Host {
         Ok((term, parents))
     }
 
+    fn post_type(&self, id: u64) -> Result<Option<String>, String> {
+        let post = query::get_post(id).map_err(why)?;
+        Ok(post.map(|post| post.post_type))
+    }
+
+    fn primary_term(&self, id: u64, taxonomy: &str) -> Result<String, String> {
+        let key = format!("_yoast_wpseo_primary_{taxonomy}");
+        let values = meta::get(ObjectKind::Post, id, &key).map_err(why)?;
+        Ok(match values.into_iter().next() {
+            Some(Value::Text(text)) => text,
+            Some(Value::Int(n)) => format!("{n}"),
+            _ => String::new(),
+        })
+    }
+
     fn user(&self, id: u64) -> Result<indexable::User, String> {
         let meta = |key: &str| reads::get_the_author_meta(key, id).map_err(why);
         let avatar = wp::get_avatar_url(&Value::Int(id as i64), Some(500)).map_err(why)?;
@@ -607,6 +787,14 @@ pub(crate) fn saved_post_hook(args: Vec<Value>) -> Result<Value, String> {
 
 pub(crate) fn deleted_post_hook(args: Vec<Value>) -> Result<Value, String> {
     hook(&args, |tables, id| deleted_post(&Host, tables, id))
+}
+
+pub(crate) fn saved_primary_terms_hook(args: Vec<Value>) -> Result<Value, String> {
+    hook(&args, |tables, id| saved_primary_terms(&Host, tables, id))
+}
+
+pub(crate) fn deleted_primary_terms_hook(args: Vec<Value>) -> Result<Value, String> {
+    hook(&args, |tables, id| deleted_primary_terms(&Host, tables, id))
 }
 
 pub(crate) fn saved_term_hook(args: Vec<Value>) -> Result<Value, String> {

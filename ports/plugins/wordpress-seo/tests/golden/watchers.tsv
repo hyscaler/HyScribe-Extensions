@@ -1,0 +1,14 @@
+term	second	2
+primary	saved	1
+primary-row	saved	2	category	1	1	1
+primary	cleared	0
+primary	again	1
+primary-row	again	1	category	1	1	1
+primary	deleted	0
+links	linked	1	1	0
+link-row	http://127.0.0.1:8081/target/	http://127.0.0.1:8081/target/	http://127.0.0.1:8081/target/	1	1
+links	deleted	0	0	0
+author	second	published	\N	
+author	second	deleted	\N	
+author	first	published	\N	
+author	first	unpublished	0	5
