@@ -238,3 +238,76 @@ fn the_host_s_failures_are_kept() {
     let bare = Parser::new("example.com");
     assert_eq!(bare.absolute("//x/y".into()), "http://x/y");
 }
+
+/// A host with every attachment present, whose URLs are numbered or, when
+/// `blank`, empty, and which fails them when `unserved`.
+struct Numbered {
+    blank: bool,
+    unserved: bool,
+}
+
+impl Media for Numbered {
+    fn esc_url(&self, url: &str) -> Result<String, Error> {
+        Ok(url.into())
+    }
+
+    fn has_status(&self, _: u64) -> Result<bool, Error> {
+        Ok(true)
+    }
+
+    fn image_url(&self, id: u64) -> Result<String, Error> {
+        match (self.unserved, self.blank) {
+            (true, _) => Err(Error::NotFound),
+            (_, true) => Ok(String::new()),
+            _ => Ok(format!("http://127.0.0.1:8081/{id}.png")),
+        }
+    }
+
+    fn attachments(&self, gallery: &Gallery) -> Result<Vec<u64>, Error> {
+        Ok(match gallery {
+            Gallery::Included(ids) => ids.clone(),
+            Gallery::Parent { id, .. } => vec![id.unsigned_abs()],
+        })
+    }
+}
+
+#[test]
+fn references_and_void_elements_are_read_as_libxml2_reads_them() {
+    let src = |html: &str| img_tags(html).unwrap().remove(0).src;
+    assert_eq!(src("<img src=\"a&lt;b&gt;c&quot;d&amp;e\">"), "a<b>c\"d&e");
+    assert_eq!(src("<img src=\"a&1;b\">"), "a&1;b");
+    for html in ["<img src=\"&_x;\">", "<img src=\"&:x;\">"] {
+        assert!(img_tags(html).is_err(), "{html}");
+    }
+    assert!(img_tags("<br><hr>").unwrap().is_empty());
+    let long = "a".repeat(100);
+    for html in [format!("<img {long}=1>"), format!("</{long}>")] {
+        assert!(img_tags(&html).is_err(), "{html}");
+    }
+}
+
+#[test]
+fn galleries_and_urls_follow_the_host() {
+    let parser = Parser::new("http://127.0.0.1:8081");
+    let media = Numbered {
+        blank: false,
+        unserved: false,
+    };
+    let twice = parser.post_images(1, 0, "[gallery ids=\"1\" ids=\"2\"]", &media);
+    assert_eq!(twice.unwrap(), ["http://127.0.0.1:8081/2.png"]);
+    let exclude = parser.post_images(1, 0, "[gallery id=\"5\" exclude=\"1.5\"]", &media);
+    assert!(exclude.is_err());
+    let blank = Numbered {
+        blank: true,
+        unserved: false,
+    };
+    assert!(parser.post_images(1, 5, "", &blank).unwrap().is_empty());
+    let unserved = Numbered {
+        blank: false,
+        unserved: true,
+    };
+    let tagged = "<img src=\"/a.png\" class=\"wp-image-5\">";
+    assert!(parser.html_images(tagged, &unserved).is_err());
+    assert!(parser.term_images("<!DOCTYPE html>", &media).is_err());
+    assert_eq!(attachment_url("", "/up", "http://x/up"), "");
+}

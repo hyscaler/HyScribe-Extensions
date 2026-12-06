@@ -352,6 +352,21 @@ impl Host for Same {
     }
 }
 
+/// A host whose `esc_url()` fails.
+struct Down;
+
+impl Host for Down {
+    fn esc_url(&self, _: &str) -> Result<String, Error> {
+        Err(Error::NotFound)
+    }
+}
+
+#[test]
+fn a_host_that_cannot_escape_a_url_fails_the_sitemap() {
+    let found = urlset(&[url("http://h.test/", "", &[])], &Down);
+    assert!(matches!(found, Err(Error::NotFound)));
+}
+
 fn entry(loc: &str, lastmod: &str) -> Entry {
     Entry {
         loc: loc.into(),

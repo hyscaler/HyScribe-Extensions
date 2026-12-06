@@ -536,3 +536,192 @@ fn the_live_reads_follow_the_site() {
         assert_eq!(site().unwrap().front_home, front, "{home}");
     }
 }
+
+type Edit = fn(&mut State);
+
+/// The sitemaps whose reads cover every host call the port makes: each
+/// with the change to what the host answers that takes the read there.
+const READS: [(&str, u64, Edit); 11] = [
+    ("1", 0, |_| {}),
+    ("1", 0, |s| {
+        swap(s, 6, &one("1001"));
+        s.answers
+            .insert(8, answered(&[vec!["b".into()], vec!["a".into()]]));
+    }),
+    ("1", 0, |s| {
+        swap(s, 10, &[]);
+        s.answers.insert(11, answered(&one("2020-01-01 00:00:00")));
+    }),
+    ("post", 1, |_| {}),
+    ("post", 1, |s| {
+        swap(s, 1, &one("page"));
+        swap(s, 3, &one("2"));
+        give(s, "get_permalink", &[int(2)], "http://127.0.0.1:8081/blog/");
+    }),
+    ("page", 1, |s| swap(s, 2, &one("2"))),
+    ("category", 1, |_| {}),
+    ("author", 1, |_| {}),
+    ("post_tag", 1, |_| {}),
+    ("1", 0, |s| {
+        swap(s, 1, &one("page"));
+        swap(s, 3, &one("2"));
+        give(s, "get_permalink", &[int(2)], "http://127.0.0.1:8081/blog/");
+    }),
+    ("page", 1, |s| {
+        swap(s, 2, &one("2"));
+        swap(s, 6, &one("0"));
+        s.answers.truncate(8);
+    }),
+];
+
+/// The rows of a sitemap read after the `edit` of its `READS` entry, and
+/// then `more`.
+fn read(at: usize, more: impl FnOnce(&mut State)) -> Result<Rows, Error> {
+    let (name, page, edit) = READS[at];
+    edited(name, page, |s| {
+        edit(s);
+        more(s);
+    })
+}
+
+#[test]
+fn a_database_that_fails_fails_every_read() {
+    for (at, (name, page, edit)) in READS.iter().enumerate() {
+        assert!(read(at, |_| {}).is_ok(), "{name} {at}");
+        for call in ["db.query", "db.prefix"] {
+            let found = read(at, |s| {
+                s.fails.insert(call);
+            });
+            assert!(found.is_err(), "{name} {at} {call}");
+        }
+        let count = host(&rows_of("plain"), name, *page).state(|s| {
+            edit(s);
+            s.answers.len()
+        });
+        for answer in 0..count {
+            let found = read(at, |s| {
+                s.answers[answer] = Err(hyscribe_sdk::SdkError::Failed("down".into()));
+            });
+            assert!(found.is_err(), "{name} {at} answer {answer}");
+        }
+    }
+}
+
+#[test]
+fn a_host_that_fails_a_call_fails_the_read() {
+    let mut seen: Vec<String> = Vec::new();
+    for (at, (name, page, edit)) in READS.iter().enumerate() {
+        for call in ["meta.get", "query.get-post", "options.get", "clock.time"] {
+            let found = read(at, |s| {
+                s.fails.insert(call);
+            });
+            if found.is_err() {
+                seen.push(format!("{name} {at} {call}"));
+            }
+        }
+        let keys: Vec<String> = host(&rows_of("plain"), name, *page).state(|s| {
+            edit(s);
+            s.values.keys().cloned().collect()
+        });
+        let failed = keys
+            .iter()
+            .filter(|key| {
+                read(at, |s| {
+                    s.values.remove(*key);
+                })
+                .is_err()
+            })
+            .count();
+        assert!(failed > 0, "{name} {at}");
+    }
+    let expected = [
+        "1 0 clock.time",
+        "1 1 clock.time",
+        "1 2 clock.time",
+        "post 3 meta.get",
+        "post 3 query.get-post",
+        "post 4 meta.get",
+        "post 4 query.get-post",
+        "page 5 meta.get",
+        "page 5 query.get-post",
+        "category 6 options.get",
+        "1 9 meta.get",
+        "1 9 clock.time",
+        "page 10 meta.get",
+        "page 10 query.get-post",
+    ];
+    assert_eq!(seen, expected);
+}
+
+#[test]
+fn numbers_and_images_the_port_cannot_read_are_refused() {
+    let bare = edited("post", 1, |s| {
+        s.posts[0].content = "<img src=\"http://127.0.0.1:8081/x.png\">".into();
+    });
+    assert!(bare.is_err());
+    let thumbnail = refused("post", 1, |s| {
+        let key = (ObjectKind::Post, 1, "_thumbnail_id".into());
+        s.meta.insert(key, vec!["1e3".into()]);
+    });
+    assert!(thumbnail.contains("1e3"), "{thumbnail}");
+    let ids = refused("1", 0, |s| {
+        let listed = Value::Json("[{}]".into());
+        give(s, "get_terms", &terms_args("category", "ids", 0), listed);
+    });
+    assert!(ids.contains("the number  is not ported"), "{ids}");
+    let terms = refused("category", 1, |s| {
+        let listed = Value::Json("[{}]".into());
+        give(s, "get_terms", &terms_args("category", "all", 0), listed);
+    });
+    assert!(terms.contains("the number  is not ported"), "{terms}");
+    let described = refused("category", 1, |s| {
+        let term =
+            "{\"term_id\":1,\"description\":\"<img src=\\\"/a.png\\\" class=\\\"wp-image-3\\\">\"}";
+        let listed = Value::Json(format!("[{term}]"));
+        give(s, "get_terms", &terms_args("category", "all", 0), listed);
+    });
+    assert!(described.contains("get_post_status()"), "{described}");
+    let time = refused("1", 0, |s| {
+        let key = Value::from("_yoast_wpseo_profile_updated");
+        let args = [int(1), key, Value::Bool(true)];
+        give(s, "get_user_meta", &args, Value::Text("x".into()));
+    });
+    assert!(time.contains("number x"), "{time}");
+}
+
+#[test]
+fn a_route_whose_host_fails_fails() {
+    for (name, call) in [("post", "rewrite.respond"), ("nothing", "rewrite.set-404")] {
+        let host = host(&rows_of("plain"), name, 1);
+        host.state(|s| {
+            s.vars.insert("sitemap".into(), name.into());
+            s.values
+                .insert("REQUEST_URI".into(), format!("/?sitemap={name}").into());
+            s.fails.insert(call);
+        });
+        assert!(crate::live::sitemaps(Vec::new()).is_err(), "{call}");
+    }
+}
+
+#[test]
+fn rows_the_database_cannot_give_leave_the_route_to_core() {
+    use hyscribe_sdk::test::Answer;
+    let html = vec![(
+        "Content-Type".to_string(),
+        "text/html; charset=UTF-8".to_string(),
+    )];
+    let answer = routed("post", |s| {
+        s.answers[5] = Err(hyscribe_sdk::SdkError::Failed("down".into()));
+    });
+    assert_eq!(answer, Some(Answer::Sent(501, html, Vec::new())));
+}
+
+#[test]
+fn a_database_that_loses_its_prefix_after_the_site_fails_the_rows() {
+    let host = host(&rows_of("plain"), "1", 0);
+    let site = site().unwrap();
+    host.state(|s| {
+        s.fails.insert("db.prefix");
+    });
+    assert!(super::rows(&site, "1", 0).is_err());
+}

@@ -68,6 +68,40 @@ fn table(name: &str) -> Result<Value, Error> {
     db::table(name).map(Value::Text).map_err(sdk)
 }
 
+/// The prefixed names of the tables the sitemaps read, as `%i` arguments.
+struct Tables {
+    posts: Value,
+    term_relationships: Value,
+    term_taxonomy: Value,
+    users: Value,
+    usermeta: Value,
+}
+
+impl Tables {
+    fn read() -> Result<Self, Error> {
+        let names = [
+            "posts",
+            "term_relationships",
+            "term_taxonomy",
+            "users",
+            "usermeta",
+        ];
+        let found = names
+            .map(table)
+            .into_iter()
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut found = found.into_iter();
+        let mut next = || found.next().unwrap_or(Value::Null);
+        Ok(Self {
+            posts: next(),
+            term_relationships: next(),
+            term_taxonomy: next(),
+            users: next(),
+            usermeta: next(),
+        })
+    }
+}
+
 fn int(n: u64) -> Value {
     Value::Int(i64::try_from(n).unwrap_or(i64::MAX))
 }
@@ -92,6 +126,11 @@ fn column(sql: &str, args: &[Value]) -> Result<Vec<String>, Error> {
 /// The first field `sql` selects, empty for none.
 fn first(sql: &str, args: &[Value]) -> Result<String, Error> {
     Ok(column(sql, args)?.into_iter().next().unwrap_or_default())
+}
+
+/// The first field of each row `sql` selects, as whole numbers.
+fn ids(sql: &str, args: &[Value]) -> Result<Vec<u64>, Error> {
+    column(sql, args)?.iter().map(|id| number(id)).collect()
 }
 
 /// A whole number the database answered.
@@ -180,8 +219,8 @@ pub(crate) fn site() -> Result<Site, Error> {
 
 /// Refuses a site with public post types or taxonomies the port does not
 /// know of, which another extension may have registered.
-fn known(sql: &str, name: &str, known: &[&str]) -> Result<(), Error> {
-    for found in column(sql, &[table(name)?])? {
+fn known(sql: &str, table: &Value, known: &[&str]) -> Result<(), Error> {
+    for found in column(sql, core::slice::from_ref(table))? {
         if !known.contains(&found.as_str()) {
             return Err(unported(format!("{found} is not ported")));
         }
@@ -198,6 +237,11 @@ fn post_meta(id: u64, key: &str) -> Result<String, Error> {
     })
 }
 
+/// The first value of each of a post's meta `keys` as text.
+fn post_metas(id: u64, keys: &[&str]) -> Result<Vec<String>, Error> {
+    keys.iter().map(|key| post_meta(id, key)).collect()
+}
+
 /// `WPSEO_Meta::get_value()` of a Yoast setting of a post.
 fn yoast_meta(id: u64, key: &str) -> Result<String, Error> {
     post_meta(id, &format!("_yoast_wpseo_{key}"))
@@ -208,7 +252,15 @@ fn post_row(parser: &Parser<'_>, id: u64) -> Result<Option<PostRow>, Error> {
     let Some(post) = query::get_post(id).map_err(sdk)? else {
         return Ok(None);
     };
-    let thumbnail = php_int(&post_meta(id, "_thumbnail_id")?)?
+    let keys = [
+        "_thumbnail_id",
+        "_yoast_wpseo_meta-robots-noindex",
+        "_yoast_wpseo_canonical",
+    ];
+    let mut metas = post_metas(id, &keys)?;
+    let canonical = metas.pop().unwrap_or_default();
+    let noindex = metas.pop().unwrap_or_default();
+    let thumbnail = php_int(&metas.pop().unwrap_or_default())?
         .max(0)
         .unsigned_abs();
     Ok(Some(PostRow {
@@ -216,8 +268,8 @@ fn post_row(parser: &Parser<'_>, id: u64) -> Result<Option<PostRow>, Error> {
         loc: reads::get_permalink(id)
             .map_err(sdk)?
             .ok_or_else(|| unported(format!("post {id} has no permalink")))?,
-        noindex: yoast_meta(id, "meta-robots-noindex")? == "1",
-        canonical: yoast_meta(id, "canonical")?,
+        noindex: noindex == "1",
+        canonical,
         images: parser.post_images(id, thumbnail, &post.content, &Host)?,
         modified_gmt: post.modified_gmt,
         date_gmt: post.date_gmt,
@@ -228,8 +280,8 @@ fn post_row(parser: &Parser<'_>, id: u64) -> Result<Option<PostRow>, Error> {
 const WHERE: &str = "WHERE post_status IN ('publish') AND post_type = %s AND post_password = '' AND post_date != '0000-00-00 00:00:00'";
 
 /// A post type's rows for the index (`page` 0) or a page of its sitemap.
-fn post_type(site: &Site, name: &str, page: u64) -> Result<Type, Error> {
-    let posts = table("posts")?;
+fn post_type(site: &Site, tables: &Tables, name: &str, page: u64) -> Result<Type, Error> {
+    let posts = tables.posts.clone();
     let ty = Value::Text(name.into());
     let both = [posts.clone(), ty.clone()];
     let count = number(&first(&format!("SELECT COUNT(ID) FROM %i {WHERE}"), &both)?)?;
@@ -255,8 +307,8 @@ fn post_type(site: &Site, name: &str, page: u64) -> Result<Type, Error> {
             format!("SELECT ID FROM %i {WHERE} ORDER BY post_modified ASC LIMIT %d OFFSET %d");
         while total > offset {
             let args = [posts.clone(), ty.clone(), int(steps), int(offset)];
-            for id in column(&sql, &args)? {
-                found.rows.extend(post_row(&parser, number(&id)?)?);
+            for id in ids(&sql, &args)? {
+                found.rows.extend(post_row(&parser, id)?);
             }
             offset += steps;
         }
@@ -297,16 +349,16 @@ fn term_id(term: &Parsed) -> Result<u64, Error> {
 }
 
 /// A taxonomy's rows for the index (`page` 0) or a page of its sitemap.
-fn taxonomy(site: &Site, name: &str, page: u64) -> Result<Taxonomy, Error> {
+fn taxonomy(site: &Site, tables: &Tables, name: &str, page: u64) -> Result<Taxonomy, Error> {
     let max = site.max.get();
     let mut found = Taxonomy {
         name: name.to_string(),
         ..Taxonomy::default()
     };
     let tables = [
-        table("posts")?,
-        table("term_relationships")?,
-        table("term_taxonomy")?,
+        tables.posts.clone(),
+        tables.term_relationships.clone(),
+        tables.term_taxonomy.clone(),
     ];
     if page == 0 {
         let mut ids = Vec::new();
@@ -372,20 +424,26 @@ const AUTHORS: &str = "SELECT u.ID FROM %i AS u INNER JOIN %i AS m ON u.ID = m.u
 /// The authors for the index (`page` 0, all of them) or a page of their
 /// sitemap, the latest updated first, after `update_user_meta()` gives
 /// those without one the time.
-fn authors(site: &Site, page: u64) -> Result<Vec<AuthorRow>, Error> {
-    let (users, usermeta, posts) = (table("users")?, table("usermeta")?, table("posts")?);
+fn authors(site: &Site, tables: &Tables, page: u64) -> Result<Vec<AuthorRow>, Error> {
+    let Tables {
+        posts,
+        users,
+        usermeta,
+        ..
+    } = tables;
     if page == 0 {
         let sql = "SELECT u.ID FROM %i AS u LEFT JOIN %i AS m ON u.ID = m.user_id AND m.meta_key = '_yoast_wpseo_profile_updated' WHERE m.user_id IS NULL AND u.ID IN (SELECT post_author FROM %i WHERE post_status = 'publish' AND post_type IN ('post'))";
         let now = hyscribe_sdk::clock::time().map_err(sdk)?;
-        for id in column(sql, &[users.clone(), usermeta.clone(), posts.clone()])? {
-            update_user_meta(
-                number(&id)?,
-                "_yoast_wpseo_profile_updated",
-                now.unsigned_abs(),
-            )?;
+        for id in ids(sql, &[users.clone(), usermeta.clone(), posts.clone()])? {
+            update_user_meta(id, "_yoast_wpseo_profile_updated", now.unsigned_abs())?;
         }
     }
-    let mut args = alloc::vec![users, usermeta.clone(), usermeta, posts];
+    let mut args = alloc::vec![
+        users.clone(),
+        usermeta.clone(),
+        usermeta.clone(),
+        posts.clone()
+    ];
     let limit = match page {
         0 => "",
         _ => {
@@ -396,8 +454,7 @@ fn authors(site: &Site, page: u64) -> Result<Vec<AuthorRow>, Error> {
     };
     let mut found: Vec<AuthorRow> = Vec::new();
     let mut seen = Vec::new();
-    for id in column(&format!("{AUTHORS}{limit}"), &args)? {
-        let id = number(&id)?;
+    for id in ids(&format!("{AUTHORS}{limit}"), &args)? {
         if seen.contains(&id) {
             return Err(unported(format!(
                 "user {id} with two update times is not ported"
@@ -424,25 +481,26 @@ fn authors(site: &Site, page: u64) -> Result<Vec<AuthorRow>, Error> {
 pub(crate) fn rows(site: &Site, name: &str, page: u64) -> Result<Rows, Error> {
     let types = "SELECT DISTINCT post_type FROM %i WHERE post_status IN ('publish', 'inherit')";
     let known_types: Vec<&str> = TYPES.iter().chain(&OTHER_TYPES).copied().collect();
-    known(types, "posts", &known_types)?;
+    let tables = Tables::read()?;
+    known(types, &tables.posts, &known_types)?;
     let taxonomies = "SELECT DISTINCT taxonomy FROM %i";
     let known_taxonomies: Vec<&str> = TAXONOMIES
         .iter()
         .chain(&OTHER_TAXONOMIES)
         .copied()
         .collect();
-    known(taxonomies, "term_taxonomy", &known_taxonomies)?;
+    known(taxonomies, &tables.term_taxonomy, &known_taxonomies)?;
     let index = name == "1";
     let page = if index { 0 } else { page };
     let mut rows = Rows::default();
     for ty in TYPES.iter().filter(|ty| index || **ty == name) {
-        rows.types.push(post_type(site, ty, page)?);
+        rows.types.push(post_type(site, &tables, ty, page)?);
     }
     for tax in TAXONOMIES.iter().filter(|tax| index || **tax == name) {
-        rows.taxonomies.push(taxonomy(site, tax, page)?);
+        rows.taxonomies.push(taxonomy(site, &tables, tax, page)?);
     }
     if index || name == "author" {
-        rows.authors = authors(site, page)?;
+        rows.authors = authors(site, &tables, page)?;
     }
     if site.page_on_front > 0 && name == "page" {
         rows.front = post_row(&Parser::new(&site.home), site.page_on_front)?;
