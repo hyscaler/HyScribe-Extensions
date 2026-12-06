@@ -134,6 +134,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyscribe-plugin-clone-republish"
+version = "4.7.0"
+dependencies = [
+ "hyscribe-sdk",
+]
+
+[[package]]
 name = "hyscribe-plugin-comment-control"
 version = "2.9.2"
 dependencies = [

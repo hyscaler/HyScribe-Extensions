@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# HyScribe Clone and Republish's manifest (ADR 0022): the options Duplicate
+# Post stores and the `copy_posts` capability its first load gives the
+# roles that edit others' posts. Nothing hooks yet: its row actions, admin
+# bar, settings page and the writes of a copy need what the SDK lacks.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-clone-republish"
+version = "4.7.0"
+sdk = "0.7"
+replaces = "duplicate-post/duplicate-post.php"
+replaces_versions = "=4.7"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Clone and Republish"
+description = "Drop-in port for Yoast Duplicate Post. Copies posts and pages as clones or new drafts, and republishes a rewritten copy onto its original."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com"
+plugin_uri = "https://www.nettantra.com/hyscribe"
+
+[capabilities]
+options = ["duplicate_post_version", "duplicate_post_show_notice", "duplicate_post_copytitle", "duplicate_post_copydate", "duplicate_post_copystatus", "duplicate_post_copyslug", "duplicate_post_copyexcerpt", "duplicate_post_copycontent", "duplicate_post_copythumbnail", "duplicate_post_copytemplate", "duplicate_post_copyformat", "duplicate_post_copyauthor", "duplicate_post_copypassword", "duplicate_post_copyattachments", "duplicate_post_copychildren", "duplicate_post_copycomments", "duplicate_post_copymenuorder", "duplicate_post_taxonomies_blacklist", "duplicate_post_blacklist", "duplicate_post_types_enabled", "duplicate_post_show_original_column", "duplicate_post_show_original_in_post_states", "duplicate_post_show_original_meta_box", "duplicate_post_show_link", "duplicate_post_show_link_in", "duplicate_post_show_row", "duplicate_post_show_adminbar", "duplicate_post_show_submitbox", "duplicate_post_show_bulkactions"]
+
+[roles]
+names = []
+capabilities = ["copy_posts"]
