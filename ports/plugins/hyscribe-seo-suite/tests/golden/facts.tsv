@@ -1,0 +1,1287 @@
+plain	/	site.url	http://127.0.0.1:18081/
+plain	/	site.home	http://127.0.0.1:18081
+plain	/	site.canonical	http://127.0.0.1:18081
+plain	/	site.name	HyScribe Default Install
+plain	/	site.description	
+plain	/	site.language	en-US
+plain	/	site.locale	en_US
+plain	/	site.public	1
+plain	/	site.search	http://127.0.0.1:18081/?s={search_term_string}
+plain	/	paged	0
+plain	/	page	0
+plain	/	replytocom	0
+plain	/	count	1
+plain	/	type	home
+plain	/?p=1	site.url	http://127.0.0.1:18081/
+plain	/?p=1	site.home	http://127.0.0.1:18081
+plain	/?p=1	site.canonical	http://127.0.0.1:18081
+plain	/?p=1	site.name	HyScribe Default Install
+plain	/?p=1	site.description	
+plain	/?p=1	site.language	en-US
+plain	/?p=1	site.locale	en_US
+plain	/?p=1	site.public	1
+plain	/?p=1	site.search	http://127.0.0.1:18081/?s={search_term_string}
+plain	/?p=1	paged	0
+plain	/?p=1	page	0
+plain	/?p=1	replytocom	0
+plain	/?p=1	count	1
+plain	/?p=1	type	singular
+plain	/?p=1	front	0
+plain	/?p=1	post.id	1
+plain	/?p=1	post.type	post
+plain	/?p=1	post.status	publish
+plain	/?p=1	post.title	Hello world!
+plain	/?p=1	post.link	http://127.0.0.1:18081/?p=1
+plain	/?p=1	post.excerpt	
+plain	/?p=1	post.content	<!-- wp:paragraph -->\n<p>Welcome to WordPress. This is your first post. Edit or delete it, then start writing!</p>\n<!-- /wp:paragraph -->
+plain	/?p=1	post.date	2026-10-27T08:08:15+00:00
+plain	/?p=1	post.modified	2026-10-27T08:08:15+00:00
+plain	/?p=1	post.password	
+plain	/?p=1	post.protected	0
+plain	/?p=1	post.thumbnail	0
+plain	/?p=1	post.comments	open
+plain	/?p=1	author.id	1
+plain	/?p=1	author.name	admin
+plain	/?p=1	author.url	http://127.0.0.1:18081/author/admin
+plain	/?p=1	author.site	http://default-install.test
+plain	/?p=1	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+plain	/?p=1	author.facebook	
+plain	/?p=1	author.twitter	
+plain	/?p=1	author.extra	
+plain	/?p=1	cats	Uncategorized
+plain	/?p=1	tags	
+plain	/?p=1	meta.title	
+plain	/?p=1	meta.description	
+plain	/?p=1	meta.canonical_url	
+plain	/?p=1	meta.facebook_title	
+plain	/?p=1	meta.facebook_description	
+plain	/?p=1	meta.twitter_use_facebook	
+plain	/?p=1	meta.twitter_title	
+plain	/?p=1	meta.twitter_description	
+plain	/?p=1	meta.focus_keyword	
+plain	/?p=1	meta.advanced_robots	
+plain	/?p=1	meta.robots	""
+plain	/?page_id=2	site.url	http://127.0.0.1:18081/
+plain	/?page_id=2	site.home	http://127.0.0.1:18081
+plain	/?page_id=2	site.canonical	http://127.0.0.1:18081
+plain	/?page_id=2	site.name	HyScribe Default Install
+plain	/?page_id=2	site.description	
+plain	/?page_id=2	site.language	en-US
+plain	/?page_id=2	site.locale	en_US
+plain	/?page_id=2	site.public	1
+plain	/?page_id=2	site.search	http://127.0.0.1:18081/?s={search_term_string}
+plain	/?page_id=2	paged	0
+plain	/?page_id=2	page	0
+plain	/?page_id=2	replytocom	0
+plain	/?page_id=2	count	1
+plain	/?page_id=2	type	singular
+plain	/?page_id=2	front	0
+plain	/?page_id=2	post.id	2
+plain	/?page_id=2	post.type	page
+plain	/?page_id=2	post.status	publish
+plain	/?page_id=2	post.title	Sample Page
+plain	/?page_id=2	post.link	http://127.0.0.1:18081/?page_id=2
+plain	/?page_id=2	post.excerpt	
+plain	/?page_id=2	post.content	<!-- wp:paragraph -->\n<p>This is an example page. It's different from a blog post because it will stay in one place and will show up in your site navigation (in most themes). Most people start with an About page that introduces them to potential site visitors. It might say something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>Hi there! I'm a bike messenger by day, aspiring actor by night, and this is my website. I live in Los Angeles, have a great dog named Jack, and I like pi&#241;a coladas. (And gettin' caught in the rain.)</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>...or something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>The XYZ Doohickey Company was founded in 1971, and has been providing quality doohickeys to the public ever since. Located in Gotham City, XYZ employs over 2,000 people and does all kinds of awesome things for the Gotham community.</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>As a new WordPress user, you should go to <a href="http://default-install.test/wp-admin/">your dashboard</a> to delete this page and create new pages for your content. Have fun!</p>\n<!-- /wp:paragraph -->
+plain	/?page_id=2	post.date	2026-10-27T08:08:15+00:00
+plain	/?page_id=2	post.modified	2026-10-27T08:08:15+00:00
+plain	/?page_id=2	post.password	
+plain	/?page_id=2	post.protected	0
+plain	/?page_id=2	post.thumbnail	0
+plain	/?page_id=2	post.comments	closed
+plain	/?page_id=2	author.id	1
+plain	/?page_id=2	author.name	admin
+plain	/?page_id=2	author.url	http://127.0.0.1:18081/author/admin
+plain	/?page_id=2	author.site	http://default-install.test
+plain	/?page_id=2	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+plain	/?page_id=2	author.facebook	
+plain	/?page_id=2	author.twitter	
+plain	/?page_id=2	author.extra	
+plain	/?page_id=2	cats	
+plain	/?page_id=2	tags	
+plain	/?page_id=2	meta.title	
+plain	/?page_id=2	meta.description	
+plain	/?page_id=2	meta.canonical_url	
+plain	/?page_id=2	meta.facebook_title	
+plain	/?page_id=2	meta.facebook_description	
+plain	/?page_id=2	meta.twitter_use_facebook	
+plain	/?page_id=2	meta.twitter_title	
+plain	/?page_id=2	meta.twitter_description	
+plain	/?page_id=2	meta.focus_keyword	
+plain	/?page_id=2	meta.advanced_robots	
+plain	/?page_id=2	meta.robots	""
+plain	/?cat=1	site.url	http://127.0.0.1:18081/
+plain	/?cat=1	site.home	http://127.0.0.1:18081
+plain	/?cat=1	site.canonical	http://127.0.0.1:18081
+plain	/?cat=1	site.name	HyScribe Default Install
+plain	/?cat=1	site.description	
+plain	/?cat=1	site.language	en-US
+plain	/?cat=1	site.locale	en_US
+plain	/?cat=1	site.public	1
+plain	/?cat=1	site.search	http://127.0.0.1:18081/?s={search_term_string}
+plain	/?cat=1	paged	0
+plain	/?cat=1	page	0
+plain	/?cat=1	replytocom	0
+plain	/?cat=1	count	1
+plain	/?cat=1	type	term
+plain	/?cat=1	term.id	1
+plain	/?cat=1	term.name	Uncategorized
+plain	/?cat=1	term.taxonomy	category
+plain	/?cat=1	term.description	
+plain	/?cat=1	term.link	http://127.0.0.1:18081/?cat=1
+plain	/?cat=1	term.count	1
+plain	/?cat=1	term.children	0
+plain	/?cat=1	meta.title	""
+plain	/?cat=1	meta.description	""
+plain	/?cat=1	meta.canonical_url	""
+plain	/?cat=1	meta.robots	""
+plain	/?cat=1	meta.facebook_title	""
+plain	/?cat=1	meta.facebook_description	""
+plain	/?tag=news	site.url	http://127.0.0.1:18081/
+plain	/?tag=news	site.home	http://127.0.0.1:18081
+plain	/?tag=news	site.canonical	http://127.0.0.1:18081
+plain	/?tag=news	site.name	HyScribe Default Install
+plain	/?tag=news	site.description	
+plain	/?tag=news	site.language	en-US
+plain	/?tag=news	site.locale	en_US
+plain	/?tag=news	site.public	1
+plain	/?tag=news	site.search	http://127.0.0.1:18081/?s={search_term_string}
+plain	/?tag=news	paged	0
+plain	/?tag=news	page	0
+plain	/?tag=news	replytocom	0
+plain	/?tag=news	count	0
+plain	/?tag=news	type	404
+plain	/?s=hello	site.url	http://127.0.0.1:18081/
+plain	/?s=hello	site.home	http://127.0.0.1:18081
+plain	/?s=hello	site.canonical	http://127.0.0.1:18081
+plain	/?s=hello	site.name	HyScribe Default Install
+plain	/?s=hello	site.description	
+plain	/?s=hello	site.language	en-US
+plain	/?s=hello	site.locale	en_US
+plain	/?s=hello	site.public	1
+plain	/?s=hello	site.search	http://127.0.0.1:18081/?s={search_term_string}
+plain	/?s=hello	paged	0
+plain	/?s=hello	page	0
+plain	/?s=hello	replytocom	0
+plain	/?s=hello	count	1
+plain	/?s=hello	type	search
+plain	/?s=hello	search.query	hello
+plain	/?s=hello	search.link	http://127.0.0.1:18081/?s=hello
+plain	/?s=nothing	site.url	http://127.0.0.1:18081/
+plain	/?s=nothing	site.home	http://127.0.0.1:18081
+plain	/?s=nothing	site.canonical	http://127.0.0.1:18081
+plain	/?s=nothing	site.name	HyScribe Default Install
+plain	/?s=nothing	site.description	
+plain	/?s=nothing	site.language	en-US
+plain	/?s=nothing	site.locale	en_US
+plain	/?s=nothing	site.public	1
+plain	/?s=nothing	site.search	http://127.0.0.1:18081/?s={search_term_string}
+plain	/?s=nothing	paged	0
+plain	/?s=nothing	page	0
+plain	/?s=nothing	replytocom	0
+plain	/?s=nothing	count	0
+plain	/?s=nothing	type	search
+plain	/?s=nothing	search.query	nothing
+plain	/?s=nothing	search.link	http://127.0.0.1:18081/?s=nothing
+plain	/?p=999	site.url	http://127.0.0.1:18081/
+plain	/?p=999	site.home	http://127.0.0.1:18081
+plain	/?p=999	site.canonical	http://127.0.0.1:18081
+plain	/?p=999	site.name	HyScribe Default Install
+plain	/?p=999	site.description	
+plain	/?p=999	site.language	en-US
+plain	/?p=999	site.locale	en_US
+plain	/?p=999	site.public	1
+plain	/?p=999	site.search	http://127.0.0.1:18081/?s={search_term_string}
+plain	/?p=999	paged	0
+plain	/?p=999	page	0
+plain	/?p=999	replytocom	0
+plain	/?p=999	count	0
+plain	/?p=999	type	404
+plain	/?paged=2	site.url	http://127.0.0.1:18081/
+plain	/?paged=2	site.home	http://127.0.0.1:18081
+plain	/?paged=2	site.canonical	http://127.0.0.1:18081
+plain	/?paged=2	site.name	HyScribe Default Install
+plain	/?paged=2	site.description	
+plain	/?paged=2	site.language	en-US
+plain	/?paged=2	site.locale	en_US
+plain	/?paged=2	site.public	1
+plain	/?paged=2	site.search	http://127.0.0.1:18081/?s={search_term_string}
+plain	/?paged=2	paged	2
+plain	/?paged=2	page	0
+plain	/?paged=2	replytocom	0
+plain	/?paged=2	count	0
+plain	/?paged=2	type	404
+content	/	site.url	http://127.0.0.1:18081/
+content	/	site.home	http://127.0.0.1:18081
+content	/	site.canonical	http://127.0.0.1:18081
+content	/	site.name	HyScribe Default Install
+content	/	site.description	
+content	/	site.language	en-US
+content	/	site.locale	en_US
+content	/	site.public	1
+content	/	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/	paged	0
+content	/	page	0
+content	/	replytocom	0
+content	/	count	11
+content	/	type	home
+content	/?p=101	site.url	http://127.0.0.1:18081/
+content	/?p=101	site.home	http://127.0.0.1:18081
+content	/?p=101	site.canonical	http://127.0.0.1:18081
+content	/?p=101	site.name	HyScribe Default Install
+content	/?p=101	site.description	
+content	/?p=101	site.language	en-US
+content	/?p=101	site.locale	en_US
+content	/?p=101	site.public	1
+content	/?p=101	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?p=101	paged	0
+content	/?p=101	page	0
+content	/?p=101	replytocom	0
+content	/?p=101	count	1
+content	/?p=101	type	singular
+content	/?p=101	front	0
+content	/?p=101	post.id	101
+content	/?p=101	post.type	post
+content	/?p=101	post.status	publish
+content	/?p=101	post.title	Alpha story
+content	/?p=101	post.link	http://127.0.0.1:18081/?p=101
+content	/?p=101	post.excerpt	
+content	/?p=101	post.content	<!-- wp:paragraph --><p>Alpha story body text.</p><!-- /wp:paragraph -->
+content	/?p=101	post.date	2024-03-01T10:00:00+00:00
+content	/?p=101	post.modified	2024-04-01T12:00:00+00:00
+content	/?p=101	post.password	
+content	/?p=101	post.protected	0
+content	/?p=101	post.thumbnail	0
+content	/?p=101	post.comments	open
+content	/?p=101	author.id	2
+content	/?p=101	author.name	Wendy Writer
+content	/?p=101	author.url	http://127.0.0.1:18081/author/writer
+content	/?p=101	author.site	http://writer.example/
+content	/?p=101	author.avatar	https://secure.gravatar.com/avatar/8fcc47fbdb55909926775ab561ce6bcbdd738942da4b48a19758dbeaf9138684?s=96&d=mm&r=g
+content	/?p=101	author.facebook	
+content	/?p=101	author.twitter	
+content	/?p=101	author.extra	
+content	/?p=101	cats	News
+content	/?p=101	tags	red
+content	/?p=101	meta.title	
+content	/?p=101	meta.description	
+content	/?p=101	meta.canonical_url	
+content	/?p=101	meta.facebook_title	
+content	/?p=101	meta.facebook_description	
+content	/?p=101	meta.twitter_use_facebook	
+content	/?p=101	meta.twitter_title	
+content	/?p=101	meta.twitter_description	
+content	/?p=101	meta.focus_keyword	
+content	/?p=101	meta.advanced_robots	
+content	/?p=101	meta.robots	""
+content	/?p=102	site.url	http://127.0.0.1:18081/
+content	/?p=102	site.home	http://127.0.0.1:18081
+content	/?p=102	site.canonical	http://127.0.0.1:18081
+content	/?p=102	site.name	HyScribe Default Install
+content	/?p=102	site.description	
+content	/?p=102	site.language	en-US
+content	/?p=102	site.locale	en_US
+content	/?p=102	site.public	1
+content	/?p=102	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?p=102	paged	0
+content	/?p=102	page	0
+content	/?p=102	replytocom	0
+content	/?p=102	count	1
+content	/?p=102	type	singular
+content	/?p=102	front	0
+content	/?p=102	post.id	102
+content	/?p=102	post.type	post
+content	/?p=102	post.status	publish
+content	/?p=102	post.title	With excerpt
+content	/?p=102	post.link	http://127.0.0.1:18081/?p=102
+content	/?p=102	post.excerpt	A hand written excerpt.
+content	/?p=102	post.content	<!-- wp:paragraph --><p>With excerpt body text.</p><!-- /wp:paragraph -->
+content	/?p=102	post.date	2024-03-02T10:00:00+00:00
+content	/?p=102	post.modified	2024-04-02T12:00:00+00:00
+content	/?p=102	post.password	
+content	/?p=102	post.protected	0
+content	/?p=102	post.thumbnail	0
+content	/?p=102	post.comments	open
+content	/?p=102	author.id	1
+content	/?p=102	author.name	admin
+content	/?p=102	author.url	http://127.0.0.1:18081/author/admin
+content	/?p=102	author.site	http://default-install.test
+content	/?p=102	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+content	/?p=102	author.facebook	
+content	/?p=102	author.twitter	
+content	/?p=102	author.extra	
+content	/?p=102	cats	Uncategorized
+content	/?p=102	tags	
+content	/?p=102	meta.title	
+content	/?p=102	meta.description	
+content	/?p=102	meta.canonical_url	
+content	/?p=102	meta.facebook_title	
+content	/?p=102	meta.facebook_description	
+content	/?p=102	meta.twitter_use_facebook	
+content	/?p=102	meta.twitter_title	
+content	/?p=102	meta.twitter_description	
+content	/?p=102	meta.focus_keyword	
+content	/?p=102	meta.advanced_robots	
+content	/?p=102	meta.robots	""
+content	/?p=103	site.url	http://127.0.0.1:18081/
+content	/?p=103	site.home	http://127.0.0.1:18081
+content	/?p=103	site.canonical	http://127.0.0.1:18081
+content	/?p=103	site.name	HyScribe Default Install
+content	/?p=103	site.description	
+content	/?p=103	site.language	en-US
+content	/?p=103	site.locale	en_US
+content	/?p=103	site.public	1
+content	/?p=103	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?p=103	paged	0
+content	/?p=103	page	0
+content	/?p=103	replytocom	0
+content	/?p=103	count	1
+content	/?p=103	type	singular
+content	/?p=103	front	0
+content	/?p=103	post.id	103
+content	/?p=103	post.type	post
+content	/?p=103	post.status	publish
+content	/?p=103	post.title	Custom meta
+content	/?p=103	post.link	http://127.0.0.1:18081/?p=103
+content	/?p=103	post.excerpt	
+content	/?p=103	post.content	<!-- wp:paragraph --><p>Custom meta body text.</p><!-- /wp:paragraph -->
+content	/?p=103	post.date	2024-03-03T10:00:00+00:00
+content	/?p=103	post.modified	2024-04-03T12:00:00+00:00
+content	/?p=103	post.password	
+content	/?p=103	post.protected	0
+content	/?p=103	post.thumbnail	0
+content	/?p=103	post.comments	open
+content	/?p=103	author.id	1
+content	/?p=103	author.name	admin
+content	/?p=103	author.url	http://127.0.0.1:18081/author/admin
+content	/?p=103	author.site	http://default-install.test
+content	/?p=103	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+content	/?p=103	author.facebook	
+content	/?p=103	author.twitter	
+content	/?p=103	author.extra	
+content	/?p=103	cats	Uncategorized
+content	/?p=103	tags	
+content	/?p=103	meta.title	%title% custom %sep% %sitename%
+content	/?p=103	meta.description	A description of the page itself.
+content	/?p=103	meta.canonical_url	
+content	/?p=103	meta.facebook_title	Shared on Facebook
+content	/?p=103	meta.facebook_description	Facebook says.
+content	/?p=103	meta.twitter_use_facebook	
+content	/?p=103	meta.twitter_title	
+content	/?p=103	meta.twitter_description	
+content	/?p=103	meta.focus_keyword	
+content	/?p=103	meta.advanced_robots	
+content	/?p=103	meta.robots	""
+content	/?p=104	site.url	http://127.0.0.1:18081/
+content	/?p=104	site.home	http://127.0.0.1:18081
+content	/?p=104	site.canonical	http://127.0.0.1:18081
+content	/?p=104	site.name	HyScribe Default Install
+content	/?p=104	site.description	
+content	/?p=104	site.language	en-US
+content	/?p=104	site.locale	en_US
+content	/?p=104	site.public	1
+content	/?p=104	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?p=104	paged	0
+content	/?p=104	page	0
+content	/?p=104	replytocom	0
+content	/?p=104	count	1
+content	/?p=104	type	singular
+content	/?p=104	front	0
+content	/?p=104	post.id	104
+content	/?p=104	post.type	post
+content	/?p=104	post.status	publish
+content	/?p=104	post.title	Robots meta
+content	/?p=104	post.link	http://127.0.0.1:18081/?p=104
+content	/?p=104	post.excerpt	
+content	/?p=104	post.content	<!-- wp:paragraph --><p>Robots meta body text.</p><!-- /wp:paragraph -->
+content	/?p=104	post.date	2024-03-04T10:00:00+00:00
+content	/?p=104	post.modified	2024-04-04T12:00:00+00:00
+content	/?p=104	post.password	
+content	/?p=104	post.protected	0
+content	/?p=104	post.thumbnail	0
+content	/?p=104	post.comments	open
+content	/?p=104	author.id	1
+content	/?p=104	author.name	admin
+content	/?p=104	author.url	http://127.0.0.1:18081/author/admin
+content	/?p=104	author.site	http://default-install.test
+content	/?p=104	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+content	/?p=104	author.facebook	
+content	/?p=104	author.twitter	
+content	/?p=104	author.extra	
+content	/?p=104	cats	Uncategorized
+content	/?p=104	tags	
+content	/?p=104	meta.title	
+content	/?p=104	meta.description	
+content	/?p=104	meta.canonical_url	
+content	/?p=104	meta.facebook_title	
+content	/?p=104	meta.facebook_description	
+content	/?p=104	meta.twitter_use_facebook	
+content	/?p=104	meta.twitter_title	
+content	/?p=104	meta.twitter_description	
+content	/?p=104	meta.focus_keyword	
+content	/?p=104	meta.advanced_robots	
+content	/?p=104	meta.robots	["noindex","nofollow"]
+content	/?p=105	site.url	http://127.0.0.1:18081/
+content	/?p=105	site.home	http://127.0.0.1:18081
+content	/?p=105	site.canonical	http://127.0.0.1:18081
+content	/?p=105	site.name	HyScribe Default Install
+content	/?p=105	site.description	
+content	/?p=105	site.language	en-US
+content	/?p=105	site.locale	en_US
+content	/?p=105	site.public	1
+content	/?p=105	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?p=105	paged	0
+content	/?p=105	page	0
+content	/?p=105	replytocom	0
+content	/?p=105	count	1
+content	/?p=105	type	singular
+content	/?p=105	front	0
+content	/?p=105	post.id	105
+content	/?p=105	post.type	post
+content	/?p=105	post.status	publish
+content	/?p=105	post.title	Canonical meta
+content	/?p=105	post.link	http://127.0.0.1:18081/?p=105
+content	/?p=105	post.excerpt	
+content	/?p=105	post.content	<!-- wp:paragraph --><p>Canonical meta body text.</p><!-- /wp:paragraph -->
+content	/?p=105	post.date	2024-03-05T10:00:00+00:00
+content	/?p=105	post.modified	2024-04-05T12:00:00+00:00
+content	/?p=105	post.password	
+content	/?p=105	post.protected	0
+content	/?p=105	post.thumbnail	0
+content	/?p=105	post.comments	open
+content	/?p=105	author.id	1
+content	/?p=105	author.name	admin
+content	/?p=105	author.url	http://127.0.0.1:18081/author/admin
+content	/?p=105	author.site	http://default-install.test
+content	/?p=105	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+content	/?p=105	author.facebook	
+content	/?p=105	author.twitter	
+content	/?p=105	author.extra	
+content	/?p=105	cats	Uncategorized
+content	/?p=105	tags	
+content	/?p=105	meta.title	
+content	/?p=105	meta.description	
+content	/?p=105	meta.canonical_url	http://elsewhere.example/x/
+content	/?p=105	meta.facebook_title	
+content	/?p=105	meta.facebook_description	
+content	/?p=105	meta.twitter_use_facebook	
+content	/?p=105	meta.twitter_title	
+content	/?p=105	meta.twitter_description	
+content	/?p=105	meta.focus_keyword	
+content	/?p=105	meta.advanced_robots	
+content	/?p=105	meta.robots	""
+content	/?p=106	site.url	http://127.0.0.1:18081/
+content	/?p=106	site.home	http://127.0.0.1:18081
+content	/?p=106	site.canonical	http://127.0.0.1:18081
+content	/?p=106	site.name	HyScribe Default Install
+content	/?p=106	site.description	
+content	/?p=106	site.language	en-US
+content	/?p=106	site.locale	en_US
+content	/?p=106	site.public	1
+content	/?p=106	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?p=106	paged	0
+content	/?p=106	page	0
+content	/?p=106	replytocom	0
+content	/?p=106	count	1
+content	/?p=106	type	singular
+content	/?p=106	front	0
+content	/?p=106	post.id	106
+content	/?p=106	post.type	post
+content	/?p=106	post.status	publish
+content	/?p=106	post.title	Secret
+content	/?p=106	post.link	http://127.0.0.1:18081/?p=106
+content	/?p=106	post.excerpt	
+content	/?p=106	post.content	<!-- wp:paragraph --><p>Secret body text.</p><!-- /wp:paragraph -->
+content	/?p=106	post.date	2024-03-06T10:00:00+00:00
+content	/?p=106	post.modified	2024-04-06T12:00:00+00:00
+content	/?p=106	post.password	pw
+content	/?p=106	post.protected	1
+content	/?p=106	post.thumbnail	0
+content	/?p=106	post.comments	open
+content	/?p=106	author.id	1
+content	/?p=106	author.name	admin
+content	/?p=106	author.url	http://127.0.0.1:18081/author/admin
+content	/?p=106	author.site	http://default-install.test
+content	/?p=106	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+content	/?p=106	author.facebook	
+content	/?p=106	author.twitter	
+content	/?p=106	author.extra	
+content	/?p=106	cats	Uncategorized
+content	/?p=106	tags	
+content	/?p=106	meta.title	
+content	/?p=106	meta.description	
+content	/?p=106	meta.canonical_url	
+content	/?p=106	meta.facebook_title	
+content	/?p=106	meta.facebook_description	
+content	/?p=106	meta.twitter_use_facebook	
+content	/?p=106	meta.twitter_title	
+content	/?p=106	meta.twitter_description	
+content	/?p=106	meta.focus_keyword	
+content	/?p=106	meta.advanced_robots	
+content	/?p=106	meta.robots	""
+content	/?p=107	site.url	http://127.0.0.1:18081/
+content	/?p=107	site.home	http://127.0.0.1:18081
+content	/?p=107	site.canonical	http://127.0.0.1:18081
+content	/?p=107	site.name	HyScribe Default Install
+content	/?p=107	site.description	
+content	/?p=107	site.language	en-US
+content	/?p=107	site.locale	en_US
+content	/?p=107	site.public	1
+content	/?p=107	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?p=107	paged	0
+content	/?p=107	page	0
+content	/?p=107	replytocom	0
+content	/?p=107	count	1
+content	/?p=107	type	singular
+content	/?p=107	front	0
+content	/?p=107	post.id	107
+content	/?p=107	post.type	post
+content	/?p=107	post.status	publish
+content	/?p=107	post.title	Two paragraphs
+content	/?p=107	post.link	http://127.0.0.1:18081/?p=107
+content	/?p=107	post.excerpt	
+content	/?p=107	post.content	<!-- wp:paragraph -->\n<p>First of two.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Second of two.</p>\n<!-- /wp:paragraph -->
+content	/?p=107	post.date	2024-03-07T10:00:00+00:00
+content	/?p=107	post.modified	2024-04-07T12:00:00+00:00
+content	/?p=107	post.password	
+content	/?p=107	post.protected	0
+content	/?p=107	post.thumbnail	0
+content	/?p=107	post.comments	open
+content	/?p=107	author.id	1
+content	/?p=107	author.name	admin
+content	/?p=107	author.url	http://127.0.0.1:18081/author/admin
+content	/?p=107	author.site	http://default-install.test
+content	/?p=107	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+content	/?p=107	author.facebook	
+content	/?p=107	author.twitter	
+content	/?p=107	author.extra	
+content	/?p=107	cats	Uncategorized
+content	/?p=107	tags	
+content	/?p=107	meta.title	
+content	/?p=107	meta.description	
+content	/?p=107	meta.canonical_url	
+content	/?p=107	meta.facebook_title	
+content	/?p=107	meta.facebook_description	
+content	/?p=107	meta.twitter_use_facebook	
+content	/?p=107	meta.twitter_title	
+content	/?p=107	meta.twitter_description	
+content	/?p=107	meta.focus_keyword	
+content	/?p=107	meta.advanced_robots	
+content	/?p=107	meta.robots	""
+content	/?p=108	site.url	http://127.0.0.1:18081/
+content	/?p=108	site.home	http://127.0.0.1:18081
+content	/?p=108	site.canonical	http://127.0.0.1:18081
+content	/?p=108	site.name	HyScribe Default Install
+content	/?p=108	site.description	
+content	/?p=108	site.language	en-US
+content	/?p=108	site.locale	en_US
+content	/?p=108	site.public	1
+content	/?p=108	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?p=108	paged	0
+content	/?p=108	page	0
+content	/?p=108	replytocom	0
+content	/?p=108	count	1
+content	/?p=108	type	singular
+content	/?p=108	front	0
+content	/?p=108	post.id	108
+content	/?p=108	post.type	post
+content	/?p=108	post.status	publish
+content	/?p=108	post.title	Quotes & marks
+content	/?p=108	post.link	http://127.0.0.1:18081/?p=108
+content	/?p=108	post.excerpt	
+content	/?p=108	post.content	<!-- wp:paragraph --><p>It&#8217;s a "quoted" text.</p><!-- /wp:paragraph -->
+content	/?p=108	post.date	2024-03-08T10:00:00+00:00
+content	/?p=108	post.modified	2024-04-08T12:00:00+00:00
+content	/?p=108	post.password	
+content	/?p=108	post.protected	0
+content	/?p=108	post.thumbnail	0
+content	/?p=108	post.comments	open
+content	/?p=108	author.id	1
+content	/?p=108	author.name	admin
+content	/?p=108	author.url	http://127.0.0.1:18081/author/admin
+content	/?p=108	author.site	http://default-install.test
+content	/?p=108	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+content	/?p=108	author.facebook	
+content	/?p=108	author.twitter	
+content	/?p=108	author.extra	
+content	/?p=108	cats	Uncategorized
+content	/?p=108	tags	
+content	/?p=108	meta.title	
+content	/?p=108	meta.description	
+content	/?p=108	meta.canonical_url	
+content	/?p=108	meta.facebook_title	
+content	/?p=108	meta.facebook_description	
+content	/?p=108	meta.twitter_use_facebook	
+content	/?p=108	meta.twitter_title	
+content	/?p=108	meta.twitter_description	
+content	/?p=108	meta.focus_keyword	
+content	/?p=108	meta.advanced_robots	
+content	/?p=108	meta.robots	""
+content	/?page_id=109	site.url	http://127.0.0.1:18081/
+content	/?page_id=109	site.home	http://127.0.0.1:18081
+content	/?page_id=109	site.canonical	http://127.0.0.1:18081
+content	/?page_id=109	site.name	HyScribe Default Install
+content	/?page_id=109	site.description	
+content	/?page_id=109	site.language	en-US
+content	/?page_id=109	site.locale	en_US
+content	/?page_id=109	site.public	1
+content	/?page_id=109	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?page_id=109	paged	0
+content	/?page_id=109	page	0
+content	/?page_id=109	replytocom	0
+content	/?page_id=109	count	1
+content	/?page_id=109	type	singular
+content	/?page_id=109	front	0
+content	/?page_id=109	post.id	109
+content	/?page_id=109	post.type	page
+content	/?page_id=109	post.status	publish
+content	/?page_id=109	post.title	About
+content	/?page_id=109	post.link	http://127.0.0.1:18081/?page_id=109
+content	/?page_id=109	post.excerpt	About us.
+content	/?page_id=109	post.content	<!-- wp:paragraph --><p>About body text.</p><!-- /wp:paragraph -->
+content	/?page_id=109	post.date	2024-03-09T10:00:00+00:00
+content	/?page_id=109	post.modified	2024-04-09T12:00:00+00:00
+content	/?page_id=109	post.password	
+content	/?page_id=109	post.protected	0
+content	/?page_id=109	post.thumbnail	0
+content	/?page_id=109	post.comments	closed
+content	/?page_id=109	author.id	1
+content	/?page_id=109	author.name	admin
+content	/?page_id=109	author.url	http://127.0.0.1:18081/author/admin
+content	/?page_id=109	author.site	http://default-install.test
+content	/?page_id=109	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+content	/?page_id=109	author.facebook	
+content	/?page_id=109	author.twitter	
+content	/?page_id=109	author.extra	
+content	/?page_id=109	cats	
+content	/?page_id=109	tags	
+content	/?page_id=109	meta.title	
+content	/?page_id=109	meta.description	
+content	/?page_id=109	meta.canonical_url	
+content	/?page_id=109	meta.facebook_title	
+content	/?page_id=109	meta.facebook_description	
+content	/?page_id=109	meta.twitter_use_facebook	
+content	/?page_id=109	meta.twitter_title	
+content	/?page_id=109	meta.twitter_description	
+content	/?page_id=109	meta.focus_keyword	
+content	/?page_id=109	meta.advanced_robots	
+content	/?page_id=109	meta.robots	""
+content	/?p=110	site.url	http://127.0.0.1:18081/
+content	/?p=110	site.home	http://127.0.0.1:18081
+content	/?p=110	site.canonical	http://127.0.0.1:18081
+content	/?p=110	site.name	HyScribe Default Install
+content	/?p=110	site.description	
+content	/?p=110	site.language	en-US
+content	/?p=110	site.locale	en_US
+content	/?p=110	site.public	1
+content	/?p=110	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?p=110	paged	0
+content	/?p=110	page	0
+content	/?p=110	replytocom	0
+content	/?p=110	count	1
+content	/?p=110	type	singular
+content	/?p=110	front	0
+content	/?p=110	post.id	110
+content	/?p=110	post.type	post
+content	/?p=110	post.status	publish
+content	/?p=110	post.title	Long text
+content	/?p=110	post.link	http://127.0.0.1:18081/?p=110
+content	/?p=110	post.excerpt	
+content	/?p=110	post.content	<p>Word and another word go on. Word and another word go on. Word and another word go on. Word and another word go on. Word and another word go on. Word and another word go on. Word and another word go on. Word and another word go on. Word and another word go on. Word and another word go on. Word and another word go on. Word and another word go on. </p>
+content	/?p=110	post.date	2024-03-10T10:00:00+00:00
+content	/?p=110	post.modified	2024-04-10T12:00:00+00:00
+content	/?p=110	post.password	
+content	/?p=110	post.protected	0
+content	/?p=110	post.thumbnail	0
+content	/?p=110	post.comments	open
+content	/?p=110	author.id	1
+content	/?p=110	author.name	admin
+content	/?p=110	author.url	http://127.0.0.1:18081/author/admin
+content	/?p=110	author.site	http://default-install.test
+content	/?p=110	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+content	/?p=110	author.facebook	
+content	/?p=110	author.twitter	
+content	/?p=110	author.extra	
+content	/?p=110	cats	Uncategorized
+content	/?p=110	tags	
+content	/?p=110	meta.title	
+content	/?p=110	meta.description	
+content	/?p=110	meta.canonical_url	
+content	/?p=110	meta.facebook_title	
+content	/?p=110	meta.facebook_description	
+content	/?p=110	meta.twitter_use_facebook	
+content	/?p=110	meta.twitter_title	
+content	/?p=110	meta.twitter_description	
+content	/?p=110	meta.focus_keyword	
+content	/?p=110	meta.advanced_robots	
+content	/?p=110	meta.robots	""
+content	/?p=111	site.url	http://127.0.0.1:18081/
+content	/?p=111	site.home	http://127.0.0.1:18081
+content	/?p=111	site.canonical	http://127.0.0.1:18081
+content	/?p=111	site.name	HyScribe Default Install
+content	/?p=111	site.description	
+content	/?p=111	site.language	en-US
+content	/?p=111	site.locale	en_US
+content	/?p=111	site.public	1
+content	/?p=111	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?p=111	paged	0
+content	/?p=111	page	0
+content	/?p=111	replytocom	0
+content	/?p=111	count	1
+content	/?p=111	type	singular
+content	/?p=111	front	0
+content	/?p=111	post.id	111
+content	/?p=111	post.type	post
+content	/?p=111	post.status	publish
+content	/?p=111	post.title	Unnamed tail
+content	/?p=111	post.link	http://127.0.0.1:18081/?p=111
+content	/?p=111	post.excerpt	
+content	/?p=111	post.content	
+content	/?p=111	post.date	2024-03-11T10:00:00+00:00
+content	/?p=111	post.modified	2024-04-11T12:00:00+00:00
+content	/?p=111	post.password	
+content	/?p=111	post.protected	0
+content	/?p=111	post.thumbnail	0
+content	/?p=111	post.comments	open
+content	/?p=111	author.id	1
+content	/?p=111	author.name	admin
+content	/?p=111	author.url	http://127.0.0.1:18081/author/admin
+content	/?p=111	author.site	http://default-install.test
+content	/?p=111	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+content	/?p=111	author.facebook	
+content	/?p=111	author.twitter	
+content	/?p=111	author.extra	
+content	/?p=111	cats	Uncategorized
+content	/?p=111	tags	
+content	/?p=111	meta.title	
+content	/?p=111	meta.description	
+content	/?p=111	meta.canonical_url	
+content	/?p=111	meta.facebook_title	
+content	/?p=111	meta.facebook_description	
+content	/?p=111	meta.twitter_use_facebook	
+content	/?p=111	meta.twitter_title	
+content	/?p=111	meta.twitter_description	
+content	/?p=111	meta.focus_keyword	
+content	/?p=111	meta.advanced_robots	
+content	/?p=111	meta.robots	""
+content	/?cat=1	site.url	http://127.0.0.1:18081/
+content	/?cat=1	site.home	http://127.0.0.1:18081
+content	/?cat=1	site.canonical	http://127.0.0.1:18081
+content	/?cat=1	site.name	HyScribe Default Install
+content	/?cat=1	site.description	
+content	/?cat=1	site.language	en-US
+content	/?cat=1	site.locale	en_US
+content	/?cat=1	site.public	1
+content	/?cat=1	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?cat=1	paged	0
+content	/?cat=1	page	0
+content	/?cat=1	replytocom	0
+content	/?cat=1	count	10
+content	/?cat=1	type	term
+content	/?cat=1	term.id	1
+content	/?cat=1	term.name	Uncategorized
+content	/?cat=1	term.taxonomy	category
+content	/?cat=1	term.description	
+content	/?cat=1	term.link	http://127.0.0.1:18081/?cat=1
+content	/?cat=1	term.count	10
+content	/?cat=1	term.children	0
+content	/?cat=1	meta.title	""
+content	/?cat=1	meta.description	""
+content	/?cat=1	meta.canonical_url	""
+content	/?cat=1	meta.robots	""
+content	/?cat=1	meta.facebook_title	""
+content	/?cat=1	meta.facebook_description	""
+content	/?cat=2	site.url	http://127.0.0.1:18081/
+content	/?cat=2	site.home	http://127.0.0.1:18081
+content	/?cat=2	site.canonical	http://127.0.0.1:18081
+content	/?cat=2	site.name	HyScribe Default Install
+content	/?cat=2	site.description	
+content	/?cat=2	site.language	en-US
+content	/?cat=2	site.locale	en_US
+content	/?cat=2	site.public	1
+content	/?cat=2	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?cat=2	paged	0
+content	/?cat=2	page	0
+content	/?cat=2	replytocom	0
+content	/?cat=2	count	1
+content	/?cat=2	type	term
+content	/?cat=2	term.id	2
+content	/?cat=2	term.name	News
+content	/?cat=2	term.taxonomy	category
+content	/?cat=2	term.description	
+content	/?cat=2	term.link	http://127.0.0.1:18081/?cat=2
+content	/?cat=2	term.count	1
+content	/?cat=2	term.children	0
+content	/?cat=2	meta.title	""
+content	/?cat=2	meta.description	""
+content	/?cat=2	meta.canonical_url	""
+content	/?cat=2	meta.robots	""
+content	/?cat=2	meta.facebook_title	""
+content	/?cat=2	meta.facebook_description	""
+content	/?cat=3	site.url	http://127.0.0.1:18081/
+content	/?cat=3	site.home	http://127.0.0.1:18081
+content	/?cat=3	site.canonical	http://127.0.0.1:18081
+content	/?cat=3	site.name	HyScribe Default Install
+content	/?cat=3	site.description	
+content	/?cat=3	site.language	en-US
+content	/?cat=3	site.locale	en_US
+content	/?cat=3	site.public	1
+content	/?cat=3	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?cat=3	paged	0
+content	/?cat=3	page	0
+content	/?cat=3	replytocom	0
+content	/?cat=3	count	0
+content	/?cat=3	type	term
+content	/?cat=3	term.id	3
+content	/?cat=3	term.name	Empty
+content	/?cat=3	term.taxonomy	category
+content	/?cat=3	term.description	
+content	/?cat=3	term.link	http://127.0.0.1:18081/?cat=3
+content	/?cat=3	term.count	0
+content	/?cat=3	term.children	0
+content	/?cat=3	meta.title	""
+content	/?cat=3	meta.description	""
+content	/?cat=3	meta.canonical_url	""
+content	/?cat=3	meta.robots	""
+content	/?cat=3	meta.facebook_title	""
+content	/?cat=3	meta.facebook_description	""
+content	/?tag=red	site.url	http://127.0.0.1:18081/
+content	/?tag=red	site.home	http://127.0.0.1:18081
+content	/?tag=red	site.canonical	http://127.0.0.1:18081
+content	/?tag=red	site.name	HyScribe Default Install
+content	/?tag=red	site.description	
+content	/?tag=red	site.language	en-US
+content	/?tag=red	site.locale	en_US
+content	/?tag=red	site.public	1
+content	/?tag=red	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?tag=red	paged	0
+content	/?tag=red	page	0
+content	/?tag=red	replytocom	0
+content	/?tag=red	count	1
+content	/?tag=red	type	term
+content	/?tag=red	term.id	5
+content	/?tag=red	term.name	red
+content	/?tag=red	term.taxonomy	post_tag
+content	/?tag=red	term.description	
+content	/?tag=red	term.link	http://127.0.0.1:18081/?tag=red
+content	/?tag=red	term.count	1
+content	/?tag=red	term.children	0
+content	/?tag=red	meta.title	""
+content	/?tag=red	meta.description	""
+content	/?tag=red	meta.canonical_url	""
+content	/?tag=red	meta.robots	""
+content	/?tag=red	meta.facebook_title	""
+content	/?tag=red	meta.facebook_description	""
+content	/?tag=news	site.url	http://127.0.0.1:18081/
+content	/?tag=news	site.home	http://127.0.0.1:18081
+content	/?tag=news	site.canonical	http://127.0.0.1:18081
+content	/?tag=news	site.name	HyScribe Default Install
+content	/?tag=news	site.description	
+content	/?tag=news	site.language	en-US
+content	/?tag=news	site.locale	en_US
+content	/?tag=news	site.public	1
+content	/?tag=news	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?tag=news	paged	0
+content	/?tag=news	page	0
+content	/?tag=news	replytocom	0
+content	/?tag=news	count	0
+content	/?tag=news	type	term
+content	/?tag=news	term.id	4
+content	/?tag=news	term.name	news
+content	/?tag=news	term.taxonomy	post_tag
+content	/?tag=news	term.description	
+content	/?tag=news	term.link	http://127.0.0.1:18081/?tag=news
+content	/?tag=news	term.count	0
+content	/?tag=news	term.children	0
+content	/?tag=news	meta.title	""
+content	/?tag=news	meta.description	""
+content	/?tag=news	meta.canonical_url	""
+content	/?tag=news	meta.robots	""
+content	/?tag=news	meta.facebook_title	""
+content	/?tag=news	meta.facebook_description	""
+content	/?s=story	site.url	http://127.0.0.1:18081/
+content	/?s=story	site.home	http://127.0.0.1:18081
+content	/?s=story	site.canonical	http://127.0.0.1:18081
+content	/?s=story	site.name	HyScribe Default Install
+content	/?s=story	site.description	
+content	/?s=story	site.language	en-US
+content	/?s=story	site.locale	en_US
+content	/?s=story	site.public	1
+content	/?s=story	site.search	http://127.0.0.1:18081/?s={search_term_string}
+content	/?s=story	paged	0
+content	/?s=story	page	0
+content	/?s=story	replytocom	0
+content	/?s=story	count	1
+content	/?s=story	type	search
+content	/?s=story	search.query	story
+content	/?s=story	search.link	http://127.0.0.1:18081/?s=story
+pretty	/	site.url	http://127.0.0.1:18081/
+pretty	/	site.home	http://127.0.0.1:18081
+pretty	/	site.canonical	http://127.0.0.1:18081/
+pretty	/	site.name	HyScribe Default Install
+pretty	/	site.description	
+pretty	/	site.language	en-US
+pretty	/	site.locale	en_US
+pretty	/	site.public	1
+pretty	/	site.search	http://127.0.0.1:18081/?s={search_term_string}
+pretty	/	paged	0
+pretty	/	page	0
+pretty	/	replytocom	0
+pretty	/	count	11
+pretty	/	type	home
+pretty	/hello-world/	site.url	http://127.0.0.1:18081/
+pretty	/hello-world/	site.home	http://127.0.0.1:18081
+pretty	/hello-world/	site.canonical	http://127.0.0.1:18081/
+pretty	/hello-world/	site.name	HyScribe Default Install
+pretty	/hello-world/	site.description	
+pretty	/hello-world/	site.language	en-US
+pretty	/hello-world/	site.locale	en_US
+pretty	/hello-world/	site.public	1
+pretty	/hello-world/	site.search	http://127.0.0.1:18081/?s={search_term_string}
+pretty	/hello-world/	paged	0
+pretty	/hello-world/	page	0
+pretty	/hello-world/	replytocom	0
+pretty	/hello-world/	count	1
+pretty	/hello-world/	type	singular
+pretty	/hello-world/	front	0
+pretty	/hello-world/	post.id	1
+pretty	/hello-world/	post.type	post
+pretty	/hello-world/	post.status	publish
+pretty	/hello-world/	post.title	Hello world!
+pretty	/hello-world/	post.link	http://127.0.0.1:18081/hello-world/
+pretty	/hello-world/	post.excerpt	
+pretty	/hello-world/	post.content	<!-- wp:paragraph -->\n<p>Welcome to WordPress. This is your first post. Edit or delete it, then start writing!</p>\n<!-- /wp:paragraph -->
+pretty	/hello-world/	post.date	2026-10-27T08:08:15+00:00
+pretty	/hello-world/	post.modified	2026-10-27T08:08:15+00:00
+pretty	/hello-world/	post.password	
+pretty	/hello-world/	post.protected	0
+pretty	/hello-world/	post.thumbnail	0
+pretty	/hello-world/	post.comments	open
+pretty	/hello-world/	author.id	1
+pretty	/hello-world/	author.name	admin
+pretty	/hello-world/	author.url	http://127.0.0.1:18081/author/admin/
+pretty	/hello-world/	author.site	http://default-install.test
+pretty	/hello-world/	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+pretty	/hello-world/	author.facebook	
+pretty	/hello-world/	author.twitter	
+pretty	/hello-world/	author.extra	
+pretty	/hello-world/	cats	Uncategorized
+pretty	/hello-world/	tags	
+pretty	/hello-world/	meta.title	
+pretty	/hello-world/	meta.description	
+pretty	/hello-world/	meta.canonical_url	
+pretty	/hello-world/	meta.facebook_title	
+pretty	/hello-world/	meta.facebook_description	
+pretty	/hello-world/	meta.twitter_use_facebook	
+pretty	/hello-world/	meta.twitter_title	
+pretty	/hello-world/	meta.twitter_description	
+pretty	/hello-world/	meta.focus_keyword	
+pretty	/hello-world/	meta.advanced_robots	
+pretty	/hello-world/	meta.robots	""
+pretty	/sample-page/	site.url	http://127.0.0.1:18081/
+pretty	/sample-page/	site.home	http://127.0.0.1:18081
+pretty	/sample-page/	site.canonical	http://127.0.0.1:18081/
+pretty	/sample-page/	site.name	HyScribe Default Install
+pretty	/sample-page/	site.description	
+pretty	/sample-page/	site.language	en-US
+pretty	/sample-page/	site.locale	en_US
+pretty	/sample-page/	site.public	1
+pretty	/sample-page/	site.search	http://127.0.0.1:18081/?s={search_term_string}
+pretty	/sample-page/	paged	0
+pretty	/sample-page/	page	0
+pretty	/sample-page/	replytocom	0
+pretty	/sample-page/	count	1
+pretty	/sample-page/	type	singular
+pretty	/sample-page/	front	0
+pretty	/sample-page/	post.id	2
+pretty	/sample-page/	post.type	page
+pretty	/sample-page/	post.status	publish
+pretty	/sample-page/	post.title	Sample Page
+pretty	/sample-page/	post.link	http://127.0.0.1:18081/sample-page/
+pretty	/sample-page/	post.excerpt	
+pretty	/sample-page/	post.content	<!-- wp:paragraph -->\n<p>This is an example page. It's different from a blog post because it will stay in one place and will show up in your site navigation (in most themes). Most people start with an About page that introduces them to potential site visitors. It might say something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>Hi there! I'm a bike messenger by day, aspiring actor by night, and this is my website. I live in Los Angeles, have a great dog named Jack, and I like pi&#241;a coladas. (And gettin' caught in the rain.)</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>...or something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>The XYZ Doohickey Company was founded in 1971, and has been providing quality doohickeys to the public ever since. Located in Gotham City, XYZ employs over 2,000 people and does all kinds of awesome things for the Gotham community.</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>As a new WordPress user, you should go to <a href="http://default-install.test/wp-admin/">your dashboard</a> to delete this page and create new pages for your content. Have fun!</p>\n<!-- /wp:paragraph -->
+pretty	/sample-page/	post.date	2026-10-27T08:08:15+00:00
+pretty	/sample-page/	post.modified	2026-10-27T08:08:15+00:00
+pretty	/sample-page/	post.password	
+pretty	/sample-page/	post.protected	0
+pretty	/sample-page/	post.thumbnail	0
+pretty	/sample-page/	post.comments	closed
+pretty	/sample-page/	author.id	1
+pretty	/sample-page/	author.name	admin
+pretty	/sample-page/	author.url	http://127.0.0.1:18081/author/admin/
+pretty	/sample-page/	author.site	http://default-install.test
+pretty	/sample-page/	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+pretty	/sample-page/	author.facebook	
+pretty	/sample-page/	author.twitter	
+pretty	/sample-page/	author.extra	
+pretty	/sample-page/	cats	
+pretty	/sample-page/	tags	
+pretty	/sample-page/	meta.title	
+pretty	/sample-page/	meta.description	
+pretty	/sample-page/	meta.canonical_url	
+pretty	/sample-page/	meta.facebook_title	
+pretty	/sample-page/	meta.facebook_description	
+pretty	/sample-page/	meta.twitter_use_facebook	
+pretty	/sample-page/	meta.twitter_title	
+pretty	/sample-page/	meta.twitter_description	
+pretty	/sample-page/	meta.focus_keyword	
+pretty	/sample-page/	meta.advanced_robots	
+pretty	/sample-page/	meta.robots	""
+pretty	/category/uncategorized/	site.url	http://127.0.0.1:18081/
+pretty	/category/uncategorized/	site.home	http://127.0.0.1:18081
+pretty	/category/uncategorized/	site.canonical	http://127.0.0.1:18081/
+pretty	/category/uncategorized/	site.name	HyScribe Default Install
+pretty	/category/uncategorized/	site.description	
+pretty	/category/uncategorized/	site.language	en-US
+pretty	/category/uncategorized/	site.locale	en_US
+pretty	/category/uncategorized/	site.public	1
+pretty	/category/uncategorized/	site.search	http://127.0.0.1:18081/?s={search_term_string}
+pretty	/category/uncategorized/	paged	0
+pretty	/category/uncategorized/	page	0
+pretty	/category/uncategorized/	replytocom	0
+pretty	/category/uncategorized/	count	10
+pretty	/category/uncategorized/	type	term
+pretty	/category/uncategorized/	term.id	1
+pretty	/category/uncategorized/	term.name	Uncategorized
+pretty	/category/uncategorized/	term.taxonomy	category
+pretty	/category/uncategorized/	term.description	
+pretty	/category/uncategorized/	term.link	http://127.0.0.1:18081/category/uncategorized/
+pretty	/category/uncategorized/	term.count	10
+pretty	/category/uncategorized/	term.children	0
+pretty	/category/uncategorized/	meta.title	""
+pretty	/category/uncategorized/	meta.description	""
+pretty	/category/uncategorized/	meta.canonical_url	""
+pretty	/category/uncategorized/	meta.robots	""
+pretty	/category/uncategorized/	meta.facebook_title	""
+pretty	/category/uncategorized/	meta.facebook_description	""
+pretty	/category/news/	site.url	http://127.0.0.1:18081/
+pretty	/category/news/	site.home	http://127.0.0.1:18081
+pretty	/category/news/	site.canonical	http://127.0.0.1:18081/
+pretty	/category/news/	site.name	HyScribe Default Install
+pretty	/category/news/	site.description	
+pretty	/category/news/	site.language	en-US
+pretty	/category/news/	site.locale	en_US
+pretty	/category/news/	site.public	1
+pretty	/category/news/	site.search	http://127.0.0.1:18081/?s={search_term_string}
+pretty	/category/news/	paged	0
+pretty	/category/news/	page	0
+pretty	/category/news/	replytocom	0
+pretty	/category/news/	count	1
+pretty	/category/news/	type	term
+pretty	/category/news/	term.id	2
+pretty	/category/news/	term.name	News
+pretty	/category/news/	term.taxonomy	category
+pretty	/category/news/	term.description	
+pretty	/category/news/	term.link	http://127.0.0.1:18081/category/news/
+pretty	/category/news/	term.count	1
+pretty	/category/news/	term.children	0
+pretty	/category/news/	meta.title	""
+pretty	/category/news/	meta.description	""
+pretty	/category/news/	meta.canonical_url	""
+pretty	/category/news/	meta.robots	""
+pretty	/category/news/	meta.facebook_title	""
+pretty	/category/news/	meta.facebook_description	""
+pretty	/tag/red/	site.url	http://127.0.0.1:18081/
+pretty	/tag/red/	site.home	http://127.0.0.1:18081
+pretty	/tag/red/	site.canonical	http://127.0.0.1:18081/
+pretty	/tag/red/	site.name	HyScribe Default Install
+pretty	/tag/red/	site.description	
+pretty	/tag/red/	site.language	en-US
+pretty	/tag/red/	site.locale	en_US
+pretty	/tag/red/	site.public	1
+pretty	/tag/red/	site.search	http://127.0.0.1:18081/?s={search_term_string}
+pretty	/tag/red/	paged	0
+pretty	/tag/red/	page	0
+pretty	/tag/red/	replytocom	0
+pretty	/tag/red/	count	1
+pretty	/tag/red/	type	term
+pretty	/tag/red/	term.id	5
+pretty	/tag/red/	term.name	red
+pretty	/tag/red/	term.taxonomy	post_tag
+pretty	/tag/red/	term.description	
+pretty	/tag/red/	term.link	http://127.0.0.1:18081/tag/red/
+pretty	/tag/red/	term.count	1
+pretty	/tag/red/	term.children	0
+pretty	/tag/red/	meta.title	""
+pretty	/tag/red/	meta.description	""
+pretty	/tag/red/	meta.canonical_url	""
+pretty	/tag/red/	meta.robots	""
+pretty	/tag/red/	meta.facebook_title	""
+pretty	/tag/red/	meta.facebook_description	""
+pretty	/with-excerpt/	site.url	http://127.0.0.1:18081/
+pretty	/with-excerpt/	site.home	http://127.0.0.1:18081
+pretty	/with-excerpt/	site.canonical	http://127.0.0.1:18081/
+pretty	/with-excerpt/	site.name	HyScribe Default Install
+pretty	/with-excerpt/	site.description	
+pretty	/with-excerpt/	site.language	en-US
+pretty	/with-excerpt/	site.locale	en_US
+pretty	/with-excerpt/	site.public	1
+pretty	/with-excerpt/	site.search	http://127.0.0.1:18081/?s={search_term_string}
+pretty	/with-excerpt/	paged	0
+pretty	/with-excerpt/	page	0
+pretty	/with-excerpt/	replytocom	0
+pretty	/with-excerpt/	count	1
+pretty	/with-excerpt/	type	singular
+pretty	/with-excerpt/	front	0
+pretty	/with-excerpt/	post.id	102
+pretty	/with-excerpt/	post.type	post
+pretty	/with-excerpt/	post.status	publish
+pretty	/with-excerpt/	post.title	With excerpt
+pretty	/with-excerpt/	post.link	http://127.0.0.1:18081/with-excerpt/
+pretty	/with-excerpt/	post.excerpt	A hand written excerpt.
+pretty	/with-excerpt/	post.content	<!-- wp:paragraph --><p>With excerpt body text.</p><!-- /wp:paragraph -->
+pretty	/with-excerpt/	post.date	2024-03-02T10:00:00+00:00
+pretty	/with-excerpt/	post.modified	2024-04-02T12:00:00+00:00
+pretty	/with-excerpt/	post.password	
+pretty	/with-excerpt/	post.protected	0
+pretty	/with-excerpt/	post.thumbnail	0
+pretty	/with-excerpt/	post.comments	open
+pretty	/with-excerpt/	author.id	1
+pretty	/with-excerpt/	author.name	admin
+pretty	/with-excerpt/	author.url	http://127.0.0.1:18081/author/admin/
+pretty	/with-excerpt/	author.site	http://default-install.test
+pretty	/with-excerpt/	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+pretty	/with-excerpt/	author.facebook	
+pretty	/with-excerpt/	author.twitter	
+pretty	/with-excerpt/	author.extra	
+pretty	/with-excerpt/	cats	Uncategorized
+pretty	/with-excerpt/	tags	
+pretty	/with-excerpt/	meta.title	
+pretty	/with-excerpt/	meta.description	
+pretty	/with-excerpt/	meta.canonical_url	
+pretty	/with-excerpt/	meta.facebook_title	
+pretty	/with-excerpt/	meta.facebook_description	
+pretty	/with-excerpt/	meta.twitter_use_facebook	
+pretty	/with-excerpt/	meta.twitter_title	
+pretty	/with-excerpt/	meta.twitter_description	
+pretty	/with-excerpt/	meta.focus_keyword	
+pretty	/with-excerpt/	meta.advanced_robots	
+pretty	/with-excerpt/	meta.robots	""
+pretty	/custom-meta/	site.url	http://127.0.0.1:18081/
+pretty	/custom-meta/	site.home	http://127.0.0.1:18081
+pretty	/custom-meta/	site.canonical	http://127.0.0.1:18081/
+pretty	/custom-meta/	site.name	HyScribe Default Install
+pretty	/custom-meta/	site.description	
+pretty	/custom-meta/	site.language	en-US
+pretty	/custom-meta/	site.locale	en_US
+pretty	/custom-meta/	site.public	1
+pretty	/custom-meta/	site.search	http://127.0.0.1:18081/?s={search_term_string}
+pretty	/custom-meta/	paged	0
+pretty	/custom-meta/	page	0
+pretty	/custom-meta/	replytocom	0
+pretty	/custom-meta/	count	1
+pretty	/custom-meta/	type	singular
+pretty	/custom-meta/	front	0
+pretty	/custom-meta/	post.id	103
+pretty	/custom-meta/	post.type	post
+pretty	/custom-meta/	post.status	publish
+pretty	/custom-meta/	post.title	Custom meta
+pretty	/custom-meta/	post.link	http://127.0.0.1:18081/custom-meta/
+pretty	/custom-meta/	post.excerpt	
+pretty	/custom-meta/	post.content	<!-- wp:paragraph --><p>Custom meta body text.</p><!-- /wp:paragraph -->
+pretty	/custom-meta/	post.date	2024-03-03T10:00:00+00:00
+pretty	/custom-meta/	post.modified	2024-04-03T12:00:00+00:00
+pretty	/custom-meta/	post.password	
+pretty	/custom-meta/	post.protected	0
+pretty	/custom-meta/	post.thumbnail	0
+pretty	/custom-meta/	post.comments	open
+pretty	/custom-meta/	author.id	1
+pretty	/custom-meta/	author.name	admin
+pretty	/custom-meta/	author.url	http://127.0.0.1:18081/author/admin/
+pretty	/custom-meta/	author.site	http://default-install.test
+pretty	/custom-meta/	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+pretty	/custom-meta/	author.facebook	
+pretty	/custom-meta/	author.twitter	
+pretty	/custom-meta/	author.extra	
+pretty	/custom-meta/	cats	Uncategorized
+pretty	/custom-meta/	tags	
+pretty	/custom-meta/	meta.title	%title% custom %sep% %sitename%
+pretty	/custom-meta/	meta.description	A description of the page itself.
+pretty	/custom-meta/	meta.canonical_url	
+pretty	/custom-meta/	meta.facebook_title	Shared on Facebook
+pretty	/custom-meta/	meta.facebook_description	Facebook says.
+pretty	/custom-meta/	meta.twitter_use_facebook	
+pretty	/custom-meta/	meta.twitter_title	
+pretty	/custom-meta/	meta.twitter_description	
+pretty	/custom-meta/	meta.focus_keyword	
+pretty	/custom-meta/	meta.advanced_robots	
+pretty	/custom-meta/	meta.robots	""
+pretty	/about/	site.url	http://127.0.0.1:18081/
+pretty	/about/	site.home	http://127.0.0.1:18081
+pretty	/about/	site.canonical	http://127.0.0.1:18081/
+pretty	/about/	site.name	HyScribe Default Install
+pretty	/about/	site.description	
+pretty	/about/	site.language	en-US
+pretty	/about/	site.locale	en_US
+pretty	/about/	site.public	1
+pretty	/about/	site.search	http://127.0.0.1:18081/?s={search_term_string}
+pretty	/about/	paged	0
+pretty	/about/	page	0
+pretty	/about/	replytocom	0
+pretty	/about/	count	1
+pretty	/about/	type	singular
+pretty	/about/	front	0
+pretty	/about/	post.id	109
+pretty	/about/	post.type	page
+pretty	/about/	post.status	publish
+pretty	/about/	post.title	About
+pretty	/about/	post.link	http://127.0.0.1:18081/about/
+pretty	/about/	post.excerpt	About us.
+pretty	/about/	post.content	<!-- wp:paragraph --><p>About body text.</p><!-- /wp:paragraph -->
+pretty	/about/	post.date	2024-03-09T10:00:00+00:00
+pretty	/about/	post.modified	2024-04-09T12:00:00+00:00
+pretty	/about/	post.password	
+pretty	/about/	post.protected	0
+pretty	/about/	post.thumbnail	0
+pretty	/about/	post.comments	closed
+pretty	/about/	author.id	1
+pretty	/about/	author.name	admin
+pretty	/about/	author.url	http://127.0.0.1:18081/author/admin/
+pretty	/about/	author.site	http://default-install.test
+pretty	/about/	author.avatar	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+pretty	/about/	author.facebook	
+pretty	/about/	author.twitter	
+pretty	/about/	author.extra	
+pretty	/about/	cats	
+pretty	/about/	tags	
+pretty	/about/	meta.title	
+pretty	/about/	meta.description	
+pretty	/about/	meta.canonical_url	
+pretty	/about/	meta.facebook_title	
+pretty	/about/	meta.facebook_description	
+pretty	/about/	meta.twitter_use_facebook	
+pretty	/about/	meta.twitter_title	
+pretty	/about/	meta.twitter_description	
+pretty	/about/	meta.focus_keyword	
+pretty	/about/	meta.advanced_robots	
+pretty	/about/	meta.robots	""
+pretty	/?s=hello	site.url	http://127.0.0.1:18081/
+pretty	/?s=hello	site.home	http://127.0.0.1:18081
+pretty	/?s=hello	site.canonical	http://127.0.0.1:18081/
+pretty	/?s=hello	site.name	HyScribe Default Install
+pretty	/?s=hello	site.description	
+pretty	/?s=hello	site.language	en-US
+pretty	/?s=hello	site.locale	en_US
+pretty	/?s=hello	site.public	1
+pretty	/?s=hello	site.search	http://127.0.0.1:18081/?s={search_term_string}
+pretty	/?s=hello	paged	0
+pretty	/?s=hello	page	0
+pretty	/?s=hello	replytocom	0
+pretty	/?s=hello	count	1
+pretty	/?s=hello	type	search
+pretty	/?s=hello	search.query	hello
+pretty	/?s=hello	search.link	http://127.0.0.1:18081/search/hello/
+pretty	/nothing-here/	site.url	http://127.0.0.1:18081/
+pretty	/nothing-here/	site.home	http://127.0.0.1:18081
+pretty	/nothing-here/	site.canonical	http://127.0.0.1:18081/
+pretty	/nothing-here/	site.name	HyScribe Default Install
+pretty	/nothing-here/	site.description	
+pretty	/nothing-here/	site.language	en-US
+pretty	/nothing-here/	site.locale	en_US
+pretty	/nothing-here/	site.public	1
+pretty	/nothing-here/	site.search	http://127.0.0.1:18081/?s={search_term_string}
+pretty	/nothing-here/	paged	0
+pretty	/nothing-here/	page	0
+pretty	/nothing-here/	replytocom	0
+pretty	/nothing-here/	count	0
+pretty	/nothing-here/	type	404
