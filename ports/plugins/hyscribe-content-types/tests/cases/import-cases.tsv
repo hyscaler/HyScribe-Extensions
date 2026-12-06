@@ -1,0 +1,20 @@
+types	{"movie": {"name": "movie", "label": "Movies", "description": "Fil\\'ms &amp; <b>x</b> \\\"q\\\" \u00e9/\u00fc", "labels": {"parent_item_colon": "Parent"}, "supports": ["title"]}}	-
+taxes	-	{"genre": {"name": "genre", "label": "Genres", "description": "A &lt;g&gt; \\\\ slash/", "object_types": ["movie"], "labels": []}}
+both	{"movie": {"name": "movie", "label": "Movies", "description": "Fil\\'ms &amp; <b>x</b> \\\"q\\\" \u00e9/\u00fc", "labels": {"parent_item_colon": "Parent"}, "supports": ["title"]}}	{"genre": {"name": "genre", "label": "Genres", "description": "A &lt;g&gt; \\\\ slash/", "object_types": ["movie"], "labels": []}}
+padded	  {"movie": {"name": "movie", "label": "Movies", "description": "Fil\\'ms &amp; <b>x</b> \\\"q\\\" \u00e9/\u00fc", "labels": {"parent_item_colon": "Parent"}, "supports": ["title"]}}  	-
+delete-types	{""}	-
+delete-taxes	-	{""}
+delete-both	{""}	{""}
+delete-and-import	{""}	{"genre": {"name": "genre", "label": "Genres", "description": "A &lt;g&gt; \\\\ slash/", "object_types": ["movie"], "labels": []}}
+nothing	-	-
+empty-box		
+not-json	not json	-
+not-json-both	x	y
+zero	0	-
+string	"x"	-
+empty-array	[]	-
+empty-object	{}	-
+scalars	{"a":5,"b":"x"}	-
+tax-not-json	-	not json
+tax-zero	-	0
+nested	{"movie":{"name":"movie","labels":{"a":{"b":"c"}}}}	-

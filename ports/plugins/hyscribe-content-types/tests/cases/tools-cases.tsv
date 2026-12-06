@@ -1,0 +1,6 @@
+pt-none	post_types	-	-
+pt-stored	post_types	{"movie":{"name":"movie","label":"Movies","description":"It's <b>bold</b> &amp; \"q\" / é €","labels":[]}}	-
+tax-none	taxonomies	-	-
+tax-stored	taxonomies	-	{"genre":{"name":"genre","label":"Genres","description":"x &lt; y\\z","object_types":["movie"]}}
+pt-both	post_types	{"a":{"name":"a","description":"plain"},"b":{"name":"b","description":"0"}}	{"t":{"name":"t"}}
+pt-empty-array	post_types	[]	[]

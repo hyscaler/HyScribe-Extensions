@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# HyScribe Content Types' manifest (ADR 0022): the two options it reads and
+# the transient its imports set. The post types and taxonomies it registers
+# are named by the site's own options, so no manifest can list them; that
+# grant is a host feature the README names.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-content-types"
+version = "1.19.3"
+sdk = "0.7"
+replaces = "custom-post-type-ui/custom-post-type-ui.php"
+replaces_versions = "=1.19.3"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Content Types"
+description = "Drop-in port for Custom Post Type UI. Registers the post types and taxonomies stored in its options."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com"
+plugin_uri = "https://wordpress.org/plugins/custom-post-type-ui/"
+
+[capabilities]
+options = ["cptui_post_types", "cptui_taxonomies"]
+
+[transients]
+names = ["cptui_flush_rewrite_rules"]

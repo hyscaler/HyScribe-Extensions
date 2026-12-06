@@ -143,6 +143,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyscribe-plugin-content-types"
+version = "1.19.3"
+dependencies = [
+ "hyscribe-sdk",
+]
+
+[[package]]
 name = "hyscribe-plugin-maintenance-mode"
 version = "4.33.0"
 dependencies = [
