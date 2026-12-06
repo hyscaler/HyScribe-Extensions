@@ -10,12 +10,12 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use crate::attributes::{Attributes, html_tag};
-use crate::php::Value;
+use crate::php::{Key, Value};
 use crate::registry::{Mode, Registry, Stack};
 use crate::{Refused, Site, Wp, json, settings, widgets};
 
 /// The widgets the port renders.
-const WIDGETS: [&str; 7] = [
+pub const WIDGETS: [&str; 30] = [
     "heading",
     "text-editor",
     "image",
@@ -23,6 +23,29 @@ const WIDGETS: [&str; 7] = [
     "spacer",
     "divider",
     "icon",
+    "icon-list",
+    "icon-box",
+    "image-box",
+    "html",
+    "shortcode",
+    "menu-anchor",
+    "alert",
+    "counter",
+    "progress",
+    "star-rating",
+    "rating",
+    "testimonial",
+    "social-icons",
+    "tabs",
+    "accordion",
+    "toggle",
+    "video",
+    "google_maps",
+    "text-path",
+    "read-more",
+    "image-gallery",
+    "image-carousel",
+    "sidebar",
 ];
 
 /// One element of a page.
@@ -135,6 +158,10 @@ pub fn tree(data: &Value) -> Result<Vec<Node<'_>>, Refused> {
 
 /// An element's settings: `get_settings()` and `get_settings_for_display()`.
 pub struct Settings<'a> {
+    /// The element's id.
+    pub id: &'a str,
+    /// Its settings as saved.
+    pub saved: &'a Value,
     /// Its stack.
     pub stack: &'a Stack,
     /// `get_settings()`.
@@ -148,6 +175,26 @@ impl Settings<'_> {
     pub fn get(&self, name: &str) -> &Value {
         self.display.get(name)
     }
+}
+
+/// A prefix class's value through its control's `classes_dictionary`.
+fn classes_dictionary(control: &Value, value: &Value) -> Result<Value, Refused> {
+    let dictionary = control.get("classes_dictionary");
+    if !dictionary.is_set() {
+        return Ok(value.clone());
+    }
+    let key = match value {
+        Value::Arr(_) => return Err(Refused::new("an array looked up in a classes dictionary")),
+        Value::Int(n) => Key::Int(*n),
+        Value::Bool(b) => Key::Int(i64::from(*b)),
+        Value::Float(_) => return Err(Refused::new("a float looked up in a classes dictionary")),
+        other => Key::from(other.to_php_string()),
+    };
+    let mapped = dictionary
+        .entries()
+        .iter()
+        .find(|(k, v)| *k == key && v.is_set());
+    Ok(mapped.map_or_else(|| value.clone(), |(_, v)| v.clone()))
 }
 
 /// `Element_Base::add_render_attributes()`: the classes, ids, prefix
@@ -189,14 +236,14 @@ fn wrapper(node: &Node<'_>, settings: &Settings<'_>) -> Result<Attributes, Refus
     attributes.add("data-e-type", [kind]);
     let mut classes = Vec::new();
     for (key, value) in settings.display.entries() {
-        // The render controls have no classes dictionary to map the value.
-        let prefix = settings
-            .stack
-            .get(&key.to_string())
-            .map(|c| c.get("prefix_class"));
-        if let Some(Value::Str(prefix)) = prefix
-            && (!value.is_empty() || value.identical(&"0".into()))
-        {
+        let Some(control) = settings.stack.get(&key.to_string()) else {
+            continue;
+        };
+        let Value::Str(prefix) = control.get("prefix_class") else {
+            continue;
+        };
+        let value = classes_dictionary(control, value)?;
+        if !value.is_empty() || value.identical(&"0".into()) {
             classes.push(format!("{prefix}{}", value.to_php_string()));
         }
     }
@@ -263,18 +310,17 @@ impl<'a> Printer<'a> {
     /// `print_element()`.
     pub fn element(&mut self, node: &Node<'_>) -> Result<String, Refused> {
         let stack = self.registry.stack(node.name);
-        let raw = settings::init(&stack, node.saved);
-        // No render control has `conditions`, the only failing part.
-        settings::active(&raw, &stack).and_then(|display| {
-            self.print(
-                node,
-                &Settings {
-                    stack: &stack,
-                    raw,
-                    display,
-                },
-            )
-        })
+        let (raw, display) = settings::for_display(&stack, node.saved)?;
+        self.print(
+            node,
+            &Settings {
+                id: &node.id,
+                saved: node.saved,
+                stack: &stack,
+                raw,
+                display,
+            },
+        )
     }
 
     fn print(&mut self, node: &Node<'_>, settings: &Settings<'_>) -> Result<String, Refused> {

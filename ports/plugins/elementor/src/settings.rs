@@ -93,14 +93,34 @@ pub fn coerce(kind: &str, value: Value, default: &Value) -> Value {
 }
 
 /// `get_init_settings()`: the saved settings, then each control's value
-/// in the stack's order.
-pub fn init(stack: &Stack, saved: &Value) -> Value {
+/// in the stack's order; a repeater's items each with their fields' values
+/// (`Control_Repeater::get_value()`).
+pub fn init(stack: &Stack, saved: &Value) -> Result<Value, Refused> {
     let mut settings = saved.clone();
     for control in stack.controls() {
-        let value = value(control, saved);
-        settings.set(control.get("name").as_str().unwrap_or_default(), value);
+        let name = control.get("name").as_str().unwrap_or_default();
+        let mut value = value(control, saved);
+        if let Some(fields) = stack.fields(name)
+            && !value.is_empty()
+        {
+            if !matches!(value, Value::Arr(_)) {
+                return Err(Refused::new("a repeater that is not an array"));
+            }
+            let mut items = Vec::new();
+            for (key, item) in value.entries() {
+                if !matches!(item, Value::Arr(_)) {
+                    return Err(Refused::new("a repeater item that is not an array"));
+                }
+                if !item.get("__dynamic__").is_empty() {
+                    return Err(Refused::new("dynamic tags"));
+                }
+                items.push((key.clone(), init(fields, item)?));
+            }
+            value = Value::Arr(items);
+        }
+        settings.set(name, value);
     }
-    settings
+    Ok(settings)
 }
 
 /// `get_responsive_control_device_suffix()`.
@@ -212,8 +232,11 @@ fn check(conditions: &Value, values: &Value) -> Result<bool, Refused> {
                 "!=" => !value.loose_eq(expected),
                 "!==" => !value.identical(expected),
                 ">" => value.compare(expected) == Some(core::cmp::Ordering::Greater),
-                "" | "===" => value.identical(expected),
-                other => return Err(Refused::new(&format!("the condition operator {other}"))),
+                other @ ("==" | "in" | "!in" | "contains" | "!contains" | "<" | "<=" | ">=") => {
+                    return Err(Refused::new(&format!("the condition operator {other}")));
+                }
+                // Any other operator compares strictly, as `Conditions::compare()`'s default.
+                _ => value.identical(expected),
             }
         };
         if or && result {
@@ -226,17 +249,37 @@ fn check(conditions: &Value, values: &Value) -> Result<bool, Refused> {
     Ok(!or)
 }
 
-/// `get_active_settings()`: the settings of hidden controls nulled.
+/// `get_active_settings()`: the settings of hidden controls nulled, in a
+/// repeater's items too.
 pub fn active(settings: &Value, stack: &Stack) -> Result<Value, Refused> {
     let mut out = Vec::new();
     for (key, value) in settings.entries() {
-        let shown = match stack.get(&key.to_string()) {
+        let name = key.to_string();
+        let shown = match stack.get(&name) {
             Some(control) => visible(control, settings, stack)?,
             None => true,
         };
-        out.push((key.clone(), if shown { value.clone() } else { Value::Null }));
+        let value = match (shown, stack.fields(&name)) {
+            (false, _) => Value::Null,
+            (true, Some(fields)) if matches!(value, Value::Arr(_)) => {
+                let mut items = Vec::new();
+                for (index, item) in value.entries() {
+                    items.push((index.clone(), active(item, fields)?));
+                }
+                Value::Arr(items)
+            }
+            (true, _) => value.clone(),
+        };
+        out.push((key.clone(), value));
     }
     Ok(Value::Arr(out))
+}
+
+/// `get_settings()` and `get_settings_for_display()` of saved settings.
+pub fn for_display(stack: &Stack, saved: &Value) -> Result<(Value, Value), Refused> {
+    let raw = init(stack, saved)?;
+    let display = active(&raw, stack)?;
+    Ok((raw, display))
 }
 
 /// `get_frontend_settings()`: the shown settings of the controls marked

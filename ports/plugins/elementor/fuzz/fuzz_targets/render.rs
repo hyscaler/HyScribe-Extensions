@@ -2,7 +2,8 @@
 
 //! Any `_elementor_data` is read, rendered and its CSS built without
 //! panicking, within the parser's bounds: the JSON parser, the element
-//! tree, the settings and conditions, the rules and the markup.
+//! tree, the settings, repeaters and conditions, the rules and every
+//! widget's markup.
 
 #![no_main]
 
@@ -16,6 +17,9 @@ impl Wp for Same {
     fn esc_attr(&self, text: &str) -> String {
         text.into()
     }
+    fn esc_html(&self, text: &str) -> String {
+        text.into()
+    }
     fn esc_url(&self, url: &str, _: bool) -> String {
         url.into()
     }
@@ -26,6 +30,12 @@ impl Wp for Same {
         text.into()
     }
     fn do_shortcode(&self, text: &str) -> String {
+        text.into()
+    }
+    fn shortcode(&self, text: &str) -> String {
+        text.into()
+    }
+    fn strip_all_tags(&self, text: &str) -> String {
         text.into()
     }
     fn do_blocks(&self, text: &str) -> String {
@@ -46,6 +56,8 @@ fuzz_target!(|data: &[u8]| {
         page_settings: false,
         assets_url: "http://x.test/assets/",
         globals: &globals,
+        maps_key: "",
+        singular: true,
     };
     let _ = render(&text, &site, &Same);
 });

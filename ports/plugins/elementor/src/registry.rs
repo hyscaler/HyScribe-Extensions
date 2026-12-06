@@ -26,11 +26,13 @@ pub enum Mode {
     Css,
 }
 
-/// One element's controls in order, found by name.
+/// One element's controls in order, found by name, and a repeater's
+/// fields as a stack of their own.
 #[derive(Debug, Default)]
 pub struct Stack {
     controls: Vec<Value>,
     index: BTreeMap<String, usize>,
+    fields: BTreeMap<String, Stack>,
 }
 
 impl Stack {
@@ -40,12 +42,31 @@ impl Stack {
             .enumerate()
             .filter_map(|(n, c)| Some((String::from(c.get("name").as_str()?), n)))
             .collect();
-        Stack { controls, index }
+        let fields = controls
+            .iter()
+            .filter(|c| c.has("fields"))
+            .map(|c| {
+                (
+                    c.get("name").to_php_string(),
+                    Stack::new(list(c.get("fields"))),
+                )
+            })
+            .collect();
+        Stack {
+            controls,
+            index,
+            fields,
+        }
     }
 
     /// The control of that name.
     pub fn get(&self, name: &str) -> Option<&Value> {
         self.index.get(name).and_then(|&n| self.controls.get(n))
+    }
+
+    /// The fields of the repeater of that name.
+    pub fn fields(&self, name: &str) -> Option<&Stack> {
+        self.fields.get(name)
     }
 
     /// The controls in order.

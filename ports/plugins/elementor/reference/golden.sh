@@ -1,14 +1,16 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Records Elementor 4.4.2 as PHP WordPress 7.1.3 runs it over HyScribe's
+# Records Elementor 4.4.2 as PHP WordPress 7.1.5 runs it over HyScribe's
 # default install fixture, for each page of pages/<name>.json (its
 # `_elementor_data`): the content Elementor puts in place of the post
 # content (tests/golden/<name>.html, the same on a second view, which its
 # element cache serves) and the post CSS file it writes
 # (tests/golden/<name>.css, absent when it writes none), with the page ids
 # in tests/golden/ids.tsv and the script tags of each page in order
-# (tests/golden/scripts.tsv). Also the controls the port renders with
+# (tests/golden/scripts.tsv), what the host calls the port stubs answered
+# (tests/golden/calls.jsonl, logged by capture.php, and attachments.jsonl,
+# from attachments.php). Also the controls the port renders with
 # (src/registry/render.jsonl and css.jsonl, from controls.php) and the
 # default kit's globals (tests/golden/kit.jsonl), and Elementor's
 # Stylesheet over media queries added in many orders (stylesheet.tsv,
@@ -34,6 +36,7 @@ zip=${ELEMENTOR_ZIP:-$root/target/original/elementor.4.4.2.zip}
 sha=e767e637b89254293a219d4a3e3f2db0140e392de18b027df1585cf90c4a3ed5
 golden=$here/../tests/golden
 registry=$here/../src/registry
+widgets="heading text-editor image button spacer divider icon icon-list icon-box image-box html shortcode menu-anchor alert counter progress star-rating rating testimonial social-icons tabs accordion toggle video google_maps text-path read-more image-gallery image-carousel sidebar"
 work=$(mktemp -d)
 dir=/tmp/hyscribe-elementor
 content=/var/www/html/wp-content
@@ -50,7 +53,7 @@ trap cleanup EXIT
 unzip -q "$zip" -d "$work"
 docker exec "$name" mkdir -p "$dir/content" "$dir/pages" "$content/mu-plugins"
 docker exec "$name" chown www-data "$dir/content"
-for file in activate.php pages.php controls.php stylesheet.php visible.php visible.json; do
+for file in activate.php pages.php controls.php stylesheet.php visible.php visible.json attachments.php; do
   docker cp "$here/$file" "$name:$dir/$file"
 done
 docker cp "$here/pages/." "$name:$dir/pages/"
@@ -79,10 +82,13 @@ while IFS="$tab" read -r page id; do
   docker cp "$name:$content/uploads/elementor/css/post-$id.css" "$golden/$page.css" 2> /dev/null || true
 done < "$golden/ids.tsv"
 mv "$work/scripts.tsv" "$golden/scripts.tsv"
+# Each stubbed call once, as the first view made it.
+docker exec "$name" cat "$dir/content/calls.jsonl" | awk '!seen[$0]++' > "$golden/calls.jsonl"
+docker exec -u www-data "$name" php "$dir/attachments.php" > "$golden/attachments.jsonl"
 
 mkdir -p "$registry"
-docker exec -u www-data "$name" php "$dir/controls.php" render > "$registry/render.jsonl"
-docker exec -u www-data "$name" php "$dir/controls.php" css > "$registry/css.jsonl"
+docker exec -u www-data "$name" php "$dir/controls.php" render $widgets > "$registry/render.jsonl"
+docker exec -u www-data "$name" php "$dir/controls.php" css $widgets > "$registry/css.jsonl"
 docker exec -u www-data "$name" php -r '
 require "/var/www/html/wp-load.php";
 foreach ( array( "colors", "typography" ) as $type ) {

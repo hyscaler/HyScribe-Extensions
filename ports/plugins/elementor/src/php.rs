@@ -214,6 +214,16 @@ impl Value {
         }
     }
 
+    /// `(float) $value`: a string by its leading number, PHP 8's way.
+    pub fn to_float(&self) -> f64 {
+        match self {
+            Value::Str(s) => leading_number(s),
+            Value::Arr(entries) => f64::from(u8::from(!entries.is_empty())),
+            Value::Bool(b) => f64::from(u8::from(*b)),
+            other => other.number(),
+        }
+    }
+
     fn number(&self) -> f64 {
         match self {
             Value::Int(n) => *n as f64,
@@ -237,6 +247,60 @@ pub fn numeric(text: &str) -> Option<f64> {
         .bytes()
         .all(|b| b.is_ascii_digit() || b"+-.eE".contains(&b));
     trimmed.parse().ok().filter(|_| shape)
+}
+
+/// A float without its fraction; the build for wasm32 has no `f64::trunc()`.
+pub fn trunc(value: f64) -> f64 {
+    // Past 2^52 every float is whole.
+    if !(-4_503_599_627_370_496.0..4_503_599_627_370_496.0).contains(&value) {
+        return value;
+    }
+    let whole = value as i64 as f64;
+    // A zero keeps the value's sign, as C's trunc() keeps it.
+    if whole == 0.0 { value * 0.0 } else { whole }
+}
+
+/// `floor()`.
+pub fn floor(value: f64) -> f64 {
+    let whole = trunc(value);
+    if whole > value { whole - 1.0 } else { whole }
+}
+
+/// `ceil()`.
+pub fn ceil(value: f64) -> f64 {
+    let whole = trunc(value);
+    if whole < value { whole + 1.0 } else { whole }
+}
+
+/// The number a string starts with, after white space: a sign, digits
+/// with a point and an exponent; 0 for none.
+fn leading_number(text: &str) -> f64 {
+    let text = text.trim_start_matches([' ', '\t', '\n', '\r', '\u{b}', '\u{c}']);
+    let bytes = text.as_bytes();
+    let digits = |from: usize| {
+        bytes.get(from..).map_or(0, |rest| {
+            rest.iter().take_while(|b| b.is_ascii_digit()).count()
+        })
+    };
+    let mut end = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
+    let whole = digits(end);
+    end += whole;
+    let mut fraction = 0;
+    if bytes.get(end) == Some(&b'.') {
+        fraction = digits(end + 1);
+        end += 1 + fraction;
+    }
+    if whole + fraction == 0 {
+        return 0.0;
+    }
+    if let Some(b'e' | b'E') = bytes.get(end) {
+        let sign = usize::from(matches!(bytes.get(end + 1), Some(b'+' | b'-')));
+        let exponent = digits(end + 1 + sign);
+        if exponent > 0 {
+            end += 1 + sign + exponent;
+        }
+    }
+    text.get(..end).and_then(|n| n.parse().ok()).unwrap_or(0.0)
 }
 
 /// A float written with `digits` significant digits, PHP's way: the

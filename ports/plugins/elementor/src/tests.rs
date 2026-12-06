@@ -15,6 +15,10 @@ impl Wp for TestWp {
         String::from_utf8(hyscribe_sdk::page::esc_html(text.as_bytes())).unwrap()
     }
 
+    fn esc_html(&self, text: &str) -> String {
+        self.esc_attr(text)
+    }
+
     fn esc_url(&self, url: &str, _: bool) -> String {
         let kept: String = url
             .chars()
@@ -24,11 +28,24 @@ impl Wp for TestWp {
                     || !c.is_ascii()
             })
             .collect();
-        kept.replace('&', "&#038;").replace('\'', "&#039;")
+        kept.replace("&amp;", "&")
+            .replace('&', "&#038;")
+            .replace('\'', "&#039;")
     }
 
+    /// `wp_kses_post()` of the pages' texts: their tags are allowed, a bare
+    /// `&` is written `&amp;`.
     fn kses_post(&self, text: &str) -> String {
-        text.to_string()
+        let mut parts = text.split('&');
+        let mut out = parts.next().unwrap().to_string();
+        for part in parts {
+            let entity = part.split_once(';').is_some_and(|(name, _)| {
+                !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '#')
+            });
+            out.push_str(if entity { "&" } else { "&amp;" });
+            out.push_str(part);
+        }
+        out
     }
 
     fn parse_text_editor(&self, text: &str) -> String {
@@ -39,9 +56,102 @@ impl Wp for TestWp {
         text.to_string()
     }
 
+    fn shortcode(&self, text: &str) -> String {
+        text.to_string()
+    }
+
+    fn strip_all_tags(&self, text: &str) -> String {
+        let mut out = String::new();
+        let mut tag = false;
+        for c in text.chars() {
+            match c {
+                '<' => tag = true,
+                '>' if tag => tag = false,
+                _ if !tag => out.push(c),
+                _ => {}
+            }
+        }
+        out.trim().to_string()
+    }
+
+    fn wp_get_attachment_url(&self, id: u64) -> Option<String> {
+        attachment(id).get("url").as_str().map(String::from)
+    }
+
+    fn wp_get_attachment_image_src(&self, id: u64, size: &str) -> Option<String> {
+        attachment(id)
+            .get("src")
+            .get(size)
+            .as_str()
+            .map(String::from)
+    }
+
+    fn get_post_field(&self, field: &str, id: u64) -> Option<String> {
+        attachment(id)
+            .get("fields")
+            .get(field)
+            .as_str()
+            .map(String::from)
+    }
+
+    fn get_post_meta(&self, id: u64, key: &str) -> String {
+        assert_eq!(key, "_wp_attachment_image_alt");
+        attachment(id).get("alt").to_php_string()
+    }
+
+    fn dynamic_sidebar(&self, index: &str) -> String {
+        call("dynamic_sidebar", "index", index)
+            .map(|line| line.get("output").to_php_string())
+            .unwrap_or_default()
+    }
+
+    /// The recorded `[gallery]` output, each link Elementor's filter
+    /// changed given back to the port's filter as it was before.
+    fn do_shortcode_linked(
+        &self,
+        text: &str,
+        filter: &mut dyn FnMut(&str, u64) -> String,
+    ) -> String {
+        let Some(line) = call("gallery", "shortcode", text) else {
+            return text.to_string();
+        };
+        let output = line.get("output").to_php_string();
+        let mut out = String::new();
+        let mut rest = output.as_str();
+        for (_, link) in line.get("links").entries() {
+            let filtered = link.get("filtered").to_php_string();
+            let (before, after) = rest.split_once(filtered.as_str()).unwrap();
+            out.push_str(before);
+            let id = link.get("id").to_php_string().parse().unwrap();
+            out.push_str(&filter(&link.get("raw").to_php_string(), id));
+            rest = after;
+        }
+        out.push_str(rest);
+        out
+    }
+
     fn do_blocks(&self, text: &str) -> String {
         format!("blocks({text})")
     }
+}
+
+/// The line of `attachments.jsonl` of an attachment PHP was asked about.
+fn attachment(id: u64) -> php::Value {
+    let text = golden("attachments.jsonl").unwrap();
+    text.lines()
+        .map(|line| json::decode(line).unwrap())
+        .find(|line| line.get("id").to_php_string() == id.to_string())
+        .unwrap()
+}
+
+/// The line of `calls.jsonl` of a call with that argument.
+fn call(kind: &str, key: &str, argument: &str) -> Option<php::Value> {
+    let text = golden("calls.jsonl").unwrap();
+    text.lines()
+        .map(|line| json::decode(line).unwrap())
+        .find(|line| {
+            line.get("call").as_str() == Some(kind) && line.get(key).as_str() == Some(argument)
+        })
 }
 
 pub(crate) const ASSETS: &str = "http://127.0.0.1:8081/wp-content/plugins/elementor/assets/";
@@ -54,6 +164,8 @@ pub(crate) fn site(post_id: u64, globals: &Globals) -> Site<'_> {
         page_settings: false,
         assets_url: ASSETS,
         globals,
+        maps_key: "",
+        singular: true,
     }
 }
 
@@ -62,8 +174,8 @@ fn golden(name: &str) -> Option<String> {
     std::fs::read_to_string(path).ok()
 }
 
-/// Equal texts, or a failure showing where they part.
-fn same(found: &str, expected: &str, what: &str) {
+/// Where two texts part, shown; `None` when they are equal.
+fn parting(found: &str, expected: &str, what: &str) -> Option<String> {
     let at = found
         .bytes()
         .zip(expected.bytes())
@@ -74,12 +186,13 @@ fn same(found: &str, expected: &str, what: &str) {
             .unwrap_or_default()
             .to_string()
     };
-    assert!(
-        found == expected,
-        "{what} parts at {at}:\n port: {:?}\n  php: {:?}",
-        window(found),
-        window(expected)
-    );
+    (found != expected).then(|| {
+        format!(
+            "{what} parts at {at}:\n port: {:?}\n  php: {:?}",
+            window(found),
+            window(expected)
+        )
+    })
 }
 
 #[test]
@@ -87,6 +200,7 @@ fn every_recorded_page_matches_php_byte_for_byte() {
     let globals = Globals::default_kit();
     let ids = golden("ids.tsv").unwrap();
     let mut pages = 0;
+    let mut differ = Vec::new();
     for line in ids.lines() {
         let (name, id) = line.split_once('\t').unwrap();
         let data = std::fs::read_to_string(format!(
@@ -97,20 +211,15 @@ fn every_recorded_page_matches_php_byte_for_byte() {
         let page = render(&data, &site(id.parse().unwrap(), &globals), &TestWp)
             .unwrap()
             .unwrap();
-        same(
-            &page.content,
-            &golden(&format!("{name}.html")).unwrap(),
-            name,
-        );
+        let html = golden(&format!("{name}.html")).unwrap();
+        differ.extend(parting(&page.content, &html, name));
         let css = page.css.map(|c| c.text).unwrap_or_default();
-        same(
-            &css,
-            &golden(&format!("{name}.css")).unwrap_or_default(),
-            name,
-        );
+        let expected = golden(&format!("{name}.css")).unwrap_or_default();
+        differ.extend(parting(&css, &expected, &format!("{name}.css")));
         pages += 1;
     }
-    assert_eq!(pages, 8);
+    assert!(differ.is_empty(), "{}", differ.join("\n"));
+    assert_eq!(pages, 18);
 }
 
 #[test]
@@ -169,10 +278,15 @@ fn what_the_port_leaves_out_is_refused() {
         ..plain.clone()
     };
     assert_eq!(refused("[]", &settings), "page settings");
-    let heading = r#"[{"id":"a","elType":"widget","widgetType":"heading","settings":{"title":"<!--more-->"}}]"#;
-    assert_eq!(refused(heading, &plain), "a more tag");
-    let heading = r#"[{"id":"a","elType":"widget","widgetType":"heading","settings":{"title":"&lt;!--more--&gt;"}}]"#;
-    assert_eq!(refused(heading, &plain), "a more tag");
+    let more = r#"[{"id":"a","elType":"widget","widgetType":"heading","settings":{"title":"&lt;!--more--&gt;"}}]"#;
+    let elsewhere = Site {
+        singular: false,
+        ..plain.clone()
+    };
+    assert_eq!(
+        refused(more, &elsewhere),
+        "a more tag outside a page shown alone"
+    );
     let version = Site {
         version: "4.x",
         ..plain.clone()
@@ -192,6 +306,14 @@ fn what_the_port_leaves_out_is_refused() {
     );
     let video = r#"[{"elType":"container","settings":{"background_background":"video","background_video_link":"https://v.test/"}}]"#;
     assert_eq!(refused(video, &plain), "a video background");
+    let list =
+        r#"[{"elType":"widget","widgetType":"social-icons","settings":{"social_icon_list":"x"}}]"#;
+    assert_eq!(refused(list, &plain), "a repeater that is not an array");
+    for widget in ["tabs", "accordion"] {
+        let data =
+            format!(r#"[{{"id":"fffffffffffffffff","elType":"widget","widgetType":"{widget}"}}]"#);
+        assert_eq!(refused(&data, &plain), "an element id past PHP's integers");
+    }
 }
 
 #[test]
@@ -218,6 +340,40 @@ fn a_page_older_than_2_5_has_the_flex_widget_class_and_blocks_are_rendered() {
     for version in ["+2.4", "", "2..5"] {
         assert!(before_2_5(version).is_err(), "{version}");
     }
+}
+
+#[test]
+fn a_more_tag_splits_the_content_as_get_extended_splits_it() {
+    let globals = Globals::default_kit();
+    let site = site(7, &globals);
+    let split = |content: &str| more_tag(content, &site).unwrap();
+    assert_eq!(split("a<!--more-->b"), "a<div id=\"more-7\"></div>b");
+    assert_eq!(
+        split(" \ta<!--more x--> b \n\t"),
+        "a<div id=\"more-7\"></div>b "
+    );
+    assert_eq!(
+        split("a\nb<!--more-->\nc\nd"),
+        "a\nb<div id=\"more-7\"></div>\nc\nd"
+    );
+    assert_eq!(
+        split("a<!--more\n--> b<!--more-->0"),
+        "a<!--more\n--> b<!--more-->0"
+    );
+    assert_eq!(split("a<!--more-->\n \n"), "a<!--more-->\n \n");
+    assert_eq!(split("a<!--more"), "a<!--more");
+    assert_eq!(
+        split("a<!--more-->c<!--more-->d"),
+        "a<div id=\"more-7\"></div>c<!--more-->d"
+    );
+    let elsewhere = Site {
+        singular: false,
+        ..site.clone()
+    };
+    assert_eq!(
+        more_tag("a<!--more-->", &elsewhere),
+        Ok(String::from("a<!--more-->"))
+    );
 }
 
 #[test]

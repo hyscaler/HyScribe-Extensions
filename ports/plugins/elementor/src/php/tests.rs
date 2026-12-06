@@ -140,3 +140,21 @@ fn zero_is_written_with_its_sign() {
     assert_eq!(float_string(0.0), "0");
     assert_eq!(float_json(-0.0), "-0");
 }
+
+#[test]
+fn casts_floors_and_ceilings_are_php_s() {
+    let cases = golden("float");
+    assert_eq!(cases.len(), 23);
+    for (json, answer) in cases {
+        let value = json::decode(&json).unwrap();
+        assert_eq!(float_json(value.to_float()), answer, "{json}");
+    }
+    let floors = golden("floor");
+    assert_eq!(floors.len(), 9);
+    for ((number, floored), (_, ceiled)) in floors.iter().zip(golden("ceil")) {
+        let value: f64 = number.parse().unwrap();
+        assert_eq!(float_json(floor(value)), *floored, "{number}");
+        assert_eq!(float_json(ceil(value)), ceiled, "{number}");
+    }
+    assert_eq!(trunc(f64::NAN).to_bits(), f64::NAN.to_bits());
+}

@@ -2,10 +2,18 @@
 
 //! The `render()` of each widget the port prints, with Elementor's
 //! optimized markup on (no inner wrapper, as for new sites): heading, text
-//! editor, image, button, spacer, divider and icon.
+//! editor, image, button, spacer, divider and icon here, the others in the
+//! modules below.
+
+mod boxes;
+mod content;
+mod gallery;
+mod media;
+mod tabs;
 
 use alloc::format;
 use alloc::string::String;
+use alloc::vec::Vec;
 
 use crate::attributes::{Attributes, html_tag};
 use crate::elements::Settings;
@@ -19,16 +27,41 @@ pub fn render(
     site: &Site<'_>,
     wp: &dyn Wp,
 ) -> Result<String, Refused> {
-    let content = match name {
-        "heading" => heading(settings, wp)?,
-        "text-editor" => text_editor(settings, wp),
-        "image" => image(settings, site, wp)?,
-        "button" => button(settings, wp)?,
-        "spacer" => spacer(settings),
-        "divider" => divider(settings, wp)?,
-        _ => icon(settings, wp)?,
-    };
-    Ok(content)
+    match name {
+        "heading" => heading(settings, wp),
+        "text-editor" => Ok(text_editor(settings, wp)),
+        "image" => image(settings, site, wp),
+        "button" => button(settings, wp),
+        "spacer" => Ok(spacer(settings)),
+        "divider" => divider(settings, wp),
+        "icon" => icon(settings, wp),
+        "icon-list" => boxes::icon_list(settings, wp),
+        "icon-box" => boxes::icon_box(settings, wp),
+        "image-box" => boxes::image_box(settings, wp),
+        "testimonial" => boxes::testimonial(settings, wp),
+        "html" => Ok(settings.get("html").to_php_string()),
+        "shortcode" => Ok(content::shortcode(settings, wp)),
+        "menu-anchor" => Ok(content::menu_anchor(settings, wp)),
+        "alert" => content::alert(settings, wp),
+        "counter" => Ok(content::counter(settings, wp)),
+        "progress" => Ok(content::progress(settings, wp)),
+        "star-rating" => content::star_rating(settings, wp),
+        "rating" => content::rating(settings, wp),
+        "social-icons" => content::social_icons(settings, wp),
+        "tabs" => tabs::tabs(settings, wp),
+        "accordion" => tabs::accordion(settings, wp, "accordion"),
+        "toggle" => tabs::accordion(settings, wp, "toggle"),
+        "video" => media::video(settings, wp),
+        "google_maps" => media::google_maps(settings, site, wp),
+        "text-path" => media::text_path(settings, site, wp),
+        "image-gallery" => gallery::image_gallery(settings, site, wp),
+        "image-carousel" => gallery::image_carousel(settings, site, wp),
+        "sidebar" => gallery::sidebar(settings, wp),
+        _ => Ok(format!(
+            "<!--more {}-->",
+            wp.kses_post(&settings.get("link_text").to_php_string())
+        )),
+    }
 }
 
 fn heading(settings: &Settings<'_>, wp: &dyn Wp) -> Result<String, Refused> {
@@ -64,53 +97,131 @@ fn text_editor(settings: &Settings<'_>, wp: &dyn Wp) -> String {
     format!("\t\t\t\t{content}\t\t\t\t")
 }
 
-/// The data attributes Elementor's lightbox opens a linked image by
-/// (`add_lightbox_data_attributes()`), for an image not in the library.
-fn lightbox(attributes: &mut Attributes, open: &Value, site: &Site<'_>) {
-    if open.identical(&"no".into()) {
-        if site.globals.lightbox {
-            attributes.add("data-elementor-open-lightbox", ["no"]);
-        }
-        return;
+/// `base64_encode()`.
+fn base64(bytes: &[u8]) -> String {
+    const LETTERS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let letter = |n: u32| char::from(LETTERS.get((n & 63) as usize).copied().unwrap_or(b'A'));
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let at = |i: usize| u32::from(chunk.get(i).copied().unwrap_or(0));
+        let n = (at(0) << 16) + (at(1) << 8) + at(2);
+        out.push(letter(n >> 18));
+        out.push(letter(n >> 12));
+        out.push(if chunk.len() > 1 { letter(n >> 6) } else { '=' });
+        out.push(if chunk.len() > 2 { letter(n) } else { '=' });
     }
-    if !open.identical(&"yes".into()) && !site.globals.lightbox {
-        return;
-    }
-    attributes.add("data-elementor-open-lightbox", ["yes"]);
-    // create_action_hash( 'lightbox', [] ): the settings are `[]`, base64 encoded.
-    attributes.add(
-        "data-e-action-hash",
-        ["#elementor-action%3Aaction%3Dlightbox%26settings%3DW10%3D"],
-    );
+    out
 }
 
-fn image(settings: &Settings<'_>, site: &Site<'_>, wp: &dyn Wp) -> Result<String, Refused> {
-    let image = settings.get("image");
-    if image.get("url").is_empty() {
-        return Ok(String::new());
+/// `rawurlencode()`.
+pub(crate) fn rawurlencode(text: &str) -> String {
+    let mut out = String::new();
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-_.~".contains(&byte) {
+            out.push(char::from(byte));
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
     }
+    out
+}
+
+/// An attachment's id as WordPress reads it: `None` when empty, refused
+/// when not a number.
+pub(crate) fn attachment_id(id: &Value) -> Result<Option<u64>, Refused> {
+    if id.is_empty() {
+        return Ok(None);
+    }
+    let text = id.to_php_string();
+    match text.parse::<u64>() {
+        Ok(n) if !matches!(id, Value::Float(_) | Value::Bool(_)) => Ok(Some(n)),
+        _ => Err(Refused::new("an attachment id that is not a number")),
+    }
+}
+
+/// `add_lightbox_data_attributes( $element, $id, $open, $group )`: the data
+/// attributes Elementor's lightbox opens a linked image by.
+pub(crate) fn lightbox(
+    image: Option<(&Value, u64)>,
+    open: &Value,
+    group: Option<&str>,
+    site: &Site<'_>,
+    wp: &dyn Wp,
+) -> Vec<(&'static str, String)> {
+    let mut attributes = Vec::new();
+    if open.identical(&"no".into()) {
+        if site.globals.lightbox {
+            attributes.push(("data-elementor-open-lightbox", String::from("no")));
+        }
+        return attributes;
+    }
+    if !open.identical(&"yes".into()) && !site.globals.lightbox {
+        return attributes;
+    }
+    attributes.push(("data-elementor-open-lightbox", String::from("yes")));
+    let mut params = Value::Arr(alloc::vec::Vec::new());
+    if let Some((given, id)) = image {
+        params.set("id", given.clone());
+        let url = wp
+            .wp_get_attachment_url(id)
+            .map_or(Value::Bool(false), Value::Str);
+        params.set("url", url);
+    }
+    if let Some(group) = group {
+        attributes.push(("data-elementor-lightbox-slideshow", String::from(group)));
+        params.set("slideshow", Value::from(group));
+    }
+    if let Some((_, id)) = image {
+        let sources = [
+            (
+                "data-elementor-lightbox-title",
+                site.globals.lightbox_title_src,
+            ),
+            (
+                "data-elementor-lightbox-description",
+                site.globals.lightbox_description_src,
+            ),
+        ];
+        for (name, source) in sources {
+            let field = match source {
+                "alt" => Some(wp.get_post_meta(id, "_wp_attachment_image_alt")),
+                "caption" => wp.get_post_field("post_excerpt", id),
+                "description" => wp.get_post_field("post_content", id),
+                "title" => wp.get_post_field("post_title", id),
+                _ => None,
+            };
+            if let Some(text) = field.filter(|text| !Value::from(text.as_str()).is_empty()) {
+                attributes.push((name, text));
+            }
+        }
+    }
+    // An array of strings and an integer always encodes.
+    let json = crate::json::encode(&params).unwrap_or_default();
+    attributes.push(("data-e-action-hash", action_hash(&json)));
+    attributes
+}
+
+/// `create_action_hash( 'lightbox', $settings )` of the settings' JSON.
+pub(crate) fn action_hash(json: &str) -> String {
+    let hash = format!(
+        "elementor-action:action=lightbox&settings={}",
+        base64(json.as_bytes())
+    );
+    format!("#{}", rawurlencode(&hash))
+}
+
+/// `Group_Control_Image_Size::get_attachment_image_html( $settings, $key )`
+/// for an image with a URL, not in the media library.
+pub(crate) fn image_html(
+    settings: &Settings<'_>,
+    key: &str,
+    wp: &dyn Wp,
+) -> Result<String, Refused> {
+    let image = settings.get(key);
     if !image.get("id").is_empty() {
         return Err(Refused::new("an image from the media library"));
     }
-    let source = settings.get("caption_source");
-    let caption = !source.is_empty() && !source.identical(&"none".into());
-    let link_to = settings.get("link_to");
-    let link = if link_to.identical(&"none".into()) {
-        None
-    } else if link_to.identical(&"custom".into()) {
-        Some(settings.get("link").clone()).filter(|link| !link.get("url").is_empty())
-    } else {
-        let mut link = Value::Arr(alloc::vec::Vec::new());
-        link.set("url", image.get("url").clone());
-        Some(link)
-    };
-    let mut attributes = Attributes::default();
-    if let Some(link) = &link {
-        attributes.link(link, wp)?;
-        if !link_to.identical(&"custom".into()) {
-            lightbox(&mut attributes, settings.get("open_lightbox"), site);
-        }
-    }
+    let url = image.get("url");
     let animation = settings.get("hover_animation");
     let class = if animation.is_empty() {
         String::new()
@@ -133,11 +244,40 @@ fn image(settings: &Settings<'_>, site: &Site<'_>, wp: &dyn Wp) -> Result<String
     } else {
         String::new()
     };
-    let html = format!(
+    Ok(format!(
         "<img src=\"{}\" title=\"\" alt=\"{}\"{class} loading=\"lazy\" />",
-        wp.esc_url(&image.get("url").to_php_string(), false),
+        wp.esc_url(&url.to_php_string(), false),
         wp.esc_attr(&alt)
-    );
+    ))
+}
+
+fn image(settings: &Settings<'_>, site: &Site<'_>, wp: &dyn Wp) -> Result<String, Refused> {
+    let image = settings.get("image");
+    if image.get("url").is_empty() {
+        return Ok(String::new());
+    }
+    let source = settings.get("caption_source");
+    let caption = !source.is_empty() && !source.identical(&"none".into());
+    let link_to = settings.get("link_to");
+    let link = if link_to.identical(&"none".into()) {
+        None
+    } else if link_to.identical(&"custom".into()) {
+        Some(settings.get("link").clone()).filter(|link| !link.get("url").is_empty())
+    } else {
+        let mut link = Value::Arr(alloc::vec::Vec::new());
+        link.set("url", image.get("url").clone());
+        Some(link)
+    };
+    let mut attributes = Attributes::default();
+    if let Some(link) = &link {
+        attributes.link(link, wp)?;
+        if !link_to.identical(&"custom".into()) {
+            for (key, value) in lightbox(None, settings.get("open_lightbox"), None, site, wp) {
+                attributes.add(key, [value]);
+            }
+        }
+    }
+    let html = image_html(settings, "image", wp)?;
     let text = match source.as_str() {
         Some("custom") => {
             let text = settings.get("caption");
@@ -221,7 +361,7 @@ fn button(settings: &Settings<'_>, wp: &dyn Wp) -> Result<String, Refused> {
     }
     let mut inner = String::from("\t\t\t");
     if !icon.get("value").is_empty() {
-        let svg = icons::render(icon, wp)?;
+        let svg = icons::hidden(icon, wp)?;
         inner.push_str(&format!(
             "\t\t\t<span class=\"elementor-button-icon\">\n\t\t\t\t{svg}\t\t\t</span>\n\t\t\t"
         ));
@@ -474,7 +614,7 @@ fn divider(settings: &Settings<'_>, wp: &dyn Wp) -> Result<String, Refused> {
     let element = if look.identical(&"line_icon".into()) {
         format!(
             "\t\t\t\t<div class=\"elementor-icon elementor-divider__element\">\n\t\t\t\t\t{}</div>\n\t\t\t",
-            icons::render(icon, wp)?
+            icons::hidden(icon, wp)?
         )
     } else if look.identical(&"line_text".into()) && !text.is_empty() {
         let tag = html_tag(settings.get("html_tag"));
@@ -516,7 +656,7 @@ fn icon(settings: &Settings<'_>, wp: &dyn Wp) -> Result<String, Refused> {
     Ok(format!(
         "\t\t<div class=\"elementor-icon-wrapper\">\n\t\t\t<{tag} {}>\n\t\t\t{}\t\t\t</{tag}>\n\t\t</div>\n\t\t",
         attributes.render(wp),
-        icons::render(icon, wp)?
+        icons::hidden(icon, wp)?
     ))
 }
 

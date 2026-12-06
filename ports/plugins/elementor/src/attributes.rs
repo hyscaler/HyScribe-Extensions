@@ -28,6 +28,15 @@ impl Attributes {
         }
     }
 
+    /// `add_render_attribute( $element, $key, $value, true )`: the value
+    /// in place of the key's others.
+    pub fn set(&mut self, key: &str, value: String) {
+        match self.entries.iter_mut().find(|(k, _)| k == key) {
+            Some((_, list)) => *list = alloc::vec![value],
+            None => self.entries.push((String::from(key), alloc::vec![value])),
+        }
+    }
+
     /// `get_render_attribute_string()`: `key="value"` pairs, each value
     /// its values joined by spaces and escaped.
     pub fn render(&self, wp: &dyn Wp) -> String {

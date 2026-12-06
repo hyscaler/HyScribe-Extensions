@@ -3,10 +3,10 @@
 //! Elementor 4.4.2 ported to HyScribe (ADR 0022): its front end as pure
 //! functions, checked against PHP's pages. [`render`] reads a page's
 //! `_elementor_data` and gives the content Elementor puts in place of the
-//! post content and its post CSS file, for the basic elements (container,
-//! section, column, heading, text editor, image, button, spacer, divider,
-//! icon) as a new site of 4.4.2 has them: containers, optimized markup and
-//! inline font icons on. What it does not print is refused, not guessed.
+//! post content and its post CSS file, for the elements of
+//! [`elements::WIDGETS`] in containers, sections and columns, as a new site
+//! of 4.4.2 has them: containers, optimized markup and inline font icons on.
+//! What it does not print is refused, not guessed.
 //! The component registers Elementor's front end scripts ([`scripts`]), and
 //! refuses activation: Elementor's activation inserts its default kit.
 
@@ -18,6 +18,8 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use hyscribe_sdk::{Plugin, Value as SdkValue, hooks};
+
+use crate::php::Value;
 
 pub mod attributes;
 pub mod css;
@@ -53,6 +55,8 @@ impl Refused {
 pub trait Wp {
     /// `esc_attr()`.
     fn esc_attr(&self, text: &str) -> String;
+    /// `esc_html()`.
+    fn esc_html(&self, text: &str) -> String;
     /// `esc_url()`; for a link, with `skype` and `viber` allowed besides
     /// WordPress's protocols.
     fn esc_url(&self, url: &str, link: bool) -> String;
@@ -63,6 +67,28 @@ pub trait Wp {
     fn parse_text_editor(&self, text: &str) -> String;
     /// `do_shortcode()`.
     fn do_shortcode(&self, text: &str) -> String;
+    /// `do_shortcode( shortcode_unautop( $text ) )`.
+    fn shortcode(&self, text: &str) -> String;
+    /// `wp_strip_all_tags()`.
+    fn strip_all_tags(&self, text: &str) -> String;
+    /// `wp_get_attachment_url( $id )`, `None` for `false`.
+    fn wp_get_attachment_url(&self, id: u64) -> Option<String>;
+    /// The URL `wp_get_attachment_image_src( $id, $size )` gives, `None`
+    /// for `false`.
+    fn wp_get_attachment_image_src(&self, id: u64, size: &str) -> Option<String>;
+    /// `get_post_field( $field, $id )`, `None` without such a post.
+    fn get_post_field(&self, field: &str, id: u64) -> Option<String>;
+    /// `get_post_meta( $id, $key, true )`.
+    fn get_post_meta(&self, id: u64, key: &str) -> String;
+    /// What `dynamic_sidebar( $index )` prints.
+    fn dynamic_sidebar(&self, index: &str) -> String;
+    /// `do_shortcode( $text )` with `filter` on `wp_get_attachment_link`,
+    /// given each link and its attachment's id.
+    fn do_shortcode_linked(
+        &self,
+        text: &str,
+        filter: &mut dyn FnMut(&str, u64) -> String,
+    ) -> String;
     /// `do_blocks()`.
     fn do_blocks(&self, text: &str) -> String;
 }
@@ -84,6 +110,11 @@ pub struct Site<'a> {
     pub assets_url: &'a str,
     /// The active kit's globals.
     pub globals: &'a Globals,
+    /// `is_singular()`.
+    pub singular: bool,
+    /// The `elementor_google_maps_api_key` option; a map with a key is not
+    /// printed yet.
+    pub maps_key: &'a str,
 }
 
 /// What Elementor prints for a page.
@@ -106,6 +137,49 @@ fn before_2_5(version: &str) -> Result<bool, Refused> {
     let parts: Option<Vec<u64>> = version.split('.').map(number).collect();
     let parts = parts.ok_or_else(|| Refused::new("an Elementor version not of numbers"))?;
     Ok(parts.as_slice() < [2, 5, 0].as_slice())
+}
+
+/// `preg_replace( '/^[\s]*(.*)[\s]*$/', '\1', $text )`: the text without
+/// its leading white space when it is one line, with white space after.
+fn one_line(text: &str) -> &str {
+    let rest = text.trim_start_matches(SPACE);
+    match rest.split_once('\n') {
+        None => rest,
+        Some((line, after)) if after.trim_start_matches(SPACE).is_empty() => line,
+        Some(_) => text,
+    }
+}
+
+/// PCRE's `\s`.
+const SPACE: [char; 6] = [' ', '\t', '\n', '\u{b}', '\u{c}', '\r'];
+
+/// `Frontend::process_more_tag()` on a page shown alone: the content split at
+/// its first `<!--more-->` around the link's anchor; a link elsewhere is refused.
+fn more_tag(content: &str, site: &Site<'_>) -> Result<String, Refused> {
+    let content = content.replace("&lt;!--more--&gt;", "<!--more-->");
+    // `<!--more(.*?)?-->`: the first tag closed on its own line.
+    let tag = content.match_indices("<!--more").find_map(|(at, _)| {
+        let rest = content.get(at + 8..).unwrap_or_default();
+        let end = rest.find("-->")?;
+        let between = rest.get(..end).unwrap_or_default();
+        (!between.contains('\n')).then(|| content.get(at..at + 8 + end + 3))?
+    });
+    let Some(tag) = tag else {
+        return Ok(content);
+    };
+    let (main, extended) = content.split_once(tag).unwrap_or_default();
+    let extended = one_line(extended);
+    if Value::from(extended).is_empty() {
+        return Ok(content);
+    }
+    if !site.singular {
+        return Err(Refused::new("a more tag outside a page shown alone"));
+    }
+    Ok(alloc::format!(
+        "{}<div id=\"more-{}\"></div>{extended}",
+        one_line(main),
+        site.post_id
+    ))
 }
 
 /// A page's `_elementor_data` rendered: `None` when Elementor prints
@@ -150,9 +224,7 @@ pub fn render(data: &str, site: &Site<'_>, wp: &dyn Wp) -> Result<Option<Page>, 
         "\t\t<div {}>\n\t\t\t\t{printed}\t\t</div>\n\t\t",
         wrapper.render(wp)
     );
-    if content.contains("<!--more") || content.contains("&lt;!--more--&gt;") {
-        return Err(Refused::new("a more tag"));
-    }
+    let content = more_tag(&content, site)?;
     Ok(Some(Page { content, css }))
 }
 

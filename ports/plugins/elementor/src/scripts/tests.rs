@@ -60,12 +60,17 @@ fn the_tags_are_those_php_prints_on_the_recorded_pages() {
             pages.last_mut().unwrap().1.push(tag);
         }
     }
-    assert_eq!(pages.len(), 8);
+    assert_eq!(pages.len(), 18);
     for (page, tags) in pages {
-        // A container with a slideshow background enqueues Swiper first.
+        // A slideshow background enqueues Swiper first, a counter its numerator.
         let mut queue = Vec::new();
-        if tags.iter().any(|tag| tag.contains("id=\"swiper-js\"")) {
-            queue.push("swiper");
+        for handle in ["swiper", "jquery-numerator"] {
+            if tags
+                .iter()
+                .any(|tag| tag.contains(&format!("id=\"{handle}-js\"")))
+            {
+                queue.push(handle);
+            }
         }
         queue.push("elementor-frontend");
         let mut expected = Vec::new();
