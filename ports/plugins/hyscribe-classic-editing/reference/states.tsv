@@ -1,0 +1,15 @@
+default	-	-
+classic	"classic"	"disallow"
+classic-allow	"classic"	"allow"
+block	"block"	"disallow"
+block-allow	"block"	"allow"
+no-replace	"no-replace"	"disallow"
+replace	"replace"	"disallow"
+empty	""	""
+upper-case	"Block"	"Allow"
+zero	0	0
+true	true	true
+array	["block"]	["allow"]
+only-allow	-	"allow"
+only-block	"block"	-
+unknown	"other"	"other"
