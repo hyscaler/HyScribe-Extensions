@@ -171,6 +171,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyscribe-plugin-editor-toolbar"
+version = "5.10.1"
+dependencies = [
+ "hyscribe-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "hyscribe-plugin-maintenance-mode"
 version = "4.33.0"
 dependencies = [

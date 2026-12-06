@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# HyScribe Editor Toolbar's manifest (ADR 0022): the toolbar settings options
+# and the editor filters that apply them.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-editor-toolbar"
+version = "5.10.1"
+sdk = "0.7"
+replaces = "tinymce-advanced/tinymce-advanced.php"
+replaces_versions = "=5.10.1"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Editor Toolbar"
+description = "Drop-in port for Advanced Editor Tools. Keeps its toolbar settings and applies them to the classic editor's buttons, plugins and options."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["tadv_settings", "tadv_admin_settings", "tadv_version", "tadv_options", "tadv_toolbars", "tadv_plugins", "tadv_btns1", "tadv_btns2", "tadv_btns3", "tadv_btns4", "tadv_allbtns"]
+
+[hooks]
+filters = ["mce_buttons", "mce_buttons_2", "mce_buttons_3", "mce_buttons_4", "tiny_mce_before_init", "mce_external_plugins", "tiny_mce_plugins", "excerpt_allowed_blocks", "use_block_editor_for_post_type"]
