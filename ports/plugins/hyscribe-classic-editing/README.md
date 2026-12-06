@@ -1,8 +1,17 @@
 # HyScribe Classic Editing
 
-A drop-in port for Classic Editor 1.7.0 (`classic-editor`), by the WordPress Contributors, licensed GPL-2.0-or-later (its plugin header and `readme.txt` say "GPLv2 or later"; the notice in its code names version 2, see the licence header in `Cargo.toml`). This port is by NetTantra Technologies under AGPL-3.0-or-later. The original's copyright notices and `readme.txt` are packaged with it, and nothing here suggests the original's authors endorse the port.
+A drop-in port of Classic Editor to HyScribe's extension runtime. HyScribe Classic Editing is an independent work by NetTantra Technologies. It is not made, endorsed or supported by the authors of the original plugin, and NetTantra Technologies is its author.
 
-It keeps the original's identifiers: the plugin file `classic-editor/classic-editor.php` it replaces, the options `classic-editor-replace` and `classic-editor-allow-users`, and the filter `use_block_editor_for_post_type`, so a site switches between this port and the PHP plugin with its settings.
+## Credits and licence
+
+- **Original:** Classic Editor 1.7.0, https://wordpress.org/plugins/classic-editor/ (archive https://downloads.wordpress.org/plugin/classic-editor.1.7.0.zip, SHA-256 `7cc7799b0b7d820fbb7528dbff8027c736e52513992416cb37279f44d3d9dd77`)
+- **Authors as the original states them:** its plugin header says "Author: WordPress Contributors" (https://github.com/WordPress/classic-editor/), and its `readme.txt` lists the contributors wordpressdotorg, azaozz, melchoyce, chanthaboune, alexislloyd, pento, youknowriad, desrosj, luciano-croce and ironprogrammer
+- **Copyright holders as the original states them:** its `LICENSE.md` says "Copyright 2011-2019 by the contributors" (WordPress, web publishing software) and incorporates work covered by "b2 is (c) 2001, 2002 Michel Valdrighi" and "WordPress - Web publishing software, Copyright 2003-2010 by the contributors", all released under the GPL
+- **Licence statements found:** the plugin header says "License: GPLv2 or later" with the URI http://www.gnu.org/licenses/old-licenses/gpl-2.0.html, and `readme.txt` says "License: GPLv2 or later". The notice in `classic-editor.php` says "General Public License version 2, as published by the Free Software Foundation. You may NOT assume that you can use any other version of the GPL". Under HyScribe's ADR 0004 amendment of 2026-12-04 a declared "GPLv2 or later" counts, so the original is taken as GPL-2.0-or-later, and this port is AGPL-3.0-or-later. Both statements are recorded in `Cargo.toml`
+- **Bundled third-party parts:** the archive bundles no library. `scripts/post.js` and `scripts/post.min.js` are a patched copy of WordPress's own Edit Post script (the contributors' GPL work above), and `js/block-editor-plugin.js` is the plugin's own. None of the three is ported or packaged
+- **Packaged with the port:** the original's `readme.txt` and `LICENSE.md`, unchanged, in `public/`. The original's copyright notices stay with them
+
+The port keeps the original's identifiers so a site moves between this port and the PHP plugin with its settings: the plugin file `classic-editor/classic-editor.php` it replaces, the options `classic-editor-replace` and `classic-editor-allow-users`, and the filter `use_block_editor_for_post_type`.
 
 ## What it does
 
