@@ -4,8 +4,8 @@
 # per extension, each built into its own `.hyx` package.
 [workspace]
 resolver = "3"
-members = ["ports/plugins/contact-form-7", "ports/plugins/disable-comments", "ports/plugins/elementor", "ports/plugins/google-sitemap-generator", "ports/plugins/maintenance", "ports/plugins/redirection", "ports/plugins/safe-svg", "ports/plugins/wordpress-importer", "ports/plugins/wordpress-seo", "ports/themes/hello-elementor", "ports/themes/twentytwentyone"]
-exclude = ["ports/plugins/contact-form-7/fuzz", "ports/plugins/disable-comments/fuzz", "ports/plugins/elementor/fuzz", "ports/plugins/google-sitemap-generator/fuzz", "ports/plugins/maintenance/fuzz", "ports/plugins/redirection/fuzz", "ports/plugins/safe-svg/fuzz", "ports/plugins/wordpress-importer/fuzz", "ports/plugins/wordpress-seo/fuzz", "ports/themes/hello-elementor/fuzz", "ports/themes/twentytwentyone/fuzz"]
+members = ["ports/plugins/contact-form-7", "ports/plugins/disable-comments", "ports/plugins/elementor", "ports/plugins/google-sitemap-generator", "ports/plugins/hyscribe-clone-republish", "ports/plugins/maintenance", "ports/plugins/redirection", "ports/plugins/safe-svg", "ports/plugins/wordpress-importer", "ports/plugins/wordpress-seo", "ports/themes/hello-elementor", "ports/themes/twentytwentyone"]
+exclude = ["ports/plugins/contact-form-7/fuzz", "ports/plugins/disable-comments/fuzz", "ports/plugins/elementor/fuzz", "ports/plugins/google-sitemap-generator/fuzz", "ports/plugins/hyscribe-clone-republish/fuzz", "ports/plugins/maintenance/fuzz", "ports/plugins/redirection/fuzz", "ports/plugins/safe-svg/fuzz", "ports/plugins/wordpress-importer/fuzz", "ports/plugins/wordpress-seo/fuzz", "ports/themes/hello-elementor/fuzz", "ports/themes/twentytwentyone/fuzz"]
 
 [workspace.package]
 edition = "2024"
