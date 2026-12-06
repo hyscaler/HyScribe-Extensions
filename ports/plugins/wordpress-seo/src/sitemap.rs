@@ -41,7 +41,7 @@ pub enum Error {
 /// The WordPress function the renderer calls that the host answers.
 pub trait Host {
     /// `esc_url( $url )`, in the display context.
-    fn esc_url(&self, url: &str) -> String;
+    fn esc_url(&self, url: &str) -> Result<String, Error>;
 }
 
 /// An entry of the index.
@@ -143,7 +143,7 @@ pub fn index(entries: &[Entry]) -> Result<String, Error> {
 fn encode_and_escape(url: &str, host: &dyn Host) -> Result<String, Error> {
     let encoded = encode_url_rfc3986(url).map_err(Error::Unported)?;
     let url = host
-        .esc_url(&encoded)
+        .esc_url(&encoded)?
         .replace("&#038;", "&amp;")
         .replace("&#039;", "&apos;");
     Ok(if url.starts_with("//") {
@@ -290,20 +290,20 @@ pub fn core_redirect(request_uri: &str) -> Option<String> {
     Some(format!("/{name}-sitemap{index}.xml"))
 }
 
-/// What the sitemaps are built in: the site and its front page settings.
-pub struct Context<'a> {
+/// The site the sitemaps are of and its front page settings.
+pub struct Site {
     /// `WPSEO_Sitemaps_Router::get_base_url( '' )`.
-    pub base: &'a str,
+    pub base: String,
     /// `home_url()`.
-    pub home: &'a str,
+    pub home: String,
     /// `YoastSEO()->helpers->url->home()`.
-    pub front_home: &'a str,
+    pub front_home: String,
+    /// The option `show_on_front`.
+    pub show_on_front: String,
     /// The option `page_on_front`.
     pub page_on_front: u64,
     /// The option `page_for_posts`.
     pub page_for_posts: u64,
-    /// The page on front, as `get_post()` gives it, when the option is set.
-    pub front: Option<&'a PostRow>,
     /// The entries to a page, `wpseo_sitemap_entries_per_page`.
     pub max: NonZeroU64,
 }
@@ -327,19 +327,52 @@ pub struct PostRow {
     pub images: Vec<String>,
 }
 
-/// A post type with its posts, those that are published, have no password
-/// and a date, in the order of `post_modified`.
-pub struct PostType<'a> {
+/// A post type: how many of its posts are published, have no password and
+/// a date, and those of the page asked for in the order of `post_modified`.
+#[derive(Clone, Debug, Default)]
+pub struct Type {
     /// The name.
-    pub name: &'a str,
-    /// The posts.
-    pub rows: &'a [PostRow],
-    /// The `post_modified_gmt` of every published post of the type.
-    pub modified: &'a [String],
+    pub name: String,
+    /// How many posts it has.
+    pub count: u64,
+    /// The posts of the page.
+    pub rows: Vec<PostRow>,
+    /// The `post_modified_gmt` of every published post of the type, for
+    /// an index of more than one of its pages.
+    pub modified: Vec<String>,
     /// The last `post_modified_gmt` of the type, empty for none.
-    pub last_modified: &'a str,
+    pub last_modified: String,
     /// The URL of the archive that [`archive_link`] gives.
-    pub archive: Option<&'a str>,
+    pub archive: Option<String>,
+}
+
+/// A taxonomy: how many terms with posts it has, the last modification
+/// date of the posts of each of its pages, and the terms of the page asked
+/// for in the order of their names.
+#[derive(Clone, Debug, Default)]
+pub struct Taxonomy {
+    /// The name.
+    pub name: String,
+    /// How many terms it has.
+    pub count: u64,
+    /// The dates of its pages.
+    pub dates: Vec<String>,
+    /// The terms of the page.
+    pub terms: Vec<TermRow>,
+}
+
+/// What a sitemap is built from.
+#[derive(Clone, Debug, Default)]
+pub struct Rows {
+    /// The post types.
+    pub types: Vec<Type>,
+    /// The taxonomies.
+    pub taxonomies: Vec<Taxonomy>,
+    /// The authors, the latest updated first: all of them for the index,
+    /// else those of the page.
+    pub authors: Vec<AuthorRow>,
+    /// The page on front, as `get_post()` gives it, when the option is set.
+    pub front: Option<PostRow>,
 }
 
 fn page_url(base: &str, name: &str, counter: u64) -> String {
@@ -357,41 +390,42 @@ fn pages(count: u64, max: NonZeroU64) -> u64 {
 
 /// The index entries of a post type
 /// (`WPSEO_Post_Type_Sitemap_Provider::get_index_links()`).
-pub fn post_type_index(ctx: &Context<'_>, ty: &PostType<'_>) -> Vec<Entry> {
-    let count = ty.rows.len() as u64;
-    if count == 0 {
+pub fn post_type_index(site: &Site, ty: &Type) -> Vec<Entry> {
+    if ty.count == 0 {
         return Vec::new();
     }
-    let max = ctx.max.get();
-    let last_page = pages(count, ctx.max);
+    let max = site.max.get();
+    let last_page = pages(ty.count, site.max);
     let mut dates: Vec<&String> = ty.modified.iter().collect();
     dates.sort();
     (0..last_page)
         .map(|counter| {
             let date = if counter == 0 || counter + 1 == last_page {
-                ty.last_modified
+                ty.last_modified.as_str()
             } else {
                 let at = usize::try_from((counter + 1) * max - 1).unwrap_or(usize::MAX);
                 dates.get(at).map_or("", |date| date.as_str())
             };
             Entry {
-                loc: page_url(ctx.base, ty.name, counter),
+                loc: page_url(&site.base, &ty.name, counter),
                 lastmod: date.to_string(),
             }
         })
         .collect()
 }
 
-/// The index entries of a taxonomy with `terms` terms and, for each of its
-/// pages, the last modification date of its posts
+/// The index entries of a taxonomy with terms
 /// (`WPSEO_Taxonomy_Sitemap_Provider::get_index_links()`).
-pub fn taxonomy_index(ctx: &Context<'_>, name: &str, terms: u64, dates: &[String]) -> Vec<Entry> {
-    (0..pages(terms, ctx.max))
+pub fn taxonomy_index(site: &Site, taxonomy: &Taxonomy) -> Vec<Entry> {
+    if taxonomy.count == 0 {
+        return Vec::new();
+    }
+    (0..pages(taxonomy.count, site.max))
         .map(|counter| Entry {
-            loc: page_url(ctx.base, name, counter),
+            loc: page_url(&site.base, &taxonomy.name, counter),
             lastmod: usize::try_from(counter)
                 .ok()
-                .and_then(|at| dates.get(at))
+                .and_then(|at| taxonomy.dates.get(at))
                 .cloned()
                 .unwrap_or_default(),
         })
@@ -401,13 +435,13 @@ pub fn taxonomy_index(ctx: &Context<'_>, name: &str, terms: u64, dates: &[String
 /// The index entries of the authors, given the time Yoast stored for each
 /// of them, the latest first
 /// (`WPSEO_Author_Sitemap_Provider::get_index_links()`).
-pub fn author_index(ctx: &Context<'_>, updated: &[u64]) -> Vec<Entry> {
-    let size = usize::try_from(ctx.max.get()).unwrap_or(usize::MAX);
+pub fn author_index(site: &Site, updated: &[u64]) -> Vec<Entry> {
+    let size = usize::try_from(site.max.get()).unwrap_or(usize::MAX);
     updated
         .chunks(size)
         .enumerate()
         .map(|(counter, chunk)| Entry {
-            loc: page_url(ctx.base, "author", counter as u64),
+            loc: page_url(&site.base, "author", counter as u64),
             lastmod: chunk
                 .first()
                 .filter(|&&time| time != 0)
@@ -418,24 +452,22 @@ pub fn author_index(ctx: &Context<'_>, updated: &[u64]) -> Vec<Entry> {
 }
 
 /// The archive link Yoast lists for a post type
-/// (`get_post_type_archive_link()` of the provider), from the option
-/// `show_on_front`, the `page_for_posts` setting, whether the type's
-/// archive is noindex in Yoast's settings, whether the posts page is noindex
-/// and what `get_post_type_archive_link()` answers.
+/// (`get_post_type_archive_link()` of the provider), from whether the
+/// type's archive is noindex in Yoast's settings, whether the posts page
+/// is noindex and what `get_post_type_archive_link()` answers.
 pub fn archive_link(
-    ctx: &Context<'_>,
+    site: &Site,
     name: &str,
-    show_on_front: &str,
     noindex: bool,
     page_noindex: bool,
     link: Option<&str>,
 ) -> Option<String> {
     let mut archive_page = 0;
     if name == "post" {
-        if show_on_front == "posts" {
-            return Some(ctx.front_home.to_string());
+        if site.show_on_front == "posts" {
+            return Some(site.front_home.clone());
         }
-        archive_page = ctx.page_for_posts;
+        archive_page = site.page_for_posts;
         if archive_page == 0 {
             return None;
         }
@@ -446,8 +478,8 @@ pub fn archive_link(
     link.map(String::from)
 }
 
-fn post_url(ctx: &Context<'_>, row: &PostRow) -> Option<Url> {
-    if is_external(&row.loc, ctx.home) {
+fn post_url(site: &Site, row: &PostRow) -> Option<Url> {
+    if is_external(&row.loc, &site.home) {
         return None;
     }
     let modified = row.modified_gmt.as_str().max(row.date_gmt.as_str());
@@ -465,54 +497,50 @@ fn post_url(ctx: &Context<'_>, row: &PostRow) -> Option<Url> {
     })
 }
 
-fn first_links(ctx: &Context<'_>, ty: &PostType<'_>) -> Vec<Url> {
+fn first_links(site: &Site, front: Option<&PostRow>, ty: &Type) -> Vec<Url> {
     if ty.name == "page" {
-        let front = ctx.front.and_then(|row| post_url(ctx, row));
+        let front = front.and_then(|row| post_url(site, row));
         return alloc::vec![front.unwrap_or_else(|| Url {
-            loc: ctx.front_home.to_string(),
+            loc: site.front_home.clone(),
             modified: String::new(),
             images: Vec::new(),
         })];
     }
     ty.archive
+        .as_ref()
         .map(|loc| Url {
-            loc: loc.to_string(),
-            modified: ty.last_modified.to_string(),
+            loc: loc.clone(),
+            modified: ty.last_modified.clone(),
             images: Vec::new(),
         })
         .into_iter()
         .collect()
 }
 
-fn offset(page: u64, max: NonZeroU64) -> usize {
-    usize::try_from(page.saturating_sub(1).saturating_mul(max.get())).unwrap_or(usize::MAX)
-}
-
-fn window<T>(rows: &[T], page: u64, max: NonZeroU64) -> Result<&[T], Error> {
-    let start = offset(page, max);
-    let end = start.saturating_add(usize::try_from(max.get()).unwrap_or(usize::MAX));
-    if rows.len() < start {
-        return Err(Error::NotFound);
-    }
-    Ok(rows.get(start..end.min(rows.len())).unwrap_or_default())
-}
-
 /// The entries of a post type's sitemap page
 /// (`WPSEO_Post_Type_Sitemap_Provider::get_sitemap_links()`).
-pub fn post_links(ctx: &Context<'_>, ty: &PostType<'_>, page: u64) -> Result<Vec<Url>, Error> {
+pub fn post_links(
+    site: &Site,
+    front: Option<&PostRow>,
+    ty: &Type,
+    page: u64,
+) -> Result<Vec<Url>, Error> {
     let mut links = if page == 1 {
-        first_links(ctx, ty)
+        first_links(site, front, ty)
     } else {
         Vec::new()
     };
-    let rows = window(ty.rows, page, ctx.max)?;
+    if ty.count < page.saturating_sub(1).saturating_mul(site.max.get()) {
+        return Err(Error::NotFound);
+    }
     let excluded = |id: u64| {
-        ty.name == "page" && id != 0 && (id == ctx.page_on_front || id == ctx.page_for_posts)
+        ty.name == "page" && id != 0 && (id == site.page_on_front || id == site.page_for_posts)
     };
     links.extend(
-        rows.iter()
+        ty.rows
+            .iter()
             .filter(|row| !excluded(row.id) && !row.noindex)
-            .filter_map(|row| post_url(ctx, row)),
+            .filter_map(|row| post_url(site, row)),
     );
     Ok(links)
 }
@@ -532,15 +560,13 @@ pub struct TermRow {
     pub images: Vec<String>,
 }
 
-/// The entries of a taxonomy's sitemap page, given its terms that are not
-/// empty in the order of their names
+/// The entries of a taxonomy's sitemap page, given the page's terms
 /// (`WPSEO_Taxonomy_Sitemap_Provider::get_sitemap_links()`).
-pub fn term_links(ctx: &Context<'_>, terms: &[TermRow], page: u64) -> Result<Vec<Url>, Error> {
-    let rows = window(terms, page, ctx.max)?;
-    if rows.is_empty() {
+pub fn term_links(terms: &[TermRow]) -> Result<Vec<Url>, Error> {
+    if terms.is_empty() {
         return Err(Error::NotFound);
     }
-    Ok(rows
+    Ok(terms
         .iter()
         .filter(|term| !term.noindex && (term.canonical.is_empty() || term.canonical == term.loc))
         .map(|term| Url {
@@ -560,18 +586,13 @@ pub struct AuthorRow {
     pub updated: u64,
 }
 
-/// The entries of the authors' sitemap page, given the authors the latest
-/// first (`WPSEO_Author_Sitemap_Provider::get_sitemap_links()`).
-pub fn author_links(
-    ctx: &Context<'_>,
-    authors: &[AuthorRow],
-    page: u64,
-) -> Result<Vec<Url>, Error> {
-    let rows = window(authors, page, ctx.max)?;
-    if rows.is_empty() {
+/// The entries of the authors' sitemap page, given the page's authors
+/// (`WPSEO_Author_Sitemap_Provider::get_sitemap_links()`).
+pub fn author_links(authors: &[AuthorRow]) -> Result<Vec<Url>, Error> {
+    if authors.is_empty() {
         return Err(Error::NotFound);
     }
-    Ok(rows
+    Ok(authors
         .iter()
         .filter(|author| !author.loc.is_empty())
         .map(|author| Url {
@@ -581,6 +602,43 @@ pub fn author_links(
         })
         .collect())
 }
+
+/// The sitemap `name` (`1` for the index) at `page`, as
+/// `WPSEO_Sitemaps::build_sitemap()` and the renderer make it.
+pub fn build(
+    site: &Site,
+    rows: &Rows,
+    name: &str,
+    page: u64,
+    host: &dyn Host,
+) -> Result<String, Error> {
+    if name == "1" {
+        let mut entries = Vec::new();
+        for ty in &rows.types {
+            entries.extend(post_type_index(site, ty));
+        }
+        for taxonomy in &rows.taxonomies {
+            entries.extend(taxonomy_index(site, taxonomy));
+        }
+        let updated: Vec<u64> = rows.authors.iter().map(|author| author.updated).collect();
+        entries.extend(author_index(site, &updated));
+        return index(&entries);
+    }
+    let links = if let Some(ty) = rows.types.iter().find(|ty| ty.name == name) {
+        post_links(site, rows.front.as_ref(), ty, page)?
+    } else if name == "author" {
+        author_links(&rows.authors)?
+    } else {
+        let taxonomy = rows
+            .taxonomies
+            .iter()
+            .find(|taxonomy| taxonomy.name == name);
+        term_links(taxonomy.map_or(&[], |taxonomy| taxonomy.terms.as_slice()))?
+    };
+    urlset(&links, host)
+}
+
+pub(crate) mod source;
 
 #[cfg(test)]
 mod tests;

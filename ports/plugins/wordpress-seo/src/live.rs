@@ -118,8 +118,11 @@ enum Is {
 
 /// The settings the live head and sitemaps follow, by option and key; a
 /// key that is not stored holds its default, which is the same.
-const SETTINGS: [(&str, &str, Is); 66] = [
+const SETTINGS: [(&str, &str, Is); 69] = [
     ("wpseo", "enable_xml_sitemap", Is::Flag(true)),
+    ("wpseo_titles", "disable-attachment", Is::Flag(true)),
+    ("wpseo_titles", "disable-post_format", Is::Flag(false)),
+    ("wpseo_titles", "noindex-tax-post_format", Is::Flag(true)),
     ("wpseo_titles", "forcerewritetitle", Is::Flag(false)),
     ("wpseo_titles", "separator", Is::Text("sc-dash")),
     (
@@ -783,6 +786,13 @@ pub(crate) fn core_sitemaps(args: Vec<Value>) -> Result<Value, String> {
     })
 }
 
+/// The sitemap `name` at `page`, built from the site's rows.
+fn serve(name: &str, page: u64) -> Result<String, sitemap::Error> {
+    let site = sitemap::source::site()?;
+    let rows = sitemap::source::rows(&site, name, page)?;
+    sitemap::build(&site, &rows, name, page, &sitemap::source::Host)
+}
+
 /// A query var as PHP's `empty()` reads it: none when empty.
 fn var(name: &str) -> Option<String> {
     rewrite::query_var(name).filter(|value| !value.is_empty() && value != "0")
@@ -808,13 +818,29 @@ pub(crate) fn sitemaps(_: Vec<Value>) -> Result<Value, String> {
         rewrite::respond(status, &[HTML], b"").map_err(why)?;
         return Ok(Value::Null);
     }
+    let number = rewrite::query_var("sitemap_n");
     let unbuilt = match var("sitemap") {
-        Some(name) if matches!(rewrite::query_var("sitemap_n").as_deref(), Some("0" | "1")) => {
+        Some(name) if matches!(number.as_deref(), Some("0" | "1")) => {
             let to = context::home_url(&format!("/{name}-sitemap.xml")).map_err(why)?;
             rewrite::redirect(&to, 301, "Yoast SEO").map_err(why)?;
             return Ok(Value::Null);
         }
-        Some(_) => true,
+        // `set_n()`: a page number above 0, else the first page.
+        Some(name) => {
+            let n = crate::images::php_int(number.as_deref().unwrap_or_default()).unwrap_or(0);
+            let page = u64::try_from(n).ok().filter(|n| *n > 0).unwrap_or(1);
+            match serve(&name, page) {
+                Ok(xml) => {
+                    rewrite::respond(200, &sitemap::HEADERS, xml.as_bytes()).map_err(why)?;
+                    return Ok(Value::Null);
+                }
+                Err(sitemap::Error::NotFound) => {
+                    rewrite::set_404().map_err(why)?;
+                    false
+                }
+                Err(sitemap::Error::Unported(_)) => true,
+            }
+        }
         None => false,
     };
     // PHP sends a sitemap it builds before this redirect, and redirects after one it cannot.

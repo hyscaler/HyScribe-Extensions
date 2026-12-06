@@ -1,0 +1,117 @@
+uploads	/var/www/html/wp-content/uploads	http://127.0.0.1:8081/wp-content/uploads
+home	http://127.0.0.1:8081
+attachment	9002	image/jpeg	2026/12/a.jpg	2026-01-03 00:00:00	9001
+attachment	9003	image/png	/var/www/html/wp-content/uploads/2026/12/b.png	2026-01-02 00:00:00	9001
+attachment	9004	image/gif	/srv/elsewhere/wp-content/uploads/2026/12/c.gif	2026-01-01 00:00:00	9001
+attachment	9005	application/pdf	2026/12/d.pdf	2026-01-04 00:00:00	9001
+case	0		[]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	1		[]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+esc	http://127.0.0.1:8081/wp-content/uploads/a.jpg	http://127.0.0.1:8081/wp-content/uploads/a.jpg
+case	2	http://127.0.0.1:8081/wp-content/uploads/a.jpg	[]	http://127.0.0.1:8081/wp-content/uploads/a.jpg	http://127.0.0.1:8081/wp-content/uploads/a.jpg	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/a.jpg
+esc	http://127.0.0.1:8081/upper.png	http://127.0.0.1:8081/upper.png
+case	3	http://127.0.0.1:8081/upper.png	[]	http://127.0.0.1:8081/upper.png	http://127.0.0.1:8081/upper.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/upper.png
+esc	http://127.0.0.1:8081/single.png	http://127.0.0.1:8081/single.png
+case	4	http://127.0.0.1:8081/single.png	[]	http://127.0.0.1:8081/single.png	http://127.0.0.1:8081/single.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/single.png
+esc	http://127.0.0.1:8081/unquoted.png	http://127.0.0.1:8081/unquoted.png
+case	5	http://127.0.0.1:8081/unquoted.png	[]	http://127.0.0.1:8081/unquoted.png	http://127.0.0.1:8081/unquoted.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/unquoted.png
+esc	http://127.0.0.1:8081/first.png	http://127.0.0.1:8081/first.png
+case	6	http://127.0.0.1:8081/first.png	[]	http://127.0.0.1:8081/first.png	http://127.0.0.1:8081/first.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/first.png
+esc	http://127.0.0.1:8081/q.png?w=10&h=20	http://127.0.0.1:8081/q.png?w=10&h=20
+case	7	http://127.0.0.1:8081/q.png?w=10&h=20	[]	http://127.0.0.1:8081/q.png?w=10&h=20	http://127.0.0.1:8081/q.png?w=10&h=20	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/q.png?w=10&h=20
+esc	http://127.0.0.1:8081/q.png?w=10&h=20&x=1	http://127.0.0.1:8081/q.png?w=10&h=20&x=1
+case	8	http://127.0.0.1:8081/q.png?w=10&h=20&x=1	[]	http://127.0.0.1:8081/q.png?w=10&h=20&x=1	http://127.0.0.1:8081/q.png?w=10&h=20&x=1	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/q.png?w=10&h=20&x=1
+esc	http://127.0.0.1:8081/relative/root.png	http://127.0.0.1:8081/relative/root.png
+case	9	/relative/root.pngrelative/plain.png	[]	http://127.0.0.1:8081/relative/root.png	http://127.0.0.1:8081/relative/root.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/relative/root.png
+esc	http://127.0.0.1:8081/protocol.png	http://127.0.0.1:8081/protocol.png
+case	10	//127.0.0.1:8081/protocol.png	[]	http://127.0.0.1:8081/protocol.png	http://127.0.0.1:8081/protocol.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/protocol.png
+esc	http://www.127.0.0.1:8081/www.png	http://www.127.0.0.1:8081/www.png
+case	11	http://example.com/elsewhere.pnghttp://www.127.0.0.1:8081/www.png	[]	http://www.127.0.0.1:8081/www.png	http://www.127.0.0.1:8081/www.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://www.127.0.0.1:8081/www.png
+case	12		[]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+esc	http://127.0.0.1:8081/after.png	http://127.0.0.1:8081/after.png
+case	13	http://127.0.0.1:8081/after.png	[]	http://127.0.0.1:8081/after.png	http://127.0.0.1:8081/after.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/after.png
+case	14		[]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+esc	http://127.0.0.1:8081/text.png	http://127.0.0.1:8081/text.png
+case	15	http://127.0.0.1:8081/text.png	[]	http://127.0.0.1:8081/text.png	http://127.0.0.1:8081/text.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/text.png
+esc	http://127.0.0.1:8081/a b.png	http://127.0.0.1:8081/a%20b.png
+esc	http://127.0.0.1:8081/it's.png	http://127.0.0.1:8081/it's.png
+case	16	http://127.0.0.1:8081/a b.pnghttp://127.0.0.1:8081/it's.png	[]	http://127.0.0.1:8081/it's.png	http://127.0.0.1:8081/it's.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/it's.png
+esc	http://127.0.0.1:8081/tab\t.png	http://127.0.0.1:8081/tab.png
+case	17	http://127.0.0.1:8081/tab\t.png	[]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+esc	http://127.0.0.1:8081/line.png	http://127.0.0.1:8081/line.png
+case	18	http://127.0.0.1:8081/line.pngx	[]	http://127.0.0.1:8081/line.png	http://127.0.0.1:8081/line.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/line.png
+esc	http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg?ver=2	http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg?ver=2
+case	19	http://127.0.0.1:8081/small.jpg?ver=2alignnone size-medium wp-image-9002	[]	http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg?ver=2	http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg?ver=2	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg?ver=2
+esc	http://127.0.0.1:8081/full.jpg	http://127.0.0.1:8081/full.jpg
+case	20	http://127.0.0.1:8081/full.jpgsize-full wp-image-9002	[]	http://127.0.0.1:8081/full.jpg	http://127.0.0.1:8081/full.jpg	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/full.jpg
+esc	http://127.0.0.1:8081/wp-content/uploads/2026/12/b.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/b.png
+esc	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	21	http://127.0.0.1:8081/b-small.pngwp-image-9003http://127.0.0.1:8081/c.gifwp-image-9004 size-thumbnail	[]	http://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif	http://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+esc	http://127.0.0.1:8081/gone.jpg	http://127.0.0.1:8081/gone.jpg
+case	22	http://127.0.0.1:8081/gone.jpgwp-image-999999	[]	http://127.0.0.1:8081/gone.jpg	http://127.0.0.1:8081/gone.jpg	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/gone.jpg
+esc	http://127.0.0.1:8081/wp-content/uploads/2026/12/d.pdf	http://127.0.0.1:8081/wp-content/uploads/2026/12/d.pdf
+case	23	http://127.0.0.1:8081/pdf.pngwp-image-9005	[]	http://127.0.0.1:8081/wp-content/uploads/2026/12/d.pdf	http://127.0.0.1:8081/wp-content/uploads/2026/12/d.pdf	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/d.pdf
+esc	http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg	http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg
+case	24	http://127.0.0.1:8081/block.jpgwp-image-9002	[]	http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg	http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg
+esc	http://127.0.0.1:8081/nested.png	http://127.0.0.1:8081/nested.png
+case	25	http://127.0.0.1:8081/nested.png	[]	http://127.0.0.1:8081/nested.png	http://127.0.0.1:8081/nested.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/nested.png
+esc	http://127.0.0.1:8081/café.png	http://127.0.0.1:8081/café.png
+case	26	http://127.0.0.1:8081/café.png	[]	http://127.0.0.1:8081/café.png	http://127.0.0.1:8081/café.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/café.png
+esc	http://127.0.0.1:8081/é.png	http://127.0.0.1:8081/é.png
+case	27	http://127.0.0.1:8081/é.png	[]	http://127.0.0.1:8081/é.png	http://127.0.0.1:8081/é.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/é.png
+case	28		[[]]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	29		[{"ids":"9002,9003"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.png
+case	30		[{"include":"9004"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	31		[{"id":"9001","exclude":"9002"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	32		[{"id":"999999"}]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	33		[[]]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	34		[[]]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	35		[{"ids":"9003"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/b.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.png
+case	36		[]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	37		[{"ids":"9004","columns":"2","size":"large","link":"file"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	38		[{"ids":"9002"},{"ids":"9002,9004"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	39		[{"ids":" 9003 , 9002 "}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.png
+case	40		[{"ids":"9002"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg
+case	41		[{"id":"0"}]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	42		[{"ids":"<b>9002"}]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	43		[{"ids":"90021"}]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	44		[{"ids":"9002","0":"quoted","1":"single","2":"bare"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg
+case	45		[{"ids":"9003,9004"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+esc	http://127.0.0.1:8081/both.png	http://127.0.0.1:8081/both.png
+case	46	http://127.0.0.1:8081/both.png	[{"ids":"9002"}]	http://127.0.0.1:8081/both.png	http://127.0.0.1:8081/both.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/both.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg
+case	47		[]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+esc	http://127.0.0.1:8081/styled.png	http://127.0.0.1:8081/styled.png
+case	48	http://127.0.0.1:8081/styled.png	[]	http://127.0.0.1:8081/styled.png	http://127.0.0.1:8081/styled.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/styled.png
+esc	http://127.0.0.1:8081/doctype.png	http://127.0.0.1:8081/doctype.png
+case	49	http://127.0.0.1:8081/doctype.png	[]	http://127.0.0.1:8081/doctype.png	http://127.0.0.1:8081/doctype.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/doctype.png
+esc	http://127.0.0.1:8081/pi.png	http://127.0.0.1:8081/pi.png
+case	50	http://127.0.0.1:8081/pi.png	[]	http://127.0.0.1:8081/pi.png	http://127.0.0.1:8081/pi.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/pi.png
+esc	http://127.0.0.1:8081/&unknown;.png	http://127.0.0.1:8081/&unknown;.png
+case	51	http://127.0.0.1:8081/&unknown;.png	[]	http://127.0.0.1:8081/&unknown;.png	http://127.0.0.1:8081/&unknown;.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/&unknown;.png
+esc	http://127.0.0.1:8081/x.png	http://127.0.0.1:8081/x.png
+case	52	http://127.0.0.1:8081/x.pngy	[]	http://127.0.0.1:8081/x.png	http://127.0.0.1:8081/x.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/x.png
+case	53		[]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	54		[]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+esc	http://127.0.0.1:8081/c.png	http://127.0.0.1:8081/c.png
+case	55	http://127.0.0.1:8081/a.pngwp-image-9003http://127.0.0.1:8081/c.png	[]	http://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/c.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/c.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/c.png
+esc	http://127.0.0.1:8081/u.png/	http://127.0.0.1:8081/u.png/
+esc	http://127.0.0.1:8081/v.png	http://127.0.0.1:8081/v.png
+esc	http://127.0.0.1:8081/w.png	http://127.0.0.1:8081/w.png
+case	56	http://127.0.0.1:8081/u.png/http://127.0.0.1:8081/v.pnghttp://127.0.0.1:8081/w.png	[]	http://127.0.0.1:8081/u.png/http://127.0.0.1:8081/v.pnghttp://127.0.0.1:8081/w.png	http://127.0.0.1:8081/u.png/http://127.0.0.1:8081/v.pnghttp://127.0.0.1:8081/w.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/u.png/http://127.0.0.1:8081/v.pnghttp://127.0.0.1:8081/w.png
+esc	http://127.0.0.1:8081/r.png?a=1&amp b=2&c ABC	http://127.0.0.1:8081/r.png?a=1&amp%20b=2&c%20ABC
+case	57	http://127.0.0.1:8081/r.png?a=1&amp b=2&c ABC	[]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+esc	http://127.0.0.1:8081/l.png	http://127.0.0.1:8081/l.png
+case	58	http://127.0.0.1:8081/l.png	[]	http://127.0.0.1:8081/l.png	http://127.0.0.1:8081/l.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/l.png
+esc	http://127.0.0.1:8081/q.png?x=1	http://127.0.0.1:8081/q.png?x=1
+case	59	http://127.0.0.1:8081/z.png?0wp-image- wp-image-9002 wp-image-9003/q.png?x=1wp-image-9999	[]	http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/q.png?x=1	http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/q.png?x=1	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/q.png?x=1
+esc	http://127.0.0.1:8081/m.png	http://127.0.0.1:8081/m.png
+case	60	http://127.0.0.1:8081/n.pngwp-image-9003xhttp://127.0.0.1:8081/m.png0	[]	http://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/m.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/m.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/m.png
+case	61		[{"ids":"9002,9002 9003"},{"id":" 9001abc"},{"id":"-5"},{"id":"+9001","exclude":"9003,,9004"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	62		[{"ids":"","0":"a=\\"b\\"c","ids2":"x"}]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	63		[{"ids":"919002"},{"ids":"\\n\\t\\r\\u0007\\u000b\\b\\f\\\\8xZ"},{"ids":"9002\\\\"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg
+case	64		[{"ids":"9003"},{"ids":"9004"},{"ids":"9002"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpg
+case	65		[{"ids":"9003"},{"ids":"9004"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+case	66		[{"ids":""},{"ids":"9003>"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/b.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/a.jpghttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.pnghttp://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
+esc	http://127.0.0.1:8081/#.png	http://127.0.0.1:8081/#.png
+case	67	http://127.0.0.1:8081/#.pnghttp://127.0.0.1:8081/x.png	[]	http://127.0.0.1:8081/#.pnghttp://127.0.0.1:8081/x.png	http://127.0.0.1:8081/#.pnghttp://127.0.0.1:8081/x.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/#.pnghttp://127.0.0.1:8081/x.png
+case	68		[{"ids":"9003","exclude":"1"}]		http://127.0.0.1:8081/wp-content/uploads/2026/12/b.png	http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gifhttp://127.0.0.1:8081/wp-content/uploads/2026/12/b.png
+case	69		[{"ids":"9e3"}]			http://127.0.0.1:8081/wp-content/uploads/2026/12/c.gif
