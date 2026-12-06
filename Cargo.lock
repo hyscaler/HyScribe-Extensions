@@ -164,6 +164,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyscribe-plugin-cookie-consent"
+version = "3.5.10"
+dependencies = [
+ "hyscribe-sdk",
+]
+
+[[package]]
 name = "hyscribe-plugin-maintenance-mode"
 version = "4.33.0"
 dependencies = [

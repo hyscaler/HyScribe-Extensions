@@ -1,0 +1,839 @@
+sanitize_text_field	""	""
+sanitize_textarea_field	""	""
+cky_sanitize_text	""	""
+sanitize_text_field	" "	""
+sanitize_textarea_field	" "	""
+cky_sanitize_text	" "	""
+sanitize_text_field	"plain"	"plain"
+sanitize_textarea_field	"plain"	"plain"
+cky_sanitize_text	"plain"	"plain"
+sanitize_text_field	"  two   spaces  "	"two spaces"
+sanitize_textarea_field	"  two   spaces  "	"two   spaces"
+cky_sanitize_text	"  two   spaces  "	"two spaces"
+sanitize_text_field	"tab\there"	"tab here"
+sanitize_textarea_field	"tab\there"	"tab\there"
+cky_sanitize_text	"tab\there"	"tab here"
+sanitize_text_field	"line\nbreak"	"line break"
+sanitize_textarea_field	"line\nbreak"	"line\nbreak"
+cky_sanitize_text	"line\nbreak"	"line break"
+sanitize_text_field	"cr\r\nlf"	"cr lf"
+sanitize_textarea_field	"cr\r\nlf"	"cr\r\nlf"
+cky_sanitize_text	"cr\r\nlf"	"cr lf"
+sanitize_text_field	"\u0000nul\u000b"	"nul"
+sanitize_textarea_field	"\u0000nul\u000b"	"nul"
+cky_sanitize_text	"\u0000nul\u000b"	"nul"
+sanitize_text_field	"a<b"	"a&lt;b"
+sanitize_textarea_field	"a<b"	"a&lt;b"
+cky_sanitize_text	"a<b"	"a&lt;b"
+sanitize_text_field	"a < b"	"a &lt; b"
+sanitize_textarea_field	"a < b"	"a &lt; b"
+cky_sanitize_text	"a < b"	"a &lt; b"
+sanitize_text_field	"<b>bold</b> text"	"bold text"
+sanitize_textarea_field	"<b>bold</b> text"	"bold text"
+cky_sanitize_text	"<b>bold</b> text"	"bold text"
+sanitize_text_field	"<script>alert(1)</script>x"	"x"
+sanitize_textarea_field	"<script>alert(1)</script>x"	"x"
+cky_sanitize_text	"<script>alert(1)</script>x"	"x"
+sanitize_text_field	"<p>para</p>"	"para"
+sanitize_textarea_field	"<p>para</p>"	"para"
+cky_sanitize_text	"<p>para</p>"	"para"
+sanitize_text_field	"a<\nb"	"a&lt; b"
+sanitize_textarea_field	"a<\nb"	"a&lt;\nb"
+cky_sanitize_text	"a<\nb"	"a&lt; b"
+sanitize_text_field	"<"	"&lt;"
+sanitize_textarea_field	"<"	"&lt;"
+cky_sanitize_text	"<"	"&lt;"
+sanitize_text_field	"<>"	""
+sanitize_textarea_field	"<>"	""
+cky_sanitize_text	"<>"	""
+sanitize_text_field	"<a href=\"x\">l</a>"	"l"
+sanitize_textarea_field	"<a href=\"x\">l</a>"	"l"
+cky_sanitize_text	"<a href=\"x\">l</a>"	"l"
+sanitize_text_field	"x<y>z"	"xz"
+sanitize_textarea_field	"x<y>z"	"xz"
+cky_sanitize_text	"x<y>z"	"xz"
+sanitize_text_field	"a<b<c>d"	"a&lt;bd"
+sanitize_textarea_field	"a<b<c>d"	"a&lt;bd"
+cky_sanitize_text	"a<b<c>d"	"a&lt;bd"
+sanitize_text_field	"5 < 6 > 4"	"5 < 6 > 4"
+sanitize_textarea_field	"5 < 6 > 4"	"5 < 6 > 4"
+cky_sanitize_text	"5 < 6 > 4"	"5 < 6 > 4"
+sanitize_text_field	"%e2%82%ac euro"	"euro"
+sanitize_textarea_field	"%e2%82%ac euro"	"euro"
+cky_sanitize_text	"%e2%82%ac euro"	"euro"
+sanitize_text_field	"a%20b"	"ab"
+sanitize_textarea_field	"a%20b"	"ab"
+cky_sanitize_text	"a%20b"	"ab"
+sanitize_text_field	"a%zzb"	"a%zzb"
+sanitize_textarea_field	"a%zzb"	"a%zzb"
+cky_sanitize_text	"a%zzb"	"a%zzb"
+sanitize_text_field	"%41%42"	""
+sanitize_textarea_field	"%41%42"	""
+cky_sanitize_text	"%41%42"	""
+sanitize_text_field	"100%"	"100%"
+sanitize_textarea_field	"100%"	"100%"
+cky_sanitize_text	"100%"	"100%"
+sanitize_text_field	"\u00e9 \u00fc \u00f1"	"\u00e9 \u00fc \u00f1"
+sanitize_textarea_field	"\u00e9 \u00fc \u00f1"	"\u00e9 \u00fc \u00f1"
+cky_sanitize_text	"\u00e9 \u00fc \u00f1"	"\u00e9 \u00fc \u00f1"
+sanitize_text_field	"\u00e9\u00e9"	"\u00e9\u00e9"
+sanitize_textarea_field	"\u00e9\u00e9"	"\u00e9\u00e9"
+cky_sanitize_text	"\u00e9\u00e9"	"\u00e9\u00e9"
+sanitize_text_field	"&amp; &lt; &copy;"	"&amp; &lt; &copy;"
+sanitize_textarea_field	"&amp; &lt; &copy;"	"&amp; &lt; &copy;"
+cky_sanitize_text	"&amp; &lt; &copy;"	"&amp; &lt; &copy;"
+sanitize_text_field	"\"quoted\" 'single'"	"\"quoted\" 'single'"
+sanitize_textarea_field	"\"quoted\" 'single'"	"\"quoted\" 'single'"
+cky_sanitize_text	"\"quoted\" 'single'"	"\"quoted\" 'single'"
+sanitize_text_field	"back\\slash"	"back\\slash"
+sanitize_textarea_field	"back\\slash"	"back\\slash"
+cky_sanitize_text	"back\\slash"	"back\\slash"
+sanitize_text_field	"multi\n\nline\n text"	"multi line text"
+sanitize_textarea_field	"multi\n\nline\n text"	"multi\n\nline\n text"
+cky_sanitize_text	"multi\n\nline\n text"	"multi line text"
+sanitize_text_field	"  %0a%0d  "	""
+sanitize_textarea_field	"  %0a%0d  "	""
+cky_sanitize_text	"  %0a%0d  "	""
+sanitize_text_field	"x%0Ay"	"xy"
+sanitize_textarea_field	"x%0Ay"	"xy"
+cky_sanitize_text	"x%0Ay"	"xy"
+sanitize_text_field	"<!-- c -->t"	"t"
+sanitize_textarea_field	"<!-- c -->t"	"t"
+cky_sanitize_text	"<!-- c -->t"	"t"
+sanitize_text_field	"<br/>"	""
+sanitize_textarea_field	"<br/>"	""
+cky_sanitize_text	"<br/>"	""
+sanitize_text_field	"a<br>b"	"ab"
+sanitize_textarea_field	"a<br>b"	"ab"
+cky_sanitize_text	"a<br>b"	"ab"
+sanitize_text_field	"<?php x ?>"	""
+sanitize_textarea_field	"<?php x ?>"	""
+cky_sanitize_text	"<?php x ?>"	""
+sanitize_text_field	"a %41 b %42 c"	"a b c"
+sanitize_textarea_field	"a %41 b %42 c"	"a b c"
+cky_sanitize_text	"a %41 b %42 c"	"a b c"
+sanitize_text_field	" %41 x"	"x"
+sanitize_textarea_field	" %41 x"	"x"
+cky_sanitize_text	" %41 x"	"x"
+sanitize_text_field	"x %41"	"x"
+sanitize_textarea_field	"x %41"	"x"
+cky_sanitize_text	"x %41"	"x"
+cky_sanitize_text	{"a":" x ","b":["<b>y</b>",5,true,null,1.5],"c":false}	{"a":"x","b":["y","5","1",null,"1.5"],"c":""}
+cky_sanitize_text	5	"5"
+cky_sanitize_text	1.5	"1.5"
+cky_sanitize_text	true	"1"
+cky_sanitize_text	false	""
+cky_sanitize_text	null	null
+cky_sanitize_text	[]	[]
+cky_sanitize_text	{"k":[" v "]}	{"k":["v"]}
+cky_sanitize_bool	true	true
+cky_sanitize_bool	false	false
+cky_sanitize_bool	null	false
+cky_sanitize_bool	""	false
+cky_sanitize_bool	"0"	false
+cky_sanitize_bool	"1"	true
+cky_sanitize_bool	"false"	false
+cky_sanitize_bool	"FALSE"	false
+cky_sanitize_bool	"False"	false
+cky_sanitize_bool	"true"	true
+cky_sanitize_bool	"yes"	true
+cky_sanitize_bool	"no"	true
+cky_sanitize_bool	0	false
+cky_sanitize_bool	1	true
+cky_sanitize_bool	2	true
+cky_sanitize_bool	-1	true
+cky_sanitize_bool	0	false
+cky_sanitize_bool	0.5	true
+cky_sanitize_bool	"0.0"	true
+cky_sanitize_bool	" "	true
+cky_sanitize_bool	[]	false
+cky_sanitize_bool	[0]	true
+cky_sanitize_bool	{"a":1}	true
+cky_sanitize_bool	"null"	true
+sanitize_hex_color	""	""
+cky_sanitize_color	""	""
+sanitize_hex_color	"#fff"	"#fff"
+cky_sanitize_color	"#fff"	"#fff"
+sanitize_hex_color	"#FFF"	"#FFF"
+cky_sanitize_color	"#FFF"	"#FFF"
+sanitize_hex_color	"#ffffff"	"#ffffff"
+cky_sanitize_color	"#ffffff"	"#ffffff"
+sanitize_hex_color	"#abcdef"	"#abcdef"
+cky_sanitize_color	"#abcdef"	"#abcdef"
+sanitize_hex_color	"#abcde"	null
+cky_sanitize_color	"#abcde"	null
+sanitize_hex_color	"#abcdeg"	null
+cky_sanitize_color	"#abcdeg"	null
+sanitize_hex_color	"fff"	null
+cky_sanitize_color	"fff"	null
+sanitize_hex_color	"#"	null
+cky_sanitize_color	"#"	null
+sanitize_hex_color	"#ffff"	null
+cky_sanitize_color	"#ffff"	null
+sanitize_hex_color	"#fff\n"	"#fff\n"
+cky_sanitize_color	"#fff\n"	"#fff\n"
+sanitize_hex_color	"#fff\n\n"	null
+cky_sanitize_color	"#fff\n\n"	null
+sanitize_hex_color	"transparent"	null
+cky_sanitize_color	"transparent"	"transparent"
+sanitize_hex_color	"Transparent"	null
+cky_sanitize_color	"Transparent"	"Transparent"
+sanitize_hex_color	"TRANSPARENT"	null
+cky_sanitize_color	"TRANSPARENT"	"TRANSPARENT"
+sanitize_hex_color	"red"	null
+cky_sanitize_color	"red"	null
+sanitize_hex_color	"rgba(1,2,3,0.5)"	null
+cky_sanitize_color	"rgba(1,2,3,0.5)"	"rgba(1,2,3,0.5)"
+sanitize_hex_color	"rgba(1, 2, 3, 0.5)"	null
+cky_sanitize_color	"rgba(1, 2, 3, 0.5)"	"rgba(1,2,3,0.5)"
+sanitize_hex_color	"rgba( 1,2,3,.5)"	null
+cky_sanitize_color	"rgba( 1,2,3,.5)"	"rgba(1,2,3,0.5)"
+sanitize_hex_color	"rgba(255,255,255,1)"	null
+cky_sanitize_color	"rgba(255,255,255,1)"	"rgba(255,255,255,1)"
+sanitize_hex_color	"rgba(1,2,3)"	null
+cky_sanitize_color	"rgba(1,2,3)"	"rgba(1,2,3,)"
+sanitize_hex_color	"rgba(a,b,c,d)"	null
+cky_sanitize_color	"rgba(a,b,c,d)"	"rgba(,,,)"
+sanitize_hex_color	"rgba(10,20,30,0.55)"	null
+cky_sanitize_color	"rgba(10,20,30,0.55)"	"rgba(10,20,30,0.55)"
+sanitize_hex_color	"rgba(-1,+2,3,1e1)"	null
+cky_sanitize_color	"rgba(-1,+2,3,1e1)"	"rgba(-1,2,3,10)"
+sanitize_hex_color	"rgba(1,2,3,0.5"	null
+cky_sanitize_color	"rgba(1,2,3,0.5"	"rgba(1,2,3,0.5)"
+sanitize_hex_color	"rgba()"	null
+cky_sanitize_color	"rgba()"	"rgba(,,,)"
+sanitize_hex_color	"rgba"	null
+cky_sanitize_color	"rgba"	"rgba(,,,)"
+sanitize_hex_color	"xrgba(1,2,3,4)"	null
+cky_sanitize_color	"xrgba(1,2,3,4)"	"rgba(,,,)"
+sanitize_hex_color	"rgba(1,2,3,x)"	null
+cky_sanitize_color	"rgba(1,2,3,x)"	"rgba(1,2,3,)"
+sanitize_hex_color	"rgba(300,2,3,0.123456789)"	null
+cky_sanitize_color	"rgba(300,2,3,0.123456789)"	"rgba(300,2,3,0.123456789)"
+sanitize_hex_color	"rgba(1,2"	null
+cky_sanitize_color	"rgba(1,2"	"rgba(1,2,,)"
+sanitize_hex_color	"rgba(1;2;3;4)"	null
+cky_sanitize_color	"rgba(1;2;3;4)"	"rgba(1,,,)"
+sanitize_hex_color	"rgba(007,08,09,00.50)"	null
+cky_sanitize_color	"rgba(007,08,09,00.50)"	"rgba(7,8,9,0.5)"
+sanitize_hex_color	"rgba(1,2,3,0)"	null
+cky_sanitize_color	"rgba(1,2,3,0)"	"rgba(1,2,3,0)"
+sanitize_hex_color	"rgba(1,2,3,-0)"	null
+cky_sanitize_color	"rgba(1,2,3,-0)"	"rgba(1,2,3,-0)"
+sanitize_hex_color	"rgba(1,2,3,1e25)"	null
+cky_sanitize_color	"rgba(1,2,3,1e25)"	"rgba(1,2,3,1.0E+25)"
+sanitize_hex_color	"rgba(1,2,3,1e13)"	null
+cky_sanitize_color	"rgba(1,2,3,1e13)"	"rgba(1,2,3,10000000000000)"
+sanitize_hex_color	"rgba(1,2,3,1e14)"	null
+cky_sanitize_color	"rgba(1,2,3,1e14)"	"rgba(1,2,3,1.0E+14)"
+sanitize_hex_color	"rgba(1,2,3,0.00001)"	null
+cky_sanitize_color	"rgba(1,2,3,0.00001)"	"rgba(1,2,3,1.0E-5)"
+sanitize_hex_color	"rgba(1,2,3,0.0001)"	null
+cky_sanitize_color	"rgba(1,2,3,0.0001)"	"rgba(1,2,3,0.0001)"
+sanitize_hex_color	"rgba(1,2,3,123456789012345678)"	null
+cky_sanitize_color	"rgba(1,2,3,123456789012345678)"	"rgba(1,2,3,1.2345678901235E+17)"
+sanitize_hex_color	"rgba(1,2,3,12.50)"	null
+cky_sanitize_color	"rgba(1,2,3,12.50)"	"rgba(1,2,3,12.5)"
+sanitize_hex_color	"rgba(1,2,3,-1.5e-7)"	null
+cky_sanitize_color	"rgba(1,2,3,-1.5e-7)"	"rgba(1,2,3,-1.5E-7)"
+sanitize_hex_color	"rgba(1,2,3,1.)"	null
+cky_sanitize_color	"rgba(1,2,3,1.)"	"rgba(1,2,3,1)"
+sanitize_hex_color	"rgba(1,2,3,.)"	null
+cky_sanitize_color	"rgba(1,2,3,.)"	"rgba(1,2,3,)"
+sanitize_hex_color	"rgba(1,2,3,123456789.123456789)"	null
+cky_sanitize_color	"rgba(1,2,3,123456789.123456789)"	"rgba(1,2,3,123456789.12346)"
+sanitize_hex_color	"rgba(1,2,3,0.000123456789012345678)"	null
+cky_sanitize_color	"rgba(1,2,3,0.000123456789012345678)"	"rgba(1,2,3,0.00012345678901235)"
+sanitize_hex_color	"rgba(1,2,3,1234567890123.5)"	null
+cky_sanitize_color	"rgba(1,2,3,1234567890123.5)"	"rgba(1,2,3,1234567890123.5)"
+sanitize_hex_color	"rgba(1-2,3,4,5)"	null
+cky_sanitize_color	"rgba(1-2,3,4,5)"	"rgba(1,,,)"
+sanitize_hex_color	"rgba(1+,2,3,4)"	null
+cky_sanitize_color	"rgba(1+,2,3,4)"	"rgba(1,,,)"
+sanitize_hex_color	"rgba(--1,2,3,4)"	null
+cky_sanitize_color	"rgba(--1,2,3,4)"	"rgba(,,,)"
+sanitize_hex_color	"rgba(+-1,2,3,4)"	null
+cky_sanitize_color	"rgba(+-1,2,3,4)"	"rgba(,,,)"
+sanitize_hex_color	"rgba(1,2,3,5-1)"	null
+cky_sanitize_color	"rgba(1,2,3,5-1)"	"rgba(1,2,3,5)"
+sanitize_hex_color	"rgba(1,2,3,-.5)"	null
+cky_sanitize_color	"rgba(1,2,3,-.5)"	"rgba(1,2,3,-0.5)"
+sanitize_hex_color	"rgba(1,2,3,+.5)"	null
+cky_sanitize_color	"rgba(1,2,3,+.5)"	"rgba(1,2,3,0.5)"
+sanitize_hex_color	"rgba(1,2,3,.5e1)"	null
+cky_sanitize_color	"rgba(1,2,3,.5e1)"	"rgba(1,2,3,5)"
+sanitize_hex_color	"rgba(1,2,3,5e)"	null
+cky_sanitize_color	"rgba(1,2,3,5e)"	"rgba(1,2,3,5)"
+sanitize_hex_color	"rgba(1,2,3,5e+)"	null
+cky_sanitize_color	"rgba(1,2,3,5e+)"	"rgba(1,2,3,5)"
+sanitize_hex_color	"rgba(1,2,3,5e-2)"	null
+cky_sanitize_color	"rgba(1,2,3,5e-2)"	"rgba(1,2,3,0.05)"
+sanitize_hex_color	"rgba(1,2,3,5E2)"	null
+cky_sanitize_color	"rgba(1,2,3,5E2)"	"rgba(1,2,3,500)"
+sanitize_hex_color	"rgba(-1,-2,-3,-4)"	null
+cky_sanitize_color	"rgba(-1,-2,-3,-4)"	"rgba(-1,-2,-3,-4)"
+sanitize_hex_color	"rgba(1,2,3,12345678901234567890)"	null
+cky_sanitize_color	"rgba(1,2,3,12345678901234567890)"	"rgba(1,2,3,1.2345678901235E+19)"
+sanitize_hex_color	"rgba(1,2,3,0.1234567890123456)"	null
+cky_sanitize_color	"rgba(1,2,3,0.1234567890123456)"	"rgba(1,2,3,0.12345678901235)"
+stripslashes	""	""
+stripslashes	" "	" "
+stripslashes	"plain"	"plain"
+stripslashes	"  two   spaces  "	"  two   spaces  "
+stripslashes	"tab\there"	"tab\there"
+stripslashes	"line\nbreak"	"line\nbreak"
+stripslashes	"cr\r\nlf"	"cr\r\nlf"
+stripslashes	"\u0000nul\u000b"	"\u0000nul\u000b"
+stripslashes	"a<b"	"a<b"
+stripslashes	"a < b"	"a < b"
+stripslashes	"<b>bold</b> text"	"<b>bold</b> text"
+stripslashes	"<script>alert(1)</script>x"	"<script>alert(1)</script>x"
+stripslashes	"<p>para</p>"	"<p>para</p>"
+stripslashes	"a<\nb"	"a<\nb"
+stripslashes	"<"	"<"
+stripslashes	"<>"	"<>"
+stripslashes	"<a href=\"x\">l</a>"	"<a href=\"x\">l</a>"
+stripslashes	"x<y>z"	"x<y>z"
+stripslashes	"a<b<c>d"	"a<b<c>d"
+stripslashes	"5 < 6 > 4"	"5 < 6 > 4"
+stripslashes	"%e2%82%ac euro"	"%e2%82%ac euro"
+stripslashes	"a%20b"	"a%20b"
+stripslashes	"a%zzb"	"a%zzb"
+stripslashes	"%41%42"	"%41%42"
+stripslashes	"100%"	"100%"
+stripslashes	"\u00e9 \u00fc \u00f1"	"\u00e9 \u00fc \u00f1"
+stripslashes	"\u00e9\u00e9"	"\u00e9\u00e9"
+stripslashes	"&amp; &lt; &copy;"	"&amp; &lt; &copy;"
+stripslashes	"\"quoted\" 'single'"	"\"quoted\" 'single'"
+stripslashes	"back\\slash"	"backslash"
+stripslashes	"multi\n\nline\n text"	"multi\n\nline\n text"
+stripslashes	"  %0a%0d  "	"  %0a%0d  "
+stripslashes	"x%0Ay"	"x%0Ay"
+stripslashes	"<!-- c -->t"	"<!-- c -->t"
+stripslashes	"<br/>"	"<br/>"
+stripslashes	"a<br>b"	"a<br>b"
+stripslashes	"<?php x ?>"	"<?php x ?>"
+stripslashes	"a %41 b %42 c"	"a %41 b %42 c"
+stripslashes	" %41 x"	" %41 x"
+stripslashes	"x %41"	"x %41"
+stripslashes	"a\\\\b"	"a\\b"
+stripslashes	"\\"	""
+stripslashes	"a\\"	"a"
+stripslashes	"\\0"	"\u0000"
+stripslashes	"a\\0b"	"a\u0000b"
+stripslashes	"\\\\\\"	"\\"
+stripslashes	"it\\'s"	"it's"
+stripslashes	"x\\ny"	"xny"
+absint	0	0
+absint	1	1
+absint	5	5
+absint	-5	5
+absint	"7"	7
+absint	"-7"	7
+absint	"7abc"	7
+absint	"abc"	0
+absint	""	0
+absint	"1.9"	1
+absint	1.9	1
+absint	"-1.9"	1
+absint	1000	1000
+absint	"1e3"	1000
+absint	" 12"	12
+absint	"12 "	12
+absint	"0x1A"	0
+absint	"99999999999"	99999999999
+absint	null	0
+absint	true	1
+absint	false	0
+absint	"+5"	5
+absint	".5"	0
+absint	"00012"	12
+absint	"1e999"	0
+absint	"-1e999"	0
+absint	"1e"	1
+absint	"-"	0
+absint	"--5"	0
+absint	"."	0
+absint	"5."	5
+absint	".5"	0
+absint	"-.5"	0
+absint	"+.5"	0
+absint	"1.5e+2"	150
+absint	"1e+"	1
+absint	"1e-1"	0
+absint	".e1"	0
+absint	"5.e1"	50
+absint	"1.5e2x"	150
+absint	"  -3"	3
+absint	"1_000"	1
+absint	"NaN"	0
+absint	"\t7"	7
+absint	"\u000b8"	8
+html_entity_decode	"plain"	"plain"
+html_entity_decode	"a &amp; b"	"a & b"
+html_entity_decode	"&lt;b&gt;"	"<b>"
+html_entity_decode	"&quot;q&quot;"	"\"q\""
+html_entity_decode	"&apos;"	"&apos;"
+html_entity_decode	"&#39;"	"'"
+html_entity_decode	"&#x27;"	"'"
+html_entity_decode	"&#X27;"	"'"
+html_entity_decode	"&#65;"	"A"
+html_entity_decode	"&#x41;"	"A"
+html_entity_decode	"&amp;amp;"	"&amp;"
+html_entity_decode	"&"	"&"
+html_entity_decode	"&#0;"	"&#0;"
+html_entity_decode	"&#128512;"	"\ud83d\ude00"
+html_entity_decode	"&#xD800;"	"&#xD800;"
+html_entity_decode	"&;"	"&;"
+html_entity_decode	"&#;"	"&#;"
+html_entity_decode	"&amp"	"&amp"
+html_entity_decode	"a&b"	"a&b"
+html_entity_decode	"&lt"	"&lt"
+html_entity_decode	"&#1114112;"	"&#1114112;"
+html_entity_decode	"&#x110000;"	"&#x110000;"
+html_entity_decode	"&#xzz;"	"&#xzz;"
+html_entity_decode	"&#12345678;"	"&#12345678;"
+html_entity_decode	"&#38;"	"&"
+html_entity_decode	"&#x26;"	"&"
+html_entity_decode	"x &amp;&amp; y"	"x && y"
+html_entity_decode	"&amp;lt;"	"&lt;"
+html_entity_decode	"&#039;"	"'"
+html_entity_decode	"&#x00041;"	"A"
+html_entity_decode	"&#00065;"	"A"
+html_entity_decode	"&#65"	"&#65"
+html_entity_decode	"&#x;"	"&#x;"
+html_entity_decode	"&#-5;"	"&#-5;"
+sanitize_title	"necessary"	"necessary"
+sanitize_title	"Functional"	"functional"
+sanitize_title	"my slug"	"my-slug"
+sanitize_title	"a_b-c"	"a_b-c"
+sanitize_title	"a--b"	"a-b"
+sanitize_title	"-a-"	"a"
+sanitize_title	"a.b"	"a-b"
+sanitize_title	"\u65e5\u672c"	"%e6%97%a5%e6%9c%ac"
+sanitize_title	"a%b"	"ab"
+sanitize_title	"A B  C"	"a-b-c"
+sanitize_title	" x "	"x"
+sanitize_title	""	""
+sanitize_title	"!!!"	""
+sanitize_title	"a/b"	"a-b"
+sanitize_title	"a\tb"	"ab"
+sanitize_title	"a+b"	"ab"
+sanitize_title	"a&b"	"ab"
+sanitize_title	"%c3%a9"	"%c3%a9"
+sanitize_title	"%C3%A9"	"%c3%a9"
+sanitize_title	"x%"	"x"
+sanitize_title	"Custom Slug!"	"custom-slug"
+sanitize_title	"x&copy;y"	"xy"
+sanitize_title	"&copy;x"	"x"
+sanitize_title	"a&nbsp;b"	"a-b"
+sanitize_title	"a&#38;b&lt;c"	"abc"
+sanitize_title	"ab&c;d&ef;g"	"abdg"
+sanitize_title	"a&amp;b"	"ab"
+sanitize_title	"x&y;z"	"xz"
+sanitize_title	"&;"	""
+sanitize_title	"a&b"	"ab"
+sanitize_title	"&#1;x"	"x"
+sanitize_title	"A/B"	"a-b"
+sanitize_title	"a\u00a0b"	"a-b"
+sanitize_title	"a\u2013b"	"a-b"
+sanitize_title	"123"	"123"
+sanitize_title	"a_"	"a_"
+sanitize_title	"_a"	"_a"
+cky_kses	"<!--a>b-->"	"<!--a&gt;b-->"
+cky_kses	"<!--a<b-->"	"&lt;!--a"
+cky_kses	"<!---->"	""
+cky_kses	"x<!---->y"	"xy"
+cky_kses	"<!--a--b---c-->"	"<!--a-b-c-->"
+cky_kses	"<!--<foo>x</foo>-->"	"&lt;!--x--&gt;"
+cky_kses	"<!--&bogus;-->"	"<!--&amp;bogus;-->"
+cky_kses	"<!-- -->"	"<!-- -->"
+cky_kses	"<!--a-"	"&lt;!--a-"
+cky_kses	"a<!-- c -->b"	"a<!-- c -->b"
+cky_kses	"a > b"	"a &gt; b"
+cky_kses	"<!-- open"	"&lt;!-- open"
+cky_kses	"a <foo> c"	"a  c"
+cky_kses	"<foo"	"&lt;foo"
+cky_kses	"x</foo>y"	"xy"
+cky_kses	"a <foo>b</foo> c"	"a b c"
+cky_kses	"<script>x</script>"	"x"
+cky_kses	"<style>p{}</style>"	"p{}"
+cky_kses	"<foo bar=\"1\">t</foo>"	"t"
+cky_kses	"<?php echo 1; ?>"	""
+cky_kses	"<<foo>>"	"&lt;&gt;"
+cky_kses	"plain"	"plain"
+cky_kses	"a &amp; b"	"a &amp; b"
+cky_kses	"&lt;b&gt;"	"&lt;b&gt;"
+cky_kses	"&copy; 2026"	"&copy; 2026"
+cky_kses	"&bogus;"	"&amp;bogus;"
+cky_kses	"a & b"	"a &amp; b"
+cky_kses	"a\u0000b"	"ab"
+cky_kses	"&#65;"	"&#065;"
+cky_kses	"&#x41;"	"&#x41;"
+cky_kses	"&#0;"	"&amp;#0;"
+cky_kses	"x &AMP; y"	"x &amp;AMP; y"
+cky_kses	"&nbsp;"	"&nbsp;"
+cky_kses	"It's \"fine\""	"It's \"fine\""
+cky_kses	"a < b"	"a &lt; b"
+cky_kses	"\u00e9"	"\u00e9"
+cky_kses	"line\nbreak"	"line\nbreak"
+cky_kses	"&#xD800;"	"&amp;#xD800;"
+cky_kses	"&amp"	"&amp;amp"
+cky_kses	"&#12345678;"	"&amp;#12345678;"
+cky_array_search	[[],"tag","a"]	[]
+cky_array_search	[{"tag":"a","x":1},"tag","a"]	{"tag":"a","x":1}
+cky_array_search	[{"tag":"b","x":1},"tag","a"]	[]
+cky_array_search	[[{"tag":"a","x":1},{"tag":"a","y":2}],"tag","a"]	{"tag":"a","x":1,"y":2}
+cky_array_search	[[{"tag":"a","x":1},{"tag":"a","x":2,"z":{"tag":"a","w":3}}],"tag","a"]	{"tag":"a","x":2,"z":{"tag":"a","w":3},"w":3}
+cky_array_search	[{"k":{"tag":"a","0":"zero","1":"one"},"j":{"tag":"a","0":"ZERO","5":"five"}},"tag","a"]	{"tag":"a","0":"zero","1":"one","2":"ZERO","3":"five"}
+cky_array_search	[{"tag":"a","0":"p","1":"q","sub":{"tag":"a","0":"r"}},"tag","a"]	{"tag":"a","0":"p","1":"q","sub":{"tag":"a","0":"r"},"2":"r"}
+cky_array_search	[{"tag":1,"n":1},"tag","a"]	[]
+cky_array_search	[{"tag":"a","k":"v","deep":{"deeper":{"tag":"a","k":"w"}}},"tag","a"]	{"tag":"a","k":"w","deep":{"deeper":{"tag":"a","k":"w"}}}
+cky_array_search	[{"uiTag":"u","content":{"container":"c"}},"uiTag","u"]	{"uiTag":"u","content":{"container":"c"}}
+cky_array_search	["scalar","tag","a"]	[]
+cky_array_search	[{"tag":"a","5":"x","7":"y"},"tag","a"]	{"tag":"a","0":"x","1":"y"}
+cky_array_search	[{"tag":"a","x":null},"tag","a"]	{"tag":"a","x":null}
+cky_default_language	null	"en"
+cky_selected_languages	null	["en"]
+cky_selected_languages_xx	null	["en","xx"]
+cky_current_language	null	"en"
+settings_connected	null	false
+settings_status	null	true
+settings_default	null	"en"
+settings_missing	null	[]
+cky_default_language	"junk"	"en"
+cky_selected_languages	"junk"	["en"]
+cky_selected_languages_xx	"junk"	["en","xx"]
+cky_current_language	"junk"	"en"
+settings_connected	"junk"	false
+settings_status	"junk"	true
+settings_default	"junk"	"en"
+settings_missing	"junk"	[]
+cky_default_language	5	"en"
+cky_selected_languages	5	["en"]
+cky_selected_languages_xx	5	["en","xx"]
+cky_current_language	5	"en"
+settings_connected	5	false
+settings_status	5	true
+settings_default	5	"en"
+settings_missing	5	[]
+cky_default_language	[]	"en"
+cky_selected_languages	[]	["en"]
+cky_selected_languages_xx	[]	["en","xx"]
+cky_current_language	[]	"en"
+settings_connected	[]	false
+settings_status	[]	true
+settings_default	[]	"en"
+settings_missing	[]	[]
+cky_default_language	{"languages":{"default":"de","selected":["en","de"]}}	"de"
+cky_selected_languages	{"languages":{"default":"de","selected":["en","de"]}}	["en","de"]
+cky_selected_languages_xx	{"languages":{"default":"de","selected":["en","de"]}}	["en","de","xx"]
+cky_current_language	{"languages":{"default":"de","selected":["en","de"]}}	"de"
+settings_connected	{"languages":{"default":"de","selected":["en","de"]}}	false
+settings_status	{"languages":{"default":"de","selected":["en","de"]}}	true
+settings_default	{"languages":{"default":"de","selected":["en","de"]}}	"de"
+settings_missing	{"languages":{"default":"de","selected":["en","de"]}}	[]
+cky_default_language	{"languages":{"default":"fr","selected":["en"]}}	"fr"
+cky_selected_languages	{"languages":{"default":"fr","selected":["en"]}}	["en","fr"]
+cky_selected_languages_xx	{"languages":{"default":"fr","selected":["en"]}}	["en","fr","xx"]
+cky_current_language	{"languages":{"default":"fr","selected":["en"]}}	"fr"
+settings_connected	{"languages":{"default":"fr","selected":["en"]}}	false
+settings_status	{"languages":{"default":"fr","selected":["en"]}}	true
+settings_default	{"languages":{"default":"fr","selected":["en"]}}	"fr"
+settings_missing	{"languages":{"default":"fr","selected":["en"]}}	[]
+cky_default_language	{"languages":{"default":"en-us","selected":["en"]}}	"en-us"
+cky_selected_languages	{"languages":{"default":"en-us","selected":["en"]}}	["en","en-us"]
+cky_selected_languages_xx	{"languages":{"default":"en-us","selected":["en"]}}	["en","en-us","xx"]
+cky_current_language	{"languages":{"default":"en-us","selected":["en"]}}	"en-us"
+settings_connected	{"languages":{"default":"en-us","selected":["en"]}}	false
+settings_status	{"languages":{"default":"en-us","selected":["en"]}}	true
+settings_default	{"languages":{"default":"en-us","selected":["en"]}}	"en-us"
+settings_missing	{"languages":{"default":"en-us","selected":["en"]}}	[]
+cky_default_language	{"languages":{"default":"EN-US","selected":["en"]}}	"EN-US"
+cky_selected_languages	{"languages":{"default":"EN-US","selected":["en"]}}	["en","EN-US"]
+cky_selected_languages_xx	{"languages":{"default":"EN-US","selected":["en"]}}	["en","EN-US","xx"]
+cky_current_language	{"languages":{"default":"EN-US","selected":["en"]}}	"EN-US"
+settings_connected	{"languages":{"default":"EN-US","selected":["en"]}}	false
+settings_status	{"languages":{"default":"EN-US","selected":["en"]}}	true
+settings_default	{"languages":{"default":"EN-US","selected":["en"]}}	"EN-US"
+settings_missing	{"languages":{"default":"EN-US","selected":["en"]}}	[]
+cky_default_language	{"languages":{"default":"es-419","selected":["es","en"]}}	"es-419"
+cky_selected_languages	{"languages":{"default":"es-419","selected":["es","en"]}}	["es","en","es-419"]
+cky_selected_languages_xx	{"languages":{"default":"es-419","selected":["es","en"]}}	["es","en","es-419","xx"]
+cky_current_language	{"languages":{"default":"es-419","selected":["es","en"]}}	"es-419"
+settings_connected	{"languages":{"default":"es-419","selected":["es","en"]}}	false
+settings_status	{"languages":{"default":"es-419","selected":["es","en"]}}	true
+settings_default	{"languages":{"default":"es-419","selected":["es","en"]}}	"es-419"
+settings_missing	{"languages":{"default":"es-419","selected":["es","en"]}}	[]
+cky_default_language	{"languages":{"default":"es-419","selected":["en"]}}	"es-419"
+cky_selected_languages	{"languages":{"default":"es-419","selected":["en"]}}	["en","es-419"]
+cky_selected_languages_xx	{"languages":{"default":"es-419","selected":["en"]}}	["en","es-419","xx"]
+cky_current_language	{"languages":{"default":"es-419","selected":["en"]}}	"es-419"
+settings_connected	{"languages":{"default":"es-419","selected":["en"]}}	false
+settings_status	{"languages":{"default":"es-419","selected":["en"]}}	true
+settings_default	{"languages":{"default":"es-419","selected":["en"]}}	"es-419"
+settings_missing	{"languages":{"default":"es-419","selected":["en"]}}	[]
+cky_default_language	{"languages":{"default":"en-usa","selected":["en"]}}	"en-usa"
+cky_selected_languages	{"languages":{"default":"en-usa","selected":["en"]}}	["en","en-usa"]
+cky_selected_languages_xx	{"languages":{"default":"en-usa","selected":["en"]}}	["en","en-usa","xx"]
+cky_current_language	{"languages":{"default":"en-usa","selected":["en"]}}	"en-usa"
+settings_connected	{"languages":{"default":"en-usa","selected":["en"]}}	false
+settings_status	{"languages":{"default":"en-usa","selected":["en"]}}	true
+settings_default	{"languages":{"default":"en-usa","selected":["en"]}}	"en-usa"
+settings_missing	{"languages":{"default":"en-usa","selected":["en"]}}	[]
+cky_default_language	{"languages":{"default":"e-us","selected":["e"]}}	"e-us"
+cky_selected_languages	{"languages":{"default":"e-us","selected":["e"]}}	["e","e-us"]
+cky_selected_languages_xx	{"languages":{"default":"e-us","selected":["e"]}}	["e","e-us","xx"]
+cky_current_language	{"languages":{"default":"e-us","selected":["e"]}}	"e-us"
+settings_connected	{"languages":{"default":"e-us","selected":["e"]}}	false
+settings_status	{"languages":{"default":"e-us","selected":["e"]}}	true
+settings_default	{"languages":{"default":"e-us","selected":["e"]}}	"e-us"
+settings_missing	{"languages":{"default":"e-us","selected":["e"]}}	[]
+cky_default_language	{"languages":{"default":"eng-us","selected":["eng"]}}	"eng-us"
+cky_selected_languages	{"languages":{"default":"eng-us","selected":["eng"]}}	["eng","eng-us"]
+cky_selected_languages_xx	{"languages":{"default":"eng-us","selected":["eng"]}}	["eng","eng-us","xx"]
+cky_current_language	{"languages":{"default":"eng-us","selected":["eng"]}}	"eng-us"
+settings_connected	{"languages":{"default":"eng-us","selected":["eng"]}}	false
+settings_status	{"languages":{"default":"eng-us","selected":["eng"]}}	true
+settings_default	{"languages":{"default":"eng-us","selected":["eng"]}}	"eng-us"
+settings_missing	{"languages":{"default":"eng-us","selected":["eng"]}}	[]
+cky_default_language	{"languages":{"default":"engl-us","selected":["engl"]}}	"engl-us"
+cky_selected_languages	{"languages":{"default":"engl-us","selected":["engl"]}}	["engl","engl-us"]
+cky_selected_languages_xx	{"languages":{"default":"engl-us","selected":["engl"]}}	["engl","engl-us","xx"]
+cky_current_language	{"languages":{"default":"engl-us","selected":["engl"]}}	"engl-us"
+settings_connected	{"languages":{"default":"engl-us","selected":["engl"]}}	false
+settings_status	{"languages":{"default":"engl-us","selected":["engl"]}}	true
+settings_default	{"languages":{"default":"engl-us","selected":["engl"]}}	"engl-us"
+settings_missing	{"languages":{"default":"engl-us","selected":["engl"]}}	[]
+cky_default_language	{"languages":{"default":"en-4","selected":["en"]}}	"en-4"
+cky_selected_languages	{"languages":{"default":"en-4","selected":["en"]}}	["en","en-4"]
+cky_selected_languages_xx	{"languages":{"default":"en-4","selected":["en"]}}	["en","en-4","xx"]
+cky_current_language	{"languages":{"default":"en-4","selected":["en"]}}	"en-4"
+settings_connected	{"languages":{"default":"en-4","selected":["en"]}}	false
+settings_status	{"languages":{"default":"en-4","selected":["en"]}}	true
+settings_default	{"languages":{"default":"en-4","selected":["en"]}}	"en-4"
+settings_missing	{"languages":{"default":"en-4","selected":["en"]}}	[]
+cky_default_language	{"languages":{"default":"en-1234","selected":["en"]}}	"en-1234"
+cky_selected_languages	{"languages":{"default":"en-1234","selected":["en"]}}	["en","en-1234"]
+cky_selected_languages_xx	{"languages":{"default":"en-1234","selected":["en"]}}	["en","en-1234","xx"]
+cky_current_language	{"languages":{"default":"en-1234","selected":["en"]}}	"en-1234"
+settings_connected	{"languages":{"default":"en-1234","selected":["en"]}}	false
+settings_status	{"languages":{"default":"en-1234","selected":["en"]}}	true
+settings_default	{"languages":{"default":"en-1234","selected":["en"]}}	"en-1234"
+settings_missing	{"languages":{"default":"en-1234","selected":["en"]}}	[]
+cky_default_language	{"languages":{"default":"en-123","selected":["en"]}}	"en-123"
+cky_selected_languages	{"languages":{"default":"en-123","selected":["en"]}}	["en","en-123"]
+cky_selected_languages_xx	{"languages":{"default":"en-123","selected":["en"]}}	["en","en-123","xx"]
+cky_current_language	{"languages":{"default":"en-123","selected":["en"]}}	"en-123"
+settings_connected	{"languages":{"default":"en-123","selected":["en"]}}	false
+settings_status	{"languages":{"default":"en-123","selected":["en"]}}	true
+settings_default	{"languages":{"default":"en-123","selected":["en"]}}	"en-123"
+settings_missing	{"languages":{"default":"en-123","selected":["en"]}}	[]
+cky_default_language	{"languages":{"default":"en-1a2","selected":["en"]}}	"en-1a2"
+cky_selected_languages	{"languages":{"default":"en-1a2","selected":["en"]}}	["en","en-1a2"]
+cky_selected_languages_xx	{"languages":{"default":"en-1a2","selected":["en"]}}	["en","en-1a2","xx"]
+cky_current_language	{"languages":{"default":"en-1a2","selected":["en"]}}	"en-1a2"
+settings_connected	{"languages":{"default":"en-1a2","selected":["en"]}}	false
+settings_status	{"languages":{"default":"en-1a2","selected":["en"]}}	true
+settings_default	{"languages":{"default":"en-1a2","selected":["en"]}}	"en-1a2"
+settings_missing	{"languages":{"default":"en-1a2","selected":["en"]}}	[]
+cky_default_language	{"languages":{"default":"zh-hans","selected":["zh"]}}	"zh-hans"
+cky_selected_languages	{"languages":{"default":"zh-hans","selected":["zh"]}}	["zh","zh-hans"]
+cky_selected_languages_xx	{"languages":{"default":"zh-hans","selected":["zh"]}}	["zh","zh-hans","xx"]
+cky_current_language	{"languages":{"default":"zh-hans","selected":["zh"]}}	"zh-hans"
+settings_connected	{"languages":{"default":"zh-hans","selected":["zh"]}}	false
+settings_status	{"languages":{"default":"zh-hans","selected":["zh"]}}	true
+settings_default	{"languages":{"default":"zh-hans","selected":["zh"]}}	"zh-hans"
+settings_missing	{"languages":{"default":"zh-hans","selected":["zh"]}}	[]
+cky_default_language	{"languages":{"default":"zh-hant","selected":["zh"]}}	"zh-hant"
+cky_selected_languages	{"languages":{"default":"zh-hant","selected":["zh"]}}	["zh","zh-hant"]
+cky_selected_languages_xx	{"languages":{"default":"zh-hant","selected":["zh"]}}	["zh","zh-hant","xx"]
+cky_current_language	{"languages":{"default":"zh-hant","selected":["zh"]}}	"zh-hant"
+settings_connected	{"languages":{"default":"zh-hant","selected":["zh"]}}	false
+settings_status	{"languages":{"default":"zh-hant","selected":["zh"]}}	true
+settings_default	{"languages":{"default":"zh-hant","selected":["zh"]}}	"zh-hant"
+settings_missing	{"languages":{"default":"zh-hant","selected":["zh"]}}	[]
+cky_default_language	{"languages":{"default":"xx-hans","selected":["xx"]}}	"xx-hans"
+cky_selected_languages	{"languages":{"default":"xx-hans","selected":["xx"]}}	["xx","xx-hans"]
+cky_selected_languages_xx	{"languages":{"default":"xx-hans","selected":["xx"]}}	["xx","xx-hans"]
+cky_current_language	{"languages":{"default":"xx-hans","selected":["xx"]}}	"xx-hans"
+settings_connected	{"languages":{"default":"xx-hans","selected":["xx"]}}	false
+settings_status	{"languages":{"default":"xx-hans","selected":["xx"]}}	true
+settings_default	{"languages":{"default":"xx-hans","selected":["xx"]}}	"xx-hans"
+settings_missing	{"languages":{"default":"xx-hans","selected":["xx"]}}	[]
+cky_default_language	{"languages":{"default":"pt-pt","selected":["pt","pt-br"]}}	"pt-pt"
+cky_selected_languages	{"languages":{"default":"pt-pt","selected":["pt","pt-br"]}}	["pt","pt-br","pt-pt"]
+cky_selected_languages_xx	{"languages":{"default":"pt-pt","selected":["pt","pt-br"]}}	["pt","pt-br","pt-pt","xx"]
+cky_current_language	{"languages":{"default":"pt-pt","selected":["pt","pt-br"]}}	"pt"
+settings_connected	{"languages":{"default":"pt-pt","selected":["pt","pt-br"]}}	false
+settings_status	{"languages":{"default":"pt-pt","selected":["pt","pt-br"]}}	true
+settings_default	{"languages":{"default":"pt-pt","selected":["pt","pt-br"]}}	"pt-pt"
+settings_missing	{"languages":{"default":"pt-pt","selected":["pt","pt-br"]}}	[]
+cky_default_language	{"languages":{"default":"pt-pt","selected":["pt-pt"]}}	"pt-pt"
+cky_selected_languages	{"languages":{"default":"pt-pt","selected":["pt-pt"]}}	["pt-pt"]
+cky_selected_languages_xx	{"languages":{"default":"pt-pt","selected":["pt-pt"]}}	["pt-pt","xx"]
+cky_current_language	{"languages":{"default":"pt-pt","selected":["pt-pt"]}}	"pt-pt"
+settings_connected	{"languages":{"default":"pt-pt","selected":["pt-pt"]}}	false
+settings_status	{"languages":{"default":"pt-pt","selected":["pt-pt"]}}	true
+settings_default	{"languages":{"default":"pt-pt","selected":["pt-pt"]}}	"pt-pt"
+settings_missing	{"languages":{"default":"pt-pt","selected":["pt-pt"]}}	[]
+cky_default_language	{"languages":{"default":"pt-pt","selected":[]}}	"pt-pt"
+cky_selected_languages	{"languages":{"default":"pt-pt","selected":[]}}	["pt-pt"]
+cky_selected_languages_xx	{"languages":{"default":"pt-pt","selected":[]}}	["pt-pt","xx"]
+cky_current_language	{"languages":{"default":"pt-pt","selected":[]}}	"pt-pt"
+settings_connected	{"languages":{"default":"pt-pt","selected":[]}}	false
+settings_status	{"languages":{"default":"pt-pt","selected":[]}}	true
+settings_default	{"languages":{"default":"pt-pt","selected":[]}}	"pt-pt"
+settings_missing	{"languages":{"default":"pt-pt","selected":[]}}	[]
+cky_default_language	{"languages":{"default":"pt","selected":["pt-pt"]}}	"pt"
+cky_selected_languages	{"languages":{"default":"pt","selected":["pt-pt"]}}	["pt-pt","pt"]
+cky_selected_languages_xx	{"languages":{"default":"pt","selected":["pt-pt"]}}	["pt-pt","pt","xx"]
+cky_current_language	{"languages":{"default":"pt","selected":["pt-pt"]}}	"pt"
+settings_connected	{"languages":{"default":"pt","selected":["pt-pt"]}}	false
+settings_status	{"languages":{"default":"pt","selected":["pt-pt"]}}	true
+settings_default	{"languages":{"default":"pt","selected":["pt-pt"]}}	"pt"
+settings_missing	{"languages":{"default":"pt","selected":["pt-pt"]}}	[]
+cky_default_language	{"languages":{"default":7,"selected":["en"]}}	"7"
+cky_selected_languages	{"languages":{"default":7,"selected":["en"]}}	["en","7"]
+cky_selected_languages_xx	{"languages":{"default":7,"selected":["en"]}}	["en","7","xx"]
+cky_current_language	{"languages":{"default":7,"selected":["en"]}}	"7"
+settings_connected	{"languages":{"default":7,"selected":["en"]}}	false
+settings_status	{"languages":{"default":7,"selected":["en"]}}	true
+settings_default	{"languages":{"default":7,"selected":["en"]}}	"7"
+settings_missing	{"languages":{"default":7,"selected":["en"]}}	[]
+cky_default_language	{"languages":{"default":"<b>x</b>","selected":["<i>y</i>",5,true]}}	"x"
+cky_selected_languages	{"languages":{"default":"<b>x</b>","selected":["<i>y</i>",5,true]}}	["y","5","1","x"]
+cky_selected_languages_xx	{"languages":{"default":"<b>x</b>","selected":["<i>y</i>",5,true]}}	["y","5","1","x","xx"]
+cky_current_language	{"languages":{"default":"<b>x</b>","selected":["<i>y</i>",5,true]}}	"x"
+settings_connected	{"languages":{"default":"<b>x</b>","selected":["<i>y</i>",5,true]}}	false
+settings_status	{"languages":{"default":"<b>x</b>","selected":["<i>y</i>",5,true]}}	true
+settings_default	{"languages":{"default":"<b>x</b>","selected":["<i>y</i>",5,true]}}	"x"
+settings_missing	{"languages":{"default":"<b>x</b>","selected":["<i>y</i>",5,true]}}	[]
+cky_default_language	{"languages":{"default":null,"selected":null}}	"en"
+cky_selected_languages	{"languages":{"default":null,"selected":null}}	["en"]
+cky_selected_languages_xx	{"languages":{"default":null,"selected":null}}	["en","xx"]
+cky_current_language	{"languages":{"default":null,"selected":null}}	"en"
+settings_connected	{"languages":{"default":null,"selected":null}}	false
+settings_status	{"languages":{"default":null,"selected":null}}	true
+settings_default	{"languages":{"default":null,"selected":null}}	"en"
+settings_missing	{"languages":{"default":null,"selected":null}}	[]
+cky_default_language	{"languages":{"selected":["en","fr"]}}	"en"
+cky_selected_languages	{"languages":{"selected":["en","fr"]}}	["en","fr"]
+cky_selected_languages_xx	{"languages":{"selected":["en","fr"]}}	["en","fr","xx"]
+cky_current_language	{"languages":{"selected":["en","fr"]}}	"en"
+settings_connected	{"languages":{"selected":["en","fr"]}}	false
+settings_status	{"languages":{"selected":["en","fr"]}}	true
+settings_default	{"languages":{"selected":["en","fr"]}}	"en"
+settings_missing	{"languages":{"selected":["en","fr"]}}	[]
+cky_default_language	{"languages":"junk"}	"en"
+cky_selected_languages	{"languages":"junk"}	["en"]
+cky_selected_languages_xx	{"languages":"junk"}	["en","xx"]
+cky_current_language	{"languages":"junk"}	"en"
+settings_connected	{"languages":"junk"}	false
+settings_status	{"languages":"junk"}	true
+settings_default	{"languages":"junk"}	[]
+settings_missing	{"languages":"junk"}	[]
+cky_default_language	{"account":{"connected":true},"consent_logs":{"status":true}}	"en"
+cky_selected_languages	{"account":{"connected":true},"consent_logs":{"status":true}}	["en"]
+cky_selected_languages_xx	{"account":{"connected":true},"consent_logs":{"status":true}}	["en","xx"]
+cky_current_language	{"account":{"connected":true},"consent_logs":{"status":true}}	"en"
+settings_connected	{"account":{"connected":true},"consent_logs":{"status":true}}	true
+settings_status	{"account":{"connected":true},"consent_logs":{"status":true}}	true
+settings_default	{"account":{"connected":true},"consent_logs":{"status":true}}	"en"
+settings_missing	{"account":{"connected":true},"consent_logs":{"status":true}}	[]
+cky_default_language	{"account":{"connected":"yes"},"consent_logs":{"status":1}}	"en"
+cky_selected_languages	{"account":{"connected":"yes"},"consent_logs":{"status":1}}	["en"]
+cky_selected_languages_xx	{"account":{"connected":"yes"},"consent_logs":{"status":1}}	["en","xx"]
+cky_current_language	{"account":{"connected":"yes"},"consent_logs":{"status":1}}	"en"
+settings_connected	{"account":{"connected":"yes"},"consent_logs":{"status":1}}	true
+settings_status	{"account":{"connected":"yes"},"consent_logs":{"status":1}}	true
+settings_default	{"account":{"connected":"yes"},"consent_logs":{"status":1}}	"en"
+settings_missing	{"account":{"connected":"yes"},"consent_logs":{"status":1}}	[]
+cky_default_language	{"account":{"connected":"false"},"consent_logs":{"status":"true"}}	"en"
+cky_selected_languages	{"account":{"connected":"false"},"consent_logs":{"status":"true"}}	["en"]
+cky_selected_languages_xx	{"account":{"connected":"false"},"consent_logs":{"status":"true"}}	["en","xx"]
+cky_current_language	{"account":{"connected":"false"},"consent_logs":{"status":"true"}}	"en"
+settings_connected	{"account":{"connected":"false"},"consent_logs":{"status":"true"}}	false
+settings_status	{"account":{"connected":"false"},"consent_logs":{"status":"true"}}	true
+settings_default	{"account":{"connected":"false"},"consent_logs":{"status":"true"}}	"en"
+settings_missing	{"account":{"connected":"false"},"consent_logs":{"status":"true"}}	[]
+cky_default_language	{"account":{"connected":0},"consent_logs":{"status":false}}	"en"
+cky_selected_languages	{"account":{"connected":0},"consent_logs":{"status":false}}	["en"]
+cky_selected_languages_xx	{"account":{"connected":0},"consent_logs":{"status":false}}	["en","xx"]
+cky_current_language	{"account":{"connected":0},"consent_logs":{"status":false}}	"en"
+settings_connected	{"account":{"connected":0},"consent_logs":{"status":false}}	false
+settings_status	{"account":{"connected":0},"consent_logs":{"status":false}}	false
+settings_default	{"account":{"connected":0},"consent_logs":{"status":false}}	"en"
+settings_missing	{"account":{"connected":0},"consent_logs":{"status":false}}	[]
+cky_default_language	{"account":{"connected":null},"consent_logs":{"status":null}}	"en"
+cky_selected_languages	{"account":{"connected":null},"consent_logs":{"status":null}}	["en"]
+cky_selected_languages_xx	{"account":{"connected":null},"consent_logs":{"status":null}}	["en","xx"]
+cky_current_language	{"account":{"connected":null},"consent_logs":{"status":null}}	"en"
+settings_connected	{"account":{"connected":null},"consent_logs":{"status":null}}	false
+settings_status	{"account":{"connected":null},"consent_logs":{"status":null}}	true
+settings_default	{"account":{"connected":null},"consent_logs":{"status":null}}	"en"
+settings_missing	{"account":{"connected":null},"consent_logs":{"status":null}}	[]
+cky_default_language	{"account":"junk","consent_logs":"junk"}	"en"
+cky_selected_languages	{"account":"junk","consent_logs":"junk"}	["en"]
+cky_selected_languages_xx	{"account":"junk","consent_logs":"junk"}	["en","xx"]
+cky_current_language	{"account":"junk","consent_logs":"junk"}	"en"
+settings_connected	{"account":"junk","consent_logs":"junk"}	[]
+settings_status	{"account":"junk","consent_logs":"junk"}	[]
+settings_default	{"account":"junk","consent_logs":"junk"}	"en"
+settings_missing	{"account":"junk","consent_logs":"junk"}	[]
+cky_default_language	{"account":{"connected":[1]}}	"en"
+cky_selected_languages	{"account":{"connected":[1]}}	["en"]
+cky_selected_languages_xx	{"account":{"connected":[1]}}	["en","xx"]
+cky_current_language	{"account":{"connected":[1]}}	"en"
+settings_connected	{"account":{"connected":[1]}}	[]
+settings_status	{"account":{"connected":[1]}}	true
+settings_default	{"account":{"connected":[1]}}	"en"
+settings_missing	{"account":{"connected":[1]}}	[]
+cky_default_language	{"account":{"connected":"  "}}	"en"
+cky_selected_languages	{"account":{"connected":"  "}}	["en"]
+cky_selected_languages_xx	{"account":{"connected":"  "}}	["en","xx"]
+cky_current_language	{"account":{"connected":"  "}}	"en"
+settings_connected	{"account":{"connected":"  "}}	true
+settings_status	{"account":{"connected":"  "}}	true
+settings_default	{"account":{"connected":"  "}}	"en"
+settings_missing	{"account":{"connected":"  "}}	[]
+cky_default_language	{"account":{"connected":"TRUE"}}	"en"
+cky_selected_languages	{"account":{"connected":"TRUE"}}	["en"]
+cky_selected_languages_xx	{"account":{"connected":"TRUE"}}	["en","xx"]
+cky_current_language	{"account":{"connected":"TRUE"}}	"en"
+settings_connected	{"account":{"connected":"TRUE"}}	true
+settings_status	{"account":{"connected":"TRUE"}}	true
+settings_default	{"account":{"connected":"TRUE"}}	"en"
+settings_missing	{"account":{"connected":"TRUE"}}	[]
+cky_default_language	{"account":{"connected":"False"}}	"en"
+cky_selected_languages	{"account":{"connected":"False"}}	["en"]
+cky_selected_languages_xx	{"account":{"connected":"False"}}	["en","xx"]
+cky_current_language	{"account":{"connected":"False"}}	"en"
+settings_connected	{"account":{"connected":"False"}}	false
+settings_status	{"account":{"connected":"False"}}	true
+settings_default	{"account":{"connected":"False"}}	"en"
+settings_missing	{"account":{"connected":"False"}}	[]
+cky_default_language	{"account":{"connected":1.5}}	"en"
+cky_selected_languages	{"account":{"connected":1.5}}	["en"]
+cky_selected_languages_xx	{"account":{"connected":1.5}}	["en","xx"]
+cky_current_language	{"account":{"connected":1.5}}	"en"
+settings_connected	{"account":{"connected":1.5}}	true
+settings_status	{"account":{"connected":1.5}}	true
+settings_default	{"account":{"connected":1.5}}	"en"
+settings_missing	{"account":{"connected":1.5}}	[]
+cky_default_language	{"account":{"connected":0}}	"en"
+cky_selected_languages	{"account":{"connected":0}}	["en"]
+cky_selected_languages_xx	{"account":{"connected":0}}	["en","xx"]
+cky_current_language	{"account":{"connected":0}}	"en"
+settings_connected	{"account":{"connected":0}}	false
+settings_status	{"account":{"connected":0}}	true
+settings_default	{"account":{"connected":0}}	"en"
+settings_missing	{"account":{"connected":0}}	[]
+cky_default_language	{"account":{"connected":"0"}}	"en"
+cky_selected_languages	{"account":{"connected":"0"}}	["en"]
+cky_selected_languages_xx	{"account":{"connected":"0"}}	["en","xx"]
+cky_current_language	{"account":{"connected":"0"}}	"en"
+settings_connected	{"account":{"connected":"0"}}	false
+settings_status	{"account":{"connected":"0"}}	true
+settings_default	{"account":{"connected":"0"}}	"en"
+settings_missing	{"account":{"connected":"0"}}	[]
