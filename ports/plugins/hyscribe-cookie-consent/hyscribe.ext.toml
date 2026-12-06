@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# HyScribe Cookie Consent's manifest (HyScribe's ADR 0022): it reads what
+# CookieYes stored (its options and its three tables) and prints the
+# banner's script, styles and template on the front end.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-cookie-consent"
+version = "3.5.10"
+sdk = "0.7"
+replaces = "cookie-law-info/cookie-law-info.php"
+replaces_versions = "=3.5.10"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Cookie Consent"
+description = "Drop-in port for CookieYes. Shows the cookie consent banner a site set up with CookieYes and blocks the scripts of the cookie categories a visitor has not accepted."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://www.nettantra.com/"
+
+[capabilities]
+options = ["cky_settings", "cky_banner_template"]
+
+[database]
+read = ["cky_banners", "cky_cookie_categories", "cky_cookies"]
+
+[hooks]
+actions = ["wp_enqueue_scripts", "wp_head", "wp_footer"]
+filters = ["cky_current_language", "cky_cookie_domain"]

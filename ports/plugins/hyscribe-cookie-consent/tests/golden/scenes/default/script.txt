@@ -1,0 +1,1 @@
+http://hs.test/wp-content/plugins/cookie-law-info/lite/frontend/js/script.min.js?ver=3.5.10
