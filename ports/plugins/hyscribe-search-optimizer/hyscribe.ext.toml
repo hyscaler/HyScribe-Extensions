@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# All in One SEO's manifest (ADR 0022): it stands in for
+# all-in-one-seo-pack/all_in_one_seo_pack.php. It reads the plugin's
+# stored settings, a post's featured image and its row in the plugin's own
+# table, categories and tags and an author's public profile, and adds the
+# head's hooks. The plugin's settings are read as options, which needs a
+# read-only grant the host does not take yet: the same applies to
+# `blog_public` and `permalink_structure`.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-search-optimizer"
+version = "5.0.6"
+sdk = "0.7"
+replaces = "all-in-one-seo-pack/all_in_one_seo_pack.php"
+replaces_versions = "=5.0"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Search Optimizer"
+description = "Drop-in port for All in One SEO. Prints the search engine head and the schema graph of each page."
+author = "NetTantra Technologies"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["aioseo_options", "aioseo_options_dynamic", "aioseo_options_internal", "blogname", "blogdescription", "blog_public", "permalink_structure", "show_on_front", "timezone_string", "gmt_offset", "show_avatars", "site_icon", "site_logo", "sticky_posts"]
+
+[meta]
+read = ["_thumbnail_id"]
+
+[taxonomies]
+read = ["category", "post_tag", "post_format"]
+
+[users]
+profiles = true
+
+[database]
+# AIOSEO's table of a post's own settings, which it makes when a post is saved.
+read = ["aioseo_posts"]
+
+[hooks]
+actions = ["wp_head"]
+filters = ["pre_get_document_title", "wp_robots"]
