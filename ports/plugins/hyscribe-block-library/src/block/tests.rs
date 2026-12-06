@@ -12,7 +12,10 @@ fn css(slug: &str, attrs: &Value) -> Result<Option<DeviceCss>, Refused> {
 
 #[test]
 fn a_block_the_port_does_not_style_gives_nothing() {
-    assert_eq!(css("info-box", &json!({"block_id": "x"})).unwrap(), None);
+    assert_eq!(
+        css("spectra-unported", &json!({"block_id": "x"})).unwrap(),
+        None
+    );
     assert_eq!(css("nonsense", &json!({})).unwrap(), None);
 }
 

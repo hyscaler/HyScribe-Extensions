@@ -15,6 +15,7 @@ mod advanced_heading;
 mod buttons;
 mod icon_list;
 mod image;
+mod info_box;
 
 /// What a site decides that the blocks' rules and defaults depend on.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -34,7 +35,7 @@ struct Block {
 }
 
 /// The blocks ported.
-const BLOCKS: [Block; 6] = [
+const BLOCKS: [Block; 7] = [
     Block {
         slug: "advanced-heading",
         defaults: include_str!("defaults/advanced-heading.json"),
@@ -59,6 +60,11 @@ const BLOCKS: [Block; 6] = [
         slug: "icon-list",
         defaults: include_str!("defaults/icon-list.json"),
         css: icon_list::css,
+    },
+    Block {
+        slug: "info-box",
+        defaults: include_str!("defaults/info-box.json"),
+        css: info_box::css,
     },
     Block {
         slug: "icon-list-child",
