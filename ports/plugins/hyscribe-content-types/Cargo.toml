@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# HyScribe Content Types ports Custom Post Type UI 1.19.3 (`custom-post-type-ui`)
+# to HyScribe as a plugin component. The original:
+# https://downloads.wordpress.org/plugin/custom-post-type-ui.1.19.3.zip,
+# SHA-256 14eec933dbf076367b758efec60fa3bf1aedf44956066bd6ea2defa6a248bd63,
+# GPL-2.0-or-later: its plugin header and `readme.txt` say `License: GPL-2.0+`
+# (version 2 or any later), and `LICENSE` is the GPL version 2 text, so the
+# port may be AGPL-3.0-or-later (ADR 0004 amendment). What the archive
+# bundles, and what the port takes:
+# - custom-post-type-ui.php, inc/post-types.php, inc/taxonomies.php,
+#   inc/tools.php and its tools-sections, inc/utility.php: GPL-2.0-or-later,
+#   ported in part (the registrations, the saves and deletes, the import and
+#   the Tools screen's import and export tabs)
+# - inc/listings.php, inc/about.php, inc/support.php, the debug info and Get
+#   Code tabs, the admin UI class, wp-cli.php, the WPGraphQL and WPML glue,
+#   the upsell and newsletter code: not taken
+# - build/ (its scripts and styles; vanilla-icon-picker, MIT): not taken, not
+#   packaged
+# No part is GPL-2.0-only, unlicensed or non-free.
+[package]
+name = "hyscribe-plugin-content-types"
+description = "Custom Post Type UI 1.19.3's registrations, saves, import and export ported as a HyScribe plugin component"
+version = "1.19.3"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Until the SDK is published, a checkout of HyScribe beside this repository.
+hyscribe-sdk = { path = "../../../../HyScribe/crates/hyscribe-sdk" }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
