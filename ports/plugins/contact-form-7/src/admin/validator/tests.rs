@@ -35,13 +35,15 @@ fn env(home: &str) -> Env<'_> {
 /// A form of the golden's properties.
 fn form_of(props: &Json) -> ContactForm {
     let text = |key: &str| props.get(key).map(Json::string).unwrap_or_default();
-    let mut form = ContactForm::default();
-    form.form = text("form");
-    form.additional_settings = text("additional_settings");
-    form.mail = props.get("mail").cloned().unwrap_or_default();
-    form.mail_2 = props.get("mail_2").cloned().unwrap_or_default();
-    form.messages = props.get("messages").cloned().unwrap_or_default();
-    form
+    let json = |key: &str| props.get(key).cloned().unwrap_or_default();
+    ContactForm {
+        form: text("form"),
+        additional_settings: text("additional_settings"),
+        mail: json("mail"),
+        mail_2: json("mail_2"),
+        messages: json("messages"),
+        ..ContactForm::default()
+    }
 }
 
 /// The cases PHP checks with what the port refuses.

@@ -174,6 +174,7 @@ fn validated(site: &dyn Site) -> bool {
 
 /// `wpcf7_admin_menu_change_notice( $menu_slug )`: the badge of a menu
 /// item, `slug` empty for the top level's sum.
+#[cfg(test)]
 pub(crate) fn change_notice(site: &dyn Site, slug: &str) -> String {
     let pending = site.can("wpcf7_edit_contact_forms", None) && !validated(site);
     let count = u64::from(pending && ["", "wpcf7"].contains(&slug));

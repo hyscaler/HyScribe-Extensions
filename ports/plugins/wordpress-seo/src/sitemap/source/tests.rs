@@ -207,7 +207,12 @@ fn host(rows: &Kinds, name: &str, page: u64) -> TestHost<Yoast> {
             answer(s, &pick(&get("user"), &[0]));
             for u in get("user") {
                 let id = int(u[0].parse().unwrap());
-                give(s, "get_author_posts_url", &[id.clone()], u[1].as_str());
+                give(
+                    s,
+                    "get_author_posts_url",
+                    std::slice::from_ref(&id),
+                    u[1].as_str(),
+                );
                 let key = Value::from("_yoast_wpseo_profile_updated");
                 give(
                     s,

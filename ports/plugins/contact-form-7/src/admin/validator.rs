@@ -822,7 +822,7 @@ pub(crate) fn validate(form: &ContactForm, env: &Env) -> Result<Errors, String> 
 /// [`validate`] of a form of `template` with `text` in every mail field,
 /// message and the additional settings: how many errors it found.
 pub fn validate_text(template: &str, text: &str) -> Result<usize, String> {
-    let field = |name: &str| (name, Json::text(text));
+    let field = |name: &'static str| (name, Json::text(text));
     let mail = Json::map(
         [
             "subject",
@@ -835,11 +835,13 @@ pub fn validate_text(template: &str, text: &str) -> Result<usize, String> {
         .map(field)
         .into(),
     );
-    let mut form = ContactForm::default();
-    form.form = template.into();
-    form.additional_settings = text.into();
-    form.mail = mail;
-    form.messages = Json::map(Vec::from([field("spam")]));
+    let form = ContactForm {
+        form: template.into(),
+        additional_settings: text.into(),
+        mail,
+        messages: Json::map(Vec::from([field("spam")])),
+        ..ContactForm::default()
+    };
     let strip = |text: &str| Ok(trim(text).into());
     let env = Env {
         admin_email: "admin@site.test",

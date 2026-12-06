@@ -245,6 +245,9 @@ pub(crate) fn validated(site: &dyn Site, form: &ContactForm) -> Result<Option<Js
     Ok(validator::validate(form, &env)?.stored())
 }
 
+/// A form's id with what it keeps in `_config_validation`, none when it has no error.
+type Validated = (u64, Option<Json>);
+
 /// The bulk validation of `forms`: what each keeps in `_config_validation`,
 /// and the `wpcf7` option `current` with the `bulk_validate` result at `now`.
 pub(crate) fn bulk(
@@ -252,7 +255,7 @@ pub(crate) fn bulk(
     forms: &[ContactForm],
     current: &Json,
     now: i64,
-) -> Result<(Vec<(u64, Option<Json>)>, Json), String> {
+) -> Result<(Vec<Validated>, Json), String> {
     let mut kept = Vec::new();
     for form in forms {
         kept.push((form.id, validated(site, form)?));

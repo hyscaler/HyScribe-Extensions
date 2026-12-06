@@ -31,7 +31,7 @@ pub(crate) fn hex(data: &[u8]) -> String {
         padded.push(0);
     }
     padded.extend_from_slice(&((data.len() as u64).wrapping_mul(8)).to_le_bytes());
-    for block in padded.chunks_exact(64) {
+    for block in padded.as_chunks::<64>().0 {
         let word = |at: usize| {
             let bytes = block.get(at * 4..at * 4 + 4).unwrap_or_default();
             u32::from_le_bytes(bytes.try_into().unwrap_or_default())
