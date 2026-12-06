@@ -14,7 +14,8 @@ license = "AGPL-3.0-or-later"
 name = "HyScribe Redirects"
 description = "Drop-in port for Redirection. Matches the request address against stored redirect rules and answers with the rule's action."
 author = "NetTantra Technologies"
-plugin_uri = "https://redirection.me/"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://hyscribe.com/"
 
 [capabilities]
 options = ["redirection_options", "redirection_lookup", "redirection_post", "redirection_root", "redirection_index", "redirection_version"]

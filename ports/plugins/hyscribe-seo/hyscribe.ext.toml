@@ -25,8 +25,8 @@ license = "AGPL-3.0-or-later"
 name = "HyScribe SEO"
 description = "Drop-in port for Yoast SEO. Prints the search engine head of each page and serves the XML sitemaps."
 author = "NetTantra Technologies"
-author_uri = "https://yoa.st/1uk"
-plugin_uri = "https://yoa.st/1uj"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://hyscribe.com/"
 
 [capabilities]
 options = ["wpseo", "wpseo_titles", "wpseo_social", "wpseo_llmstxt", "wpseo_tracking_only", "wpseo_taxonomy_meta", "show_avatars", "yoast_migrations_free"]

@@ -17,8 +17,8 @@ license = "AGPL-3.0-or-later"
 name = "HyScribe XML Sitemaps"
 description = "Drop-in port for XML Sitemap Generator for Google. Serves XML sitemaps of the site's content and pings search engines about new posts."
 author = "NetTantra Technologies"
-author_uri = "https://auctollo.com/"
-plugin_uri = "https://auctollo.com/"
+author_uri = "https://www.nettantra.com/"
+plugin_uri = "https://hyscribe.com/"
 
 [capabilities]
 options = ["sm_options", "sm_cpages", "permalink_structure", "show_on_front", "page_on_front", "gsg_indexnow-admin_api_key"]
