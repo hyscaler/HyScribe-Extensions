@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The default install's pages whose head golden.sh records, by state:
+# `state<TAB>path`. Date archives are left out, as their title follows the clock.
+default	/
+default	/?p=1
+default	/?page_id=2
+default	/?cat=1
+default	/?tag=news
+default	/?author=1
+default	/?s=hello
+default	/?s=nothing
+default	/?p=999
+tagline	/
+tagline	/?p=1
+tagline	/?cat=1
+tagline	/?author=1
+tagline	/?s=hello
+excerpt	/?p=1
+excerpt	/?page_id=2
+entities	/
+entities	/?p=1
+entities	/?tag=news
+pretty	/
+pretty	/hello-world/
+pretty	/sample-page/
+pretty	/category/uncategorized/
+pretty	/tag/news/
+pretty	/author/admin/
+pretty	/?s=hello
+pretty	/nothing-here/

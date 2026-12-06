@@ -1,0 +1,260 @@
+default	site.url	http://127.0.0.1:18082/
+default	site.name	HyScribe Default Install
+default	site.description	
+default	site.locale	en_US
+default	post.1.type	post
+default	post.1.title	Hello world!
+default	post.1.shown_title	Hello world!
+default	post.1.permalink	http://127.0.0.1:18082/?p=1
+default	post.1.excerpt	
+default	post.1.content	<!-- wp:paragraph -->\n<p>Welcome to WordPress. This is your first post. Edit or delete it, then start writing!</p>\n<!-- /wp:paragraph -->
+default	post.1.date	2026-12-03 17:29:35
+default	post.1.date_gmt	2026-12-03 17:29:35
+default	post.1.modified	2026-12-06 14:25:34
+default	post.1.modified_gmt	2026-12-06 14:25:34
+default	post.1.comment_count	1
+default	post.1.author	1
+default	post.1.category	Uncategorized
+default	post.1.post_tag	
+default	post.1.post_format	
+default	post.2.type	page
+default	post.2.title	Sample Page
+default	post.2.shown_title	Sample Page
+default	post.2.permalink	http://127.0.0.1:18082/?page_id=2
+default	post.2.excerpt	
+default	post.2.content	<!-- wp:paragraph -->\n<p>This is an example page. It's different from a blog post because it will stay in one place and will show up in your site navigation (in most themes). Most people start with an About page that introduces them to potential site visitors. It might say something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>Hi there! I'm a bike messenger by day, aspiring actor by night, and this is my website. I live in Los Angeles, have a great dog named Jack, and I like pi&#241;a coladas. (And gettin' caught in the rain.)</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>...or something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>The XYZ Doohickey Company was founded in 1971, and has been providing quality doohickeys to the public ever since. Located in Gotham City, XYZ employs over 2,000 people and does all kinds of awesome things for the Gotham community.</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>As a new WordPress user, you should go to <a href="http://default-install.test/wp-admin/">your dashboard</a> to delete this page and create new pages for your content. Have fun!</p>\n<!-- /wp:paragraph -->
+default	post.2.date	2026-12-03 17:29:35
+default	post.2.date_gmt	2026-12-03 17:29:35
+default	post.2.modified	2026-12-03 17:29:35
+default	post.2.modified_gmt	2026-12-03 17:29:35
+default	post.2.comment_count	0
+default	post.2.author	1
+default	post.2.category	
+default	post.2.post_tag	
+default	post.2.post_format	
+default	user.1.display_name	admin
+default	user.1.description	
+default	user.1.registered	2026-12-03 17:29:35
+default	user.1.archive	http://127.0.0.1:18082/?author=1
+default	user.1.avatar96	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+default	term.1.name	Uncategorized
+default	term.1.taxonomy	category
+default	term.1.link	http://127.0.0.1:18082/?cat=1
+default	term.1.count	1
+default	term.1.parent	0
+default	term.1.description	
+default	term.news.name	News
+default	term.news.taxonomy	post_tag
+default	term.news.link	http://127.0.0.1:18082/?tag=news
+default	term.news.count	0
+default	term.news.parent	0
+default	term.news.description	
+default	search.hello.link	http://127.0.0.1:18082/?s=hello
+tagline	site.url	http://127.0.0.1:18082/
+tagline	site.name	HyScribe Default Install
+tagline	site.description	A test tagline
+tagline	site.locale	en_US
+tagline	post.1.type	post
+tagline	post.1.title	Hello world!
+tagline	post.1.shown_title	Hello world!
+tagline	post.1.permalink	http://127.0.0.1:18082/?p=1
+tagline	post.1.excerpt	
+tagline	post.1.content	<!-- wp:paragraph -->\n<p>Welcome to WordPress. This is your first post. Edit or delete it, then start writing!</p>\n<!-- /wp:paragraph -->
+tagline	post.1.date	2026-12-03 17:29:35
+tagline	post.1.date_gmt	2026-12-03 17:29:35
+tagline	post.1.modified	2026-12-06 14:25:35
+tagline	post.1.modified_gmt	2026-12-06 14:25:35
+tagline	post.1.comment_count	1
+tagline	post.1.author	1
+tagline	post.1.category	Uncategorized
+tagline	post.1.post_tag	
+tagline	post.1.post_format	
+tagline	post.2.type	page
+tagline	post.2.title	Sample Page
+tagline	post.2.shown_title	Sample Page
+tagline	post.2.permalink	http://127.0.0.1:18082/?page_id=2
+tagline	post.2.excerpt	
+tagline	post.2.content	<!-- wp:paragraph -->\n<p>This is an example page. It's different from a blog post because it will stay in one place and will show up in your site navigation (in most themes). Most people start with an About page that introduces them to potential site visitors. It might say something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>Hi there! I'm a bike messenger by day, aspiring actor by night, and this is my website. I live in Los Angeles, have a great dog named Jack, and I like pi&#241;a coladas. (And gettin' caught in the rain.)</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>...or something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>The XYZ Doohickey Company was founded in 1971, and has been providing quality doohickeys to the public ever since. Located in Gotham City, XYZ employs over 2,000 people and does all kinds of awesome things for the Gotham community.</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>As a new WordPress user, you should go to <a href="http://default-install.test/wp-admin/">your dashboard</a> to delete this page and create new pages for your content. Have fun!</p>\n<!-- /wp:paragraph -->
+tagline	post.2.date	2026-12-03 17:29:35
+tagline	post.2.date_gmt	2026-12-03 17:29:35
+tagline	post.2.modified	2026-12-03 17:29:35
+tagline	post.2.modified_gmt	2026-12-03 17:29:35
+tagline	post.2.comment_count	0
+tagline	post.2.author	1
+tagline	post.2.category	
+tagline	post.2.post_tag	
+tagline	post.2.post_format	
+tagline	user.1.display_name	admin
+tagline	user.1.description	
+tagline	user.1.registered	2026-12-03 17:29:35
+tagline	user.1.archive	http://127.0.0.1:18082/?author=1
+tagline	user.1.avatar96	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+tagline	term.1.name	Uncategorized
+tagline	term.1.taxonomy	category
+tagline	term.1.link	http://127.0.0.1:18082/?cat=1
+tagline	term.1.count	1
+tagline	term.1.parent	0
+tagline	term.1.description	
+tagline	term.news.name	News
+tagline	term.news.taxonomy	post_tag
+tagline	term.news.link	http://127.0.0.1:18082/?tag=news
+tagline	term.news.count	0
+tagline	term.news.parent	0
+tagline	term.news.description	
+tagline	search.hello.link	http://127.0.0.1:18082/?s=hello
+excerpt	site.url	http://127.0.0.1:18082/
+excerpt	site.name	HyScribe Default Install
+excerpt	site.description	
+excerpt	site.locale	en_US
+excerpt	post.1.type	post
+excerpt	post.1.title	Hello world!
+excerpt	post.1.shown_title	Hello world!
+excerpt	post.1.permalink	http://127.0.0.1:18082/?p=1
+excerpt	post.1.excerpt	Written by hand.
+excerpt	post.1.content	<!-- wp:paragraph -->\n<p>Welcome to WordPress. This is your first post. Edit or delete it, then start writing!</p>\n<!-- /wp:paragraph -->
+excerpt	post.1.date	2026-12-03 17:29:35
+excerpt	post.1.date_gmt	2026-12-03 17:29:35
+excerpt	post.1.modified	2026-12-06 14:25:36
+excerpt	post.1.modified_gmt	2026-12-06 14:25:36
+excerpt	post.1.comment_count	1
+excerpt	post.1.author	1
+excerpt	post.1.category	Uncategorized
+excerpt	post.1.post_tag	
+excerpt	post.1.post_format	
+excerpt	post.2.type	page
+excerpt	post.2.title	Sample Page
+excerpt	post.2.shown_title	Sample Page
+excerpt	post.2.permalink	http://127.0.0.1:18082/?page_id=2
+excerpt	post.2.excerpt	
+excerpt	post.2.content	<!-- wp:paragraph -->\n<p>This is an example page. It's different from a blog post because it will stay in one place and will show up in your site navigation (in most themes). Most people start with an About page that introduces them to potential site visitors. It might say something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>Hi there! I'm a bike messenger by day, aspiring actor by night, and this is my website. I live in Los Angeles, have a great dog named Jack, and I like pi&#241;a coladas. (And gettin' caught in the rain.)</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>...or something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>The XYZ Doohickey Company was founded in 1971, and has been providing quality doohickeys to the public ever since. Located in Gotham City, XYZ employs over 2,000 people and does all kinds of awesome things for the Gotham community.</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>As a new WordPress user, you should go to <a href="http://default-install.test/wp-admin/">your dashboard</a> to delete this page and create new pages for your content. Have fun!</p>\n<!-- /wp:paragraph -->
+excerpt	post.2.date	2026-12-03 17:29:35
+excerpt	post.2.date_gmt	2026-12-03 17:29:35
+excerpt	post.2.modified	2026-12-03 17:29:35
+excerpt	post.2.modified_gmt	2026-12-03 17:29:35
+excerpt	post.2.comment_count	0
+excerpt	post.2.author	1
+excerpt	post.2.category	
+excerpt	post.2.post_tag	
+excerpt	post.2.post_format	
+excerpt	user.1.display_name	admin
+excerpt	user.1.description	
+excerpt	user.1.registered	2026-12-03 17:29:35
+excerpt	user.1.archive	http://127.0.0.1:18082/?author=1
+excerpt	user.1.avatar96	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+excerpt	term.1.name	Uncategorized
+excerpt	term.1.taxonomy	category
+excerpt	term.1.link	http://127.0.0.1:18082/?cat=1
+excerpt	term.1.count	1
+excerpt	term.1.parent	0
+excerpt	term.1.description	
+excerpt	term.news.name	News
+excerpt	term.news.taxonomy	post_tag
+excerpt	term.news.link	http://127.0.0.1:18082/?tag=news
+excerpt	term.news.count	0
+excerpt	term.news.parent	0
+excerpt	term.news.description	
+excerpt	search.hello.link	http://127.0.0.1:18082/?s=hello
+entities	site.url	http://127.0.0.1:18082/
+entities	site.name	Tom&#039;s Fish &amp; Chips
+entities	site.description	
+entities	site.locale	en_US
+entities	post.1.type	post
+entities	post.1.title	Hello world!
+entities	post.1.shown_title	Hello world!
+entities	post.1.permalink	http://127.0.0.1:18082/?p=1
+entities	post.1.excerpt	
+entities	post.1.content	<!-- wp:paragraph -->\n<p>Welcome to WordPress. This is your first post. Edit or delete it, then start writing!</p>\n<!-- /wp:paragraph -->
+entities	post.1.date	2026-12-03 17:29:35
+entities	post.1.date_gmt	2026-12-03 17:29:35
+entities	post.1.modified	2026-12-06 14:25:36
+entities	post.1.modified_gmt	2026-12-06 14:25:36
+entities	post.1.comment_count	1
+entities	post.1.author	1
+entities	post.1.category	Uncategorized
+entities	post.1.post_tag	
+entities	post.1.post_format	
+entities	post.2.type	page
+entities	post.2.title	Sample Page
+entities	post.2.shown_title	Sample Page
+entities	post.2.permalink	http://127.0.0.1:18082/?page_id=2
+entities	post.2.excerpt	
+entities	post.2.content	<!-- wp:paragraph -->\n<p>This is an example page. It's different from a blog post because it will stay in one place and will show up in your site navigation (in most themes). Most people start with an About page that introduces them to potential site visitors. It might say something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>Hi there! I'm a bike messenger by day, aspiring actor by night, and this is my website. I live in Los Angeles, have a great dog named Jack, and I like pi&#241;a coladas. (And gettin' caught in the rain.)</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>...or something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>The XYZ Doohickey Company was founded in 1971, and has been providing quality doohickeys to the public ever since. Located in Gotham City, XYZ employs over 2,000 people and does all kinds of awesome things for the Gotham community.</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>As a new WordPress user, you should go to <a href="http://default-install.test/wp-admin/">your dashboard</a> to delete this page and create new pages for your content. Have fun!</p>\n<!-- /wp:paragraph -->
+entities	post.2.date	2026-12-03 17:29:35
+entities	post.2.date_gmt	2026-12-03 17:29:35
+entities	post.2.modified	2026-12-03 17:29:35
+entities	post.2.modified_gmt	2026-12-03 17:29:35
+entities	post.2.comment_count	0
+entities	post.2.author	1
+entities	post.2.category	
+entities	post.2.post_tag	
+entities	post.2.post_format	
+entities	user.1.display_name	admin
+entities	user.1.description	
+entities	user.1.registered	2026-12-03 17:29:35
+entities	user.1.archive	http://127.0.0.1:18082/?author=1
+entities	user.1.avatar96	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+entities	term.1.name	Uncategorized
+entities	term.1.taxonomy	category
+entities	term.1.link	http://127.0.0.1:18082/?cat=1
+entities	term.1.count	1
+entities	term.1.parent	0
+entities	term.1.description	
+entities	term.news.name	News
+entities	term.news.taxonomy	post_tag
+entities	term.news.link	http://127.0.0.1:18082/?tag=news
+entities	term.news.count	0
+entities	term.news.parent	0
+entities	term.news.description	
+entities	search.hello.link	http://127.0.0.1:18082/?s=hello
+pretty	site.url	http://127.0.0.1:18082/
+pretty	site.name	HyScribe Default Install
+pretty	site.description	
+pretty	site.locale	en_US
+pretty	post.1.type	post
+pretty	post.1.title	Hello world!
+pretty	post.1.shown_title	Hello world!
+pretty	post.1.permalink	http://127.0.0.1:18082/hello-world/
+pretty	post.1.excerpt	
+pretty	post.1.content	<!-- wp:paragraph -->\n<p>Welcome to WordPress. This is your first post. Edit or delete it, then start writing!</p>\n<!-- /wp:paragraph -->
+pretty	post.1.date	2026-12-03 17:29:35
+pretty	post.1.date_gmt	2026-12-03 17:29:35
+pretty	post.1.modified	2026-12-06 14:25:37
+pretty	post.1.modified_gmt	2026-12-06 14:25:37
+pretty	post.1.comment_count	1
+pretty	post.1.author	1
+pretty	post.1.category	Uncategorized
+pretty	post.1.post_tag	
+pretty	post.1.post_format	
+pretty	post.2.type	page
+pretty	post.2.title	Sample Page
+pretty	post.2.shown_title	Sample Page
+pretty	post.2.permalink	http://127.0.0.1:18082/sample-page/
+pretty	post.2.excerpt	
+pretty	post.2.content	<!-- wp:paragraph -->\n<p>This is an example page. It's different from a blog post because it will stay in one place and will show up in your site navigation (in most themes). Most people start with an About page that introduces them to potential site visitors. It might say something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>Hi there! I'm a bike messenger by day, aspiring actor by night, and this is my website. I live in Los Angeles, have a great dog named Jack, and I like pi&#241;a coladas. (And gettin' caught in the rain.)</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>...or something like this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:quote -->\n<blockquote class="wp-block-quote">\n<!-- wp:paragraph -->\n<p>The XYZ Doohickey Company was founded in 1971, and has been providing quality doohickeys to the public ever since. Located in Gotham City, XYZ employs over 2,000 people and does all kinds of awesome things for the Gotham community.</p>\n<!-- /wp:paragraph -->\n</blockquote>\n<!-- /wp:quote -->\n\n<!-- wp:paragraph -->\n<p>As a new WordPress user, you should go to <a href="http://default-install.test/wp-admin/">your dashboard</a> to delete this page and create new pages for your content. Have fun!</p>\n<!-- /wp:paragraph -->
+pretty	post.2.date	2026-12-03 17:29:35
+pretty	post.2.date_gmt	2026-12-03 17:29:35
+pretty	post.2.modified	2026-12-03 17:29:35
+pretty	post.2.modified_gmt	2026-12-03 17:29:35
+pretty	post.2.comment_count	0
+pretty	post.2.author	1
+pretty	post.2.category	
+pretty	post.2.post_tag	
+pretty	post.2.post_format	
+pretty	user.1.display_name	admin
+pretty	user.1.description	
+pretty	user.1.registered	2026-12-03 17:29:35
+pretty	user.1.archive	http://127.0.0.1:18082/author/admin/
+pretty	user.1.avatar96	https://secure.gravatar.com/avatar/3ced7b04cb8af8aad8864056a4efbb62ed3ad5fc5e56a89b8e55928a6cfe9ab5?s=96&d=mm&r=g
+pretty	term.1.name	Uncategorized
+pretty	term.1.taxonomy	category
+pretty	term.1.link	http://127.0.0.1:18082/category/uncategorized/
+pretty	term.1.count	1
+pretty	term.1.parent	0
+pretty	term.1.description	
+pretty	term.news.name	News
+pretty	term.news.taxonomy	post_tag
+pretty	term.news.link	http://127.0.0.1:18082/tag/news/
+pretty	term.news.count	0
+pretty	term.news.parent	0
+pretty	term.news.description	
+pretty	search.hello.link	http://127.0.0.1:18082/search/hello/
