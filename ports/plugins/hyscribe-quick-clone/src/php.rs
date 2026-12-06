@@ -64,12 +64,12 @@ pub fn intval(text: &str) -> i64 {
         Some(b'.') => digits(end + 1),
         _ => 0,
     };
-    if bytes.get(end) == Some(&b'.') && whole + fraction > 0 {
-        float = true;
-        end += 1 + fraction;
-    }
     if whole + fraction == 0 {
         return 0;
+    }
+    if bytes.get(end) == Some(&b'.') {
+        float = true;
+        end += 1 + fraction;
     }
     if matches!(bytes.get(end), Some(b'e' | b'E')) {
         let sign = usize::from(matches!(bytes.get(end + 1), Some(b'+' | b'-')));

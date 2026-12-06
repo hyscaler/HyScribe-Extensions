@@ -117,3 +117,26 @@ fn an_attachment_has_no_screen_of_its_own_and_may_be_copied() {
         Outcome::Redirect(_)
     ));
 }
+
+fn plain_user(own: bool, may_edit: bool) -> Outcome {
+    let (mut fake, request, settings) = Fake::load(COPY, "admin-rich");
+    for (cap, answer) in [
+        ("manage_options", false),
+        ("edit_others_posts", false),
+        ("edit_posts", true),
+        ("publish_posts", true),
+        ("edit_post:5", may_edit),
+    ] {
+        fake.caps.insert(String::from(cap), answer);
+    }
+    fake.user = fake.post.as_ref().unwrap().author + u64::from(!own);
+    duplicate(&mut fake, &settings, &request)
+}
+
+#[test]
+fn editing_rights_and_authorship_are_both_needed() {
+    let denied = Outcome::Die(String::from("Unauthorized Access."));
+    assert!(matches!(plain_user(true, true), Outcome::Redirect(_)));
+    assert_eq!(plain_user(true, false), denied);
+    assert_eq!(plain_user(false, true), denied);
+}

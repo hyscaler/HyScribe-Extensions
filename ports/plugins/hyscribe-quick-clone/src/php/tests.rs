@@ -32,6 +32,7 @@ fn intval_of_a_parameter() {
     assert_eq!(Param::List { has_items: false }.intval(), 0);
     assert!(Param::Text(String::new()).is_set());
     assert!(!Param::Unset.is_set());
+    assert_eq!(intval("9007199254740993"), 9_007_199_254_740_993);
     assert_eq!(intval("1e"), 1);
     assert_eq!(intval("1e+"), 1);
     assert_eq!(intval("-"), 0);
