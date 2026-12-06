@@ -3,7 +3,7 @@
 #
 # Builds HyScribe Editor Toolbar into its HyScribe package,
 # hyscribe-editor-toolbar-<version>.hyx: the manifest, the component built for
-# wasm32-wasip2, the licence and, as public/, the plugin's readme.txt and its
+# wasm32-wasip2, the licences and, as public/, the plugin's readme.txt and its
 # mce/ folder (the editor's plugin files its URLs name) from its verified
 # wordpress.org archive. Prints the package's path. Needs the wasm32-wasip2 target, curl, unzip, zip and sha256sum:
 #   rustup target add wasm32-wasip2
@@ -50,6 +50,7 @@ mkdir -p "$package/public"
 cp "$here/hyscribe.ext.toml" "$package/"
 cp "$target/wasm32-wasip2/release/hyscribe_plugin_editor_toolbar.wasm" "$package/extension.wasm"
 cp "$root/LICENSE" "$package/LICENSE"
+cp "$here/licenses/TinyMCE-4.9.11-LGPL-2.1.txt" "$package/LICENSE-TinyMCE.txt"
 cp "$work/archive/$slug/readme.txt" "$package/public/"
 cp -R "$work/archive/$slug/mce" "$package/public/mce"
 
@@ -57,5 +58,5 @@ mkdir -p "$out"
 hyx="$(cd "$out" && pwd)/hyscribe-editor-toolbar-$version.hyx"
 rm -f "$hyx"
 # No folder entries and no extra attributes: only the files.
-(cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
+(cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE LICENSE-TinyMCE.txt public)
 echo "$hyx"

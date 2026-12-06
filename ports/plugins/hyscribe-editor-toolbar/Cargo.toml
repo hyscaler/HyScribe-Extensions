@@ -12,10 +12,12 @@
 #   GPL-2.0-or-later, ported in part
 # - tadv_admin.php (the settings page) and uninstall.php: GPL-2.0-or-later;
 #   the uninstall is ported, the page is not
-# - mce/ (TinyMCE 4 plugin files and the plugin's own wptadv): files without
-#   a licence notice of their own except emoticons, which says "Released under
-#   LGPL License"; they ship in the original's GPL-2.0-or-later archive and are
-#   packaged unchanged as data, never linked into the component
+# - mce/ (packaged unchanged as data, never linked into the component; checked
+#   against the npm package tinymce 4.9.11): 27 files upstream TinyMCE 4.9.11,
+#   byte identical, LGPL-2.1 (its license.txt ships as LICENSE-TinyMCE.txt);
+#   wptadv (2 files) the plugin author's own, GPL-2.0-or-later; emoticons
+#   plugin.js and plugin.min.js a WordPress-edited TinyMCE 4 file whose header
+#   says "LGPL" with no version; the 20 emoticons GIFs of unconfirmed origin
 # - block-editor/ and plugin-assets/ (editor and settings page scripts and
 #   styles): GPL-2.0-or-later, not taken and not packaged
 # No part is GPL-2.0-only, unlicensed or non-free.
