@@ -6,7 +6,7 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-block-library"
-version = "2.20.7+2"
+version = "2.20.7"
 sdk = "0.1"
 replaces = "ultimate-addons-for-gutenberg/ultimate-addons-for-gutenberg.php"
 replaces_versions = "=2.20.7"

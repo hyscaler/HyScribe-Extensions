@@ -29,7 +29,7 @@
 [package]
 name = "hyscribe-plugin-block-library"
 description = "HyScribe Block Library: a drop-in port of Spectra Legacy 2.20.7's front end styles, as a HyScribe plugin component"
-version = "2.20.7+2"
+version = "2.20.7"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
