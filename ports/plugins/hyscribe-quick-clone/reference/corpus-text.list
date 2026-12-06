@@ -1,0 +1,27 @@
+# One value per line, read with stripcslashes(): a settings form value.
+Copy
+  spaced   out  
+tab\there
+line\nbreak\r\nmore
+%41bc
+a%4%41b
+%zz
+%e9x
+100%
+<b>bold</b>
+<script>alert(1)</script>x
+a < b
+a > b
+&amp; &lt; &gt;
+&eacute;
+Café
+Ünïcödé ¡¿ © ® ™
+日本語 ✓ ★
+"quoted" 'single' `tick`
+back\\slash
+	
+ 
+€ ‰ „ † ‡ • … — –
+Ω α β γ ♠ ♥
+a&b
+<?php echo 1; ?>

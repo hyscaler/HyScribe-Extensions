@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# HyScribe Quick Clone, a drop-in port for Duplicate Page 4.5.9
+# (`duplicate-page`, https://wordpress.org/plugins/duplicate-page/), ported to
+# HyScribe as a plugin component. The original: the archive
+# https://downloads.wordpress.org/plugin/duplicate-page.zip (the plugin's
+# stable tag 4.5.9; wordpress.org keeps no archive of this version under its
+# number), SHA-256 021efd37f011dbee266de4007fa12b4747f0aaa340049179cbad13518ac3e2d1.
+# Its licence: duplicatepage.php's header says "License: GPLv2" and its
+# readme.txt says "License: GPLv2 or later" (License URI
+# http://www.gnu.org/licenses/gpl-2.0.html), so it is taken as
+# GPL-2.0-or-later (HyScribe's ADR 0004 amendment of 2026-12-04) and the port
+# may be AGPL-3.0-or-later. What the archive holds, and what the port takes:
+# - duplicatepage.php (the copy, the row action, the editor buttons, the admin
+#   bar item, the activation defaults): GPL-2.0-or-later, ported
+# - inc/admin-settings.php (the settings page): GPL-2.0-or-later, ported
+#   without the review request and the link to the paid edition
+# - js/editor-script.js, css/dp_gutenberg.css, css/duplicate_page.css,
+#   js/duplicate_page.js: GPL-2.0-or-later; the first two are packaged
+# - languages/: translations of the plugin's strings, GPL-2.0-or-later, not taken
+# - readme.txt: packaged, with its credits
+# No part is GPL-2.0-only, unlicensed or non-free.
+[package]
+name = "hyscribe-plugin-quick-clone"
+description = "Duplicate Page 4.5.9's copy of a post, its links and its settings ported for HyScribe"
+version = "4.5.9"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Until the SDK is published, a checkout of HyScribe beside this repository.
+hyscribe-sdk = { path = "../../../../HyScribe/crates/hyscribe-sdk" }
+# The stored settings; its objects are read by key, never written.
+serde_json = { version = "=1.0.154", default-features = false, features = ["alloc"] }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

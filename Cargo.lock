@@ -164,6 +164,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyscribe-plugin-quick-clone"
+version = "4.5.9"
+dependencies = [
+ "hyscribe-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "hyscribe-plugin-redirects"
 version = "5.10.1"
 dependencies = [

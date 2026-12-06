@@ -1,0 +1,12 @@
+fresh	before	null
+fresh	after	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+kept	before	{"duplicate_post_status":"publish","duplicate_post_redirect":"to_page","duplicate_post_suffix":"Copy","duplicate_post_editor":"all"}
+kept	after	{"duplicate_post_status":"publish","duplicate_post_redirect":"to_page","duplicate_post_suffix":"Copy","duplicate_post_editor":"all"}
+nostatus	before	{"duplicate_post_redirect":"to_page"}
+nostatus	after	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+empty	before	[]
+empty	after	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+string	before	"junk"
+string	after	{"duplicate_post_status":"draft","duplicate_post_redirect":"to_list","duplicate_post_suffix":"","duplicate_post_editor":"classic"}
+zero	before	{"duplicate_post_status":""}
+zero	after	{"duplicate_post_status":""}

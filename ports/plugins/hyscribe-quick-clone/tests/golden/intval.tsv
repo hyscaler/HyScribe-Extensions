@@ -1,0 +1,29 @@
+0	intval	0
+7	intval	7
+12	intval	12
+-5	intval	-5
++5	intval	5
+ 12	intval	12
+\t12	intval	12
+12abc	intval	12
+abc	intval	0
+1.9	intval	1
+-1.9	intval	-1
+1e3	intval	1000
+1E3	intval	1000
+1e-2	intval	0
+.5	intval	0
+5.	intval	5
+0x1A	intval	0
+0b11	intval	0
+012	intval	12
+99999999999999999999	intval	9223372036854775807
+-99999999999999999999	intval	-9223372036854775808
+9223372036854775807	intval	9223372036854775807
+9223372036854775808	intval	9223372036854775807
+1e1000	intval	0
+ 	intval	0
+12 	intval	12
+ 12 	intval	12
+1_000	intval	1
+٣	intval	0
