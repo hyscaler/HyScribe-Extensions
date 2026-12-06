@@ -421,9 +421,8 @@ fn taxonomy(site: &Site, tables: &Tables, name: &str, page: u64) -> Result<Taxon
 /// joins them for its meta query.
 const AUTHORS: &str = "SELECT u.ID FROM %i AS u INNER JOIN %i AS m ON u.ID = m.user_id AND m.meta_key = '_yoast_wpseo_profile_updated' LEFT JOIN %i AS n ON u.ID = n.user_id AND n.meta_key = 'wpseo_noindex_author' WHERE u.ID IN (SELECT post_author FROM %i WHERE post_status = 'publish' AND post_type IN ('post')) AND (n.user_id IS NULL OR n.meta_value != 'on') ORDER BY m.meta_value + 0 DESC";
 
-/// The authors for the index (`page` 0, all of them) or a page of their
-/// sitemap, the latest updated first, after `update_user_meta()` gives
-/// those without one the time.
+/// The authors for the index (`page` 0, all) or a page of their sitemap, the
+/// latest updated first, after `update_user_meta()` gives those without one the time.
 fn authors(site: &Site, tables: &Tables, page: u64) -> Result<Vec<AuthorRow>, Error> {
     let Tables {
         posts,

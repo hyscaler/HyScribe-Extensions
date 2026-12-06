@@ -346,9 +346,8 @@ pub struct Type {
     pub archive: Option<String>,
 }
 
-/// A taxonomy: how many terms with posts it has, the last modification
-/// date of the posts of each of its pages, and the terms of the page asked
-/// for in the order of their names.
+/// A taxonomy: how many terms with posts it has, the last modification date of each
+/// page's posts, and the terms of the page asked for in the order of their names.
 #[derive(Clone, Debug, Default)]
 pub struct Taxonomy {
     /// The name.
@@ -451,10 +450,8 @@ pub fn author_index(site: &Site, updated: &[u64]) -> Vec<Entry> {
         .collect()
 }
 
-/// The archive link Yoast lists for a post type
-/// (`get_post_type_archive_link()` of the provider), from whether the
-/// type's archive is noindex in Yoast's settings, whether the posts page
-/// is noindex and what `get_post_type_archive_link()` answers.
+/// The archive link Yoast lists for a post type, from whether the type's archive or
+/// the posts page is noindex and what `get_post_type_archive_link()` answers.
 pub fn archive_link(
     site: &Site,
     name: &str,

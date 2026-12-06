@@ -20,8 +20,7 @@ mod settings;
 const FILE: &str = "wordpress-seo/wp-seo.php";
 
 /// `WPSEO_Register_Roles::register()`: each role and its name, copied from
-/// the editor's capabilities; a role already there gets the editor's grants
-/// of the capabilities they share.
+/// the editor's capabilities; an existing role gets the editor's shared grants.
 const ROLES: [(&str, &str); 2] = [
     ("wpseo_manager", "SEO Manager"),
     ("wpseo_editor", "SEO Editor"),
@@ -86,9 +85,8 @@ pub(crate) fn run(served: bool) -> Result<(), String> {
     }
 }
 
-/// The options added where missing and the `wpseo` keys activation sets,
-/// with `set_first_install_options()` on a first install: `first_activated_on`,
-/// 0 for none.
+/// The options added where missing and the `wpseo` keys activation sets, with
+/// `set_first_install_options()`'s `first_activated_on` (0 for none) on a first install.
 fn settings(now: i64, user: u64) -> Result<i64, String> {
     let defaults = parse(settings::SETTINGS).unwrap_or(Parsed::Null).entries();
     let mut first_activated_on = 0;

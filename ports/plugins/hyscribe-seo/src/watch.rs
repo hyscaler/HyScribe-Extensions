@@ -162,9 +162,8 @@ pub(crate) fn saved_post(site: &dyn Source, table: &mut dyn Table, id: u64) -> R
     author(site, table, writer)
 }
 
-/// `Indexable_Post_Watcher::delete_indexable()`, on `delete_post`, while
-/// the post and its row are still there: its author first, as Yoast counts
-/// the row among the author's public posts.
+/// `Indexable_Post_Watcher::delete_indexable()`, on `delete_post`, while the post
+/// and its row are still there: its author first, as Yoast counts the row.
 pub(crate) fn deleted_post(
     site: &dyn Source,
     table: &mut dyn Table,

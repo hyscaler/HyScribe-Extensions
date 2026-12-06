@@ -361,9 +361,8 @@ const HIDDEN_TYPES: [&str; 13] = [
     "wp_font_face",
 ];
 
-/// `Indexable_Post_Builder::build()` for a post without Yoast settings,
-/// with the link count `Indexable_Link_Builder::build()` gives a published
-/// one without links or images; none for a post Yoast does not build.
+/// `Indexable_Post_Builder::build()` for a post without Yoast settings, with the
+/// link count of one without links or images; none for a post Yoast does not build.
 pub fn post(post: &Post, site: &Site) -> Result<Option<Indexable>, String> {
     if HIDDEN_TYPES.contains(&post.post_type.as_str()) || post.status == "auto-draft" {
         return Ok(None);
@@ -511,9 +510,8 @@ pub fn user(options: &dyn Options, user: &User, site: &Site) -> Result<Option<In
     Ok(Some(built))
 }
 
-/// `Indexable_Hierarchy_Builder::save_ancestors()`: each ancestor and its
-/// depth, the farthest deepest, from `parents` nearest first; none is
-/// noted as ancestor 0 at depth 0.
+/// `Indexable_Hierarchy_Builder::save_ancestors()`: each ancestor and its depth, the
+/// farthest deepest, from `parents` nearest first; none is ancestor 0 at depth 0.
 pub fn ancestors(parents: &[u64]) -> Vec<(u64, usize)> {
     if parents.is_empty() {
         return Vec::from([(0, 0)]);
