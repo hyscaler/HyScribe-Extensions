@@ -5,6 +5,7 @@
 //! as pure functions of the form, the options and what the site already has.
 
 use alloc::string::String;
+use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::json::{Json, NULL};

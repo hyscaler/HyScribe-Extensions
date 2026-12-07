@@ -4,7 +4,7 @@
 //! the arguments of `register_post_type()` and `register_taxonomy()` that a
 //! stored entry gives, field by field as the plugin builds them.
 
-use alloc::string::String;
+use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
 
