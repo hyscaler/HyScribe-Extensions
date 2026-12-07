@@ -3,7 +3,7 @@
 #
 # Builds Spectra Legacy's port into its HyScribe package, hyscribe-block-library-<version>.hyx:
 # the manifest, the component built for wasm32-wasip2, the licence, the
-# third party notices and, as public/, the files of public.sha256 from the
+# third party notices (public/THIRD-PARTY-NOTICES) and, as public/, the files of public.sha256 from the
 # verified wordpress.org archive, each checked against its SHA-256 there
 # (the blocks' stylesheet). Prints the package's path.
 # Needs the wasm32-wasip2 target, curl, unzip, zip and sha256sum:
@@ -49,7 +49,8 @@ TZ=UTC unzip -q -d "$work/archive" "$zip"
 
 package="$work/package"
 mkdir -p "$package/public"
-cp "$here/hyscribe.ext.toml" "$here/THIRD-PARTY-NOTICES" "$package/"
+cp "$here/hyscribe.ext.toml" "$package/"
+cp "$here/THIRD-PARTY-NOTICES" "$package/public/"
 cp "$target/wasm32-wasip2/release/hyscribe_plugin_block_library.wasm" "$package/extension.wasm"
 cp "$root/LICENSE" "$package/LICENSE"
 (
@@ -65,5 +66,5 @@ mkdir -p "$out"
 hyx="$(cd "$out" && pwd)/$id-$version.hyx"
 rm -f "$hyx"
 # No folder entries and no extra attributes: only the files.
-(cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE THIRD-PARTY-NOTICES public)
+(cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
 echo "$hyx"
