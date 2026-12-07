@@ -68,6 +68,15 @@ fn numeric_text(text: &str) -> bool {
     mantissa_ok && exponent_ok
 }
 
+/// `is_numeric( $value ) ? $value : $fallback`.
+pub fn numeric_or(value: &Value, fallback: &Value) -> Value {
+    if is_numeric(value) {
+        value.clone()
+    } else {
+        fallback.clone()
+    }
+}
+
 /// The float value of a number or numeric string.
 pub fn number(value: &Value) -> Option<f64> {
     match value {
@@ -143,6 +152,11 @@ pub fn text(value: &Value) -> Result<String, Refused> {
         Value::String(s) => Ok(s.clone()),
         _ => Err(Refused::new("an array where PHP writes a string")),
     }
+}
+
+/// `is_int( $value )`.
+pub fn is_int(value: &Value) -> bool {
+    matches!(value, Value::Number(n) if n.is_i64())
 }
 
 /// `$value === 0`: the integer zero.

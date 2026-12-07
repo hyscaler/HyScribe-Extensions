@@ -100,15 +100,6 @@ pub fn child_css(attr: &Attr, id: &str, _: &Site) -> Result<DeviceCss, Refused> 
     )
 }
 
-/// `is_numeric( $value ) ? $value : $fallback`.
-fn numeric_or(value: &Value, fallback: &Value) -> Value {
-    if php::is_numeric(value) {
-        value.clone()
-    } else {
-        fallback.clone()
-    }
-}
-
 /// `$attr[ $key ]` text followed by `$attr[ $unit ]` text, as PHP concatenates them.
 fn joined(attr: &Attr, first: &str, then: &str) -> Result<Value, Refused> {
     Ok(Value::String(
@@ -239,14 +230,14 @@ pub fn css(attr: &Attr, id: &str, _: &Site) -> Result<DeviceCss, Refused> {
         return Err(Refused::new("icon list items of the older format"));
     }
     let size = get(attr, "size");
-    let size_tablet = numeric_or(get(attr, "sizeTablet"), size);
-    let size_mobile = numeric_or(get(attr, "sizeMobile"), &size_tablet);
-    let bg_tablet = numeric_or(get(attr, "bgSizeTablet"), get(attr, "bgSize"));
-    let bg_mobile = numeric_or(get(attr, "bgSizeMobile"), &bg_tablet);
-    let border_tablet = numeric_or(get(attr, "borderTablet"), get(attr, "border"));
-    let border_mobile = numeric_or(get(attr, "borderMobile"), &border_tablet);
-    let gap_tablet = numeric_or(get(attr, "gapTablet"), get(attr, "gap"));
-    let gap_mobile = numeric_or(get(attr, "gapMobile"), &gap_tablet);
+    let size_tablet = php::numeric_or(get(attr, "sizeTablet"), size);
+    let size_mobile = php::numeric_or(get(attr, "sizeMobile"), &size_tablet);
+    let bg_tablet = php::numeric_or(get(attr, "bgSizeTablet"), get(attr, "bgSize"));
+    let bg_mobile = php::numeric_or(get(attr, "bgSizeMobile"), &bg_tablet);
+    let border_tablet = php::numeric_or(get(attr, "borderTablet"), get(attr, "border"));
+    let border_mobile = php::numeric_or(get(attr, "borderMobile"), &border_tablet);
+    let gap_tablet = php::numeric_or(get(attr, "gapTablet"), get(attr, "gap"));
+    let gap_mobile = php::numeric_or(get(attr, "gapMobile"), &gap_tablet);
     for operand in [size, &size_tablet, &size_mobile] {
         php::operand(operand)?;
     }

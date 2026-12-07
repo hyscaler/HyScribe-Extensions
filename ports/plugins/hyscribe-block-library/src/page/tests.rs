@@ -49,7 +49,7 @@ fn every_page_gets_the_stylesheet_php_printed() {
         count += 1;
     }
     assert!(differ.is_empty(), "{}", differ.join("\n\n"));
-    assert_eq!(count, 187);
+    assert_eq!(count, 302);
 }
 
 #[test]
@@ -106,7 +106,7 @@ fn a_page_mixing_ported_and_unported_blocks_gets_the_ported_ones_styles() {
     let only = of(heading).unwrap();
     let mixed = of(&format!(
         "<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->\
-         <!-- wp:uagb/info-box {{\"block_id\":\"i\"}} /-->{heading}\
+         <!-- wp:uagb/container {{\"block_id\":\"i\"}} /-->{heading}\
          <!-- wp:uagb/table-of-contents {{\"block_id\":\"t\"}} /-->"
     ))
     .unwrap();
