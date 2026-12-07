@@ -1,5 +1,7 @@
 # Changelog
 
+Every release note of this port carries the credit line below.
+
 ## 4.5.9 (2026-12-06)
 
 Drop-in port for Duplicate Page 4.5.9 by mndpsingh287, GPL-2.0-or-later.

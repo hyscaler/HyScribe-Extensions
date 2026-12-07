@@ -1,5 +1,7 @@
 # Changelog
 
+Every release note of this port carries the credit line below.
+
 ## 5.10.1 (2026-12-06)
 
 Drop-in port for Advanced Editor Tools 5.10.1 by Automattic, GPL-2.0-or-later (as its notice declares "version 2 of the License, or any later version").

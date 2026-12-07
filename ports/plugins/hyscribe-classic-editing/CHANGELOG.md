@@ -1,5 +1,7 @@
 # Changelog
 
+Every release note of this port carries the credit line below.
+
 ## 1.7.0 (2026-12-06)
 
 Drop-in port for Classic Editor 1.7.0 by the WordPress Contributors, GPL-2.0-or-later (as its header and readme declare "GPLv2 or later").
