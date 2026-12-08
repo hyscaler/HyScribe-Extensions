@@ -7,7 +7,7 @@
 kind = "plugin"
 id = "hyscribe-contact-forms"
 version = "6.2.6"
-sdk = "0.6"
+sdk = "0.8"
 replaces = "contact-form-7/wp-contact-form-7.php"
 replaces_versions = ">=6.2"
 compatibility = "partial"

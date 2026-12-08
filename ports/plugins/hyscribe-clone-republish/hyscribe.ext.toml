@@ -8,7 +8,7 @@
 kind = "plugin"
 id = "hyscribe-clone-republish"
 version = "4.7.0"
-sdk = "0.7"
+sdk = "0.8"
 replaces = "duplicate-post/duplicate-post.php"
 replaces_versions = "=4.7"
 compatibility = "partial"

@@ -6,7 +6,7 @@
 kind = "plugin"
 id = "hyscribe-maintenance-mode"
 version = "4.33.0"
-sdk = "0.7"
+sdk = "0.8"
 replaces = "maintenance/maintenance.php"
 replaces_versions = "=4.33"
 compatibility = "partial"

@@ -11,7 +11,7 @@
 kind = "plugin"
 id = "hyscribe-search-optimizer"
 version = "5.0.6"
-sdk = "0.7"
+sdk = "0.8"
 replaces = "all-in-one-seo-pack/all_in_one_seo_pack.php"
 replaces_versions = "=5.0"
 compatibility = "partial"
