@@ -16,7 +16,7 @@ id=hyscribe-clone-republish
 slug=duplicate-post
 version=4.7
 package_version=4.7.0
-sha=8353825ecf9a6b6c40d0d386b05b16c7772c6a9b2c1c2fe9129d0ddc39a3a2bc
+sha=fe0063a436c0b10cf89b8535a79d2a619f089a5b20ddf520bd8f908ddd7797df
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
