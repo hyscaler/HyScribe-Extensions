@@ -21,6 +21,15 @@ use crate::head::{self, Author, Link, Page, Post, Site, Urls, Wp};
 use crate::json::{Parsed, parse};
 use crate::{text, url};
 
+/// No posts: `Found` has no `Default` in the wasm bindings, so build it by field.
+fn no_posts() -> Found {
+    Found {
+        posts: Vec::new(),
+        total: 0,
+        max_pages: 0,
+    }
+}
+
 pub(crate) fn why(error: SdkError) -> String {
     format!("{error:?}")
 }
@@ -335,7 +344,7 @@ impl Live {
             .var("p", &format!("{id}"))
             .var("has_password", "true")
             .posts();
-        let protected = self.ask(protected, Found::default()).total > 0;
+        let protected = self.ask(protected, no_posts()).total > 0;
         let plain = plain_post(&found.title, &found.content);
         if protected || found.status != "publish" || found.parent != 0 || !plain {
             return Err(String::from(
@@ -389,7 +398,7 @@ impl Live {
             .var("post_type", "\"post\"")
             .var("posts_per_page", "1")
             .posts();
-        let found = self.ask(latest, Found::default());
+        let found = self.ask(latest, no_posts());
         let first = found.posts.first();
         first
             .map(|first| self.post(first.id).map(Box::new))

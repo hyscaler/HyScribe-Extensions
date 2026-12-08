@@ -6,7 +6,7 @@
 kind = "plugin"
 id = "hyscribe-comment-control"
 version = "2.9.2"
-sdk = "0.7"
+sdk = "0.8"
 replaces = "disable-comments/disable-comments.php"
 replaces_versions = "=2.9.2"
 compatibility = "partial"

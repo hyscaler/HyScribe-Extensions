@@ -10,7 +10,7 @@ HyScribe Maintenance Mode is a HyScribe plugin that ports the WordPress plugin M
 - Pinned archive: https://downloads.wordpress.org/plugin/maintenance.4.33.zip (SHA-256 142fd34e723dadd349c3442ebc16b6cae39b7e61a104f7785ca50f6ba9a5ea74)
 - Original authors and copyright holders: "Copyright 2013-2026 WebFactory Ltd", as maintenance.php states it. Plugin header author: WebFactory Ltd; readme contributor: WebFactory.
 - Original licence: GPL-2.0-or-later. The readme.txt says "License: GPLv2 or later"; maintenance.php says "License: GPL2" and its notice names "the GNU General Public License, version 2" without "or later". The port relies on the declared "GPLv2 or later" and records both statements.
-- This port is AGPL-3.0-or-later. The original's copyright notices stay in the code, and a package carries the original's licence notices.
+- This port is AGPL-3.0-or-later. The original's copyright notices stay in the code, and a package carries the original's licence notices as public/NOTICE.txt, beside the readme.txt.
 
 ## Independence
 

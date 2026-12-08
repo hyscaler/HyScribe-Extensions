@@ -3,6 +3,7 @@
 //! PHP's Mersenne Twister and the `array_rand()` and `shuffle()` that
 //! draw from it, so the honeypot's random choices follow `mt_srand()`.
 
+use alloc::string::String;
 use alloc::vec::Vec;
 
 /// Draws after which a loop that PHP repeats until it succeeds gives up;

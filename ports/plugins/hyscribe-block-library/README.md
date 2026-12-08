@@ -10,7 +10,7 @@ HyScribe Block Library is a HyScribe plugin that ports the WordPress plugin Spec
 - Pinned archive: https://downloads.wordpress.org/plugin/ultimate-addons-for-gutenberg.2.20.7.zip (SHA-256 9b4d17e74c45d654171c9c485c0fadf0c8d3488819ac4ac951f9959dce098820)
 - Original authors and copyright holders: plugin header author: Brainstorm Force; readme contributor: brainstormforce. The plugin states no copyright line of its own.
 - Original licence: the only statement is in readme.txt, "License: GPLv2 or later", with the URI https://www.gnu.org/licenses/gpl-2.0.html. The plugin header and the code carry no licence notice and the archive has no licence file.
-- This port is AGPL-3.0-or-later. The original's copyright notices stay in the code, and a package carries the original's licence notices.
+- This port is AGPL-3.0-or-later. The original's copyright notices stay in the code, and a package carries the original's licence notices as public/THIRD-PARTY-NOTICES, beside the readme.txt.
 
 ## Independence
 

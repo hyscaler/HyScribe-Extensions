@@ -17,7 +17,7 @@
 kind = "plugin"
 id = "hyscribe-seo"
 version = "28.9.0"
-sdk = "0.7"
+sdk = "0.8"
 replaces = "wordpress-seo/wp-seo.php"
 replaces_versions = "=28.9"
 compatibility = "partial"

@@ -6,7 +6,7 @@
 kind = "plugin"
 id = "hyscribe-page-builder"
 version = "4.4.2"
-sdk = "0.1"
+sdk = "0.8"
 replaces = "elementor/elementor.php"
 replaces_versions = "=4.4.2"
 compatibility = "partial"

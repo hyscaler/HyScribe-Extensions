@@ -6,7 +6,7 @@
 kind = "plugin"
 id = "hyscribe-redirects"
 version = "5.10.1"
-sdk = "0.7"
+sdk = "0.8"
 replaces = "redirection/redirection.php"
 replaces_versions = ">=5.10"
 compatibility = "partial"

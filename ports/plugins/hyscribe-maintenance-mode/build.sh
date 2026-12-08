@@ -3,7 +3,7 @@
 #
 # Builds Maintenance's port into its HyScribe package,
 # hyscribe-maintenance-mode-<version>.hyx: the manifest, the component built for
-# wasm32-wasip2, the licence, the original's licence notices (NOTICE.txt, the
+# wasm32-wasip2, the licence, the original's licence notices (public/NOTICE.txt, the
 # comment at the top of maintenance.php) and, as public/, the files the
 # maintenance page loads from its verified wordpress.org archive (its CSS,
 # its script and its sample background) with its readme.txt. Prints the
@@ -55,7 +55,7 @@ cp "$here/hyscribe.ext.toml" "$package/"
 cp "$target/wasm32-wasip2/release/hyscribe_plugin_maintenance_mode.wasm" "$package/extension.wasm"
 cp "$root/LICENSE" "$package/LICENSE"
 # The comment block of maintenance.php: the plugin's name, version and licence notice.
-sed -n '/^\/\*/,/^\*\//p' "$work/archive/$slug/maintenance.php" | sed '1d;$d' > "$package/NOTICE.txt"
+sed -n '/^\/\*/,/^\*\//p' "$work/archive/$slug/maintenance.php" | sed '1d;$d' > "$package/public/NOTICE.txt"
 (
   cd "$work/archive/$slug"
   for file in readme.txt frontend/css/style.css frontend/js/frontend.js img/mt-sample-background.jpg; do
@@ -68,5 +68,5 @@ mkdir -p "$out"
 hyx="$(cd "$out" && pwd)/$id-$version.hyx"
 rm -f "$hyx"
 # No folder entries and no extra attributes: only the files.
-(cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE NOTICE.txt public)
+(cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
 echo "$hyx"
