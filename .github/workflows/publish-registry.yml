@@ -1,0 +1,104 @@
+# Publishes a release's signed packages to the registry buckets (ADR 0024's
+# v1/packages/<id>/ layout). Signing happens before a release is made; this
+# workflow only checks and copies what the release already carries.
+name: Publish to the registry
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish, for example v0.2.4
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  PROJECT_KEY: RWTrXjIsLtVR3IjvT4CDGQdkw7q3rJP8pnyHMwEDjJUhWQgsuqjLY5v3
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install minisign
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq minisign
+      - name: Download the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir release
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir release \
+            --pattern '*.hyx' --pattern '*.hyx.minisig' --pattern SHA256SUMS.txt
+      - name: Check checksums and signatures
+        working-directory: release
+        run: |
+          set -euo pipefail
+          ls *.hyx >/dev/null
+          grep -E '\.hyx(\.minisig)?$' SHA256SUMS.txt | sha256sum --check --strict
+          for f in *.hyx; do
+            minisign -Vm "$f" -P "$PROJECT_KEY" -q
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: release/*.hyx*
+          if-no-files-found: error
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(vars.REGISTRY_TARGETS) }}
+    environment: ${{ matrix.target }}
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      ENDPOINT: https://${{ vars.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      BUCKET: ${{ vars.R2_BUCKET }}
+      REGISTRY_URL: ${{ vars.REGISTRY_URL }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+      - name: Upload packages
+        working-directory: packages
+        run: |
+          set -euo pipefail
+          for f in *.hyx; do
+            base=${f%.hyx}; id=${base%-*}
+            for file in "$f" "$f.minisig"; do
+              key="v1/packages/$id/$file"
+              if aws s3api head-object --endpoint-url "$ENDPOINT" --bucket "$BUCKET" --key "$key" >/dev/null 2>&1; then
+                aws s3 cp --endpoint-url "$ENDPOINT" --only-show-errors "s3://$BUCKET/$key" "/tmp/existing"
+                if cmp -s "$file" /tmp/existing; then
+                  echo "already published: $key"; continue
+                fi
+                echo "::error::$key is published with other contents; a published version never changes" >&2
+                exit 1
+              fi
+              aws s3 cp --endpoint-url "$ENDPOINT" --only-show-errors "$file" "s3://$BUCKET/$key" \
+                --content-type application/octet-stream \
+                --cache-control 'public, max-age=31536000, immutable'
+              echo "published: $key"
+            done
+          done
+      - name: Read back from the public address
+        working-directory: packages
+        run: |
+          set -euo pipefail
+          for f in *.hyx; do
+            base=${f%.hyx}; id=${base%-*}
+            for file in "$f" "$f.minisig"; do
+              curl -fsS --proto '=https' "$REGISTRY_URL/v1/packages/$id/$file" -o /tmp/served
+              cmp "$file" /tmp/served
+            done
+          done
