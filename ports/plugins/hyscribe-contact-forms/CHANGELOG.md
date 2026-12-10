@@ -2,6 +2,10 @@
 
 Every release note of this port carries the credit line below.
 
+## Unreleased
+
+- The shortcode prints its form on a block theme's page: where the host cannot say whether the page is in the loop (a block template has none), the form is printed as outside it, in place of failing.
+
 ## 6.2.6 (2026-12-06)
 
 Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.

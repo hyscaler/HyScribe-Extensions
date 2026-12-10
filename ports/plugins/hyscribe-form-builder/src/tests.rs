@@ -194,18 +194,21 @@ fn what_the_host_refuses_stops_the_form() {
         assert!(run(r#"{"id":"5"}"#).is_err(), "{fails}");
         host.state(|state| state.fails.clear());
     }
-    for name in [
-        "REQUEST_URI",
-        "home_url",
-        "get_the_ID",
-        "get_queried_object_id",
-    ] {
+    for name in ["REQUEST_URI", "home_url", "get_queried_object_id"] {
         site(&host);
         host.state(|state| {
             state.values.remove(name);
         });
         assert!(run(r#"{"id":"5"}"#).is_err(), "{name}");
     }
+    // A block template has no global post the host can read: the queried
+    // page's stands in for it.
+    site(&host);
+    let with_post = html(r#"{"id":"5"}"#);
+    host.state(|state| {
+        state.values.remove("get_the_ID");
+    });
+    assert_eq!(html(r#"{"id":"5"}"#), with_post);
     site(&host);
     host.state(|state| {
         state.refused.insert("is_singular".into());

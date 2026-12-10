@@ -135,9 +135,11 @@ fn page() -> Result<Page, SdkError> {
         Some(Value::Text(text)) => text,
         _ => String::new(),
     };
-    let in_loop = match context::in_the_loop()? {
-        true => context::get_the_id()?,
-        false => None,
+    // A block template has no loop the host can read: an answer it cannot
+    // give is a page that is not in the loop.
+    let in_loop = match context::in_the_loop() {
+        Ok(true) => context::get_the_id().ok().flatten(),
+        _ => None,
     };
     Ok(Page {
         request_uri: hyscribe_sdk::format::esc_url(&uri, None)?,

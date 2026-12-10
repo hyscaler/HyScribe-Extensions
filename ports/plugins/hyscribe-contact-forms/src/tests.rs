@@ -247,7 +247,7 @@ fn shortcodes_print_forms_as_php_prints_them() {
         let given = Value::Json(format!("{{\"id\":\"{}\"}}", forms[0].0));
         ContactForm7::invoke(Cb::Shortcode as u32, vec![given]).is_err()
     };
-    for value in ["REQUEST_URI", "esc_url", "home_url", "get_the_ID"] {
+    for value in ["REQUEST_URI", "esc_url", "home_url"] {
         assert!(
             refused(&|state| {
                 state.values.remove(value);
@@ -255,13 +255,30 @@ fn shortcodes_print_forms_as_php_prints_them() {
             "{value}"
         );
     }
-    for conditional in ["in_the_loop", "is_rtl"] {
-        assert!(
-            refused(&|state| {
-                state.refused.insert(conditional.into());
-            }),
-            "{conditional}"
-        );
+    assert!(refused(&|state| {
+        state.refused.insert("is_rtl".into());
+    }));
+    // A block template's host answers neither the loop nor the global post,
+    // and the form is printed as outside the loop.
+    let given = Value::Json(format!("{{\"id\":\"{}\"}}", forms[0].0));
+    page_of_the_golden(&host, false);
+    found_items(|found| *found = 0);
+    let outside = ContactForm7::invoke(Cb::Shortcode as u32, vec![given.clone()]);
+    assert!(outside.is_ok());
+    let unreadable: [&dyn Fn(&mut hyscribe_sdk::test::State); 2] = [
+        &|state| {
+            state.refused.insert("in_the_loop".into());
+        },
+        &|state| {
+            state.values.remove("get_the_ID");
+        },
+    ];
+    for change in unreadable {
+        page_of_the_golden(&host, true);
+        host.state(change);
+        found_items(|found| *found = 0);
+        let answer = ContactForm7::invoke(Cb::Shortcode as u32, vec![given.clone()]);
+        assert_eq!(answer, outside);
     }
     assert!(refused(&|state| {
         state.fails.insert("options.get");

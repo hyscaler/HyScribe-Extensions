@@ -2,6 +2,10 @@
 
 Every release note of this port carries the credit line below.
 
+## Unreleased
+
+- The shortcode prints its form on a block theme's page: where the host has no global post to give (a block template has none), the queried page stands in for it, in place of failing.
+
 ## 2.0.5 (2026-12-06)
 
 Drop-in port for WPForms Lite 2.0.5.3 by WPForms, GPL-2.0-or-later.

@@ -133,7 +133,9 @@ fn page(reads: &mut Reads, home: &str) -> Page {
         title: fields::plain(&title).then_some(title),
         referer,
         nonce: None,
-        host: reads.get(context::get_the_id()).unwrap_or(0),
+        // A block template has no global post to read: the queried page's
+        // stands in for it, as the post content block's is.
+        host: context::get_the_id().ok().flatten().unwrap_or(queried),
     }
 }
 
