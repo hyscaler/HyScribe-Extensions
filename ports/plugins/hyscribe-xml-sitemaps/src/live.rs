@@ -149,11 +149,9 @@ pub(crate) fn template_redirect(_: Vec<Value>) -> Result<Value, String> {
     let Some(var) = rewrite::query_var("xml_sitemap").filter(|v| !v.is_empty() && v != "0") else {
         return Ok(Value::Null);
     };
-    let settings = match settings() {
-        Ok(settings) => settings,
-        Err(_) => return respond(501, &[HTML], b""),
-    };
-    match build(&settings, &var) {
+    let built = settings()
+        .and_then(|settings| build(&settings, &var).map_err(|Error::Unported(reason)| reason));
+    match built {
         Ok((xml, robots)) => {
             let mut headers = alloc::vec![XML];
             if robots {
@@ -161,7 +159,11 @@ pub(crate) fn template_redirect(_: Vec<Value>) -> Result<Value, String> {
             }
             respond(200, &headers, xml.as_bytes())
         }
-        Err(_) => respond(501, &[HTML], b""),
+        // The visitor gets a 501 with no body, and the log the reason.
+        Err(reason) => {
+            respond(501, &[HTML], b"")?;
+            Err(reason)
+        }
     }
 }
 
@@ -496,10 +498,11 @@ pub(crate) fn robots_txt(args: Vec<Value>) -> Result<Value, String> {
         .unwrap_or_default()
         .to_string();
     let public = args.get(1).cloned().unwrap_or(Value::Null);
-    let settings = match settings() {
-        Ok(settings) if settings.robots => settings,
-        _ => return Ok(Value::Text(output)),
-    };
+    // An error the host logs leaves robots.txt as it was.
+    let settings = settings()?;
+    if !settings.robots {
+        return Ok(Value::Text(output));
+    }
     let home = context::home_url("").map_err(why)?;
     let esc = |url: &str| wp::esc_url(url, None).unwrap_or_default();
     Ok(Value::Text(robots::filter(

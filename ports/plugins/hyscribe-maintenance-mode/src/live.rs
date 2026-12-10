@@ -7,6 +7,7 @@
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
+use core::cell::RefCell;
 
 use hyscribe_sdk::{SdkError, Value, auth, context, format, hooks, options, rewrite, superglobals};
 
@@ -23,16 +24,46 @@ fn why(error: SdkError) -> String {
     format!("{error:?}")
 }
 
-/// The host's own functions.
-pub(crate) struct Live;
+/// The host's own functions; the first call that fails is kept for the
+/// log, and the page is sent as the answers the host did give make it.
+#[derive(Default)]
+pub(crate) struct Live {
+    failed: RefCell<Option<String>>,
+}
+
+impl Live {
+    /// The answer, or the type's default once an error is kept.
+    fn ask<T: Default>(&self, answer: Result<T, SdkError>) -> T {
+        answer.unwrap_or_else(|error| {
+            self.failed.borrow_mut().get_or_insert(why(error));
+            T::default()
+        })
+    }
+
+    /// A text option, empty when it is not stored.
+    fn setting(&self, name: &str) -> String {
+        let held = options::get(name).map(|held| {
+            held.and_then(|value| value.text().map(String::from))
+                .unwrap_or_default()
+        });
+        self.ask(held)
+    }
+
+    /// A `$_SERVER` entry, empty when it is not set.
+    fn server(&self, name: &str) -> String {
+        let held = superglobals::server(name)
+            .map(|bytes| String::from_utf8_lossy(&bytes.unwrap_or_default()).into_owned());
+        self.ask(held)
+    }
+}
 
 impl Wp for Live {
     fn esc_url(&self, url: &str) -> String {
-        format::esc_url(url, None).unwrap_or_default()
+        self.ask(format::esc_url(url, None))
     }
 
     fn strip_tags(&self, text: &str) -> String {
-        format::wp_strip_all_tags(text, false).unwrap_or_default()
+        self.ask(format::wp_strip_all_tags(text, false))
     }
 }
 
@@ -44,52 +75,40 @@ pub(crate) fn init() -> Result<(), String> {
     hooks::on_action("template_redirect", Callback::Redirect, PRIORITY, 0).map_err(why)
 }
 
-/// A text option, empty when it is not stored.
-fn setting(name: &str) -> String {
-    match options::get(name) {
-        Ok(Some(value)) => value.text().map(String::from).unwrap_or_default(),
-        _ => String::new(),
-    }
-}
-
-/// A `$_SERVER` entry, empty when unset or not granted.
-fn server(name: &str) -> String {
-    let bytes = superglobals::server(name)
-        .ok()
-        .flatten()
-        .unwrap_or_default();
-    String::from_utf8_lossy(&bytes).into_owned()
-}
-
 /// The requests WordPress never gives a template: feeds, `robots.txt`, the favicon, trackbacks.
-fn templated() -> bool {
+fn templated(live: &Live) -> bool {
     ["is_feed", "is_robots", "is_favicon", "is_trackback"]
         .iter()
-        .all(|tag| !context::is(tag, &[]).unwrap_or(false))
+        .all(|tag| !live.ask(context::is(tag, &[])))
 }
 
 /// The option's `options` array, when the plugin has stored it.
-fn stored() -> Option<Json> {
-    let Ok(Some(Value::Json(text))) = options::get("mtnc-options") else {
-        return None;
+fn stored() -> Result<Option<Json>, String> {
+    let Some(Value::Json(text)) = options::get("mtnc-options").map_err(why)? else {
+        return Ok(None);
     };
-    parse(&text)?.get("options").cloned()
+    Ok(parse(&text).and_then(|stored| stored.get("options").cloned()))
 }
 
-/// `template_redirect`: the page for a request that gets it.
+/// `template_redirect`: the page for a request that gets it. A call of the
+/// host's that failed is returned for the log once the page is sent.
 pub(crate) fn redirect(_: Vec<Value>) -> Result<Value, String> {
-    let Some(stored) = stored().filter(|_| templated()) else {
+    let Some(stored) = stored()? else {
         return Ok(Value::Null);
     };
+    let live = Live::default();
+    if !templated(&live) {
+        return Ok(Value::Null);
+    }
     let uri = context::request_uri().map_err(why)?;
-    let (home, siteurl) = (setting("home"), setting("siteurl"));
+    let (home, siteurl) = (live.setting("home"), live.setting("siteurl"));
     let preview = rewrite::query_var("maintenance-preview");
     let request = Request {
         home: &home,
         siteurl: &siteurl,
         uri: &uri,
-        ip: &server("REMOTE_ADDR"),
-        agent: &server("HTTP_USER_AGENT"),
+        ip: &live.server("REMOTE_ADDR"),
+        agent: &live.server("HTTP_USER_AGENT"),
         logged_in: auth::current_user() != 0,
         preview: preview.is_some(),
         mainwp: rewrite::query_var("mainwpsignature").is_some(),
@@ -98,7 +117,7 @@ pub(crate) fn redirect(_: Vec<Value>) -> Result<Value, String> {
     if !shows(&stored, &request, force) {
         return Ok(Value::Null);
     }
-    let (name, tagline) = (setting("blogname"), setting("blogdescription"));
+    let (name, tagline) = (live.setting("blogname"), live.setting("blogdescription"));
     let locale = context::get_locale().map_err(why)?;
     let site = Site {
         home: &home,
@@ -106,13 +125,13 @@ pub(crate) fn redirect(_: Vec<Value>) -> Result<Value, String> {
         name: &name,
         tagline: &tagline,
         locale: &locale,
-        rtl: context::is("is_rtl", &[]).unwrap_or(false),
+        rtl: live.ask(context::is("is_rtl", &[])),
         request_uri: &uri,
         nonce: &auth::create_nonce("mtnc_login"),
     };
-    let answer = render(&Live, &site, &stored, preview.as_deref());
+    let answer = render(&live, &site, &stored, preview.as_deref());
     rewrite::respond(answer.status, &answer.headers, answer.body.as_bytes()).map_err(why)?;
-    Ok(Value::Null)
+    live.failed.take().map_or(Ok(Value::Null), Err)
 }
 
 #[cfg(test)]

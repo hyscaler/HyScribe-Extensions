@@ -178,3 +178,28 @@ fn the_login_link_and_the_client_address_come_from_the_host() {
     let listed = ON.replace("\"status\"", "\"ip_whitelist\":\"1.2.3.4\",\"status\"");
     assert_eq!(run(&host(&listed)), None);
 }
+
+#[test]
+fn a_failed_call_is_returned_for_the_log_once_the_page_is_sent() {
+    use hyscribe_sdk::Plugin;
+    let redirect = u32::from(crate::Callback::Redirect);
+    let first = host(ON);
+    first.state(|state| {
+        state.values.remove("esc_url");
+        state.options.remove("blogname");
+    });
+    let failed = Maintenance::invoke(redirect, Vec::new()).unwrap_err();
+    assert!(failed.contains("esc_url"), "{failed}");
+    assert_eq!(sent(first.state(|state| state.answer.take())).0, 503);
+
+    let second = host(ON);
+    second.state(|state| state.server.clear());
+    second.state(|state| state.fails.insert("superglobals.server"));
+    let failed = Maintenance::invoke(redirect, Vec::new()).unwrap_err();
+    assert!(failed.contains("superglobals.server"), "{failed}");
+
+    let third = host(ON);
+    third.state(|state| state.fails.insert("options.get"));
+    assert!(Maintenance::invoke(redirect, Vec::new()).is_err());
+    assert_eq!(third.state(|state| state.answer.take()), None);
+}

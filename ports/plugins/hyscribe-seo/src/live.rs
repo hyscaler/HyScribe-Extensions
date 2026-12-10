@@ -745,45 +745,45 @@ fn given(args: Vec<Value>) -> Value {
 
 /// `wp_head` at 0: core's canonical off where Yoast prints its own. Core's title
 /// tag stays: a block theme adds it after Yoast's removal, and `title-tag` is unread.
+/// A page the port does not follow is an error, which the host logs with the
+/// hook's name, and core's head stands.
 pub(crate) fn head_setup(_: Vec<Value>) -> Result<Value, String> {
-    if current().is_ok() {
-        hooks::remove_core("wp_head", "rel_canonical", 10).map_err(why)?;
-    }
+    current()?;
+    hooks::remove_core("wp_head", "rel_canonical", 10).map_err(why)?;
     Ok(Value::Null)
 }
 
 /// `wp_head` at 1: the block `wpseo_head` prints.
 pub(crate) fn head(_: Vec<Value>) -> Result<Value, String> {
-    Ok(current().map_or(Value::Null, |(head, _)| Value::Text(head.block)))
+    Ok(Value::Text(current()?.0.block))
 }
 
-/// `pre_get_document_title` at 15: Yoast's title.
-pub(crate) fn title(args: Vec<Value>) -> Result<Value, String> {
-    Ok(match current() {
-        Ok((head, _)) => Value::Text(head.title),
-        Err(_) => given(args),
-    })
+/// `pre_get_document_title` at 15: Yoast's title, or an error the host logs
+/// and core's title stands.
+pub(crate) fn title(_: Vec<Value>) -> Result<Value, String> {
+    Ok(Value::Text(current()?.0.title))
 }
 
-/// `wp_robots` last: Yoast's directives over core's.
+/// `wp_robots` last: Yoast's directives over core's; a page the port does not
+/// follow is an error the host logs, and core's stand.
 pub(crate) fn robots(args: Vec<Value>) -> Result<Value, String> {
     let value = given(args);
     let core = match &value {
         Value::Json(json) => parse(json).as_ref().and_then(head::robots_from),
         _ => None,
     };
-    Ok(match (core, current()) {
-        (Some(core), Ok((_, page))) => Value::Json(head::robots_json(&head::robots(&page, &core))),
-        _ => value,
+    let (_, page) = current()?;
+    Ok(match core {
+        Some(core) => Value::Json(head::robots_json(&head::robots(&page, &core))),
+        None => value,
     })
 }
 
-/// `wp_sitemaps_enabled`: core's sitemaps off, as Yoast's are on.
-pub(crate) fn core_sitemaps(args: Vec<Value>) -> Result<Value, String> {
-    Ok(match settings() {
-        Ok(()) => Value::Bool(false),
-        Err(_) => given(args),
-    })
+/// `wp_sitemaps_enabled`: core's sitemaps off, as Yoast's are on; an error
+/// the host logs leaves core's.
+pub(crate) fn core_sitemaps(_: Vec<Value>) -> Result<Value, String> {
+    settings()?;
+    Ok(Value::Bool(false))
 }
 
 /// The sitemap `name` at `page`, built from the site's rows.

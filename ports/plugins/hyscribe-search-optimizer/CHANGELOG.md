@@ -2,6 +2,10 @@
 
 Every release note of this port carries the credit line below.
 
+## Unreleased
+
+- A page or a call the port cannot serve is returned as an error for the host's log, in place of being dropped.
+
 ## 5.0.6 (2026-12-06)
 
 Drop-in port for All in One SEO 5.0.6.1 by All in One SEO Team, GPL-3.0-or-later.

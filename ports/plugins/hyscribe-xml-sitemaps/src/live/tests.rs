@@ -252,7 +252,8 @@ fn what_the_port_cannot_serve_answers_501() {
         let host = host();
         request(&host, "/sitemap.xml", var);
         setup(&host);
-        template_redirect(vec![]).unwrap();
+        // The 501 is sent, and the reason is the error the host logs.
+        assert!(!template_redirect(vec![]).unwrap_err().is_empty());
         let (status, headers, body) = sent(&host);
         assert_eq!((status, body.as_str()), (501, ""));
         assert_eq!(
@@ -672,7 +673,10 @@ fn the_robots_filter_fences_and_adds_the_lines() {
         )
     );
     stored(&host, r#"{"sm_b_prio_provider":"Other"}"#);
-    assert_eq!(robots_txt(vec![Value::from("x")]), Ok(Value::from("x")));
+    assert_eq!(
+        robots_txt(vec![Value::from("x")]),
+        Err("the priority provider Other is not ported".into())
+    );
     stored(&host, r#"{"sm_b_robots":false}"#);
     assert_eq!(robots_txt(vec![Value::from("x")]), Ok(Value::from("x")));
 }

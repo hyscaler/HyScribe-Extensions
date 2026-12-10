@@ -617,40 +617,36 @@ fn current() -> Result<head::Head, String> {
     }
 }
 
-/// The filtered value, the first argument.
-fn given(args: Vec<Value>) -> Value {
-    args.into_iter().next().unwrap_or(Value::Null)
-}
-
-/// `wp_head` at 0: core's canonical link off where AIOSEO prints its own.
+/// `wp_head` at 0: core's canonical link off where AIOSEO prints its own. A
+/// page the port leaves to core is an error, which the host logs with the
+/// hook's name.
 pub(crate) fn head_setup(_: Vec<Value>) -> Result<Value, String> {
-    if current().is_ok() {
-        hooks::remove_core("wp_head", "rel_canonical", 10).map_err(why)?;
-    }
+    current()?;
+    hooks::remove_core("wp_head", "rel_canonical", 10).map_err(why)?;
     Ok(Value::Null)
 }
 
 /// `wp_head` at 1: the block AIOSEO prints.
 pub(crate) fn head(_: Vec<Value>) -> Result<Value, String> {
-    Ok(current().map_or(Value::Null, |head| Value::Text(head.block)))
+    Ok(Value::Text(current()?.block))
 }
 
-/// `pre_get_document_title` last: AIOSEO's title, core's for a 404.
+/// `pre_get_document_title` last: AIOSEO's title, core's for a 404 or an
+/// error the host logs.
 pub(crate) fn title(args: Vec<Value>) -> Result<Value, String> {
-    Ok(match current() {
-        Ok(head::Head {
+    Ok(match current()? {
+        head::Head {
             title: Some(title), ..
-        }) => Value::Text(title),
-        _ => given(args),
+        } => Value::Text(title),
+        _ => args.into_iter().next().unwrap_or(Value::Null),
     })
 }
 
-/// `wp_robots`: AIOSEO prints its own robots tag, so core's directives go.
-pub(crate) fn robots(args: Vec<Value>) -> Result<Value, String> {
-    Ok(match current() {
-        Ok(_) => Value::Json(String::from("[]")),
-        Err(_) => given(args),
-    })
+/// `wp_robots`: AIOSEO prints its own robots tag, so core's directives go;
+/// an error the host logs leaves core's.
+pub(crate) fn robots(_: Vec<Value>) -> Result<Value, String> {
+    current()?;
+    Ok(Value::Json(String::from("[]")))
 }
 
 #[cfg(test)]

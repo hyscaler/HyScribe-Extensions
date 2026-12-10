@@ -658,11 +658,15 @@ fn the_home_page_follows_the_first_post_or_none() {
 }
 
 #[test]
-fn a_filter_without_its_value_answers_nothing() {
+fn a_filter_the_host_cannot_answer_reports_why() {
     let host = on("default", "/");
     host.state(|s| ignore(s.refused.insert("is_404".into())));
     let title = u32::from(Callback::Title);
-    assert_eq!(SearchOptimizer::invoke(title, Vec::new()), Ok(Value::Null));
+    let failed = SearchOptimizer::invoke(title, Vec::new()).unwrap_err();
+    assert!(failed.contains("is_404"), "{failed}");
+    let robots = u32::from(Callback::Robots);
+    assert!(SearchOptimizer::invoke(robots, Vec::new()).is_err());
+    assert!(SearchOptimizer::invoke(u32::from(Callback::Head), Vec::new()).is_err());
     assert_eq!(SearchOptimizer::activate(), Ok(()));
     assert_eq!(SearchOptimizer::deactivate(), Ok(()));
     assert_eq!(

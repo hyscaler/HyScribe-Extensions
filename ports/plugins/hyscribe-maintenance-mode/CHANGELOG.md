@@ -2,6 +2,10 @@
 
 Every release note of this port carries the credit line below.
 
+## Unreleased
+
+- A host call that fails while the page is made is returned for the host's log, in place of being dropped.
+
 ## 4.33.0 (2026-12-06)
 
 Drop-in port for Maintenance 4.33 by WebFactory Ltd, GPL-2.0-or-later.

@@ -173,8 +173,8 @@ fn setup(_: Vec<Value>) -> Answer {
 }
 
 /// `hello_maybe_update_theme_version_in_db()`: the version written when
-/// none is stored or an older one is; PHP ignores whether it was written,
-/// and so does the port, which a read only site refuses.
+/// none is stored or an older one is. PHP ignores whether it was written;
+/// the port returns the refusal of a read only site, for the host's log.
 fn update_version_in_db() -> Result<(), String> {
     let stored = options::get("hello_theme_version").map_err(why)?;
     let stored = match stored {
@@ -188,7 +188,7 @@ fn update_version_in_db() -> Result<(), String> {
     };
     let missing = !truthy(&Value::Text(stored.clone()));
     if missing || version::version_compare(&stored, VERSION).is_lt() {
-        let _ = options::set("hello_theme_version", &Value::Text(VERSION.into()), None);
+        options::set("hello_theme_version", &Value::Text(VERSION.into()), None).map_err(why)?;
     }
     Ok(())
 }

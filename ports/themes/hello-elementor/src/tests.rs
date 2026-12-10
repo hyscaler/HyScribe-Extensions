@@ -220,13 +220,13 @@ fn an_admin_request_writes_the_version_when_missing_or_older() {
     for stored in written {
         assert_eq!(version_after(stored), ours);
     }
-    // A read only site refuses the write, which PHP would not see either.
+    // A read only site refuses the write: PHP would not see it, the log does.
     let host = fresh();
     host.state(|state| {
         state.conditionals.insert("is_admin".into());
         state.fails.insert("options.update");
     });
-    assert_eq!(setup(Vec::new()), Ok(Value::Null));
+    assert!(setup(Vec::new()).unwrap_err().contains("options.update"));
 }
 
 #[test]
