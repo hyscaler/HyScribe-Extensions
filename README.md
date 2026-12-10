@@ -76,7 +76,7 @@ Hello Elementor 3.5.2: its own PHP, CSS, `theme.json` and front end scripts are 
 
 ## Building
 
-The ports depend on `hyscribe-sdk` by a path to a HyScribe checkout beside this repository (`../HyScribe/crates/hyscribe-sdk` from the repository root) until the SDK is published; then the path becomes a version.
+The ports depend on `hyscribe-sdk` by a path to a HyScribe checkout beside this repository (`../HyScribe/crates/hyscribe-sdk` from the repository root) until the SDK is published; then the path becomes a version. `Cargo.lock` records the SDK's version, and the build scripts build with `--locked`, so a change of the SDK's version in that checkout needs the lock updated (`cargo update -p hyscribe-sdk`) in the same commit as the ports it moves.
 
 - Check and test natively, against the SDK's test host: `cargo test --workspace`
 - Build Hello's package: `ports/themes/hello-elementor/build.sh [out folder]` (needs `rustup target add wasm32-wasip2`, curl, unzip, zip and sha256sum; prints the path of `hello-elementor-3.5.2.hyx`, under `target/packages/` by default; `HELLO_ZIP=<file>` reads the pinned archive from a file instead of downloading it)
