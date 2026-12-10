@@ -4,8 +4,8 @@
 //! site that runs the plugin on its own, without the CookieYes web app. The
 //! port reads what the original stored (its three tables and its options)
 //! and hands the banner script what the original hands it. The admin
-//! screens, the template's generation and the installation of its tables
-//! are not ported.
+//! screens and the template's generation are not ported; activation makes
+//! the tables, the default banners and categories and the default template.
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
@@ -20,6 +20,7 @@ pub mod banner;
 pub mod config;
 pub mod data;
 mod entities;
+mod install;
 pub mod json;
 mod live;
 pub mod php;
@@ -49,7 +50,7 @@ impl Plugin for CookieConsent {
     }
 
     fn activate() -> Result<(), String> {
-        Ok(())
+        install::activate().map_err(|error| alloc::format!("{error:?}"))
     }
 
     fn deactivate() -> Result<(), String> {

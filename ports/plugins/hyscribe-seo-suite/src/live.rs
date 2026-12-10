@@ -47,6 +47,43 @@ impl Wp for Live {
     }
 }
 
+/// What Rank Math's activation stores for a default install: the options
+/// `rank-math-options-general`, `-titles` and `-sitemap` as `add_option()`
+/// saves them (recorded by `reference/golden.sh` in `tests/golden/options.tsv`),
+/// with the site's address and name where Rank Math writes them.
+const DEFAULTS: [(&str, &str); 3] = [
+    (
+        "rank-math-options-general",
+        include_str!("defaults/general.json"),
+    ),
+    (
+        "rank-math-options-titles",
+        include_str!("defaults/titles.json"),
+    ),
+    (
+        "rank-math-options-sitemap",
+        include_str!("defaults/sitemap.json"),
+    ),
+];
+
+/// Activation: the options Rank Math adds when it is activated, left as they
+/// are where the site already holds them, as `add_option()` does.
+pub(crate) fn activate() -> Result<(), String> {
+    let home = hyscribe_sdk::json::string(&context::home_url("").map_err(why)?);
+    let name = match options::get("blogname").map_err(why)? {
+        Some(Value::Text(name)) => name,
+        _ => String::new(),
+    };
+    let name = hyscribe_sdk::json::string(&name);
+    for (option, defaults) in DEFAULTS {
+        let defaults = defaults
+            .replace("\"@home@\"", &home)
+            .replace("\"@name@\"", &name);
+        options::add(option, &Value::Json(defaults), None).map_err(why)?;
+    }
+    Ok(())
+}
+
 /// The options the head reads, which a request fetches together.
 const OPTIONS: [&str; 10] = [
     "rank_math_registration_skip",
@@ -213,7 +250,7 @@ fn author(id: u64) -> Result<Author, String> {
         "rank_math_facebook_author",
         "rank_math_twitter_author",
     ] {
-        if !plain(ObjectKind::User, id, key)?.is_empty() {
+        if !field(key)?.is_empty() {
             return Err(String::from(
                 "an author with Rank Math settings of their own is not ported",
             ));
@@ -232,9 +269,9 @@ fn author(id: u64) -> Result<Author, String> {
         url: reads::get_author_posts_url(id).map_err(why)?,
         site: field("user_url")?,
         avatar,
-        facebook: plain(ObjectKind::User, id, "facebook")?,
-        twitter: plain(ObjectKind::User, id, "twitter")?,
-        extra: plain(ObjectKind::User, id, "additional_profile_urls")?,
+        facebook: field("facebook")?,
+        twitter: field("twitter")?,
+        extra: field("additional_profile_urls")?,
     })
 }
 
@@ -468,30 +505,26 @@ fn current() -> Result<Head, String> {
 }
 
 /// `wp_head` at 1: core's own links off, then the block Rank Math prints.
+/// A page the port does not follow is an error, which the host logs with the
+/// hook's name, and core's head stands.
 pub(crate) fn head(_: Vec<Value>) -> Result<Value, String> {
-    let Ok(head) = current() else {
-        return Ok(Value::Null);
-    };
+    let head = current()?;
     for function in ["rel_canonical", "adjacent_posts_rel_link_wp_head"] {
         hooks::remove_core("wp_head", function, 10).map_err(why)?;
     }
     Ok(Value::Text(head.block))
 }
 
-/// `pre_get_document_title` at 15: Rank Math's title.
-pub(crate) fn title(args: Vec<Value>) -> Result<Value, String> {
-    Ok(match current() {
-        Ok(head) => Value::Text(head.title),
-        Err(_) => args.into_iter().next().unwrap_or(Value::Null),
-    })
+/// `pre_get_document_title` at 15: Rank Math's title, or an error the host
+/// logs and core's title stands.
+pub(crate) fn title(_: Vec<Value>) -> Result<Value, String> {
+    Ok(Value::Text(current()?.title))
 }
 
-/// `wp_robots`: Rank Math prints its own tag and removes core's.
-pub(crate) fn robots(args: Vec<Value>) -> Result<Value, String> {
-    Ok(match current() {
-        Ok(_) => Value::Json(String::from("[]")),
-        Err(_) => args.into_iter().next().unwrap_or(Value::Null),
-    })
+/// `wp_robots`: Rank Math prints its own tag and removes core's; an error
+/// the host logs leaves core's.
+pub(crate) fn robots(_: Vec<Value>) -> Result<Value, String> {
+    current().map(|_| Value::Json(String::from("[]")))
 }
 
 #[cfg(test)]

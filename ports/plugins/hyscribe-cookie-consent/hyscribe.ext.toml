@@ -22,7 +22,7 @@ plugin_uri = "https://hyscaler.com/"
 options = ["cky_settings", "cky_banner_template"]
 
 [database]
-read = ["cky_banners", "cky_cookie_categories", "cky_cookies"]
+own = ["cky_banners", "cky_cookie_categories", "cky_cookies"]
 
 [hooks]
 actions = ["wp_enqueue_scripts", "wp_head", "wp_footer"]

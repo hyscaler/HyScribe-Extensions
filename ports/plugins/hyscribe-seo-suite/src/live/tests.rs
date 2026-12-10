@@ -41,6 +41,17 @@ fn give(state: &mut State, name: &str, args: &[Value], value: Value) {
     state.values.insert(key(name, args), value);
 }
 
+/// What `get_the_author_meta( $field, $id )` answers: Rank Math's reads of
+/// an author, and what the manifest's `[users] meta` grants.
+fn author_field(state: &mut State, id: u64, field: &str, value: &str) {
+    give(
+        state,
+        "get_the_author_meta",
+        &[text(field), int(id)],
+        text(value),
+    );
+}
+
 fn forget(state: &mut State, name: &str, args: &[Value]) {
     state.values.remove(&key(name, args));
 }
@@ -153,14 +164,19 @@ fn singular_scene(state: &mut State, f: &Facts) {
         &[int(author)],
         text(&f["author.url"]),
     );
-    for (meta, fact) in [
+    for (field, fact) in [
         ("facebook", "author.facebook"),
         ("twitter", "author.twitter"),
         ("additional_profile_urls", "author.extra"),
     ] {
-        if !f[fact].is_empty() {
-            set_meta(state, ObjectKind::User, author, meta, text(&f[fact]));
-        }
+        author_field(state, author, field, &f[fact]);
+    }
+    for field in [
+        "rank_math_description",
+        "rank_math_facebook_author",
+        "rank_math_twitter_author",
+    ] {
+        author_field(state, author, field, "");
     }
     for (meta, fact) in [
         ("rank_math_title", "meta.title"),
@@ -388,23 +404,118 @@ fn init_reports_a_failed_registration() {
 }
 
 #[test]
-fn the_plugin_has_nothing_to_set_up_or_tear_down() {
+fn the_plugin_has_nothing_to_upgrade_or_tear_down() {
     let host = Host::<RankMath>::new();
-    assert_eq!(host.activate(), Ok(()));
     assert_eq!(host.upgrade("1.0.0"), Ok(()));
     assert_eq!(host.deactivate(), Ok(()));
+}
+
+/// The options PHP's activation stored over the default install, as
+/// `tests/golden/options.tsv` records them, with `/` unescaped.
+fn recorded(option: &str) -> String {
+    let golden = include_str!("../../tests/golden/options.tsv");
+    let line = golden
+        .lines()
+        .find(|line| line.starts_with(option))
+        .unwrap();
+    line.split_once('\t').unwrap().1.replace("\\/", "/")
+}
+
+fn activated(tweak: impl FnOnce(&mut State)) -> Host<RankMath> {
+    let host = Host::<RankMath>::new();
+    host.state(|state| {
+        give(
+            state,
+            "home_url",
+            &[text("")],
+            text("http://127.0.0.1:18081"),
+        );
+        set_option(state, "blogname", text("HyScribe Default Install"));
+        tweak(state);
+    });
+    host
+}
+
+#[test]
+fn activation_stores_the_options_rank_math_stores() {
+    let host = activated(|_| {});
+    assert_eq!(host.activate(), Ok(()));
+    for option in [
+        "rank-math-options-general",
+        "rank-math-options-titles",
+        "rank-math-options-sitemap",
+    ] {
+        let stored = host.state(|state| state.options.get(option).cloned());
+        assert_eq!(stored, Some(Value::Json(recorded(option))), "{option}");
+    }
+}
+
+#[test]
+fn activation_writes_the_sites_name_and_address_as_json() {
+    let host = activated(|state| {
+        give(state, "home_url", &[text("")], text("http://a.test/\"x\""));
+        set_option(state, "blogname", text("Tom's \"Site\""));
+    });
+    assert_eq!(host.activate(), Ok(()));
+    let titles = host.state(|state| state.options["rank-math-options-titles"].clone());
+    let Value::Json(titles) = titles else {
+        panic!("not JSON")
+    };
+    assert!(
+        titles.contains("\"knowledgegraph_name\":\"Tom's \\\"Site\\\"\""),
+        "{titles}"
+    );
+    let general = host.state(|state| state.options["rank-math-options-general"].clone());
+    let Value::Json(general) = general else {
+        panic!("not JSON")
+    };
+    assert!(
+        general.contains("\"attachment_redirect_default\":\"http://a.test/\\\"x\\\"\""),
+        "{general}"
+    );
+}
+
+#[test]
+fn activation_leaves_the_options_a_site_holds() {
+    let host = activated(|state| set_option(state, "rank-math-options-titles", text("mine")));
+    assert_eq!(host.activate(), Ok(()));
+    let titles = host.state(|state| state.options["rank-math-options-titles"].clone());
+    assert_eq!(titles, text("mine"));
+}
+
+#[test]
+fn activation_without_a_site_name_stores_an_empty_one() {
+    let host = Host::<RankMath>::new();
+    host.state(|state| give(state, "home_url", &[text("")], text("http://a.test")));
+    assert_eq!(host.activate(), Ok(()));
+    let titles = host.state(|state| state.options["rank-math-options-titles"].clone());
+    let Value::Json(titles) = titles else {
+        panic!("not JSON")
+    };
+    assert!(titles.contains("\"website_name\":\"\""));
+}
+
+#[test]
+fn activation_reports_a_failed_call() {
+    for call in ["options.get", "options.add"] {
+        let host = activated(|state| deny(state, call));
+        assert!(host.activate().unwrap_err().contains(call), "{call}");
+    }
+    let host = Host::<RankMath>::new();
+    assert!(host.activate().unwrap_err().contains("home_url"));
 }
 
 #[test]
 fn invoke_runs_a_callback_by_number() {
     let _host = Host::<RankMath>::new();
     let invoke = |callback: Callback, args: Vec<Value>| RankMath::invoke(callback.into(), args);
-    assert_eq!(invoke(Callback::Head, vec![]), Ok(Value::Null));
-    assert_eq!(invoke(Callback::Title, vec![]), Ok(Value::Null));
-    assert_eq!(invoke(Callback::Robots, vec![]), Ok(Value::Null));
+    let unregistered = Err("the site is not registered with Rank Math".to_string());
+    assert_eq!(invoke(Callback::Head, vec![]), unregistered);
+    assert_eq!(invoke(Callback::Title, vec![]), unregistered);
+    assert_eq!(invoke(Callback::Robots, vec![]), unregistered);
     assert_eq!(
         invoke(Callback::Title, vec![text("core"), text("other")]),
-        Ok(text("core"))
+        unregistered
     );
     assert_eq!(
         RankMath::invoke(99, vec![]),
@@ -748,21 +859,9 @@ fn a_post_is_read_with_its_own_meta() {
             "rank_math_robots",
             Value::Json("[\"noindex\",1,true]".into()),
         );
-        set_meta(
-            state,
-            ObjectKind::User,
-            1,
-            "facebook",
-            text("http://fb.test/me"),
-        );
-        set_meta(state, ObjectKind::User, 1, "twitter", text("tw"));
-        set_meta(
-            state,
-            ObjectKind::User,
-            1,
-            "additional_profile_urls",
-            text("http://e.test"),
-        );
+        author_field(state, 1, "facebook", "http://fb.test/me");
+        author_field(state, 1, "twitter", "tw");
+        author_field(state, 1, "additional_profile_urls", "http://e.test");
     })
     .unwrap();
     assert_eq!(got.meta.title, "T");
@@ -944,17 +1043,11 @@ fn an_author_with_rank_math_settings_of_their_own_is_refused() {
         "rank_math_facebook_author",
         "rank_math_twitter_author",
     ] {
-        let set = author_in(|state| set_meta(state, ObjectKind::User, 1, name, text("x")));
+        let set = author_in(|state| author_field(state, 1, name, "x"));
         assert_eq!(
             err(set),
             "an author with Rank Math settings of their own is not ported"
         );
-        let odd = author_in(|state| set_meta(state, ObjectKind::User, 1, name, Value::Int(1)));
-        assert_eq!(err(odd), format!("{name} is Int(1)"));
-    }
-    for name in ["facebook", "twitter", "additional_profile_urls"] {
-        let odd = author_in(|state| set_meta(state, ObjectKind::User, 1, name, Value::Int(1)));
-        assert_eq!(err(odd), format!("{name} is Int(1)"));
     }
 }
 
@@ -1296,4 +1389,15 @@ fn a_post_passes_the_errors_of_its_author_on() {
         );
     });
     assert_eq!(err(bio), "an author with a biography is not ported");
+}
+
+/// The SDK's test host does not check grants, the host does: what the head
+/// reads is in the manifest, or it is denied and the head is left unprinted.
+#[test]
+fn the_manifest_grants_what_the_head_reads() {
+    let manifest = include_str!("../../hyscribe.ext.toml");
+    assert!(manifest.contains("[meta]\nread = [\"rank_math_*\", \"_thumbnail_id\"]\n"));
+    assert!(manifest.contains(
+        "[users]\nprofiles = true\nmeta = [\"rank_math_*\", \"additional_profile_urls\"]\n"
+    ));
 }

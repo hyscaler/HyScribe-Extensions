@@ -210,3 +210,12 @@ fn a_host_error_is_reported_with_what_failed() {
     let error = BlockLibrary::invoke(u32::from(crate::Callback::Head), Vec::new()).unwrap_err();
     assert!(error.contains("context.conditional"), "{error}");
 }
+
+/// The SDK's test host does not check grants, the host does: what the head
+/// reads is in the manifest, or every page's head is left without its styles.
+#[test]
+fn the_manifest_grants_what_the_head_reads() {
+    let manifest = include_str!("../../hyscribe.ext.toml");
+    assert!(manifest.contains("[meta]\nread = [\"_uag_custom_page_level_css\"]\n"));
+    assert!(manifest.contains("[options]\nread = [\"uag_btn_inherit_from_theme\"]\n"));
+}

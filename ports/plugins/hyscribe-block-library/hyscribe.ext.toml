@@ -18,5 +18,11 @@ author = "HyScaler"
 author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
 
+[meta]
+read = ["_uag_custom_page_level_css"]
+
+[options]
+read = ["uag_btn_inherit_from_theme"]
+
 [hooks]
 actions = ["wp_enqueue_scripts", "wp_head"]

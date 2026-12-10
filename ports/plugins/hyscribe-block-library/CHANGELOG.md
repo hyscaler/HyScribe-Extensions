@@ -2,6 +2,10 @@
 
 Every release note of this port carries the credit line below.
 
+## Unreleased
+
+- Grants the manifest what the head reads: the post meta `_uag_custom_page_level_css` and the option `uag_btn_inherit_from_theme`, both read only, which the host denied and left every page's head without the plugin's styles.
+
 ## 2.20.7 (2026-12-06)
 
 Drop-in port for Spectra Legacy 2.20.7 by Brainstorm Force, GPLv2 or later.

@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## Unreleased
+
+- Activation stores the options Rank Math stores for a default install (`rank-math-options-general`, `-titles` and `-sitemap`), where the site has none, as recorded from PHP in `tests/golden/options.tsv`. The site is still not registered until Rank Math's registration is skipped or connected, which the setup wizard does and this port does not have.
+- Grants the manifest what the head reads: `_thumbnail_id` (read only) and the author's user meta (`[users] meta`), which the head reads through `get_the_author_meta()` as Rank Math does, in place of the post meta call the host denied.
+- The head, the title and the robots tag report the reason a page is left to core (an error the host logs with the hook's name), where they dropped it.
+
 ## 1.0.283 (2026-12-06)
 
 Drop-in port for Rank Math SEO 1.0.283 by Rank Math SEO, GPL-3.0-or-later.

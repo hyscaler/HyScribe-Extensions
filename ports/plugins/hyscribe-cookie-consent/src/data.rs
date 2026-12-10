@@ -8,6 +8,7 @@
 //! markup): copies of those files, kept as they are.
 
 use alloc::string::String;
+use alloc::vec::Vec;
 
 use crate::json::{Json, parse};
 
@@ -90,6 +91,43 @@ pub fn shortcodes(version: &str) -> Json {
         _ => "",
     };
     parse(file).unwrap_or(Json::List(alloc::vec::Vec::new()))
+}
+
+/// The banner template CookieYes stores for English once its default
+/// banners exist, `cky_banner_template`'s `en` entry: its markup, with the
+/// site's address as `@site@`, and its styles.
+pub fn template() -> (&'static str, &'static str) {
+    (
+        include_str!("data/template/en.html"),
+        include_str!("data/template/en.css"),
+    )
+}
+
+/// The tables' schemas as the controllers hand them to `dbDelta()`, with the
+/// table prefix as `{prefix}` and the collation as `{collate}`: banners,
+/// cookie categories, cookies.
+pub fn schemas() -> [&'static str; 3] {
+    [
+        include_str!("data/schema/banners.sql"),
+        include_str!("data/schema/categories.sql"),
+        include_str!("data/schema/cookies.sql"),
+    ]
+}
+
+/// `Cookie_Category_Controller::get_defaults()`: the English default
+/// categories as slug, name and description, in the order the plugin
+/// creates them.
+pub fn default_categories() -> Vec<(String, String, String)> {
+    let all = parse(file(&CATEGORIES, "en")).unwrap_or(Json::Null);
+    let text = |entry: &Json, key: &str| entry.get(key).and_then(Json::scalar_text);
+    all.entries()
+        .into_iter()
+        .map(|(slug, entry)| {
+            let name = text(entry, "name").unwrap_or_default();
+            let description = text(entry, "description").unwrap_or_default();
+            (slug, name, description)
+        })
+        .collect()
 }
 
 #[cfg(test)]

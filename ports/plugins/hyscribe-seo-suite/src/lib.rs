@@ -38,7 +38,7 @@ impl Plugin for RankMath {
     }
 
     fn activate() -> Result<(), String> {
-        Ok(())
+        live::activate()
     }
 
     fn upgrade(_previous: &str) -> Result<(), String> {

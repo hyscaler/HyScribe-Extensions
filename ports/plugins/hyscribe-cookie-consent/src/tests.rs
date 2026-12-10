@@ -122,9 +122,8 @@ fn the_plugin_adds_its_query_vars_and_its_hooks() {
 }
 
 #[test]
-fn activation_and_deactivation_do_nothing() {
+fn deactivation_does_nothing() {
     let host = Host::<CookieConsent>::new();
-    assert_eq!(host.activate(), Ok(()));
     assert_eq!(host.deactivate(), Ok(()));
 }
 

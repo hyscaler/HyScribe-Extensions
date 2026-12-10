@@ -25,13 +25,14 @@ plugin_uri = "https://hyscribe.com/"
 options = ["rank-math-options-general", "rank-math-options-titles", "rank-math-options-sitemap", "rank_math_registration_skip", "rank_math_connect_data"]
 
 [meta]
-read = ["rank_math_*"]
+read = ["rank_math_*", "_thumbnail_id"]
 
 [taxonomies]
 read = ["category", "post_tag"]
 
 [users]
 profiles = true
+meta = ["rank_math_*", "additional_profile_urls"]
 
 [hooks]
 filters = ["pre_get_document_title", "wp_robots"]
