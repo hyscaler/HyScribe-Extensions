@@ -1,13 +1,13 @@
 # HyScribe Content Types
 
-Drop-in port for Custom Post Type UI. It registers the post types and taxonomies a site stored with that plugin, so a site moving to HyScribe keeps its content types. HyScribe Content Types is built and maintained by NetTantra Technologies for HyScribe's extension runtime.
+Drop-in port for Custom Post Type UI. It registers the post types and taxonomies a site stored with that plugin, so a site moving to HyScribe keeps its content types. HyScribe Content Types is built and maintained by HyScaler for HyScribe's extension runtime.
 
 ## Attribution and credits
 
 - Original: Custom Post Type UI 1.19.3, https://wordpress.org/plugins/custom-post-type-ui/
 - Authors and copyright holders as the original states them: its plugin header says `Author: WebDevStudios` (https://webdevstudios.com/), and its `readme.txt` lists the contributors webdevstudios, pluginize, tw2113 and williamsba1
 - Licence, with the exact statements found: the plugin header says `License: GPL-2.0+` and `@license GPL-2.0+`, `readme.txt` says `License: GPL-2.0+`, and the bundled `LICENSE` file is the GNU GPL version 2 text. Read together they grant version 2 or any later version, so the port is AGPL-3.0-or-later (HyScribe's ADR 0004 amendment of 2026-12-04). The archive's SHA-256 is in `Cargo.toml`
-- This port is independent. It is not endorsed by, affiliated with or supported by the original's authors. NetTantra Technologies is the port's author
+- This port is independent. It is not endorsed by, affiliated with or supported by the original's authors. HyScaler is the port's author
 
 ## What is ported
 

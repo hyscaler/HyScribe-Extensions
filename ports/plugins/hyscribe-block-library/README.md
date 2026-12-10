@@ -2,7 +2,7 @@
 
 Drop-in port for Spectra Legacy 2.20.7 by Brainstorm Force, GPLv2 or later.
 
-HyScribe Block Library is a HyScribe plugin that ports the WordPress plugin Spectra Legacy. NetTantra Technologies is the author of this port. The original is credited below and is not shown as the author.
+HyScribe Block Library is a HyScribe plugin that ports the WordPress plugin Spectra Legacy. HyScaler is the author of this port. The original is credited below and is not shown as the author.
 
 ## Credit
 

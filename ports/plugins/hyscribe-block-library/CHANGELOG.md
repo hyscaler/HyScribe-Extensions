@@ -6,7 +6,7 @@ Every release note of this port carries the credit line below.
 
 Drop-in port for Spectra Legacy 2.20.7 by Brainstorm Force, GPLv2 or later.
 
-- Ports Spectra Legacy 2.20.7 to HyScribe's extension runtime under the name HyScribe Block Library (`hyscribe-block-library`), with NetTantra Technologies as author. See the README for what is ported and what is left out.
+- Ports Spectra Legacy 2.20.7 to HyScribe's extension runtime under the name HyScribe Block Library (`hyscribe-block-library`), with HyScaler as author. See the README for what is ported and what is left out.
 - Keeps the original's compatibility identifiers, including the plugin file in `replaces`.
 - Prints the per post styles of the Buttons block (`uagb/buttons`) and its button (`uagb/buttons-child`), and of the Icon List block (`uagb/icon-list`) and its item (`uagb/icon-list-child`), as Spectra 2.20.7 does, for the desktop, tablet and mobile widths. The Buttons block's older format (its buttons saved as attributes of the block) is ported; the Icon List block's older format is refused.
 - Prints the per post styles of the Image block (`uagb/image`), for its default and overlay layouts. An image mask, whose image is a file of the plugin, is refused.

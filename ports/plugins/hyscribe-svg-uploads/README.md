@@ -2,7 +2,7 @@
 
 Drop-in port for Safe SVG 2.5.2 by 10up, GPL-2.0-or-later.
 
-HyScribe SVG Uploads is a HyScribe plugin that ports the WordPress plugin Safe SVG. NetTantra Technologies is the author of this port. The original is credited below and is not shown as the author.
+HyScribe SVG Uploads is a HyScribe plugin that ports the WordPress plugin Safe SVG. HyScaler is the author of this port. The original is credited below and is not shown as the author.
 
 ## Credit
 

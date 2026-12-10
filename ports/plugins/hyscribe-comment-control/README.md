@@ -2,7 +2,7 @@
 
 Drop-in port for Disable Comments 2.9.2 by WPDeveloper, GPL-3.0-or-later.
 
-HyScribe Comment Control is a HyScribe plugin that ports the WordPress plugin Disable Comments. NetTantra Technologies is the author of this port. The original is credited below and is not shown as the author.
+HyScribe Comment Control is a HyScribe plugin that ports the WordPress plugin Disable Comments. HyScaler is the author of this port. The original is credited below and is not shown as the author.
 
 ## Credit
 

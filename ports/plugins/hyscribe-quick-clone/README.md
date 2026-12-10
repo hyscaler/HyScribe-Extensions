@@ -1,6 +1,6 @@
 # HyScribe Quick Clone
 
-Drop-in port for Duplicate Page, as a HyScribe plugin component (id `hyscribe-quick-clone`, replaces `duplicate-page/duplicatepage.php`). Author: NetTantra Technologies.
+Drop-in port for Duplicate Page, as a HyScribe plugin component (id `hyscribe-quick-clone`, replaces `duplicate-page/duplicatepage.php`). Author: HyScaler.
 
 ## Credit
 

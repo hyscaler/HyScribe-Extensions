@@ -1,6 +1,6 @@
 # HyScribe Editor Toolbar
 
-A drop-in port of Advanced Editor Tools to HyScribe's extension runtime. HyScribe Editor Toolbar is an independent work by NetTantra Technologies. It is not made, endorsed or supported by the authors of the original plugin, and NetTantra Technologies is its author.
+A drop-in port of Advanced Editor Tools to HyScribe's extension runtime. HyScribe Editor Toolbar is an independent work by HyScaler. It is not made, endorsed or supported by the authors of the original plugin, and HyScaler is its author.
 
 ## Credits and licence
 

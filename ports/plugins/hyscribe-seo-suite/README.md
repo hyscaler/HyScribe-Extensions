@@ -2,7 +2,7 @@
 
 Drop-in port for Rank Math SEO 1.0.283 by Rank Math SEO, GPL-3.0-or-later.
 
-HyScribe SEO Suite is a HyScribe plugin that ports the WordPress plugin Rank Math SEO. NetTantra Technologies is the author of this port. The original is credited below and is not shown as the author.
+HyScribe SEO Suite is a HyScribe plugin that ports the WordPress plugin Rank Math SEO. HyScaler is the author of this port. The original is credited below and is not shown as the author.
 
 ## Credit
 

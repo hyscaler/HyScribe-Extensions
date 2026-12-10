@@ -2,7 +2,7 @@
 
 Drop-in port for CookieYes 3.5.10 by CookieYes (WebToffee), GPLv3 or later.
 
-HyScribe Cookie Consent is a HyScribe plugin that ports the WordPress plugin CookieYes | GDPR Cookie Consent (slug `cookie-law-info`). NetTantra Technologies is the author of this port. The original is credited below and is not shown as the author.
+HyScribe Cookie Consent is a HyScribe plugin that ports the WordPress plugin CookieYes | GDPR Cookie Consent (slug `cookie-law-info`). HyScaler is the author of this port. The original is credited below and is not shown as the author.
 
 ## Credit
 

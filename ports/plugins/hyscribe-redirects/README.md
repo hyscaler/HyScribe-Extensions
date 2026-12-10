@@ -2,7 +2,7 @@
 
 Drop-in port for Redirection 5.10.1 by John Godley, GPL-3.0.
 
-HyScribe Redirects is a HyScribe plugin that ports the WordPress plugin Redirection. NetTantra Technologies is the author of this port. The original is credited below and is not shown as the author.
+HyScribe Redirects is a HyScribe plugin that ports the WordPress plugin Redirection. HyScaler is the author of this port. The original is credited below and is not shown as the author.
 
 ## Credit
 

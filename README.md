@@ -11,7 +11,7 @@ One folder per extension, each a crate in this workspace built into its own `.hy
 - `native/plugins/`, `native/themes/`: plugins and themes written for HyScribe on its extension SDK, with no WordPress original (none yet)
 - `ports/plugins/`, `ports/themes/`: ports of WordPress plugins and themes, each naming the original and version it ports and keeping its PHP oracle's goldens beside it
 
-A plugin port is named for what it does: its id is `hyscribe-<function>` (also its folder, and its crate `hyscribe-plugin-<function>`) and its display name `HyScribe <function>`. Its description starts with `Drop-in port for <original>.`, its author is NetTantra Technologies, and its own README credits the original's authors and licence. What sites depend on keeps the original's names: `replaces`, options, tables, post types, meta keys, shortcodes, hooks and REST namespaces.
+A plugin port is named for what it does: its id is `hyscribe-<function>` (also its folder, and its crate `hyscribe-plugin-<function>`) and its display name `HyScribe <function>`. Its description starts with `Drop-in port for <original>.`, its author is HyScaler, and its own README credits the original's authors and licence. What sites depend on keeps the original's names: `replaces`, options, tables, post types, meta keys, shortcodes, hooks and REST namespaces.
 
 ## What it holds
 

@@ -2,7 +2,7 @@
 
 Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.
 
-HyScribe Contact Forms is a HyScribe plugin that ports the WordPress plugin Contact Form 7. NetTantra Technologies is the author of this port. The original is credited below and is not shown as the author.
+HyScribe Contact Forms is a HyScribe plugin that ports the WordPress plugin Contact Form 7. HyScaler is the author of this port. The original is credited below and is not shown as the author.
 
 ## Credit
 

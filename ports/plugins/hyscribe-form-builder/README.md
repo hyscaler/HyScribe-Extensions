@@ -2,7 +2,7 @@
 
 Drop-in port for WPForms Lite 2.0.5.3 by WPForms, GPL-2.0-or-later.
 
-HyScribe Form Builder is a HyScribe plugin that ports the front end of the WordPress plugin WPForms Lite. NetTantra Technologies is the author of this port. The original is credited below and is not shown as the author.
+HyScribe Form Builder is a HyScribe plugin that ports the front end of the WordPress plugin WPForms Lite. HyScaler is the author of this port. The original is credited below and is not shown as the author.
 
 ## Credit
 

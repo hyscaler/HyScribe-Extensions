@@ -2,7 +2,7 @@
 
 Drop-in port for Elementor 4.4.2 by Elementor.com, GPL-3.0-or-later.
 
-HyScribe Page Builder is a HyScribe plugin that ports the WordPress plugin Elementor. NetTantra Technologies is the author of this port. The original is credited below and is not shown as the author.
+HyScribe Page Builder is a HyScribe plugin that ports the WordPress plugin Elementor. HyScaler is the author of this port. The original is credited below and is not shown as the author.
 
 ## Credit
 

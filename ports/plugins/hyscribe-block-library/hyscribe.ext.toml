@@ -14,8 +14,8 @@ compatibility = "partial"
 license = "AGPL-3.0-or-later"
 name = "HyScribe Block Library"
 description = "Drop-in port for Spectra Legacy. Prints the per post styles of its blocks and the stylesheet they load."
-author = "NetTantra Technologies"
-author_uri = "https://www.nettantra.com/"
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
 
 [hooks]

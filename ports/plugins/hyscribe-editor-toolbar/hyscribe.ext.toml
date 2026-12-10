@@ -13,8 +13,8 @@ compatibility = "partial"
 license = "AGPL-3.0-or-later"
 name = "HyScribe Editor Toolbar"
 description = "Drop-in port for Advanced Editor Tools. Keeps its toolbar settings and applies them to the classic editor's buttons, plugins and options."
-author = "NetTantra Technologies"
-author_uri = "https://www.nettantra.com/"
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
 
 [capabilities]

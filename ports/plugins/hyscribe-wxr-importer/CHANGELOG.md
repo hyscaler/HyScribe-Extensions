@@ -6,5 +6,5 @@ Every release note of this port carries the credit line below.
 
 Drop-in port for WordPress Importer 0.9.7 by wordpressdotorg, GPL-2.0-or-later.
 
-- Ports WordPress Importer 0.9.7 to HyScribe's extension runtime under the name HyScribe WXR Importer (`hyscribe-wxr-importer`), with NetTantra Technologies as author. See the README for what is ported and what is left out.
+- Ports WordPress Importer 0.9.7 to HyScribe's extension runtime under the name HyScribe WXR Importer (`hyscribe-wxr-importer`), with HyScaler as author. See the README for what is ported and what is left out.
 - Keeps the original's compatibility identifiers.

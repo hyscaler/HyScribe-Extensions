@@ -2,7 +2,7 @@
 
 Drop-in port for Yoast SEO 28.9 by Team Yoast, GPL-3.0-or-later.
 
-HyScribe SEO is a HyScribe plugin that ports the WordPress plugin Yoast SEO. NetTantra Technologies is the author of this port. The original is credited below and is not shown as the author.
+HyScribe SEO is a HyScribe plugin that ports the WordPress plugin Yoast SEO. HyScaler is the author of this port. The original is credited below and is not shown as the author.
 
 ## Credit
 

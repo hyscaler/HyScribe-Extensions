@@ -13,8 +13,8 @@ compatibility = "partial"
 license = "AGPL-3.0-or-later"
 name = "HyScribe Maintenance Mode"
 description = "Drop-in port for Maintenance. Shows visitors a maintenance page while the site is in maintenance mode."
-author = "NetTantra Technologies"
-author_uri = "https://www.nettantra.com/"
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
 
 [capabilities]

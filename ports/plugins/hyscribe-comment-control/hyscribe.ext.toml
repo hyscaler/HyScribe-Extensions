@@ -13,8 +13,8 @@ compatibility = "partial"
 license = "AGPL-3.0-or-later"
 name = "HyScribe Comment Control"
 description = "Drop-in port for Disable Comments. Closes comments and pings on the whole site or on chosen post types."
-author = "NetTantra Technologies"
-author_uri = "https://www.nettantra.com/"
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
 
 [capabilities]

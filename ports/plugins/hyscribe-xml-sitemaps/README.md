@@ -2,7 +2,7 @@
 
 Drop-in port for XML Sitemap Generator for Google 4.1.26 by Auctollo, GPL-2.0-or-later.
 
-HyScribe XML Sitemaps is a HyScribe plugin that ports the WordPress plugin XML Sitemap Generator for Google. NetTantra Technologies is the author of this port. The original is credited below and is not shown as the author.
+HyScribe XML Sitemaps is a HyScribe plugin that ports the WordPress plugin XML Sitemap Generator for Google. HyScaler is the author of this port. The original is credited below and is not shown as the author.
 
 ## Credit
 

@@ -17,8 +17,8 @@ compatibility = "partial"
 license = "AGPL-3.0-or-later"
 name = "HyScribe SEO Suite"
 description = "Drop-in port for Rank Math SEO. Prints the search engine head of each page."
-author = "NetTantra Technologies"
-author_uri = "https://www.nettantra.com/"
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
 
 [capabilities]

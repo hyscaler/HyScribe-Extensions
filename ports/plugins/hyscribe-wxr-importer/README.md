@@ -2,7 +2,7 @@
 
 Drop-in port for WordPress Importer 0.9.7 by wordpressdotorg, GPL-2.0-or-later.
 
-HyScribe WXR Importer is a HyScribe plugin that ports the WordPress plugin WordPress Importer. NetTantra Technologies is the author of this port. The original is credited below and is not shown as the author.
+HyScribe WXR Importer is a HyScribe plugin that ports the WordPress plugin WordPress Importer. HyScaler is the author of this port. The original is credited below and is not shown as the author.
 
 ## Credit
 

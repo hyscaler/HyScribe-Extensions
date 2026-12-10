@@ -1,6 +1,6 @@
 # HyScribe Clone and Republish
 
-Drop-in port for Yoast Duplicate Post 4.7, for HyScribe's extension runtime. Package id `hyscribe-clone-republish`, crate `hyscribe-plugin-clone-republish`, SDK 0.7, `compatibility = "partial"`. Author: NetTantra Technologies. It replaces `duplicate-post/duplicate-post.php`, so a site's `active_plugins` entry and its `duplicate_post_*` options carry over.
+Drop-in port for Yoast Duplicate Post 4.7, for HyScribe's extension runtime. Package id `hyscribe-clone-republish`, crate `hyscribe-plugin-clone-republish`, SDK 0.7, `compatibility = "partial"`. Author: HyScaler. It replaces `duplicate-post/duplicate-post.php`, so a site's `active_plugins` entry and its `duplicate_post_*` options carry over.
 
 ## Credit and licence
 
@@ -9,7 +9,7 @@ Drop-in port for Yoast Duplicate Post 4.7, for HyScribe's extension runtime. Pac
 - Copyright, as its header states it: "Copyright 2020-2024 Yoast BV (email : info@yoast.com)"
 - Licence, with the exact statements found: `readme.txt` says "License: GPLv2 or later" and "License URI: http://www.gnu.org/licenses/gpl-2.0.html"; `composer.json` says "GPL-2.0-or-later"; the notice in `duplicate-post.php` grants "version 2 of the License, or (at your option) any later version". The port is distributed under AGPL-3.0-or-later, which GPLv3 section 13 lets be combined with this code (HyScribe's ADR 0004).
 - Bundled third-party part: Composer's autoloader under `vendor/composer` (Copyright (c) Nils Adermann, Jordi Boggiano; MIT). Not ported and not packaged.
-- This port is an independent work of NetTantra Technologies. It is not made, endorsed or supported by the original's authors or by Yoast.
+- This port is an independent work of HyScaler. It is not made, endorsed or supported by the original's authors or by Yoast.
 
 The original's copyright notices stay with the code taken from it. The package carries the original's `readme.txt` and `gpl-2.0.txt` under `public/`.
 

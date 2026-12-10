@@ -24,8 +24,8 @@ compatibility = "partial"
 license = "AGPL-3.0-or-later"
 name = "HyScribe SEO"
 description = "Drop-in port for Yoast SEO. Prints the search engine head of each page and serves the XML sitemaps."
-author = "NetTantra Technologies"
-author_uri = "https://www.nettantra.com/"
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
 
 [capabilities]

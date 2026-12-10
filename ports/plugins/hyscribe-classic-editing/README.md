@@ -1,6 +1,6 @@
 # HyScribe Classic Editing
 
-A drop-in port of Classic Editor to HyScribe's extension runtime. HyScribe Classic Editing is an independent work by NetTantra Technologies. It is not made, endorsed or supported by the authors of the original plugin, and NetTantra Technologies is its author.
+A drop-in port of Classic Editor to HyScribe's extension runtime. HyScribe Classic Editing is an independent work by HyScaler. It is not made, endorsed or supported by the authors of the original plugin, and HyScaler is its author.
 
 ## Credits and licence
 
