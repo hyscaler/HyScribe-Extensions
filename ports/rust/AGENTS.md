@@ -2,6 +2,8 @@
 
 Rules for coding agents working on ports of WordPress plugins and themes written in Rust. People should read [README.md](README.md). The repository-wide overview is [../../README.md](../../README.md).
 
+Step-by-step guides: [writing a plugin](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/rust/plugins.md) and [writing a theme](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/rust/themes.md).
+
 ## Layout
 
 - One crate per extension: `ports/rust/plugins/<id>` or `ports/rust/themes/<id>`, a member of the root workspace.

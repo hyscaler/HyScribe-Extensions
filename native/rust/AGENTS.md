@@ -2,7 +2,7 @@
 
 Rules for coding agents working on extensions written for HyScribe itself, in Rust, with no WordPress original. None exist yet. Everything not stated here is the same as for ports: see [../../ports/rust/AGENTS.md](../../ports/rust/AGENTS.md) for the layout, prerequisites, commands, SDK path, fuzzing and test rules.
 
-For how to write a plugin on the SDK, see [the step-by-step guide to writing a plugin](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/writing-a-plugin.md).
+Step-by-step guides: [writing a plugin](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/rust/plugins.md) and [writing a theme](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/rust/themes.md).
 
 ## Differences from a port
 

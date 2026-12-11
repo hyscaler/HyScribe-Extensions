@@ -2,6 +2,8 @@
 
 Ports of WordPress plugins and themes to HyScribe's extension runtime, each written in Rust, compiled to a WebAssembly component and packaged as a `.hyx` file. Each is a drop-in port: the original's options, tables, hooks and output stay as they were, so a site keeps working when it switches.
 
+Step-by-step guides: [writing a plugin](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/rust/plugins.md) and [writing a theme](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/rust/themes.md).
+
 Agents should read [AGENTS.md](AGENTS.md). The repository overview is [../../README.md](../../README.md).
 
 ## Layout
