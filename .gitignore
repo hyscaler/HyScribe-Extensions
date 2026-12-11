@@ -1,6 +1,6 @@
 /target
-/ports/*/*/fuzz/target/
-/ports/*/*/fuzz/corpus/
-/ports/*/*/fuzz/artifacts/
+/ports/*/*/*/fuzz/target/
+/ports/*/*/*/fuzz/corpus/
+/ports/*/*/*/fuzz/artifacts/
 /.claude/
-/ports/plugins/hyscribe-wxr-importer/tests/ttd/
+/ports/rust/plugins/hyscribe-wxr-importer/tests/ttd/

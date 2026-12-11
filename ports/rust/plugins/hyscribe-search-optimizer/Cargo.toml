@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# All in One SEO 5.0.6.1 (`all-in-one-seo-pack`) ported to HyScribe as a plugin component.
+# The original: https://downloads.wordpress.org/plugin/all-in-one-seo-pack.5.0.6.1.zip,
+# SHA-256 a13217ceca4f0b1485d6659d6a931ae4bea2bea17666374cf807ca62b3a4778f,
+# by the All in One SEO Team, copyright 2025 All in One SEO. Its licence
+# statements: the header of all_in_one_seo_pack.php says `License: GPL-3.0+`,
+# `@license GPL-3.0+` and, in its notice, "either version 2 of the License,
+# or any later version"; readme.txt says `License: GPLv3 or later`. Every
+# statement grants the GPL version 3 or a later one, so the port may be
+# AGPL-3.0-or-later. What the archive bundles, and what the port takes:
+# - the plugin's own PHP (all_in_one_seo_pack.php, app/Common, app/Lite),
+#   GPL-3.0-or-later: the front end head's logic (app/Common/Main/Head.php,
+#   Meta, Social, Schema, Breadcrumbs, Utils/Tags.php and the views of
+#   app/Common/Views/main) is ported for the pages ported so far; the rest
+#   (the sitemaps, the admin, the REST API, the importers, AI, statistics)
+#   is not ported
+# - dist/: compiled Vue bundles of the plugin's admin, not taken, not packaged
+# - vendor/woocommerce/action-scheduler (GPL-3.0-or-later), vendor/jwhennessey/
+#   phpinsight (MIT-style notice in its files) and vendor/league/
+#   html-to-markdown (MIT): not taken, not packaged
+# - vendor/composer (Composer's autoloader, MIT): not taken
+# No part is GPL-2.0-only, unlicensed or non-free.
+[package]
+name = "hyscribe-plugin-search-optimizer"
+description = "HyScribe Search Optimizer: a drop-in port of All in One SEO 5.0.6.1's front end head and schema, as a HyScribe plugin component"
+version = "5.0.6"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Until the SDK is published, a checkout of HyScribe beside this repository.
+hyscribe-sdk = { path = "../../../../../HyScribe/crates/hyscribe-sdk" }
+
+# The workspace's lints, with `unsafe_code` denied rather than forbidden:
+# the component's exports, which the SDK's `plugin!` writes for wasm32
+# only, are allowed it in that one module.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

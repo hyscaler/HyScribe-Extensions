@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# XML Sitemap Generator for Google 4.1.26 (`google-sitemap-generator`) ported to
+# HyScribe as a plugin component.
+# The original: https://downloads.wordpress.org/plugin/google-sitemap-generator.4.1.26.zip,
+# SHA-256 e2b86f4a9471b9c4970a885bda5bee94740fab0866de766b1f35c0f4896a3d3a,
+# GPL-2.0-or-later: its header's `License: GPLv2 or later` is granted by the
+# notice in sitemap.php ("either version 2 of the License, or (at your option)
+# any later version"), so the port may be AGPL-3.0-or-later. What the archive
+# bundles, and what the port takes:
+# - the plugin's own PHP (sitemap.php, sitemap-core.php, the loader and the
+#   standard builder classes) and sitemap.xsl, GPL-2.0-or-later: the sitemap
+#   index and sitemaps, the rewrite rules and query var, the robots.txt lines
+#   and the IndexNow ping are ported; sitemap.xsl is copied into assets/
+# - the settings page (class-googlesitemapgeneratorui.php), upgrade-plugin.php,
+#   the dashboard and consent notices, img/ and lang/: not ported, not packaged
+# No part is GPL-2.0-only, unlicensed or non-free.
+[package]
+name = "hyscribe-plugin-xml-sitemaps"
+description = "HyScribe XML Sitemaps: a drop-in port of XML Sitemap Generator for Google 4.1.26, as a HyScribe plugin component"
+version = "4.1.26"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Until the SDK is published, a checkout of HyScribe beside this repository.
+hyscribe-sdk = { path = "../../../../../HyScribe/crates/hyscribe-sdk" }
+
+# The workspace's lints, with `unsafe_code` denied rather than forbidden:
+# the component's exports, which the SDK's `plugin!` writes for wasm32
+# only, are allowed it in that one module.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

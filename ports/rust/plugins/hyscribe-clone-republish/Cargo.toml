@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# HyScribe Clone and Republish ports Yoast Duplicate Post 4.7 (`duplicate-post`),
+# https://downloads.wordpress.org/plugin/duplicate-post.4.7.zip, SHA-256
+# 8353825ecf9a6b6c40d0d386b05b16c7772c6a9b2c1c2fe9129d0ddc39a3a2bc.
+# Licence: its plugin header and readme.txt say "GPLv2 or later" (License: GPLv2 or later)
+# and duplicate-post.php's notice grants version 2 or any later version, so
+# the port may be AGPL-3.0-or-later. What the archive bundles, and what the
+# port takes:
+# - duplicate-post.php, admin-functions.php, common-functions.php and src/
+#   (the copy, republish, permission and handler logic): GPL-2.0-or-later,
+#   ported in part
+# - src/admin/, src/ui/, css/, js/, compat/ and the icon: the settings page,
+#   row actions, admin bar, editor and bulk interfaces, which need hooks the
+#   SDK does not have: not taken
+# - vendor/composer (the autoloader, MIT): not taken
+# No part is GPL-2.0-only, unlicensed or non-free.
+[package]
+name = "hyscribe-plugin-clone-republish"
+description = "Duplicate Post 4.7's copy logic, handler checks, Rewrite and Republish rules and first-load options as a HyScribe plugin component"
+version = "4.7.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Until the SDK is published, a checkout of HyScribe beside this repository.
+hyscribe-sdk = { path = "../../../../../HyScribe/crates/hyscribe-sdk" }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

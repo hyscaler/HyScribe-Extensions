@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Disable Comments 2.9.2 (`disable-comments`) ported to HyScribe as a plugin
+# component. The original: https://downloads.wordpress.org/plugin/disable-comments.2.9.2.zip,
+# SHA-256 5b5c3697d9f217388f762fede0acf7053e72bec294801656bd6dcf67b7359b9e,
+# GPL-3.0-or-later: its header's `License: GPL-3.0+` and its readme's
+# `License: GPL-3.0-or-later` agree, and LICENSE.txt is the GPLv3 text, so the
+# port may be AGPL-3.0-or-later. What the archive bundles, and what the port takes:
+# - disable-comments.php (the filters that close comments, pings and counts,
+#   the activation defaults of check_db_upgrades(), uninstall.php's option):
+#   GPL-3.0-or-later, ported in part
+# - views/, includes/abilities.php, includes/cli.php, the settings page's
+#   scripts and styles: GPL-3.0-or-later, not taken (they need AJAX and admin
+#   hooks the SDK does not have)
+# - includes/class-plugin-usage-tracker.php and class-xspeed-tips.php: a
+#   usage tracker and promotional tips, not taken
+# - Select2 4.1.0-rc.0, pagination.js 2.1.5 and SweetAlert2 10.10.1 (MIT) and
+#   the DM Sans fonts (SIL OFL 1.1): not taken, not packaged
+# No part is GPL-2.0-only, unlicensed or non-free.
+[package]
+name = "hyscribe-plugin-comment-control"
+description = "HyScribe Comment Control: a drop-in port of Disable Comments 2.9.2's comment, ping and comment count filters, as a HyScribe plugin component"
+version = "2.9.2"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Until the SDK is published, a checkout of HyScribe beside this repository.
+hyscribe-sdk = { path = "../../../../../HyScribe/crates/hyscribe-sdk" }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

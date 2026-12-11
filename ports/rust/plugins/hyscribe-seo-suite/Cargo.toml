@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Rank Math SEO 1.0.283 (`seo-by-rank-math`) ported to HyScribe as a plugin component.
+# The original: https://downloads.wordpress.org/plugin/seo-by-rank-math.1.0.283.zip,
+# SHA-256 873f3df9496b1ade5f684b866f9bb8c1eddc900838e4aed983b38d298b116088,
+# GPL-3.0-or-later: its header's `License: GPL-3.0+` (License URI
+# https://www.gnu.org/licenses/gpl-3.0.txt) and its readme's `License: GPLv3 or
+# later`, so the port may be AGPL-3.0-or-later. What the archive bundles, and
+# what the port takes:
+# - Rank Math's own PHP (rank-math.php, includes/), the logic of the head
+#   (includes/frontend, includes/opengraph, includes/replace-variables,
+#   includes/modules/schema) and of the XML sitemaps (includes/modules/sitemap),
+#   GPL-3.0-or-later, parts derived from Yoast SEO (GPL-3.0-or-later, notice
+#   "Copyright (C) 2008-2019, Yoast BV" kept in the original's files): the
+#   head and the sitemaps are ported, the rest is not
+# - assets/ (the admin's compiled scripts and styles, images): not taken, not
+#   packaged
+# - vendor/cmb2 (GPL-2.0-or-later), vendor/woocommerce/action-scheduler
+#   (GPL-3.0-or-later), vendor/a5hleyrich/wp-background-processing (GPL-2.0-or-later),
+#   vendor/donatj/phpuseragentparser (MIT), vendor/groupone/wap-client,
+#   vendor/wp-media/* (GPL-2.0-or-later): not taken, not packaged
+# No part taken is GPL-2.0-only, unlicensed or non-free.
+[package]
+name = "hyscribe-plugin-seo-suite"
+description = "HyScribe SEO Suite: a drop-in port of Rank Math SEO 1.0.283's front end head and XML sitemaps, as a HyScribe plugin component"
+version = "1.0.283"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Until the SDK is published, a checkout of HyScribe beside this repository.
+hyscribe-sdk = { path = "../../../../../HyScribe/crates/hyscribe-sdk" }
+
+# The workspace's lints, with `unsafe_code` denied rather than forbidden:
+# the component's exports, which the SDK's `plugin!` writes for wasm32
+# only, are allowed it in that one module.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

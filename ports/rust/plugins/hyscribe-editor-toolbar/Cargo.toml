@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# HyScribe Editor Toolbar, a drop-in port for Advanced Editor Tools 5.10.1
+# (`tinymce-advanced`). The original: https://downloads.wordpress.org/plugin/tinymce-advanced.5.10.1.zip,
+# SHA-256 3f3447ed2d29e63e4cfbdd70fb4be9cac032d2103365a499e23726b72ec56a5b.
+# Licence statements found: the plugin header says "License: GPL2" with the URI
+# https://www.gnu.org/licenses/gpl-2.0.html, and readme.txt says "License: GPLv2";
+# the notice in tinymce-advanced.php says "either version 2 of the License, or
+# any later version". Taken as GPL-2.0-or-later (ADR 0004 amendment of
+# 2026-12-04), so the port may be AGPL-3.0-or-later. What the archive bundles,
+# and what the port takes:
+# - tinymce-advanced.php (settings, migration, the editor filters, uninstall):
+#   GPL-2.0-or-later, ported in part
+# - tadv_admin.php (the settings page) and uninstall.php: GPL-2.0-or-later;
+#   the uninstall is ported, the page is not
+# - mce/ (packaged unchanged as data, never linked into the component; checked
+#   against the npm package tinymce 4.9.11): 27 files upstream TinyMCE 4.9.11,
+#   byte identical, LGPL-2.1 (its license.txt ships as LICENSE-TinyMCE.txt);
+#   wptadv (2 files) the plugin author's own, GPL-2.0-or-later; emoticons
+#   plugin.js and plugin.min.js a WordPress-edited TinyMCE 4 file whose header
+#   says "LGPL" with no version; the 20 emoticons GIFs of unconfirmed origin
+# - block-editor/ and plugin-assets/ (editor and settings page scripts and
+#   styles): GPL-2.0-or-later, not taken and not packaged
+# No part is GPL-2.0-only, unlicensed or non-free.
+[package]
+name = "hyscribe-plugin-editor-toolbar"
+description = "Advanced Editor Tools 5.10.1's editor toolbar settings ported as a HyScribe plugin component"
+version = "5.10.1"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# The settings and the editor's arrays are PHP arrays as JSON, whose key order matters.
+serde = { version = "=1.0.229", default-features = false, features = ["alloc"] }
+serde_json = { version = "=1.0.154", default-features = false, features = ["alloc", "raw_value"] }
+# Until the SDK is published, a checkout of HyScribe beside this repository.
+hyscribe-sdk = { path = "../../../../../HyScribe/crates/hyscribe-sdk" }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# HyScribe Classic Editing, a drop-in port for Classic Editor 1.7.0
+# (`classic-editor`). The original: https://downloads.wordpress.org/plugin/classic-editor.1.7.0.zip,
+# SHA-256 7cc7799b0b7d820fbb7528dbff8027c736e52513992416cb37279f44d3d9dd77.
+# Licence: its plugin header and readme.txt both say "GPLv2 or later", while the
+# notice in classic-editor.php says version 2 and "You may NOT assume that you can
+# use any other version of the GPL". Taken as GPL-2.0-or-later (HyScribe's ADR 0004
+# amendment of 2026-12-04), so the port may be AGPL-3.0-or-later. What the
+# archive bundles, and what the port takes:
+# - classic-editor.php (the settings, the activation options, uninstall and the
+#   filter that gives every post type the classic editor): GPL-2.0-or-later, ported in part
+# - readme.txt and LICENSE.md: packaged beside the component
+# - scripts/post.js and post.min.js (a fix of WordPress 6.7.1's Edit Post
+#   screen) and js/block-editor-plugin.js: GPL-2.0-or-later, not taken and not
+#   packaged, as HyScribe has no classic Edit Post screen to fix or switch from
+# No part is GPL-2.0-only, unlicensed or non-free.
+[package]
+name = "hyscribe-plugin-classic-editing"
+description = "Classic Editor 1.7.0's default editor setting ported as a HyScribe plugin component"
+version = "1.7.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Until the SDK is published, a checkout of HyScribe beside this repository.
+hyscribe-sdk = { path = "../../../../../HyScribe/crates/hyscribe-sdk" }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
