@@ -11,6 +11,7 @@ The full guides live in the HyScribe repository, beside the SDK they describe, s
 | Rust | [Writing a plugin in Rust](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/rust/plugins.md) | [Writing a theme in Rust](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/rust/themes.md) | [ports/rust](../ports/rust/README.md), [native/rust](../native/rust/README.md) |
 | C and C++ | [Writing a plugin in C](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/c/plugins.md) | [Themes in C](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/c/plugins.md#17-themes-in-c) | no extensions yet |
 | JavaScript and TypeScript | [Writing a plugin in JavaScript](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/javascript/plugins.md) | [Themes in JavaScript](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/javascript/plugins.md#20-themes-in-javascript) | no extensions yet |
+| C# (experimental) | [Writing a plugin in C#](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/csharp/plugins.md) | [Themes in C#](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/csharp/plugins.md#) | no extensions yet |
 
 The [index in HyScribe](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/README.md) lists every language with a guide. A language gets a row here when its guide is published.
 
