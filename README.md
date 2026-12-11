@@ -19,7 +19,7 @@ A plugin port is named for what it does: its id is `hyscribe-<function>` (also i
 
 Extensions are grouped by the language they are written in. Each language folder has a README for people and an AGENTS.md for coding agents.
 
-The guides for writing extensions are indexed in [HyScribe's extension docs](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/README.md).
+[docs/README.md](docs/README.md) lists the guides for writing extensions in each language, which live in [HyScribe's extension docs](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/README.md).
 
 - [ports/rust/](ports/rust/README.md): ports of WordPress plugins and themes
 - [native/rust/](native/rust/README.md): extensions written for HyScribe itself
