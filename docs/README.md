@@ -13,6 +13,7 @@ The full guides live in the HyScribe repository, beside the SDK they describe, s
 | JavaScript and TypeScript | [Writing a plugin in JavaScript](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/javascript/plugins.md) | [Themes in JavaScript](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/javascript/plugins.md#20-themes-in-javascript) | no extensions yet |
 | Go | [Writing a plugin in Go](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/go/plugins.md) | [Themes in Go](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/go/plugins.md#themes-in-go) | no extensions yet |
 | C# (experimental) | [Writing a plugin in C#](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/csharp/plugins.md) | [Themes in C#](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/csharp/plugins.md#themes-in-c) | no extensions yet |
+| Python (experimental) | [Writing a plugin in Python](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/python/plugins.md) | [Themes in Python](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/python/plugins.md#themes-in-python) | no extensions yet |
 
 The [index in HyScribe](https://github.com/hyscaler/HyScribe/blob/development/docs/extensions/README.md) lists every language with a guide. A language gets a row here when its guide is published.
 
