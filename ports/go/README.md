@@ -27,7 +27,3 @@ Agents should read [AGENTS.md](AGENTS.md). The repository overview is [../../REA
 - Licence: only code that is GPL-2.0-or-later, a later GPL or compatible is ported. Every source file carries `SPDX-License-Identifier: AGPL-3.0-or-later`.
 - The upstream archive and the SDK's WIT are pinned by SHA-256 in `build.sh`.
 - No WASI: the component imports only `hyscribe:sdk` interfaces. Every parser of untrusted input has a fuzz target. Behaviour is checked against PHP with goldens.
-
-## Go plugin ports
-
-- `plugins/hyscribe-reading-time/`: Reading Time WP 2.0.18 - estimated reading time with shortcode, content/excerpt filters, settings page. 41 tests, 83.6% coverage
