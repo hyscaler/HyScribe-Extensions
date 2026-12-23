@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Advanced Excerpt's manifest (HyScribe's ADR 0022): its option, hooks and shortcode.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-advanced-excerpt"
+version = "4.5"
+sdk = "0.8"
+replaces = "advanced-excerpt/advanced-excerpt.php"
+replaces_versions = "=4.5"
+compatibility = "full"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Advanced Excerpt"
+description = "Drop-in port for Advanced Excerpt. Controls WordPress post excerpts: keeps HTML tags, trims by word or character count, finishes at word or sentence boundaries, adds a read-more link, with a settings page."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["advanced_excerpt"]
+
+[hooks]
+actions = ["load-settings_page_advanced-excerpt"]
+filters = ["get_the_excerpt", "the_content", "plugin_action_links_advanced-excerpt/advanced-excerpt.php"]
+shortcodes = ["advanced_excerpt_text"]
