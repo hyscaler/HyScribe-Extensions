@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Reading Time WP's manifest (HyScribe's ADR 0022): its option, the hooks it
+# adds to and its shortcode.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-reading-time"
+version = "2.0.18"
+sdk = "0.8"
+replaces = "reading-time-wp/rt-reading-time.php"
+replaces_versions = "=2.0.18"
+compatibility = "full"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Reading Time"
+description = "Drop-in port for Reading Time WP. Adds an estimated reading time to posts, with a settings page, content and excerpt filters, and a shortcode."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["rt_reading_time_options"]
+
+[hooks]
+actions = ["load-settings_page_rt-reading-time-settings"]
+filters = ["the_content", "get_the_excerpt", "plugin_action_links_reading-time-wp/rt-reading-time.php"]
+shortcodes = ["rt_reading_time"]

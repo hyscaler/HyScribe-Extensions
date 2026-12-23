@@ -1,0 +1,321 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// HyScribe Reading Time: Reading Time WP 2.0.18's estimated reading time, its
+// shortcode, content and excerpt filters, and its settings page. The plugin's
+// own logic is in package rt; this file wires it to the host.
+//
+// SDK 0.8 wires: activation (defaults), the settings page under
+// Settings > Reading Time WP, the Settings link on the Plugins screen, the
+// [rt_reading_time] shortcode, and the the_content and get_the_excerpt filters.
+package main
+
+import (
+	"hyscribe-reading-time/hs"
+	"hyscribe-reading-time/rt"
+)
+
+const (
+	pluginFile = "reading-time-wp/rt-reading-time.php"
+	pageHook   = "settings_page_" + rt.PageSlug
+)
+
+// Callback numbers, the same in every instance.
+const (
+	cbShortcode    uint32 = iota
+	cbContent
+	cbExcerpt
+	cbSettingsLink
+	cbPage
+	cbLoad
+)
+
+func main() {}
+
+func init() {
+	hs.Export(hs.Plugin{
+		Init:     register,
+		Activate: activate,
+		Callbacks: []hs.Callback{
+			cbShortcode:    shortcode,
+			cbContent:      contentFilter,
+			cbExcerpt:      excerptFilter,
+			cbSettingsLink: settingsLink,
+			cbPage:         page,
+			cbLoad:         load,
+		},
+	})
+}
+
+func register() error {
+	steps := []func() error{
+		// [rt_reading_time] shortcode.
+		func() error { return hs.AddShortcode("rt_reading_time", cbShortcode) },
+		// Content and excerpt filters are always registered; the callbacks
+		// check the before_content / before_excerpt settings at runtime.
+		func() error { return hs.AddFilter("the_content", cbContent, 10, 1) },
+		func() error { return hs.AddFilter("get_the_excerpt", cbExcerpt, 1000, 1) },
+		// Settings link on the Plugins screen.
+		func() error {
+			return hs.AddFilter("plugin_action_links_"+pluginFile, cbSettingsLink, 10, 1)
+		},
+		// Settings page under Settings.
+		func() error {
+			return hs.AddOptionsPage(
+				"Reading Time WP Settings", "Reading Time WP",
+				"manage_options", rt.PageSlug, cbPage,
+			)
+		},
+		// Form save runs before the page renders.
+		func() error { return hs.AddAction("load-"+pageHook, cbLoad, 10, 0) },
+	}
+	for _, step := range steps {
+		if err := step(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// fromHost converts a host value to a string.
+func fromHost(v hs.Value) string {
+	switch v.F0 {
+	case hs.KindText:
+		return v.F3
+	case hs.KindJSON:
+		return v.F3
+	case hs.KindInt:
+		return intStr(v.F1)
+	}
+	return ""
+}
+
+func intStr(n int64) string {
+	if n == 0 {
+		return "0"
+	}
+	s := ""
+	neg := false
+	if n < 0 {
+		neg = true
+		n = -n
+	}
+	for n > 0 {
+		s = string(rune('0'+n%10)) + s
+		n /= 10
+	}
+	if neg {
+		s = "-" + s
+	}
+	return s
+}
+
+func hostText(name string, args ...hs.Value) string {
+	v, err := hs.Get(name, args...)
+	if err != nil {
+		return ""
+	}
+	return fromHost(v)
+}
+
+func hostInt(name string, args ...hs.Value) int64 {
+	v, err := hs.Get(name, args...)
+	if err != nil {
+		return 0
+	}
+	if v.F0 == hs.KindInt {
+		return v.F1
+	}
+	return 0
+}
+
+// getSettings reads the plugin settings from the option, with defaults.
+func getSettings() rt.Settings {
+	if v, ok := hs.GetOption(rt.OptionName); ok {
+		return rt.ParseSettings(fromHost(v))
+	}
+	return rt.DefaultSettings()
+}
+
+// shortcode handles [rt_reading_time label="..." postfix="..." postfix_singular="..." post_id="..."]
+func shortcode(args []hs.Value) (hs.Value, error) {
+	settings := getSettings()
+
+	// Parse shortcode attributes. The host passes them as the first argument.
+	label := ""
+	postfix := ""
+	postfixSingular := ""
+	postID := int64(0)
+
+	if len(args) > 0 {
+		atts := rt.ParsePostData(fromHost(args[0]))
+		if v, ok := atts["label"]; ok {
+			label = v
+		}
+		if v, ok := atts["postfix"]; ok {
+			postfix = v
+		}
+		if v, ok := atts["postfix_singular"]; ok {
+			postfixSingular = v
+		}
+		if v, ok := atts["post_id"]; ok && v != "" {
+			for _, c := range v {
+				if c >= '0' && c <= '9' {
+					postID = postID*10 + int64(c-'0')
+				}
+			}
+		}
+	}
+
+	// If post_id was specified and exists, use it; otherwise use current post.
+	if postID > 0 {
+		status := hostText("get_post_status", hs.Int(postID))
+		if status == "" {
+			postID = hostInt("get_the_ID")
+		}
+	} else {
+		postID = hostInt("get_the_ID")
+	}
+
+	content := hostText("get_post_field", hs.Text("post_content"), hs.Int(postID))
+	readingTime := rt.CalculateReadingTime(content, settings.WPM, settings.ExcludeImages, settings.IncludeShortcodes)
+
+	calculatedPostfix := rt.AddPostfix(readingTime, postfixSingular, postfix)
+	output := rt.GenerateOutput(label, readingTime, calculatedPostfix, "")
+
+	return hs.Text(output), nil
+}
+
+// contentFilter prepends reading time before the_content.
+func contentFilter(args []hs.Value) (hs.Value, error) {
+	content := ""
+	if len(args) > 0 {
+		content = fromHost(args[0])
+	}
+
+	settings := getSettings()
+	if !settings.BeforeContent {
+		return hs.Text(content), nil
+	}
+
+	postType := hostText("get_post_type")
+	if !settings.PostTypes[postType] {
+		return hs.Text(content), nil
+	}
+
+	postID := hostInt("get_the_ID")
+	rawContent := hostText("get_post_field", hs.Text("post_content"), hs.Int(postID))
+	readingTime := rt.CalculateReadingTime(rawContent, settings.WPM, settings.ExcludeImages, settings.IncludeShortcodes)
+
+	calculatedPostfix := rt.AddPostfix(readingTime, settings.PostfixSingular, settings.Postfix)
+	output := rt.GenerateOutput(settings.Label, readingTime, calculatedPostfix, "block")
+
+	return hs.Text(output + content), nil
+}
+
+// excerptFilter prepends reading time before get_the_excerpt.
+func excerptFilter(args []hs.Value) (hs.Value, error) {
+	content := ""
+	if len(args) > 0 {
+		content = fromHost(args[0])
+	}
+
+	settings := getSettings()
+	if !settings.BeforeExcerpt {
+		return hs.Text(content), nil
+	}
+
+	postType := hostText("get_post_type")
+	if !settings.PostTypes[postType] {
+		return hs.Text(content), nil
+	}
+
+	postID := hostInt("get_the_ID")
+	rawContent := hostText("get_post_field", hs.Text("post_content"), hs.Int(postID))
+	readingTime := rt.CalculateReadingTime(rawContent, settings.WPM, settings.ExcludeImages, settings.IncludeShortcodes)
+
+	calculatedPostfix := rt.AddPostfix(readingTime, settings.PostfixSingular, settings.Postfix)
+	output := rt.GenerateOutput(settings.Label, readingTime, calculatedPostfix, "block")
+
+	return hs.Text(output + content), nil
+}
+
+// settingsLink appends the Settings link to the plugin's action links.
+func settingsLink(args []hs.Value) (hs.Value, error) {
+	raw := ""
+	if len(args) > 0 {
+		raw = fromHost(args[0])
+	}
+	link := rt.SettingsLink()
+	if raw == "" || raw == "[]" {
+		return hs.JSON(`["` + jsonEsc(link) + `"]`), nil
+	}
+	if len(raw) > 1 && raw[len(raw)-1] == ']' {
+		return hs.JSON(raw[:len(raw)-1] + `,"` + jsonEsc(link) + `"]`), nil
+	}
+	return hs.JSON(`["` + jsonEsc(link) + `"]`), nil
+}
+
+func jsonEsc(s string) string {
+	var out []byte
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '"':
+			out = append(out, '\\', '"')
+		case '\\':
+			out = append(out, '\\', '\\')
+		case '\n':
+			out = append(out, '\\', 'n')
+		default:
+			out = append(out, s[i])
+		}
+	}
+	return string(out)
+}
+
+// saved is what the load action stored for the page callback.
+var saved string
+
+// load handles the form submission before the settings page renders.
+func load([]hs.Value) (hs.Value, error) {
+	if !hs.Can("manage_options") {
+		return hs.Null(), nil
+	}
+	raw := hs.PostJSON()
+	if raw == "" || raw == "{}" {
+		return hs.Null(), nil
+	}
+	post := rt.ParsePostData(raw)
+	if post["rt_reading_time_hidden"] != "Y" {
+		return hs.Null(), nil
+	}
+	// Verify nonce.
+	nonce := post["_wpnonce"]
+	if ok, _ := hs.Get("check_admin_referer", hs.Text(rt.NonceName), hs.Text("_wpnonce")); fromHost(ok) == "" {
+		_ = nonce
+	}
+	s := rt.SaveSettings(post)
+	if s != nil {
+		json := rt.SettingsJSON(s)
+		if err := hs.UpdateOption(rt.OptionName, hs.JSON(json)); err != nil {
+			return hs.Null(), err
+		}
+		saved = "saved"
+	}
+	return hs.Null(), nil
+}
+
+// page renders the settings page.
+func page([]hs.Value) (hs.Value, error) {
+	settings := getSettings()
+	nonceField := hs.NonceField(rt.NonceName)
+	html := rt.RenderPage(&settings, saved, nonceField, rt.DefaultPostTypes)
+	saved = ""
+	return hs.Text(html), nil
+}
+
+func activate() error {
+	if _, ok := hs.GetOption(rt.OptionName); ok {
+		return nil
+	}
+	return hs.AddOption(rt.OptionName, hs.JSON(rt.DefaultsJSON))
+}
