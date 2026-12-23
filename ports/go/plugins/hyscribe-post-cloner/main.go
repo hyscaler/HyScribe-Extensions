@@ -154,8 +154,14 @@ func page([]hs.Value) (hs.Value, error) {
 	} else {
 		settings = pc.DefaultSettings()
 	}
+	// Read active tab from $_GET.
+	tab := "general"
+	getParams := pc.ParsePostData(hs.GetJSON())
+	if t, ok := getParams["tab"]; ok && t != "" {
+		tab = t
+	}
 	nonceField := hs.NonceField(pc.NonceName)
-	html := pc.RenderPage(&settings, saved, nonceField)
+	html := pc.RenderPage(&settings, saved, nonceField, tab)
 	saved = "" // clear for next request
 	return hs.Text(html), nil
 }

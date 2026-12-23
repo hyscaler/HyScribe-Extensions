@@ -189,6 +189,12 @@ func PostJSON() string {
 	return raw
 }
 
+// GetJSON is $_GET as JSON.
+func GetJSON() string {
+	raw, _ := answer(superglobals.Get())
+	return raw
+}
+
 // CreateNonce is wp_create_nonce().
 func CreateNonce(action string) string { return auth.CreateNonce(action) }
 
