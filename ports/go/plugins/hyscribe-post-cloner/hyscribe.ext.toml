@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Post Duplicator's manifest (HyScribe's ADR 0022): its options, the
+# capabilities it manages, and the hooks it adds to for the settings page
+# and the Plugins screen link.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-post-cloner"
+version = "3.0.20"
+sdk = "0.8"
+replaces = "post-duplicator/m4c-postduplicator.php"
+replaces_versions = "=3.0.20"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Post Cloner"
+description = "Drop-in port for Post Duplicator. Copies a post, page or custom post type with its taxonomies, meta and featured image."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["mtphr_post_duplicator_settings", "mtphr_postduplicator_version"]
+
+[roles]
+capabilities = ["duplicate_posts", "duplicate_others_posts"]
+
+[hooks]
+actions = ["load-settings_page_mtphr_post_duplicator"]
+filters = ["plugin_action_links_post-duplicator/m4c-postduplicator.php"]

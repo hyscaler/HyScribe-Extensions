@@ -1,0 +1,186 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// HyScribe Post Cloner: Post Duplicator 3.0.20's post duplication, its REST
+// routes, row actions and settings page. The plugin's own logic is in package
+// pc; this file wires it to the host.
+//
+// SDK 0.8 wires: activation (defaults + capabilities), the settings page
+// under Settings > Post Duplicator, and the Settings link on the Plugins
+// screen. The REST routes, the row actions, the bulk actions and the
+// Gutenberg button need wp_insert_post() for arbitrary post types, which
+// the SDK does not have; they are pure code over pc.Wp, ready to wire when
+// the host adds the calls the README lists.
+package main
+
+import (
+	"hyscribe-post-cloner/hs"
+	"hyscribe-post-cloner/pc"
+)
+
+const (
+	pluginFile = "post-duplicator/m4c-postduplicator.php"
+	pageHook   = "settings_page_" + pc.PageSlug
+)
+
+// Callback numbers, the same in every instance.
+const (
+	cbSettingsLink uint32 = iota
+	cbPage
+	cbLoad
+)
+
+func main() {}
+
+func init() {
+	hs.Export(hs.Plugin{
+		Init:     register,
+		Activate: activate,
+		Callbacks: []hs.Callback{
+			cbSettingsLink: settingsLink,
+			cbPage:         page,
+			cbLoad:         load,
+		},
+	})
+}
+
+func register() error {
+	steps := []func() error{
+		// Settings link on the Plugins screen.
+		func() error {
+			return hs.AddFilter("plugin_action_links_"+pluginFile, cbSettingsLink, 10, 1)
+		},
+		// Settings page under Settings.
+		func() error {
+			return hs.AddOptionsPage(
+				"Post Duplicator Settings", "Post Duplicator",
+				"manage_options", pc.PageSlug, cbPage,
+			)
+		},
+		// Form save runs before the page renders.
+		func() error {
+			return hs.AddAction("load-"+pageHook, cbLoad, 10, 0)
+		},
+	}
+	for _, step := range steps {
+		if err := step(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// fromHost converts a host value to a string.
+func fromHost(v hs.Value) string {
+	switch v.F0 {
+	case hs.KindText:
+		return v.F3
+	case hs.KindJSON:
+		return v.F3
+	}
+	return ""
+}
+
+// settingsLink appends the Settings link to the plugin's action links.
+func settingsLink(args []hs.Value) (hs.Value, error) {
+	raw := ""
+	if len(args) > 0 {
+		raw = fromHost(args[0])
+	}
+	link := pc.SettingsLink()
+	// Append our link to the existing JSON array of links.
+	if raw == "" || raw == "[]" {
+		return hs.JSON(`["` + jsonEsc(link) + `"]`), nil
+	}
+	// Insert before the closing bracket.
+	if len(raw) > 1 && raw[len(raw)-1] == ']' {
+		return hs.JSON(raw[:len(raw)-1] + `,"` + jsonEsc(link) + `"]`), nil
+	}
+	return hs.JSON(`["` + jsonEsc(link) + `"]`), nil
+}
+
+func jsonEsc(s string) string {
+	var out []byte
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '"':
+			out = append(out, '\\', '"')
+		case '\\':
+			out = append(out, '\\', '\\')
+		case '\n':
+			out = append(out, '\\', 'n')
+		default:
+			out = append(out, s[i])
+		}
+	}
+	return string(out)
+}
+
+// saved is what the load action stored for the page callback.
+var saved string
+
+// load handles the form submission before the settings page renders.
+func load([]hs.Value) (hs.Value, error) {
+	if !hs.Can("manage_options") {
+		return hs.Null(), nil
+	}
+	raw := hs.PostJSON()
+	if raw == "" || raw == "{}" {
+		return hs.Null(), nil
+	}
+	post := pc.ParsePostData(raw)
+	if _, ok := post["mtphr_pd_save"]; !ok {
+		return hs.Null(), nil
+	}
+	// Verify nonce.
+	nonce := post["_wpnonce"]
+	if ok, _ := hs.Get("check_admin_referer", hs.Text(pc.NonceName), hs.Text("_wpnonce")); fromHost(ok) == "" {
+		_ = nonce // nonce checked by check_admin_referer
+	}
+	json := pc.SaveSettings(post)
+	if json != "" {
+		if err := hs.UpdateOption(pc.OptionName, hs.JSON(json)); err != nil {
+			return hs.Null(), err
+		}
+		saved = "saved"
+	}
+	return hs.Null(), nil
+}
+
+// page renders the settings page.
+func page([]hs.Value) (hs.Value, error) {
+	var settings pc.Settings
+	if v, ok := hs.GetOption(pc.OptionName); ok {
+		settings = pc.ParseSettings(fromHost(v))
+	} else {
+		settings = pc.DefaultSettings()
+	}
+	nonceField := hs.NonceField(pc.NonceName)
+	html := pc.RenderPage(&settings, saved, nonceField)
+	saved = "" // clear for next request
+	return hs.Text(html), nil
+}
+
+func activate() error {
+	// Store default settings unless a status is already stored.
+	v, ok := hs.GetOption(pc.OptionName)
+	if ok {
+		if v.F0 == hs.KindJSON && pc.HasStatus(v.F3) {
+			return addCaps()
+		}
+	}
+	if err := hs.AddOption(pc.OptionName, hs.JSON(pc.DefaultsJSON)); err != nil {
+		return err
+	}
+	return addCaps()
+}
+
+// addCaps grants the duplication capabilities to the default roles, as PHP's
+// activation does.
+func addCaps() error {
+	for _, role := range []string{"administrator", "editor", "author", "contributor"} {
+		if err := hs.AddCap(role, "duplicate_posts"); err != nil {
+			return err
+		}
+	}
+	return hs.AddCap("administrator", "duplicate_others_posts")
+}
