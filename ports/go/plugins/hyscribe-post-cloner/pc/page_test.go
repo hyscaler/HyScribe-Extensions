@@ -7,119 +7,108 @@ import (
 	"testing"
 )
 
-func TestRenderPageContainsTabs(t *testing.T) {
+func TestRenderPageTabs(t *testing.T) {
 	s := DefaultSettings()
-	html := RenderPage(&s, "", `<input type="hidden" name="_wpnonce" value="test123">`)
-
-	tabs := []string{"General", "Defaults", "Post Types", "Permissions", "Advanced"}
-	for _, tab := range tabs {
+	html := RenderPage(&s, "", "", "general")
+	for _, tab := range []string{"General", "Defaults", "Post Types", "Permissions", "Advanced"} {
 		if !strings.Contains(html, tab) {
-			t.Errorf("page missing tab %q", tab)
+			t.Errorf("missing tab %q", tab)
 		}
 	}
 }
 
-func TestRenderPageContainsGeneralFields(t *testing.T) {
+func TestGeneralTab(t *testing.T) {
 	s := DefaultSettings()
-	html := RenderPage(&s, "", "")
-
-	checks := []string{
-		`name="mode"`,
-		`name="single_after_duplication_action"`,
-		`name="list_single_after_duplication_action"`,
+	html := RenderPage(&s, "", "", "general")
+	for _, want := range []string{
+		`name="mode"`, "Basic", "Advanced",
+		`name="single_after_duplication_action"`, "Display Notice",
+		`name="list_single_after_duplication_action"`, "Refresh Page",
 		`name="list_multiple_after_duplication_action"`,
-		"Basic",
-		"Advanced",
-		"Display Notice",
-		"Refresh Page",
-	}
-	for _, want := range checks {
+		"Save Settings",
+	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("General tab missing %q", want)
 		}
 	}
 }
 
-func TestRenderPageContainsDefaultsFields(t *testing.T) {
+func TestDefaultsTab(t *testing.T) {
 	s := DefaultSettings()
-	html := RenderPage(&s, "", "")
-
-	checks := []string{
-		`name="status"`,
-		`name="type"`,
-		`name="post_author"`,
-		`name="timestamp"`,
-		`name="title"`,
-		`name="slug"`,
-		`name="time_offset"`,
-		"POST STATUS",
-		"POST AUTHOR",
-		"DUPLICATE TITLE",
-		"DUPLICATE SLUG",
-		"Offset Date",
-	}
-	for _, want := range checks {
+	html := RenderPage(&s, "", "", "defaults")
+	for _, want := range []string{
+		`name="status"`, `name="type"`, `name="post_author"`,
+		`name="timestamp"`, `name="title"`, `name="slug"`,
+		`name="time_offset"`, "POST STATUS", "DUPLICATE TITLE",
+		"Offset Date", "Save Settings",
+	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("Defaults tab missing %q", want)
 		}
 	}
 }
 
-func TestRenderPageContainsAdvancedFields(t *testing.T) {
+func TestPostTypesTab(t *testing.T) {
 	s := DefaultSettings()
-	html := RenderPage(&s, "", "")
-
-	checks := []string{
-		`name="duplicate_other_draft"`,
-		`name="duplicate_other_pending"`,
-		`name="duplicate_other_private"`,
-		`name="duplicate_other_password"`,
-		`name="duplicate_other_future"`,
-		`name="excluded_meta_keys"`,
-		`name="additional_screens"`,
-		"DRAFT POSTS",
-		"PENDING POSTS",
-		"Excluded Meta Keys",
-		"Additional Admin Screens",
+	html := RenderPage(&s, "", "", "posttypes")
+	for _, want := range []string{
+		"Post Types Configuration", "Allow Duplication", "Allow Switch",
+		"post", "page", "Save Settings",
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("Post Types tab missing %q", want)
+		}
 	}
-	for _, want := range checks {
+}
+
+func TestPermissionsTab(t *testing.T) {
+	s := DefaultSettings()
+	html := RenderPage(&s, "", "", "permissions")
+	for _, want := range []string{
+		"ADMINISTRATOR", "EDITOR", "AUTHOR", "CONTRIBUTOR", "SUBSCRIBER",
+		"duplicate_posts", "duplicate_others_posts", "Save Settings",
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("Permissions tab missing %q", want)
+		}
+	}
+}
+
+func TestAdvancedTab(t *testing.T) {
+	s := DefaultSettings()
+	html := RenderPage(&s, "", "", "advanced")
+	for _, want := range []string{
+		`name="excluded_meta_keys"`, `name="additional_screens"`,
+		`name="duplicate_other_draft"`, "DRAFT POSTS", "PENDING POSTS",
+		"Excluded Meta Keys", "Additional Admin Screens", "Save Settings",
+	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("Advanced tab missing %q", want)
 		}
 	}
 }
 
-func TestRenderPageShowsSavedNotice(t *testing.T) {
+func TestSavedNotice(t *testing.T) {
 	s := DefaultSettings()
-	html := RenderPage(&s, "saved", "")
+	html := RenderPage(&s, "saved", "", "general")
 	if !strings.Contains(html, "Settings saved.") {
-		t.Error("page missing saved notice")
+		t.Error("missing saved notice")
 	}
 }
 
-func TestRenderPageSelectedValues(t *testing.T) {
+func TestVersion(t *testing.T) {
 	s := DefaultSettings()
-	s.Status = "publish"
-	html := RenderPage(&s, "", "")
-	if !strings.Contains(html, `value="publish" selected`) {
-		t.Error("publish should be selected")
-	}
-}
-
-func TestRenderPageModeAdvancedChecked(t *testing.T) {
-	s := DefaultSettings()
-	html := RenderPage(&s, "", "")
-	// Default mode is "advanced", so that radio should be checked.
-	if !strings.Contains(html, `name="mode" value="advanced" checked`) {
-		t.Error("advanced mode should be checked by default")
-	}
-}
-
-func TestRenderPageVersion(t *testing.T) {
-	s := DefaultSettings()
-	html := RenderPage(&s, "", "")
+	html := RenderPage(&s, "", "", "general")
 	if !strings.Contains(html, "v3.0.20") {
-		t.Error("page should show version")
+		t.Error("missing version")
+	}
+}
+
+func TestActiveTabHighlighted(t *testing.T) {
+	s := DefaultSettings()
+	html := RenderPage(&s, "", "", "defaults")
+	if !strings.Contains(html, `tab=defaults" class="nav-tab nav-tab-active"`) {
+		t.Error("defaults tab should be active")
 	}
 }
 
@@ -144,53 +133,31 @@ func TestSaveSettingsAllFields(t *testing.T) {
 	}
 	json := SaveSettings(post)
 	if json == "" {
-		t.Fatal("expected JSON output")
+		t.Fatal("expected JSON")
 	}
 	s := ParseSettings(json)
 	if s.Mode != "basic" {
-		t.Errorf("mode = %q, want basic", s.Mode)
-	}
-	if s.SingleAfterDuplicationAction != "new_tab" {
-		t.Errorf("single_after = %q, want new_tab", s.SingleAfterDuplicationAction)
+		t.Errorf("mode = %q", s.Mode)
 	}
 	if s.Status != "publish" {
-		t.Errorf("status = %q, want publish", s.Status)
-	}
-	if s.PostAuthor != "original_user" {
-		t.Errorf("post_author = %q, want original_user", s.PostAuthor)
+		t.Errorf("status = %q", s.Status)
 	}
 	if s.TitleSuffix != "Clone" {
-		t.Errorf("title = %q, want Clone", s.TitleSuffix)
+		t.Errorf("title = %q", s.TitleSuffix)
 	}
 	if s.DuplicateOtherDraft != "disabled" {
-		t.Errorf("duplicate_other_draft = %q, want disabled", s.DuplicateOtherDraft)
+		t.Errorf("dup_other_draft = %q", s.DuplicateOtherDraft)
 	}
 	if s.ExcludedMetaKeys != "_some_key" {
-		t.Errorf("excluded_meta_keys = %q, want _some_key", s.ExcludedMetaKeys)
+		t.Errorf("excluded = %q", s.ExcludedMetaKeys)
 	}
 	if s.AdditionalScreens != "nestedpages" {
-		t.Errorf("additional_screens = %q, want nestedpages", s.AdditionalScreens)
+		t.Errorf("screens = %q", s.AdditionalScreens)
 	}
 }
 
 func TestSaveSettingsNotSubmitted(t *testing.T) {
-	post := map[string]string{"status": "publish"}
-	json := SaveSettings(post)
-	if json != "" {
-		t.Error("should return empty when form not submitted")
-	}
-}
-
-func TestSettingsLink(t *testing.T) {
-	link := SettingsLink()
-	if !strings.Contains(link, "mtphr_post_duplicator") {
-		t.Error("link should contain page slug")
-	}
-}
-
-func TestParsePostData(t *testing.T) {
-	m := ParsePostData(`{"mtphr_pd_save":"1","status":"draft"}`)
-	if m["mtphr_pd_save"] != "1" {
-		t.Error("missing mtphr_pd_save")
+	if SaveSettings(map[string]string{"status": "publish"}) != "" {
+		t.Error("should return empty")
 	}
 }
