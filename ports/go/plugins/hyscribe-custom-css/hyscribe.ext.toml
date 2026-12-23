@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Simple Custom CSS's manifest (HyScribe's ADR 0022): its option and hooks.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-custom-css"
+version = "4.0.7"
+sdk = "0.8"
+replaces = "simple-custom-css/simple-custom-css.php"
+replaces_versions = "=4.0.7"
+compatibility = "full"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Custom CSS"
+description = "Drop-in port for Simple Custom CSS. Add custom CSS styles that override plugin and theme defaults, persisted across theme changes."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["sccss_settings"]
+
+[hooks]
+actions = ["wp_head", "load-appearance_page_simple-custom-css"]
+filters = ["plugin_action_links_simple-custom-css/simple-custom-css.php"]
