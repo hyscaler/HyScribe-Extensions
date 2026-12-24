@@ -1,0 +1,387 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+package toc
+
+import (
+	"strings"
+	"unicode/utf8"
+)
+
+// RemoveAccents is remove_accents( $text ) in the en_US locale, as
+// HyScribe's own: UTF-8 mapped by accents, anything else read as
+// ISO-8859-1. Text in a decomposed form is not composed first, as PHP's
+// intl extension would.
+func RemoveAccents(text string) string {
+	ascii := true
+	for i := 0; i < len(text); i++ {
+		if text[i] >= 0x80 {
+			ascii = false
+			break
+		}
+	}
+	if ascii {
+		return text
+	}
+	var b strings.Builder
+	if !utf8.ValidString(text) {
+		for i := 0; i < len(text); i++ {
+			latin1(text[i], &b)
+		}
+		return b.String()
+	}
+	for _, r := range text {
+		if to, ok := accents[r]; ok {
+			b.WriteString(to)
+		} else {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+// latin1 is the ISO-8859-1 branch's strtr() and str_replace() of one byte.
+func latin1(c byte, b *strings.Builder) {
+	const in = "\x80\x83\x8a\x8e\x9a\x9e\x9f\xa2\xa5\xb5\xc0\xc1\xc2\xc3\xc4\xc5\xc7\xc8\xc9\xca\xcb\xcc\xcd\xce\xcf\xd1\xd2\xd3\xd4\xd5\xd6\xd8\xd9\xda\xdb\xdc\xdd\xe0\xe1\xe2\xe3\xe4\xe5\xe7\xe8\xe9\xea\xeb\xec\xed\xee\xef\xf1\xf2\xf3\xf4\xf5\xf6\xf8\xf9\xfa\xfb\xfc\xfd\xff"
+	const out = "EfSZszYcYuAAAAAACEEEEIIIINOOOOOOUUUUYaaaaaaceeeeiiiinoooooouuuuyy"
+	if at := strings.IndexByte(in, c); at >= 0 {
+		b.WriteByte(out[at])
+		return
+	}
+	switch c {
+	case 0x8c:
+		b.WriteString("OE")
+	case 0x9c:
+		b.WriteString("oe")
+	case 0xc6:
+		b.WriteString("AE")
+	case 0xd0:
+		b.WriteString("DH")
+	case 0xde:
+		b.WriteString("TH")
+	case 0xdf:
+		b.WriteString("ss")
+	case 0xe6:
+		b.WriteString("ae")
+	case 0xf0:
+		b.WriteString("dh")
+	case 0xfe:
+		b.WriteString("th")
+	default:
+		b.WriteByte(c)
+	}
+}
+
+// accents are remove_accents()'s $chars.
+var accents = map[rune]string{
+	'£': "",
+	'ª': "a",
+	'º': "o",
+	'À': "A",
+	'Á': "A",
+	'Â': "A",
+	'Ã': "A",
+	'Ä': "A",
+	'Å': "A",
+	'Æ': "AE",
+	'Ç': "C",
+	'È': "E",
+	'É': "E",
+	'Ê': "E",
+	'Ë': "E",
+	'Ì': "I",
+	'Í': "I",
+	'Î': "I",
+	'Ï': "I",
+	'Ð': "D",
+	'Ñ': "N",
+	'Ò': "O",
+	'Ó': "O",
+	'Ô': "O",
+	'Õ': "O",
+	'Ö': "O",
+	'Ø': "O",
+	'Ù': "U",
+	'Ú': "U",
+	'Û': "U",
+	'Ü': "U",
+	'Ý': "Y",
+	'Þ': "TH",
+	'ß': "s",
+	'à': "a",
+	'á': "a",
+	'â': "a",
+	'ã': "a",
+	'ä': "a",
+	'å': "a",
+	'æ': "ae",
+	'ç': "c",
+	'è': "e",
+	'é': "e",
+	'ê': "e",
+	'ë': "e",
+	'ì': "i",
+	'í': "i",
+	'î': "i",
+	'ï': "i",
+	'ð': "d",
+	'ñ': "n",
+	'ò': "o",
+	'ó': "o",
+	'ô': "o",
+	'õ': "o",
+	'ö': "o",
+	'ø': "o",
+	'ù': "u",
+	'ú': "u",
+	'û': "u",
+	'ü': "u",
+	'ý': "y",
+	'þ': "th",
+	'ÿ': "y",
+	'Ā': "A",
+	'ā': "a",
+	'Ă': "A",
+	'ă': "a",
+	'Ą': "A",
+	'ą': "a",
+	'Ć': "C",
+	'ć': "c",
+	'Ĉ': "C",
+	'ĉ': "c",
+	'Ċ': "C",
+	'ċ': "c",
+	'Č': "C",
+	'č': "c",
+	'Ď': "D",
+	'ď': "d",
+	'Đ': "D",
+	'đ': "d",
+	'Ē': "E",
+	'ē': "e",
+	'Ĕ': "E",
+	'ĕ': "e",
+	'Ė': "E",
+	'ė': "e",
+	'Ę': "E",
+	'ę': "e",
+	'Ě': "E",
+	'ě': "e",
+	'Ĝ': "G",
+	'ĝ': "g",
+	'Ğ': "G",
+	'ğ': "g",
+	'Ġ': "G",
+	'ġ': "g",
+	'Ģ': "G",
+	'ģ': "g",
+	'Ĥ': "H",
+	'ĥ': "h",
+	'Ħ': "H",
+	'ħ': "h",
+	'Ĩ': "I",
+	'ĩ': "i",
+	'Ī': "I",
+	'ī': "i",
+	'Ĭ': "I",
+	'ĭ': "i",
+	'Į': "I",
+	'į': "i",
+	'İ': "I",
+	'ı': "i",
+	'Ĳ': "IJ",
+	'ĳ': "ij",
+	'Ĵ': "J",
+	'ĵ': "j",
+	'Ķ': "K",
+	'ķ': "k",
+	'ĸ': "k",
+	'Ĺ': "L",
+	'ĺ': "l",
+	'Ļ': "L",
+	'ļ': "l",
+	'Ľ': "L",
+	'ľ': "l",
+	'Ŀ': "L",
+	'ŀ': "l",
+	'Ł': "L",
+	'ł': "l",
+	'Ń': "N",
+	'ń': "n",
+	'Ņ': "N",
+	'ņ': "n",
+	'Ň': "N",
+	'ň': "n",
+	'ŉ': "n",
+	'Ŋ': "N",
+	'ŋ': "n",
+	'Ō': "O",
+	'ō': "o",
+	'Ŏ': "O",
+	'ŏ': "o",
+	'Ő': "O",
+	'ő': "o",
+	'Œ': "OE",
+	'œ': "oe",
+	'Ŕ': "R",
+	'ŕ': "r",
+	'Ŗ': "R",
+	'ŗ': "r",
+	'Ř': "R",
+	'ř': "r",
+	'Ś': "S",
+	'ś': "s",
+	'Ŝ': "S",
+	'ŝ': "s",
+	'Ş': "S",
+	'ş': "s",
+	'Š': "S",
+	'š': "s",
+	'Ţ': "T",
+	'ţ': "t",
+	'Ť': "T",
+	'ť': "t",
+	'Ŧ': "T",
+	'ŧ': "t",
+	'Ũ': "U",
+	'ũ': "u",
+	'Ū': "U",
+	'ū': "u",
+	'Ŭ': "U",
+	'ŭ': "u",
+	'Ů': "U",
+	'ů': "u",
+	'Ű': "U",
+	'ű': "u",
+	'Ų': "U",
+	'ų': "u",
+	'Ŵ': "W",
+	'ŵ': "w",
+	'Ŷ': "Y",
+	'ŷ': "y",
+	'Ÿ': "Y",
+	'Ź': "Z",
+	'ź': "z",
+	'Ż': "Z",
+	'ż': "z",
+	'Ž': "Z",
+	'ž': "z",
+	'ſ': "s",
+	'Ə': "E",
+	'Ơ': "O",
+	'ơ': "o",
+	'Ư': "U",
+	'ư': "u",
+	'Ǎ': "A",
+	'ǎ': "a",
+	'Ǐ': "I",
+	'ǐ': "i",
+	'Ǒ': "O",
+	'ǒ': "o",
+	'Ǔ': "U",
+	'ǔ': "u",
+	'Ǖ': "U",
+	'ǖ': "u",
+	'Ǘ': "U",
+	'ǘ': "u",
+	'Ǚ': "U",
+	'ǚ': "u",
+	'Ǜ': "U",
+	'ǜ': "u",
+	'ǝ': "e",
+	'Ș': "S",
+	'ș': "s",
+	'Ț': "T",
+	'ț': "t",
+	'ɑ': "a",
+	'Ạ': "A",
+	'ạ': "a",
+	'Ả': "A",
+	'ả': "a",
+	'Ấ': "A",
+	'ấ': "a",
+	'Ầ': "A",
+	'ầ': "a",
+	'Ẩ': "A",
+	'ẩ': "a",
+	'Ẫ': "A",
+	'ẫ': "a",
+	'Ậ': "A",
+	'ậ': "a",
+	'Ắ': "A",
+	'ắ': "a",
+	'Ằ': "A",
+	'ằ': "a",
+	'Ẳ': "A",
+	'ẳ': "a",
+	'Ẵ': "A",
+	'ẵ': "a",
+	'Ặ': "A",
+	'ặ': "a",
+	'Ẹ': "E",
+	'ẹ': "e",
+	'Ẻ': "E",
+	'ẻ': "e",
+	'Ẽ': "E",
+	'ẽ': "e",
+	'Ế': "E",
+	'ế': "e",
+	'Ề': "E",
+	'ề': "e",
+	'Ể': "E",
+	'ể': "e",
+	'Ễ': "E",
+	'ễ': "e",
+	'Ệ': "E",
+	'ệ': "e",
+	'Ỉ': "I",
+	'ỉ': "i",
+	'Ị': "I",
+	'ị': "i",
+	'Ọ': "O",
+	'ọ': "o",
+	'Ỏ': "O",
+	'ỏ': "o",
+	'Ố': "O",
+	'ố': "o",
+	'Ồ': "O",
+	'ồ': "o",
+	'Ổ': "O",
+	'ổ': "o",
+	'Ỗ': "O",
+	'ỗ': "o",
+	'Ộ': "O",
+	'ộ': "o",
+	'Ớ': "O",
+	'ớ': "o",
+	'Ờ': "O",
+	'ờ': "o",
+	'Ở': "O",
+	'ở': "o",
+	'Ỡ': "O",
+	'ỡ': "o",
+	'Ợ': "O",
+	'ợ': "o",
+	'Ụ': "U",
+	'ụ': "u",
+	'Ủ': "U",
+	'ủ': "u",
+	'Ứ': "U",
+	'ứ': "u",
+	'Ừ': "U",
+	'ừ': "u",
+	'Ử': "U",
+	'ử': "u",
+	'Ữ': "U",
+	'ữ': "u",
+	'Ự': "U",
+	'ự': "u",
+	'Ỳ': "Y",
+	'ỳ': "y",
+	'Ỵ': "Y",
+	'ỵ': "y",
+	'Ỷ': "Y",
+	'ỷ': "y",
+	'Ỹ': "Y",
+	'ỹ': "y",
+	'€': "E",
+}
