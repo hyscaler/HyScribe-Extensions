@@ -24,14 +24,34 @@ out=${1:-$root/target/packages}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export TZ=UTC SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1767225600}"
+export PATH="${HOME}/.local/tinygo/bin:${HOME}/.local/bin:${PATH}"
 cd "$here"
+
+# sha256_check <expected> <file>: verify a file's SHA-256.
+sha256_check() {
+  _got=$(shasum -a 256 "$2" | cut -d' ' -f1)
+  [ "$_got" = "$1" ]
+}
+
+# sha256_check_file <checksum-file>: verify every file listed.
+sha256_check_file() {
+  while read -r _hash _file; do
+    sha256_check "$_hash" "$_file" || { echo "$_file: SHA-256 mismatch" >&2; return 1; }
+  done < "$1"
+}
+
+# touch_epoch <path>: set the mtime to SOURCE_DATE_EPOCH.
+touch_epoch() {
+  _ts=$(date -r "$SOURCE_DATE_EPOCH" '+%Y%m%d%H%M.%S' 2>/dev/null || date -d "@$SOURCE_DATE_EPOCH" '+%Y%m%d%H%M.%S' 2>/dev/null)
+  find "$1" -exec touch -h -t "$_ts" {} +
+}
 
 # 1. The SDK's WIT at its tag, with one name changed: wasm-tools refuse
 #    `set-404` in `rewrite`, which this component does not import.
 : "${HYSCRIBE_SRC:?set HYSCRIBE_SRC to a HyScribe checkout}"
 mkdir -p wit
 git -C "$HYSCRIBE_SRC" show "$wit_tag:crates/hyscribe-ext/wit/sdk.wit" > "$work/sdk.wit"
-echo "$wit_sha  $work/sdk.wit" | sha256sum --check --status \
+sha256_check "$wit_sha" "$work/sdk.wit" \
   || { echo "sdk.wit of $wit_tag: SHA-256 differs from the pinned one" >&2; exit 1; }
 sed 's/set-404/set-not-found/' "$work/sdk.wit" > wit/sdk.wit
 
@@ -55,7 +75,7 @@ if [ -z "${ASTRA_ZIP:-}" ]; then
   curl -fsSL --proto =https --tlsv1.2 -o "$zip" \
     "https://downloads.wordpress.org/theme/$slug.$version.zip"
 fi
-echo "$sha  $zip" | sha256sum --check --status \
+sha256_check "$sha" "$zip" \
   || { echo "$zip: SHA-256 differs from the pinned one" >&2; exit 1; }
 if unzip -Z1 "$zip" | grep -qv "^$slug/"; then
   echo "$zip: an entry outside $slug/" >&2
@@ -71,7 +91,7 @@ cp "$work/extension.wasm" "$package/extension.wasm"
 cp "$root/LICENSE" "$package/LICENSE"
 (
   cd "$work/archive/$slug"
-  sha256sum --check --quiet --strict "$here/public.sha256"
+  sha256_check_file "$here/public.sha256"
   while read -r _ file; do
     mkdir -p "$package/public/$(dirname "$file")"
     cp "$file" "$package/public/$file"
@@ -81,7 +101,7 @@ cp "$root/LICENSE" "$package/LICENSE"
 # 6. A reproducible zip: every file mode 0644 and dated SOURCE_DATE_EPOCH, in
 #    a fixed order, no folder entries and no extra attributes.
 find "$package" -type f -exec chmod 0644 {} +
-find "$package" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+touch_epoch "$package"
 mkdir -p "$out"
 hyx="$(cd "$out" && pwd)/$slug-$version.hyx"
 rm -f "$hyx"
