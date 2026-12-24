@@ -151,26 +151,32 @@ func astraDefaultStrings(key string) string {
 	return ""
 }
 
-// astraHeaderMarkup outputs the full header element with masthead.
+// astraHeaderMarkup is astra_header_markup(): the <header> wrapper around
+// the masthead, as PHP's markup-extras.php prints it.
 func astraHeaderMarkup() {
-	w("\n<header class=\"site-header\" id=\"masthead\" role=\"banner\" itemtype=\"https://schema.org/WPHeader\" itemscope>\n\t")
+	w("\n\t\t<header\n\t\t")
+	w(ksesPost(astraAttr("header", Map("id", "masthead", "class", "site-header"))))
+	w("\n\t\t>\n\t\t\t")
 	do("astra_masthead_top")
-	w("\n\t")
+	w("\n\n\t\t\t")
 	do("astra_masthead")
-	w("\n\t")
+	w("\n\n\t\t\t")
 	do("astra_masthead_bottom")
-	w("\n</header><!-- #masthead .site-header -->\n")
+	w("\n\t\t</header><!-- #masthead -->\n\t\t")
 }
 
-// astraFooterMarkup outputs the full footer element.
+// astraFooterMarkup is astra_footer_markup(): the <footer> wrapper around
+// the footer content, as PHP's markup-extras.php prints it.
 func astraFooterMarkup() {
-	w("\n<footer class=\"site-footer\" id=\"colophon\" role=\"contentinfo\" itemtype=\"https://schema.org/WPFooter\" itemscope>\n\t")
+	w("\n\n\t\t<footer\n\t\t")
+	w(ksesPost(astraAttr("footer", Map("id", "colophon", "class", "site-footer"))))
+	w("\n\t\t>\n\n\t\t\t")
 	do("astra_footer_content_top")
-	w("\n\t")
+	w("\n\n\t\t\t")
 	do("astra_footer_content")
-	w("\n\t")
+	w("\n\n\t\t\t")
 	do("astra_footer_content_bottom")
-	w("\n</footer><!-- #colophon .site-footer -->\n")
+	w("\n\n\t\t</footer><!-- #colophon -->\n\t\t")
 }
 
 // mastheadToggleButtonsPrimary is astra_masthead_toggle_buttons_primary():

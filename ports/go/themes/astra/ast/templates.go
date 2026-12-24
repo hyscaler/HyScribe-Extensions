@@ -50,7 +50,7 @@ func init() {
 	template("template-parts/404/404-layout.php", tpl404Layout)
 }
 
-// tplHeader is header.php.
+// tplHeader is header.php: byte-for-byte as PHP prints it.
 func tplHeader() {
 	w("<!DOCTYPE html>\n")
 	do("astra_html_before")
@@ -60,8 +60,7 @@ func tplHeader() {
 	do("astra_head_top")
 	w(`<meta charset="`)
 	echo("bloginfo", S("charset"))
-	w("\">\n")
-	w("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
+	w("\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
 	if Truthy(applyFilters("astra_header_profile_gmpg_link", B(true))) {
 		w("\t<link rel=\"profile\" href=\"https://gmpg.org/xfn/11\"> \n\t")
 	}
@@ -74,7 +73,7 @@ func tplHeader() {
 	w(">\n")
 	do("astra_body_top")
 	echo("wp_body_open")
-	w("\n<a\n\tclass=\"skip-link screen-reader-text\"\n\thref=\"#content\">\n\t\t")
+	w("\n\n<a\n\tclass=\"skip-link screen-reader-text\"\n\thref=\"#content\">\n\t\t")
 	w(EscHTML(astraDefaultStrings("string-header-skip-link")))
 	w("\n</a>\n\n<div\n")
 	w(ksesPost(astraAttr("site", Map("id", "page", "class", "hfeed site"))))
@@ -90,8 +89,9 @@ func tplHeader() {
 	do("astra_content_top")
 }
 
-// tplFooter is footer.php.
+// tplFooter is footer.php: byte-for-byte as PHP prints it.
 func tplFooter() {
+	w("\n")
 	do("astra_content_bottom")
 	w("\n\t</div> <!-- ast-container -->\n\t</div><!-- #content -->\n")
 	do("astra_content_after")
