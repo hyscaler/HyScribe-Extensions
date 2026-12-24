@@ -154,8 +154,9 @@ func astraDefaultStrings(key string) string {
 // astraHeaderMarkup is astra_header_markup(): the <header> wrapper around
 // the masthead, as PHP's markup-extras.php prints it.
 func astraHeaderMarkup() {
+	headerClasses := astraGetHeaderClasses()
 	w("\n\t\t<header\n\t\t")
-	w(ksesPost(astraAttr("header", Map("id", "masthead", "class", "site-header"))))
+	w(ksesPost(astraAttr("header", Map("id", "masthead", "class", headerClasses))))
 	w("\n\t\t>\n\t\t\t")
 	do("astra_masthead_top")
 	w("\n\n\t\t\t")
@@ -163,6 +164,32 @@ func astraHeaderMarkup() {
 	w("\n\n\t\t\t")
 	do("astra_masthead_bottom")
 	w("\n\t\t</header><!-- #masthead -->\n\t\t")
+}
+
+// astraGetHeaderClasses returns the header classes as PHP computes them.
+func astraGetHeaderClasses() string {
+	classes := []string{"site-header"}
+	menuAlign := astraGetOption("header-main-menu-align", S("inline")).String()
+	disablePrimary := Truthy(astraGetOption("disable-primary-nav"))
+	if disablePrimary {
+		classes = append(classes, "ast-primary-menu-disabled")
+		if astraGetOption("header-main-rt-section", S("none")).String() == "none" {
+			classes = append(classes, "ast-no-menu-items")
+		}
+	} else {
+		classes = append(classes, "ast-primary-menu-enabled")
+	}
+	target := astraGetOption("mobile-header-toggle-target", S("icon")).String()
+	classes = append(classes, "ast-menu-toggle-"+target)
+	classes = append(classes, "ast-mobile-header-"+menuAlign)
+	result := ""
+	for i, c := range classes {
+		if i > 0 {
+			result += " "
+		}
+		result += c
+	}
+	return result
 }
 
 // astraFooterMarkup is astra_footer_markup(): the <footer> wrapper around
@@ -177,6 +204,116 @@ func astraFooterMarkup() {
 	w("\n\n\t\t\t")
 	do("astra_footer_content_bottom")
 	w("\n\n\t\t</footer><!-- #colophon -->\n\t\t")
+}
+
+// astraSiteBrandingMarkup is astra_site_branding_markup(): the site title
+// and logo, as PHP's markup-extras.php prints it at priority 8.
+func astraSiteBrandingMarkup() {
+	w("\n\t\t<div class=\"site-branding\">\n\t\t\t<div\n\t\t\t")
+	w(ksesPost(astraAttr("site-identity", Map("class", "ast-site-identity"))))
+	w("\n\t\t\t>\n\t\t\t\t")
+	astraLogo()
+	w("\n\t\t\t</div>\n\t\t</div>\n\n\t\t<!-- .site-branding -->\n\t\t")
+}
+
+// astraLogo is astra_logo(): prints the site title (or custom logo when set).
+func astraLogo() {
+	// Custom logo.
+	if is("has_custom_logo") {
+		echo("the_custom_logo")
+	}
+	// Site title.
+	display := astraGetOption("display-site-title-responsive")
+	showTitle := true
+	if display.K != Null {
+		d := display.Get("desktop")
+		if d.K != Null {
+			showTitle = Truthy(d)
+		}
+	}
+	if showTitle {
+		if is("is_front_page") || is("is_home") {
+			w("<h1 class=\"site-title\" itemprop=\"name\">\n\t\t\t\t\t<a href=\"")
+			w(escURL(get("home_url", S("/")).String()))
+			w("\" rel=\"home\" itemprop=\"url\">\n\t\t\t\t\t\t")
+			echo("bloginfo", S("name"))
+			w("\n\t\t\t\t\t</a>\n\t\t\t\t\t</h1>")
+		} else {
+			w("<p class=\"site-title\" itemprop=\"name\">\n\t\t\t\t\t<a href=\"")
+			w(escURL(get("home_url", S("/")).String()))
+			w("\" rel=\"home\" itemprop=\"url\">\n\t\t\t\t\t\t")
+			echo("bloginfo", S("name"))
+			w("\n\t\t\t\t\t</a>\n\t\t\t\t\t</p>")
+		}
+	}
+	// Tagline.
+	displayTag := astraGetOption("display-site-tagline-responsive")
+	showTag := false
+	if displayTag.K != Null {
+		d := displayTag.Get("desktop")
+		if d.K != Null {
+			showTag = Truthy(d)
+		}
+	}
+	if showTag {
+		w("\n\t\t\t\t\t<p class=\"site-description\" itemprop=\"description\">\n\t\t\t\t\t\t")
+		echo("bloginfo", S("description"))
+		w("\n\t\t\t\t\t</p>")
+	}
+}
+
+// astraToggleButtonsMarkup is astra_toggle_buttons_markup(): the mobile
+// menu toggle, as PHP's markup-extras.php prints it at priority 9.
+func astraToggleButtonsMarkup() {
+	disablePrimary := Truthy(astraGetOption("disable-primary-nav"))
+	customSection := astraGetOption("header-main-rt-section", S("none")).String()
+
+	showButtons := true
+	if disablePrimary && customSection == "none" {
+		showButtons = false
+	}
+	if !showButtons {
+		return
+	}
+
+	w("<div class=\"ast-mobile-menu-buttons\">\n\n\t\t\t")
+	do("astra_masthead_toggle_buttons_before")
+	w("\n\n\t\t\t")
+	do("astra_masthead_toggle_buttons")
+	w("\n\n\t\t\t")
+	do("astra_masthead_toggle_buttons_after")
+	w("\n\n\t\t</div>\n\t\t\t")
+}
+
+// astraPrimaryNavigationMarkup is astra_primary_navigation_markup(): the
+// primary menu, as PHP's markup-extras.php prints it at priority 10.
+func astraPrimaryNavigationMarkup() {
+	disablePrimary := Truthy(astraGetOption("disable-primary-nav"))
+	if disablePrimary {
+		return
+	}
+
+	w("<div ")
+	w(astraAttr("ast-main-header-bar-alignment", NewArray()))
+	w(">\n")
+
+	if is("has_nav_menu", S("primary")) {
+		echo("wp_nav_menu", Map(
+			"theme_location", "primary",
+			"menu_id", "primary-menu",
+			"menu_class", "main-header-menu ast-menu-shadow ast-nav-menu ast-flex ast-justify-content-flex-end submenu-with-border",
+			"container", "div",
+			"container_class", "main-header-bar-navigation",
+			"items_wrap", `<nav `+astraAttr("site-navigation", Map("id", "primary-site-navigation", "class", "site-navigation ast-flex-grow-1 navigation-accessibility"))+`><div class="main-navigation"><ul id="%1$s" class="%2$s">%3$s</ul></div></nav>`,
+		))
+	} else {
+		w("<div class=\"main-header-bar-navigation ast-flex-1\">\n\t\t\t\t\t<nav ")
+		w(astraAttr("site-navigation", Map("id", "primary-site-navigation", "class", "site-navigation ast-flex-grow-1 navigation-accessibility")))
+		w(">\n\t\t\t\t\t\t")
+		echo("wp_page_menu", Map("menu_class", "main-navigation"))
+		w("\n\t\t\t\t\t</nav>\n\t\t\t\t</div>")
+	}
+	w("\n</div>")
 }
 
 // mastheadToggleButtonsPrimary is astra_masthead_toggle_buttons_primary():

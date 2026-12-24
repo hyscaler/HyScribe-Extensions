@@ -25,6 +25,11 @@ func init() {
 	action("astra_masthead", 10, 0, func([]V) { mastheadPrimaryTemplate() })
 	filter("wp_page_menu_args", 10, 2, func(a []V) V { return mastheadCustomPageMenuItems(arg(a, 0), arg(a, 1)) })
 	filter("wp_nav_menu_items", 10, 2, func(a []V) V { return S(mastheadCustomNavMenuItems(arg(a, 0).String(), arg(a, 1))) })
+	// markup-extras.php: masthead content callbacks.
+	action("astra_masthead_content", 8, 0, func([]V) { astraSiteBrandingMarkup() })
+	action("astra_masthead_content", 9, 0, func([]V) { astraToggleButtonsMarkup() })
+	action("astra_masthead_content", 10, 0, func([]V) { astraPrimaryNavigationMarkup() })
+
 	action("astra_footer_content", 5, 0, func([]V) { footerSmallFooterTemplate() })
 	action("astra_entry_content_single", 10, 0, func([]V) { entryContentSingleTemplate() })
 	action("astra_entry_content_single_page", 10, 0, func([]V) { entryContentSinglePageTemplate() })
