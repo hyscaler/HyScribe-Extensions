@@ -88,4 +88,25 @@ var defaults = map[string]V{
 	// Display.
 	"display-site-title-responsive":   Map("desktop", true, "tablet", true, "mobile", true),
 	"display-site-tagline-responsive": Map("desktop", false, "tablet", false, "mobile", false),
+
+	// Blog post structure.
+	"blog-post-structure": List("image", "title-meta"),
+
+	// Single post structure.
+	"single-post-structure": List("image", "title-meta"),
+
+	// Sticky sidebar.
+	"site-sticky-sidebar": B(false),
+
+	// Blog single content.
+	"blog-single-meta-separator": S("/"),
+
+	// Blog excerpt count.
+	"blog-excerpt-count": I(55),
+
+	// Search sidebar.
+	"ast-search-sidebar-layout": S("default"),
+
+	// Single post banner.
+	"ast-dynamic-single-post-layout": S("layout-1"),
 }

@@ -159,9 +159,49 @@ func dynamicCSS() string {
 		), "", tabletBreakpoint))
 	}
 
+	// Pagination CSS.
+	b.WriteString(paginationCSS())
+
+	// Container layout CSS.
+	b.WriteString(containerLayoutCSS())
+
 	// Apply the dynamic CSS filter.
 	out := applyFilters("astra_dynamic_theme_css", S(b.String())).String()
 	return out
+}
+
+// paginationCSS generates pagination styling.
+func paginationCSS() string {
+	textColor := resolveColor(astraGetOption("text-color"))
+	linkHColor := resolveColor(astraGetOption("link-h-color"))
+
+	var b strings.Builder
+
+	pagCSS := NewArray()
+	pagCSS.Set(".ast-pagination .next.page-numbers", Map("display", "inherit", "float", "none"))
+	if textColor != "" {
+		pagCSS.Set(".ast-pagination a, .nav-links a", Map("color", textColor))
+	}
+	if linkHColor != "" {
+		pagCSS.Set(".ast-pagination a:hover, .ast-pagination a:focus, .ast-pagination > span:hover:not(.dots), .ast-pagination > span.current", Map("color", linkHColor))
+	}
+	b.WriteString(parseCSS(pagCSS, "", ""))
+
+	// Static pagination CSS.
+	b.WriteString(`.ast-pagination{display:inline-block;width:100%;padding-top:2em;text-align:center;}`)
+	b.WriteString(`.ast-pagination .page-numbers{display:inline-block;width:2.33333em;height:2.33333em;font-size:16px;line-height:calc(2.33333em - 3px);font-weight:500;}`)
+	b.WriteString(`.ast-pagination .nav-links{display:inline-block;width:100%;}`)
+	b.WriteString(`.ast-pagination .prev.page-numbers,.ast-pagination .next.page-numbers{padding:0 1.5em;height:2.33333em;line-height:calc(2.33333em - 3px);}`)
+
+	return b.String()
+}
+
+// containerLayoutCSS generates container layout static CSS.
+func containerLayoutCSS() string {
+	var b strings.Builder
+	b.WriteString(`.ast-single-post-featured-section + article{margin-top:2em;}`)
+	b.WriteString(`.site-content .ast-single-post-featured-section img{width:100%;overflow:hidden;object-fit:cover;}`)
+	return b.String()
 }
 
 // typographyCSS generates the typography CSS from body and heading font settings.
