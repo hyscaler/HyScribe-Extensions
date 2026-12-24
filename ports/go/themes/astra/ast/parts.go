@@ -379,9 +379,16 @@ func footerSmallFooterTemplate() {
 }
 
 // advancedFooterMarkup is astra_advanced_footer_markup().
+// Only renders when at least one advanced footer widget is active.
 func advancedFooterMarkup() {
-	// Advanced footer with widget areas.
-	templatePart("template-parts/footer/advanced-footer/layout-4", "")
+	hasAny := is("is_active_sidebar", S("advanced-footer-widget-1")) ||
+		is("is_active_sidebar", S("advanced-footer-widget-2")) ||
+		is("is_active_sidebar", S("advanced-footer-widget-3")) ||
+		is("is_active_sidebar", S("advanced-footer-widget-4"))
+	if !hasAny {
+		return
+	}
+	include("template-parts/footer/advanced-footer/layout-4.php")
 }
 
 // headerCustomItemOutsideMenu is astra_header_custom_item_outside_menu().
