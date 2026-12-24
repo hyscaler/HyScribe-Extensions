@@ -3,8 +3,8 @@
 //! Contact Form 7 6.2.6 ported to HyScribe (ADR 0022): the
 //! `wpcf7_contact_form` post type, the form-tag scanner, the
 //! `[contact-form-7]` shortcode's forms, its styles and scripts, the
-//! feedback route's submissions with their validation, spam checks and
-//! mail, the first form its activation saves, and its admin screens. Its
+//! feedback route's submissions and those posted without JavaScript, with
+//! their validation, spam checks and mail, the first form its activation saves, and its admin screens. Its
 //! dashboard and the modules for files, quizzes, CAPTCHAs and the services
 //! it talks to are not ported.
 
@@ -32,6 +32,7 @@ mod formatter;
 mod install;
 mod json;
 mod mail;
+mod posted;
 mod rest;
 mod sha256;
 mod submission;
@@ -48,7 +49,11 @@ hyscribe_sdk::callbacks! {
     enum Cb {
         Shortcode => shortcode,
         Enqueue => assets::enqueue,
+        Html5Fallback => assets::html5_fallback,
+        Control => posted::control,
         Feedback => rest::create_feedback,
+        Schema => rest::get_schema,
+        Refill => rest::get_refill,
         Anyone => rest::anyone,
         Dashboard => admin::host::dashboard,
         Forms => admin::host::forms,
@@ -120,11 +125,23 @@ pub(crate) fn post_id(text: &str) -> u64 {
 /// `WPCF7_ContactForm::$found_items`: an instance serves one request.
 fn found_items<R>(update: impl FnOnce(&mut u32) -> R) -> R {
     use core::sync::atomic::{AtomicU32, Ordering};
+    #[cfg(not(test))]
     static FOUND: AtomicU32 = AtomicU32::new(0);
-    let mut found = FOUND.load(Ordering::Relaxed);
-    let answer = update(&mut found);
-    FOUND.store(found, Ordering::Relaxed);
-    answer
+    // Tests run in threads of one process: each keeps its own.
+    #[cfg(test)]
+    std::thread_local! {
+        static FOUND: AtomicU32 = const { AtomicU32::new(0) };
+    }
+    let counted = |found: &AtomicU32| {
+        let mut count = found.load(Ordering::Relaxed);
+        let answer = update(&mut count);
+        found.store(count, Ordering::Relaxed);
+        answer
+    };
+    #[cfg(not(test))]
+    return counted(&FOUND);
+    #[cfg(test)]
+    FOUND.with(counted)
 }
 
 /// What `form_html()` reads of the page being rendered.
@@ -189,11 +206,29 @@ impl Plugin for ContactForm7 {
             content::register_post_type("wpcf7_contact_form", &post_type_args()),
             shortcodes::register("contact-form-7", Cb::Shortcode),
             hooks::on_action("wp_enqueue_scripts", Cb::Enqueue, 10, 0),
+            hooks::on_action("wp_enqueue_scripts", Cb::Html5Fallback, 20, 0),
+            hooks::on_action("parse_request", Cb::Control, 20, 0),
             routes::route(
                 rest::NAMESPACE,
                 rest::FEEDBACK,
                 &["POST"],
                 Cb::Feedback,
+                Cb::Anyone,
+                "{}",
+            ),
+            routes::route(
+                rest::NAMESPACE,
+                rest::SCHEMA,
+                &["GET"],
+                Cb::Schema,
+                Cb::Anyone,
+                "{}",
+            ),
+            routes::route(
+                rest::NAMESPACE,
+                rest::REFILL,
+                &["GET"],
+                Cb::Refill,
                 Cb::Anyone,
                 "{}",
             ),
@@ -227,4 +262,4 @@ mod component {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

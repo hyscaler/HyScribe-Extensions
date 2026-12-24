@@ -8,7 +8,7 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
-use hyscribe_sdk::format::esc_html;
+use hyscribe_sdk::format::{esc_attr, esc_html};
 use hyscribe_sdk::i18n::translate;
 use hyscribe_sdk::{ObjectKind, Value, auth, meta, options, query};
 
@@ -17,7 +17,8 @@ use crate::formatter::{
     Formatter, PLACEHOLDER_BLOCK, PLACEHOLDER_INLINE, autop, normalize_start_tag,
 };
 use crate::json::Json;
-use crate::tags::Render;
+use crate::posted::Posted;
+use crate::tags::{Render, reference};
 use crate::text::{Att, sanitize_html_class};
 use crate::{VERSION, why};
 
@@ -264,9 +265,11 @@ pub fn form_html(
         ("dir", Att::text(if rtl { "rtl" } else { "ltr" })),
         ("data-wpcf7-id", Att::Text(form.id.to_string())),
     ];
+    let posted = Posted::of(&unit_tag)?;
     let mut html = format!("\n<div {}>", crate::text::format_atts(&div));
-    html.push_str("\n<div class=\"screen-reader-response\"><p role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></p> <ul></ul></div>\n");
-    let mut class = String::from("wpcf7-form init");
+    html.push_str(&screen_reader_response(posted.as_ref()));
+    let status = posted.as_ref().map_or("init".into(), Posted::status_class);
+    let mut class = format!("wpcf7-form {status}");
     let html_class = att(atts, "html_class");
     if !html_class.is_empty() {
         class.push(' ');
@@ -304,7 +307,7 @@ pub fn form_html(
         ("name", some(name)),
         ("aria-label", Att::Text(title)),
         ("novalidate", Att::On),
-        ("data-status", Att::text("init")),
+        ("data-status", Att::Text(status)),
     ];
     html.push_str(&format!(
         "<form {}>\n",
@@ -312,12 +315,36 @@ pub fn form_html(
     ));
     html.push_str(&hidden_fields(form, &unit_tag, page));
     let mut render = Render::new(atts.clone());
+    render.posted = posted;
     html.push_str(&replace_all_form_tags(&form.form, &mut render)?);
     if render.responses == 0 {
         html.push_str(&render.response());
     }
     html.push_str("\n</form>\n</div>\n");
     Ok(html)
+}
+
+/// `screen_reader_response()`: the response and a link to each invalid
+/// field's tip when posted.
+fn screen_reader_response(posted: Option<&Posted>) -> String {
+    let (response, items) = match posted {
+        Some(posted) => {
+            let items = posted.invalid.iter().map(|(name, reason, idref)| {
+                let mut item = esc_html(reason);
+                if let Some(idref) = idref {
+                    item = format!("<a href=\"#{}\">{item}</a>", esc_attr(idref));
+                }
+                let id = esc_attr(&reference(&posted.unit_tag, name));
+                format!("<li id=\"{id}\">{item}</li>")
+            });
+            (esc_html(&posted.response), items.collect::<Vec<String>>())
+        }
+        None => (String::new(), Vec::new()),
+    };
+    format!(
+        "\n<div class=\"screen-reader-response\"><p role=\"status\" aria-live=\"polite\" aria-atomic=\"true\">{response}</p> <ul>{}</ul></div>\n",
+        items.join("\n")
+    )
 }
 
 /// `/^([a-z]+-[a-z]+)-/i` of a language tag: its first two parts.

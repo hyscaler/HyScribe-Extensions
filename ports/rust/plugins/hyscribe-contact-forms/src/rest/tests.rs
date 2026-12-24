@@ -65,7 +65,7 @@ fn refusals_answer_as_php_s() {
 
 /// `$_POST` as the host gives it, in the order sent: `name[n]` fields as
 /// lists, every value a string.
-fn posted(flat: &Json) -> Json {
+pub(crate) fn posted(flat: &Json) -> Json {
     let mut entries: Vec<(String, Json)> = Vec::new();
     let Json::Map(fields) = flat else {
         panic!("not a map: {flat:?}")
@@ -83,10 +83,22 @@ fn posted(flat: &Json) -> Json {
     Json::Map(entries)
 }
 
-/// The site and forms of the golden, on the test host.
+/// The site and forms of the submissions' golden, on the test host.
 fn site(host: &Host<ContactForm7>) -> Vec<(String, u64)> {
+    let forms = forms_of(host, SUBMIT);
+    host.state(|state| {
+        state
+            .values
+            .insert("wp_hash".into(), Value::Text("%hash%".into()));
+        state.now = 1_764_500_000;
+    });
+    forms
+}
+
+/// The forms and options a golden lists, on the test host.
+pub(crate) fn forms_of(host: &Host<ContactForm7>, golden: &str) -> Vec<(String, u64)> {
     let mut forms = Vec::new();
-    for line in SUBMIT.lines() {
+    for line in golden.lines() {
         let f: Vec<&str> = line.split('\t').collect();
         match f[0] {
             "form" => {
@@ -118,13 +130,91 @@ fn site(host: &Host<ContactForm7>) -> Vec<(String, u64)> {
             _ => {}
         }
     }
-    host.state(|state| {
-        state
-            .values
-            .insert("wp_hash".into(), Value::Text("%hash%".into()));
-        state.now = 1_764_500_000;
-    });
     forms
+}
+
+/// PHP's schema and refill answers, `reference/schema-golden.php`.
+const SCHEMA: &str = include_str!("../../tests/golden/schema.tsv");
+
+#[test]
+fn schemas_and_refills_answer_as_php_s() {
+    let host = host();
+    let forms = forms_of(&host, SCHEMA);
+    host.state(|state| {
+        // The host's answer for the one message with markup.
+        let stripped = Value::Text("Fill [your-name] in at HyScribe Default Install.".into());
+        state.values.insert("wp_strip_all_tags".into(), stripped);
+    });
+    let mut checked = 0;
+    for line in SCHEMA.lines() {
+        let f: Vec<&str> = line.split('\t').collect();
+        let callback: fn(Vec<Value>) -> crate::Answer = match f[0] {
+            "feedback/schema" => get_schema,
+            "refill" => get_refill,
+            _ => continue,
+        };
+        let id = match forms.iter().find(|(name, _)| name == f[1]) {
+            Some((_, id)) => *id,
+            None if f[1] == "post" => 1,
+            None => 999_999,
+        };
+        let request = serde_json::json!({
+            "method": "GET",
+            "route": format!("/contact-form-7/v1/contact-forms/{id}/{}", f[0]),
+            "params": { "id": id.to_string() },
+        });
+        let Ok(Value::Json(got)) = callback(vec![Value::Json(request.to_string())]) else {
+            panic!("{line}: no JSON");
+        };
+        let got: serde_json::Value = serde_json::from_str(&got).unwrap();
+        checked += 1;
+        if (f[0], f[1]) == ("feedback/schema", "number") {
+            // The number module's rules are not ported.
+            assert_eq!(got["data"]["status"], 501, "{line}");
+            continue;
+        }
+        let expected: serde_json::Value = serde_json::from_str(f[3]).unwrap();
+        assert_eq!(got, expected, "{line}");
+        let status = got["data"]["status"].as_u64().unwrap_or(200);
+        assert_eq!(status.to_string(), f[2], "{line}");
+    }
+    assert_eq!(checked, 12);
+}
+
+#[test]
+fn a_failing_read_fails_the_schema_and_refill() {
+    let host = host();
+    host.state(|state| state.fails.insert("query.get-post"));
+    let request = || vec![Value::Json(r#"{"params":{"id":"5"}}"#.into())];
+    assert!(get_schema(request()).is_err());
+    assert!(get_refill(request()).is_err());
+    assert!(get_schema(vec![Value::Null]).is_ok());
+}
+
+#[test]
+fn schemas_the_port_cannot_make_answer_501() {
+    let host = host();
+    host.state(|state| {
+        state.posts.push(post(7, "wpcf7_contact_form"));
+        state.posts.push(post(8, "wpcf7_contact_form"));
+        let key = |id: u64, key: &str| (ObjectKind::Post, id, String::from(key));
+        let text = |text: &str| vec![Value::Text(text.into())];
+        state
+            .meta
+            .insert(key(7, "_form"), text("[select s data:x]"));
+        state.meta.insert(key(8, "_form"), text("[text* t]"));
+        let messages = r#"{"invalid_required":"<b>Fill it in.</b>"}"#;
+        state
+            .meta
+            .insert(key(8, "_messages"), vec![Value::Json(messages.into())]);
+    });
+    for id in [7, 8] {
+        let request = vec![Value::Json(format!(r#"{{"params":{{"id":"{id}"}}}}"#))];
+        let Ok(Value::Json(answer)) = get_schema(request) else {
+            panic!("{id}")
+        };
+        assert!(answer.contains("wpcf7_not_ported"), "{answer}");
+    }
 }
 
 /// A hook's arguments as the add-on logs them: the hook's name, then each

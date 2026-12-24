@@ -28,7 +28,7 @@ hash_schemes = ["wpcf7_submission"]
 keys = ["_form", "_mail", "_mail_2", "_messages", "_additional_settings", "_locale", "_hash", "_config_validation"]
 
 [hooks]
-actions = ["wp_enqueue_scripts"]
+actions = ["wp_enqueue_scripts", "parse_request"]
 shortcodes = ["contact-form-7"]
 sensitive = ["map_meta_cap"]
 

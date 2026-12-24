@@ -278,6 +278,79 @@ impl Check {
     }
 }
 
+impl Rule {
+    /// The rule as its `toArray()` gives it, with its error.
+    fn into_json(self, error: String) -> Json {
+        // SWV keeps a threshold as a string.
+        let threshold = |name, n: usize| (name, Some(("threshold", Json::Text(n.to_string()))));
+        let (name, extra) = match self.check {
+            Check::Required => ("required", None),
+            Check::Email => ("email", None),
+            Check::Url => ("url", None),
+            Check::Tel => ("tel", None),
+            Check::MinLength(n) => threshold("minlength", n),
+            Check::MaxLength(n) => threshold("maxlength", n),
+            Check::MaxItems(n) => threshold("maxitems", n),
+            Check::Enum(values) => {
+                // `array_values( array_filter( array_unique( $values ) ) )`.
+                let mut accept: Vec<Json> = Vec::new();
+                for value in values.into_iter().filter(|value| !value.is_empty()) {
+                    let value = Json::Text(value);
+                    if !accept.contains(&value) {
+                        accept.push(value);
+                    }
+                }
+                ("enum", Some(("accept", Json::List(accept))))
+            }
+        };
+        let mut entries = Vec::from([
+            ("rule", Json::text(name)),
+            ("field", Json::Text(self.field)),
+            ("error", Json::Text(error)),
+        ]);
+        entries.extend(extra);
+        Json::map(entries)
+    }
+}
+
+/// `scan_form_tags()` of a form whose form-tags are all ported.
+fn ported_tags(form: &ContactForm) -> Result<Vec<FormTag>, String> {
+    let tags = scan(&form.form);
+    match tags
+        .iter()
+        .find(|tag| !PORTED.contains(&tag.basetype.as_str()))
+    {
+        Some(tag) => Err(format!("submissions of [{}] are not ported", tag.basetype)),
+        None => Ok(tags),
+    }
+}
+
+/// `get_schema()->toArray()`, which the front end script checks a field
+/// against as it is filled in: the rules a submission checks, their
+/// errors filtered with no posted data, as PHP makes the schema with no
+/// submission, so a field's mail-tag stays as it is written.
+pub(crate) fn schema(form: &ContactForm) -> Result<Json, String> {
+    let submission = Submission {
+        form,
+        tags: ported_tags(form)?,
+        post: Json::Map(Vec::new()),
+        posted: Vec::new(),
+        meta: Meta::default(),
+        invalid: Vec::new(),
+        posted_data_hash: String::new(),
+    };
+    let mut rules = Vec::new();
+    for rule in submission.rules()? {
+        let error = submission.error(rule.error)?;
+        rules.push(rule.into_json(error));
+    }
+    Ok(Json::map(Vec::from([
+        ("version", Json::text("SWV Core 2026-09-20")),
+        ("locale", Json::text(&form.locale)),
+        ("rules", Json::List(rules)),
+    ])))
+}
+
 /// A length option's threshold, as `absint()` takes it.
 fn threshold(option: Option<String>) -> Option<usize> {
     let option = option.filter(|text| crate::text::truthy(text))?;
@@ -287,13 +360,7 @@ fn threshold(option: Option<String>) -> Option<usize> {
 impl<'a> Submission<'a> {
     /// The submission of `form` with the request's `$_POST` and client.
     pub(crate) fn new(form: &'a ContactForm) -> Result<Submission<'a>, String> {
-        let tags = scan(&form.form);
-        if let Some(tag) = tags
-            .iter()
-            .find(|tag| !PORTED.contains(&tag.basetype.as_str()))
-        {
-            return Err(format!("submissions of [{}] are not ported", tag.basetype));
-        }
+        let tags = ported_tags(form)?;
         if form.is_true("acceptance_as_validation") {
             return Err("acceptance_as_validation is not ported".into());
         }

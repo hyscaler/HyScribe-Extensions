@@ -154,3 +154,53 @@ fn classes_and_keys_clean_as_php_cleans_them() {
     );
     assert_eq!(sanitize_key("Ab-C_d!é"), "ab-c_d");
 }
+
+#[test]
+fn a_posted_field_shows_its_tip_unless_there_is_none() {
+    let host = Host::<ContactForm7>::new();
+    host.add("wpcf7_validation_error", 10, |args| match &args[1] {
+        Value::Text(name) if name == "gone" => Value::Text(String::new()),
+        _ => args[0].clone(),
+    });
+    let invalid = |name: &str, reason: &str| (name.into(), reason.into(), None);
+    let posted = Some(Posted {
+        unit_tag: "wpcf7-f1-o1".into(),
+        invalid: Vec::from([
+            invalid("blank", " "),
+            invalid("zero", "0"),
+            invalid("gone", "Gone."),
+            invalid("terms", "Accept <them>."),
+        ]),
+        ..Posted::default()
+    });
+    let mut render = Render {
+        posted,
+        ..Render::default()
+    };
+    for name in ["blank", "zero", "gone"] {
+        let tag = scan(&format!("[text {name}]")).remove(0);
+        let html = render.tag(&tag).unwrap();
+        assert!(html.contains("aria-invalid=\"false\""), "{html}");
+        assert!(!html.contains("tip"), "{html}");
+    }
+    let tag = scan("[acceptance terms]").remove(0);
+    assert_eq!(
+        render.tag(&tag).unwrap(),
+        "<span class=\"wpcf7-form-control-wrap\" data-name=\"terms\"><span class=\"wpcf7-form-control wpcf7-acceptance wpcf7-not-valid\"><span class=\"wpcf7-list-item\"><input type=\"checkbox\" name=\"terms\" value=\"1\" aria-invalid=\"true\" aria-describedby=\"wpcf7-f1-o1-ve-terms\" /></span></span><span class=\"wpcf7-not-valid-tip\" aria-hidden=\"true\">Accept &lt;them&gt;.</span></span>"
+    );
+}
+
+#[test]
+fn an_array_posted_to_a_textarea_is_refused_as_php_fails_on_it() {
+    let _host = Host::<ContactForm7>::new();
+    let posted = Some(Posted {
+        status: "validation_failed".into(),
+        post: Json::map(Vec::from([("m", Json::List(Vec::from([Json::text("y")])))])),
+        ..Posted::default()
+    });
+    let mut render = Render {
+        posted,
+        ..Render::default()
+    };
+    assert!(render.tag(&scan("[textarea m]").remove(0)).is_err());
+}

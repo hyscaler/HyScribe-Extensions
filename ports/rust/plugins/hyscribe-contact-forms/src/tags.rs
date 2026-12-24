@@ -10,17 +10,23 @@ use alloc::vec::Vec;
 
 use hyscribe_sdk::format::{esc_attr, esc_html};
 use hyscribe_sdk::i18n::translate;
+use hyscribe_sdk::{Value, hooks};
 
 use crate::escape::esc_textarea;
 use crate::form_tag::{FormTag, Pattern};
+use crate::json::Json;
+use crate::posted::Posted;
 use crate::text::{Att, format_atts, trim, truthy};
 
 /// What a form's form-tags share while it renders: the shortcode's
-/// attributes, the ids taken and the responses printed.
+/// attributes, the submission when the form was posted, the ids taken and
+/// the responses printed.
 #[derive(Debug, Default)]
 pub(crate) struct Render {
     /// The shortcode's attributes, for `default:shortcode_attr`.
     atts: BTreeMap<String, String>,
+    /// The request's submission of this form.
+    pub(crate) posted: Option<Posted>,
     /// `get_id_option()`'s ids already used.
     used_ids: Vec<String>,
     /// `responses_count`.
@@ -61,13 +67,21 @@ fn wrap(tag: &FormTag, inner: &str) -> String {
     )
 }
 
-/// The `aria-required` and `aria-invalid` attributes of a control.
-fn aria(tag: &FormTag) -> [(&'static str, Att); 2] {
-    let required = Att::of(tag.is_required().then(|| "true".into()));
-    [
-        ("aria-required", required),
-        ("aria-invalid", Att::text("false")),
-    ]
+/// `aria-required`.
+fn required(tag: &FormTag) -> (&'static str, Att) {
+    (
+        "aria-required",
+        Att::of(tag.is_required().then(|| "true".into())),
+    )
+}
+
+/// `in_array( $value, (array) $chosen, true )`.
+fn among(value: &str, chosen: &Json) -> bool {
+    let chosen = match chosen {
+        Json::List(_) | Json::Map(_) => chosen.items(),
+        scalar => Vec::from([scalar]),
+    };
+    chosen.iter().any(|held| **held == Json::text(value))
 }
 
 /// `tabindex`: `get_option( 'tabindex', 'signed_int', true )`.
@@ -90,6 +104,75 @@ impl Render {
         Render {
             atts,
             ..Render::default()
+        }
+    }
+
+    /// `wpcf7_get_validation_error( $name )`: the tip of a field the
+    /// submission found invalid, through `wpcf7_validation_error` with the
+    /// name, as the form's object cannot cross.
+    fn validation_error(&self, name: &str) -> Option<String> {
+        let posted = self.posted.as_ref()?;
+        let (_, reason, _) = posted.invalid.iter().find(|(held, ..)| held == name)?;
+        let reason = trim(reason);
+        if !truthy(reason) {
+            return None;
+        }
+        let tip = format!(
+            "<span class=\"wpcf7-not-valid-tip\" aria-hidden=\"true\">{}</span>",
+            esc_html(reason)
+        );
+        let args = [Value::Text(name.into())];
+        let tip =
+            hooks::filter::<crate::ContactForm7>("wpcf7_validation_error", Value::Text(tip), &args);
+        match tip {
+            Value::Text(tip) if truthy(&tip) => Some(tip),
+            _ => None,
+        }
+    }
+
+    /// `aria-describedby`: `wpcf7_get_validation_error_reference( $name )`
+    /// of a field with a tip, which asks for the tip again.
+    fn described(&self, name: &str, error: bool) -> (&'static str, Att) {
+        let reference = (error && self.validation_error(name).is_some()).then(|| {
+            let posted = self
+                .posted
+                .as_ref()
+                .map_or("", |posted| posted.unit_tag.as_str());
+            reference(posted, name)
+        });
+        ("aria-describedby", Att::of(reference))
+    }
+
+    /// `aria-invalid` and `aria-describedby`.
+    fn invalid(&self, name: &str, error: bool) -> [(&'static str, Att); 2] {
+        let invalid = Att::text(if error { "true" } else { "false" });
+        [("aria-invalid", invalid), self.described(name, error)]
+    }
+
+    /// `wpcf7_get_hangover( $name, $default )` for a control of one text:
+    /// none for an array, which is no text.
+    fn hangover(&self, name: &str, default: String) -> Option<String> {
+        match self
+            .posted
+            .as_ref()
+            .and_then(|posted| posted.hangover(name))
+        {
+            None => Some(default),
+            Some(Json::List(_) | Json::Map(_)) => None,
+            Some(value) => Some(value.string()),
+        }
+    }
+
+    /// Whether a choice is chosen: by the hangover when there is one, else
+    /// by the defaults.
+    fn chosen(&self, name: &str, value: &str, defaults: &[String]) -> bool {
+        let hangover = self
+            .posted
+            .as_ref()
+            .and_then(|posted| posted.hangover(name));
+        match hangover.filter(|hangover| hangover.truthy()) {
+            Some(hangover) => among(value, hangover),
+            None => defaults.iter().any(|held| held == value),
         }
     }
 
@@ -174,15 +257,20 @@ impl Render {
         if tag.name.is_empty() {
             return Ok(String::new());
         }
+        let error = self.validation_error(&tag.name);
         let mut class = controls_class(&tag.kind, "wpcf7-text");
         if ["email", "url", "tel"].contains(&tag.basetype.as_str()) {
             class.push_str(" wpcf7-validates-as-");
             class.push_str(&tag.basetype);
         }
+        if error.is_some() {
+            class.push_str(" wpcf7-not-valid");
+        }
         let (max, min) = tag.lengths(Some("400"));
         let (placeholder, value) = placeholder(tag, first_value(tag));
         let value = self.default_value(tag, value)?;
-        let [required, invalid] = aria(tag);
+        let value = self.hangover(&tag.name, value);
+        let [invalid, described] = self.invalid(&tag.name, error.is_some());
         let atts = [
             ("size", Att::of(tag.get_size_option(Some("40")))),
             ("maxlength", Att::of(max)),
@@ -193,14 +281,19 @@ impl Render {
             ("tabindex", tabindex(tag)),
             ("readonly", Att::flag(tag.has_option("readonly"))),
             ("autocomplete", Att::of(tag.get_autocomplete_option())),
-            required,
+            required(tag),
             invalid,
+            described,
             ("placeholder", placeholder),
-            ("value", Att::Text(value)),
+            ("value", Att::of(value)),
             ("type", Att::text(&tag.basetype)),
             ("name", Att::text(&tag.name)),
         ];
-        Ok(wrap(tag, &format!("<input {} />", format_atts(&atts))))
+        let error = error.unwrap_or_default();
+        Ok(wrap(
+            tag,
+            &format!("<input {} />{error}", format_atts(&atts)),
+        ))
     }
 
     /// `wpcf7_textarea_form_tag_handler()`.
@@ -208,7 +301,11 @@ impl Render {
         if tag.name.is_empty() {
             return Ok(String::new());
         }
-        let class = controls_class(&tag.kind, "");
+        let error = self.validation_error(&tag.name);
+        let mut class = controls_class(&tag.kind, "");
+        if error.is_some() {
+            class.push_str(" wpcf7-not-valid");
+        }
         let (max, min) = tag.lengths(Some("2000"));
         let value = if truthy(&tag.content) {
             tag.content.clone()
@@ -217,7 +314,10 @@ impl Render {
         };
         let (placeholder, value) = placeholder(tag, value);
         let value = self.default_value(tag, value)?;
-        let [required, invalid] = aria(tag);
+        let value = self.hangover(&tag.name, value);
+        // PHP's esc_textarea() fails on an array.
+        let value = value.ok_or("an array posted to a textarea")?;
+        let [invalid, described] = self.invalid(&tag.name, error.is_some());
         let atts = [
             ("cols", Att::Text(tag.get_cols_option("40"))),
             ("rows", Att::Text(tag.get_rows_option("10"))),
@@ -228,15 +328,17 @@ impl Render {
             ("tabindex", tabindex(tag)),
             ("readonly", Att::flag(tag.has_option("readonly"))),
             ("autocomplete", Att::of(tag.get_autocomplete_option())),
-            required,
+            required(tag),
             invalid,
+            described,
             ("placeholder", placeholder),
             ("name", Att::text(&tag.name)),
         ];
         let inner = format!(
-            "<textarea {}>{}</textarea>",
+            "<textarea {}>{}</textarea>{}",
             format_atts(&atts),
-            esc_textarea(&value)
+            esc_textarea(&value),
+            error.unwrap_or_default()
         );
         Ok(wrap(tag, &inner))
     }
@@ -246,7 +348,11 @@ impl Render {
         if tag.name.is_empty() {
             return Ok(String::new());
         }
-        let class = controls_class(&tag.kind, "");
+        let error = self.validation_error(&tag.name);
+        let mut class = controls_class(&tag.kind, "");
+        if error.is_some() {
+            class.push_str(" wpcf7-not-valid");
+        }
         let multiple = tag.has_option("multiple");
         let size = tag.has_option("size").then(|| {
             let size = tag
@@ -269,7 +375,10 @@ impl Render {
             let label = labels.get(n).unwrap_or(value);
             let atts = [
                 ("value", Att::text(value)),
-                ("selected", Att::flag(chosen.contains(value))),
+                (
+                    "selected",
+                    Att::flag(self.chosen(&tag.name, value, &chosen)),
+                ),
             ];
             options.push_str(&format!(
                 "<option {}>{}</option>",
@@ -282,21 +391,23 @@ impl Render {
         } else {
             tag.name.clone()
         };
-        let [required, invalid] = aria(tag);
+        let [invalid, described] = self.invalid(&tag.name, error.is_some());
         let atts = [
             ("class", Att::of(tag.get_class_option(&class))),
             ("id", self.id(tag)),
             ("tabindex", tabindex(tag)),
             ("autocomplete", Att::of(tag.get_autocomplete_option())),
-            required,
+            required(tag),
             invalid,
+            described,
             ("size", Att::of(size)),
             ("multiple", Att::flag(multiple)),
             ("name", Att::Text(name)),
         ];
+        let error = error.unwrap_or_default();
         Ok(wrap(
             tag,
-            &format!("<select {}>{options}</select>", format_atts(&atts)),
+            &format!("<select {}>{options}</select>{error}", format_atts(&atts)),
         ))
     }
 
@@ -305,7 +416,11 @@ impl Render {
         if tag.name.is_empty() {
             return Ok(String::new());
         }
+        let error = self.validation_error(&tag.name);
         let mut class = controls_class(&tag.kind, "");
+        if error.is_some() {
+            class.push_str(" wpcf7-not-valid");
+        }
         let label_first = tag.has_option("label_first");
         let use_label_element = tag.has_option("use_label_element");
         let free_text = tag.has_option("free_text");
@@ -318,6 +433,7 @@ impl Render {
         let atts = [
             ("class", Att::of(tag.get_class_option(&class))),
             ("id", self.id(tag)),
+            self.described(&tag.name, error.is_some()),
         ];
         let mut tabindex = tag
             .get_option("tabindex", Pattern::SignedInt)
@@ -337,7 +453,7 @@ impl Render {
                 ("type", Att::text(&tag.basetype)),
                 ("name", Att::text(&name)),
                 ("value", Att::text(value)),
-                ("checked", Att::flag(chosen.contains(value))),
+                ("checked", Att::flag(self.chosen(&tag.name, value, &chosen))),
                 ("tabindex", number),
             ];
             let input = format!("<input {} />", format_atts(&item_atts));
@@ -365,12 +481,25 @@ impl Render {
                 if free_text {
                     let aria_label =
                         translate("Free text for the \"%s\" option").replacen("%s", label, 1);
+                    let free_name = format!("_wpcf7_free_text_{}", tag.name);
+                    // Posted, the free text is kept even once the mail is sent.
+                    let typed = self.posted.as_ref().map(|posted| {
+                        match posted
+                            .value(&free_name)
+                            .cloned()
+                            .unwrap_or_else(|| Json::text(""))
+                        {
+                            Json::List(_) | Json::Map(_) => Att::Off,
+                            typed => Att::Text(typed.string()),
+                        }
+                    });
                     let free_atts = [
                         ("type", Att::text("text")),
-                        ("name", Att::Text(format!("_wpcf7_free_text_{}", tag.name))),
+                        ("name", Att::Text(free_name)),
                         ("class", Att::text("wpcf7-free-text")),
                         ("tabindex", Att::of(tabindex.map(|n| n.to_string()))),
                         ("aria-label", Att::Text(aria_label)),
+                        ("value", typed.unwrap_or(Att::Off)),
                     ];
                     item.push_str(&format!(" <input {} />", format_atts(&free_atts)));
                     class.push_str(" has-free-text");
@@ -381,9 +510,10 @@ impl Render {
                 esc_attr(&class)
             ));
         }
+        let error = error.unwrap_or_default();
         Ok(wrap(
             tag,
-            &format!("<span {}>{items}</span>", format_atts(&atts)),
+            &format!("<span {}>{items}</span>{error}", format_atts(&atts)),
         ))
     }
 
@@ -392,7 +522,11 @@ impl Render {
         if tag.name.is_empty() {
             return Ok(String::new());
         }
+        let error = self.validation_error(&tag.name);
         let mut class = controls_class(&tag.kind, "");
+        if error.is_some() {
+            class.push_str(" wpcf7-not-valid");
+        }
         if tag.has_option("invert") {
             class.push_str(" invert");
         }
@@ -407,8 +541,9 @@ impl Render {
             ("checked", Att::flag(tag.has_option("default:on"))),
             ("class", Att::of(tag.get_class_option(""))),
             ("id", self.id(tag)),
-            ("aria-invalid", Att::text("false")),
         ];
+        let [invalid, described] = self.invalid(&tag.name, error.is_some());
+        let item_atts = [item_atts.as_slice(), &[invalid, described]].concat();
         let item_atts = format_atts(&item_atts);
         let content = if truthy(&tag.content) {
             tag.content.clone()
@@ -430,9 +565,10 @@ impl Render {
             format!("<span class=\"wpcf7-list-item\"><input {item_atts} /></span>")
         };
         let atts = [("class", Att::text(trim(&class)))];
+        let error = error.unwrap_or_default();
         Ok(wrap(
             tag,
-            &format!("<span {}>{item}</span>", format_atts(&atts)),
+            &format!("<span {}>{item}</span>{error}", format_atts(&atts)),
         ))
     }
 
@@ -453,7 +589,7 @@ impl Render {
                 value = midpoint(min, max)?;
             }
         }
-        let [required, invalid] = aria(tag);
+        let [invalid, described] = self.invalid(&tag.name, false);
         let atts = [
             ("class", Att::of(tag.get_class_option(&class))),
             ("id", self.id(tag)),
@@ -463,8 +599,9 @@ impl Render {
             ("step", Att::of(tag.get_option("step", Pattern::Num))),
             ("readonly", Att::flag(tag.has_option("readonly"))),
             ("autocomplete", Att::of(tag.get_autocomplete_option())),
-            required,
+            required(tag),
             invalid,
+            described,
             ("placeholder", placeholder),
             ("value", Att::Text(value)),
             ("type", Att::text(&tag.basetype)),
@@ -491,7 +628,7 @@ impl Render {
         } else {
             value
         };
-        let [required, invalid] = aria(tag);
+        let [invalid, described] = self.invalid(&tag.name, false);
         let atts = [
             ("class", Att::of(tag.get_class_option(&class))),
             ("id", self.id(tag)),
@@ -501,8 +638,9 @@ impl Render {
             ("step", Att::of(tag.get_option("step", Pattern::Int))),
             ("readonly", Att::flag(tag.has_option("readonly"))),
             ("autocomplete", Att::of(tag.get_autocomplete_option())),
-            required,
+            required(tag),
             invalid,
+            described,
             ("placeholder", placeholder),
             ("value", Att::Text(value)),
             ("type", Att::text(&tag.basetype)),
@@ -543,15 +681,23 @@ impl Render {
         Ok(format!("<input {} />", format_atts(&atts)))
     }
 
-    /// `form_response_output()` of a form not posted.
+    /// `form_response_output()`: the submission's response when posted.
     pub(crate) fn response(&mut self) -> String {
         self.responses += 1;
         let atts = [
             ("class", Att::text("wpcf7-response-output")),
             ("aria-hidden", Att::text("true")),
         ];
-        format!("<div {}></div>", format_atts(&atts))
+        let content = self.posted.as_ref().map_or("", |posted| &posted.response);
+        format!("<div {}>{}</div>", format_atts(&atts), esc_html(content))
     }
+}
+
+/// `wpcf7_get_validation_error_reference( $name, $unit_tag )`.
+pub(crate) fn reference(unit_tag: &str, name: &str) -> String {
+    let reference = format!("{unit_tag}-ve-{name}");
+    let kept = |c: &char| c.is_ascii_alphanumeric() || *c == '_' || *c == '-';
+    reference.chars().filter(kept).collect()
 }
 
 /// `sanitize_key( $key )`.

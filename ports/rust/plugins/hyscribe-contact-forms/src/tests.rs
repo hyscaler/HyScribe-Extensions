@@ -151,7 +151,7 @@ fn shortcodes_look_the_form_up() {
 const SHORTCODE_GOLDEN: &str = include_str!("../tests/golden/shortcode.tsv");
 
 /// The page of the shortcode golden, its loop as `in_loop` says.
-fn page_of_the_golden(host: &Host<ContactForm7>, in_loop: bool) {
+pub(crate) fn page_of_the_golden(host: &Host<ContactForm7>, in_loop: bool) {
     host.state(|state| {
         let text = |text: &str| Value::Text(text.into());
         state

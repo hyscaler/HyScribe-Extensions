@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! The REST feedback route (`includes/rest-api.php`) and `submit()`
-//! (`includes/contact-form.php`). A submission the port cannot finish as
+//! The REST routes the front end script calls (`includes/rest-api.php`):
+//! the feedback route and `submit()` (`includes/contact-form.php`), the
+//! form's schema and its refill. A submission the port cannot finish as
 //! PHP would answers 501 before it sends anything.
 
 use alloc::format;
@@ -25,7 +26,14 @@ pub(crate) const NAMESPACE: &str = "contact-form-7/v1";
 /// `register_rest_route( 'contact-form-7/v1', '/contact-forms/(?P<id>\d+)/feedback' )`'s path.
 pub(crate) const FEEDBACK: &str = "/contact-forms/(?P<id>\\d+)/feedback";
 
-/// `__return_true`, the feedback route's permission callback.
+/// `/contact-forms/(?P<id>\d+)/feedback/schema`'s path.
+pub(crate) const SCHEMA: &str = "/contact-forms/(?P<id>\\d+)/feedback/schema";
+
+/// `/contact-forms/(?P<id>\d+)/refill`'s path.
+pub(crate) const REFILL: &str = "/contact-forms/(?P<id>\\d+)/refill";
+
+/// `__return_true`, the permission callback of the routes the front end
+/// calls.
 pub(crate) fn anyone(_: Vec<Value>) -> Answer {
     Ok(Value::Bool(true))
 }
@@ -111,7 +119,7 @@ fn filter_validation(submission: &mut Submission<'_>) {
 
 /// `submit()`'s result, in its order, `invalid_fields` as `invalid_json()`
 /// gives them; `wpcf7_submit` fires with the form and it.
-fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> {
+pub(crate) fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> {
     let id = Json::Number(form.id.to_string());
     let can = auth::can(
         "wpcf7_submit",
@@ -247,12 +255,63 @@ fn invalid_fields(fields: &[(String, Json)], unit_tag: &str) -> Json {
     Json::List(fields.collect())
 }
 
-/// `WPCF7_REST_Controller::create_feedback()`.
-pub(crate) fn create_feedback(args: Vec<Value>) -> Answer {
-    let request = match args.first() {
+/// The request a route's callback is given.
+fn request_of(args: &[Value]) -> Json {
+    match args.first() {
         Some(Value::Json(json)) => Json::parse(json).unwrap_or(Json::Null),
         _ => Json::Null,
+    }
+}
+
+/// The form of the request's `id`, or the route's 404.
+fn requested_form(request: &Json) -> Result<Result<ContactForm, Value>, String> {
+    let id = post_id(&param(request, "id"));
+    let found = if id == 0 {
+        None
+    } else {
+        ContactForm::find(id)?
     };
+    Ok(found.ok_or_else(|| {
+        let message = translate("The requested contact form was not found.");
+        rest::error("wpcf7_not_found", &message, 404)
+    }))
+}
+
+/// `WPCF7_REST_Controller::get_schema()`: the form's schema, or 501 for a
+/// form-tag whose rules are not ported.
+pub(crate) fn get_schema(args: Vec<Value>) -> Answer {
+    let form = match requested_form(&request_of(&args))? {
+        Ok(form) => form,
+        Err(missing) => return Ok(missing),
+    };
+    match crate::submission::schema(&form) {
+        Ok(schema) => Ok(Value::Json(schema.encode())),
+        Err(_) => {
+            let message = "This Contact Form 7 schema is not ported yet.";
+            Ok(rest::error("wpcf7_not_ported", message, 501))
+        }
+    }
+}
+
+/// `WPCF7_REST_Controller::get_refill()`: what `wpcf7_refill_response`
+/// answers for an empty array, which the quiz and CAPTCHA modules fill;
+/// they are not ported. The deprecated `wpcf7_ajax_onload`, whose answer
+/// PHP drops, is not fired.
+pub(crate) fn get_refill(args: Vec<Value>) -> Answer {
+    if let Err(missing) = requested_form(&request_of(&args))? {
+        return Ok(missing);
+    }
+    let empty = Value::Json("[]".into());
+    Ok(hooks::filter::<ContactForm7>(
+        "wpcf7_refill_response",
+        empty,
+        &[],
+    ))
+}
+
+/// `WPCF7_REST_Controller::create_feedback()`.
+pub(crate) fn create_feedback(args: Vec<Value>) -> Answer {
+    let request = request_of(&args);
     let content_type = request
         .get("content_type")
         .map(Json::string)
@@ -261,15 +320,9 @@ pub(crate) fn create_feedback(args: Vec<Value>) -> Answer {
         let message = translate("The request payload format is not supported.");
         return Ok(rest::error("wpcf7_unsupported_media_type", &message, 415));
     }
-    let id = post_id(&param(&request, "id"));
-    let found = if id == 0 {
-        None
-    } else {
-        ContactForm::find(id)?
-    };
-    let Some(form) = found else {
-        let message = translate("The requested contact form was not found.");
-        return Ok(rest::error("wpcf7_not_found", &message, 404));
+    let form = match requested_form(&request)? {
+        Ok(form) => form,
+        Err(missing) => return Ok(missing),
     };
     let unit_tag = sanitize_unit_tag(&param(&request, "_wpcf7_unit_tag"));
     if unit_tag.is_empty() {
@@ -300,4 +353,4 @@ pub(crate) fn create_feedback(args: Vec<Value>) -> Answer {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
