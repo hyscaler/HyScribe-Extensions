@@ -1,0 +1,5 @@
+Third party notices for HyScribe Website Redirect, the port of Simple Website Redirect 1.3.2.
+
+Simple Website Redirect is by Micah Wood. Its plugin header and readme.txt state "License: GPL V2 or later" (https://www.gnu.org/licenses/gpl-2.0.html), and its header "@license GPL2.0-or-later". This package ships none of its files: the port is new code that keeps the original's option names, settings screen and behavior.
+
+The port's own code, in extension.wasm, is AGPL-3.0-or-later (LICENSE).

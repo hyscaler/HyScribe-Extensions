@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Simple Website Redirect manifest (ADR 0022).
+
+[extension]
+kind = "plugin"
+id = "hyscribe-website-redirect"
+version = "1.3.2"
+sdk = "0.8"
+replaces = "simple-website-redirect/simplewebsiteredirect.php"
+replaces_versions = ">=1.3"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Website Redirect"
+description = "Drop-in port of Simple Website Redirect by Micah Wood. Redirects visitors to a configured destination URL with optional path and query exclusions."
+author = "Dushmanta"
+author_uri = "https://dush.in/"
+plugin_uri = "https://github.com/dushmanta05/HyScribe-Extensions"
+
+[capabilities]
+options = [
+  "simple_website_redirect_status",
+  "simple_website_redirect_url",
+  "simple_website_redirect_type",
+  "simple_website_redirect_to_root",
+  "simple_website_redirect_exclude_paths",
+  "simple_website_redirect_exclude_query_params",
+]
+
+[hooks]
+actions = ["template_redirect"]

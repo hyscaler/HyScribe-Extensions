@@ -1,0 +1,3 @@
+# Made by build.sh: the SDK's WIT and the bindings generated from it.
+/wit/
+/internal/
