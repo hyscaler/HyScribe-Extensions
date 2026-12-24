@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The calls the port makes whose answers facts.php records: scope (page,
+# or post for each post of the main query), kind (is, get, context, print,
+# option or can), the function and its arguments as a JSON list, by tabs.
+page	is	is_singular
+page	is	is_front_page
+page	is	is_home
+page	is	is_archive
+page	is	is_search
+page	is	is_single
+page	is	is_page
+page	is	is_404
+page	is	is_attachment
+page	is	is_tax
+page	is	is_multi_author
+page	is	comments_open
+page	is	pings_open
+page	is	post_password_required
+page	is	have_comments
+page	is	is_active_sidebar	["sidebar-1"]
+page	is	is_active_sidebar	["header-widget"]
+page	is	is_active_sidebar	["footer-widget-1"]
+page	is	is_active_sidebar	["footer-widget-2"]
+page	is	is_active_sidebar	["advanced-footer-widget-1"]
+page	is	is_active_sidebar	["advanced-footer-widget-2"]
+page	is	is_active_sidebar	["advanced-footer-widget-3"]
+page	is	is_active_sidebar	["advanced-footer-widget-4"]
+page	is	has_nav_menu	["primary"]
+page	option	thread_comments
+page	option	page_comments
+page	option	astra-settings
+page	can	publish_posts
+page	can	read
+page	get	get_template_directory_uri
+page	get	home_url	["/"]
+page	get	admin_url	["post-new.php"]
+page	get	get_bloginfo	["name"]
+page	get	get_bloginfo	["charset"]
+page	get	get_bloginfo	["pingback_url"]
+page	get	get_search_query
+page	get	get_the_ID
+page	get	get_post_type
+page	get	get_comments_number
+page	print	language_attributes
+page	print	bloginfo	["charset"]
+page	print	body_class
+page	print	post_class
+page	print	wp_head
+page	print	wp_footer
+page	print	wp_body_open
+page	print	the_title
+page	print	the_content
+page	print	the_excerpt
+page	print	the_permalink
+page	print	the_post_thumbnail
+page	print	comments_number
+page	print	the_author_posts_link
+page	print	the_date
+page	print	get_the_category_list	[", "]
+page	print	get_the_tag_list	["", ", "]
+page	print	comments_popup_link
+page	print	the_comments_navigation
+page	print	wp_list_comments
+page	print	comment_form
+page	print	comments_template
+page	print	get_search_form
+page	print	dynamic_sidebar	["sidebar-1"]
+page	context	esc_url
+page	context	wp_kses_post
+post	get	get_the_ID
+post	get	get_post_type
+post	is	has_post_thumbnail
+post	is	comments_open
+post	print	the_title
+post	print	the_permalink
+post	print	the_post_thumbnail
+post	print	the_excerpt
+post	print	the_content
