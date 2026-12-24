@@ -1,0 +1,5 @@
+Third party notices for HyScribe Taxonomy Switcher, the port of Taxonomy Switcher 1.1.1.
+
+Taxonomy Switcher is by WebDevStudios. Its readme.txt states "License: GNU AGPLv3" (http://www.gnu.org/licenses/agpl-3.0.html). This package ships none of its files: the port is new code, written from the plugin's observed behavior, that keeps its page slug, form fields and query arguments.
+
+The port's own code, in extension.wasm, is AGPL-3.0-or-later (LICENSE).

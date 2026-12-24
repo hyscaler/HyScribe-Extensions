@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Taxonomy Switcher manifest (ADR 0022).
+
+[extension]
+kind = "plugin"
+id = "hyscribe-taxonomy-switcher"
+version = "1.1.1"
+sdk = "0.8"
+replaces = "taxonomy-switcher/taxonomy-switcher.php"
+replaces_versions = ">=1.0"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Taxonomy Switcher"
+description = "Drop-in port of Taxonomy Switcher by WebDevStudios. Moves terms from one taxonomy to another from Tools > Taxonomy Switcher, optionally limited to term IDs or the children of a parent term."
+author = "Dushmanta"
+author_uri = "https://dush.in/"
+plugin_uri = "https://github.com/dushmanta05/HyScribe-Extensions"
+
+[meta]
+keys = ["_menu_item_object"]
+read = ["_menu_item_object_id", "_menu_item_type"]
+
+[database]
+read = ["terms", "postmeta"]
+write = ["term_taxonomy"]
+
+[rest]
+namespaces = ["taxonomy-switcher/v1"]
