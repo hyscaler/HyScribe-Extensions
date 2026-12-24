@@ -34,7 +34,7 @@ fn asset(
 }
 
 /// PHP's truthiness of what a filter answered.
-fn truthy(value: &Value) -> bool {
+pub(crate) fn truthy(value: &Value) -> bool {
     match value {
         Value::Null => false,
         Value::Bool(b) => *b,

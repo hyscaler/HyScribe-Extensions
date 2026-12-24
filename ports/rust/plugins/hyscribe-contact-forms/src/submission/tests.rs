@@ -104,7 +104,8 @@ fn values_are_checked_as_the_schema_s_rules_check_them() {
         "",
     );
     let mut sub = Submission::new(&unlimited).unwrap();
-    assert_eq!(sub.validate(), Ok(true));
+    assert_eq!(sub.validate(), Ok(()));
+    assert!(sub.invalid.is_empty());
     assert_eq!(threshold(Some("12".into())), Some(12));
     assert!(Check::Enum(vec!["a\r\nb".into()]).passes(&["a\nb".into()]));
     assert!(!Check::MinLength(3).passes(&["ab".into()]));
@@ -117,7 +118,7 @@ fn rules_follow_the_modules_order() {
     let _host = host(r#"{"s":"Pick","f":"y","r":"p"}"#, "agent");
     let contact = form(text, "");
     let mut sub = Submission::new(&contact).unwrap();
-    assert_eq!(sub.validate(), Ok(false));
+    assert_eq!(sub.validate(), Ok(()));
     let undefined = "Undefined value was submitted through this field.";
     assert_eq!(sub.invalid, [("s".into(), undefined.into(), None)]);
     for (text, post) in [
@@ -305,7 +306,7 @@ fn only_checkboxes_take_free_text_and_each_select_its_values() {
         (value_of(&sub, "s"), value_of(&sub, "c")),
         (r#"["x"]"#.into(), r#"["y"]"#.into())
     );
-    assert_eq!(sub.validate(), Ok(false));
+    assert_eq!(sub.validate(), Ok(()));
     assert_eq!(
         sub.invalid
             .iter()
@@ -322,7 +323,7 @@ fn texts_and_textareas_have_their_own_default_lengths() {
     let _host = host(&post, "agent");
     let contact = form("[text t] [textarea a]", "");
     let mut sub = Submission::new(&contact).unwrap();
-    assert_eq!(sub.validate(), Ok(false));
+    assert_eq!(sub.validate(), Ok(()));
     assert_eq!(
         sub.invalid
             .iter()

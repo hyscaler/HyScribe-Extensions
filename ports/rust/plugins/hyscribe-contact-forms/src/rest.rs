@@ -13,9 +13,10 @@ use hyscribe_sdk::mail::Message;
 use hyscribe_sdk::{Value, auth, hooks, rest};
 
 use crate::form::ContactForm;
+use crate::form_tag::{FormTag, is_name};
 use crate::json::Json;
 use crate::mail::compose;
-use crate::submission::{Submission, sanitize_unit_tag};
+use crate::submission::{Invalid, Submission, idref, sanitize_unit_tag};
 use crate::{Answer, ContactForm7, post_id, why};
 
 /// The namespace.
@@ -35,7 +36,81 @@ fn param(request: &Json, name: &str) -> String {
     value.map(Json::string).unwrap_or_default()
 }
 
-/// `submit()`'s result, in its order.
+/// The form as other extensions get it in place of PHP's object: its
+/// `id`, `title`, `locale` and `form_tags`.
+fn form_json(form: &ContactForm, tags: &[FormTag]) -> Json {
+    Json::map(Vec::from([
+        ("id", Json::Number(form.id.to_string())),
+        ("title", Json::text(&form.title)),
+        ("locale", Json::text(&form.locale)),
+        ("form_tags", tags_json(tags)),
+    ]))
+}
+
+/// Form-tags as other extensions get them: each one's `type`, `basetype`
+/// and `name`.
+fn tags_json(tags: &[FormTag]) -> Json {
+    let tags = tags.iter().map(|tag| {
+        Json::map(Vec::from([
+            ("type", Json::text(&tag.kind)),
+            ("basetype", Json::text(&tag.basetype)),
+            ("name", Json::text(&tag.name)),
+        ]))
+    });
+    Json::List(tags.collect())
+}
+
+/// `get_invalid_fields()`: each field's `reason` and `idref` by its name.
+fn invalid_json(invalid: &[Invalid]) -> Json {
+    let fields = invalid.iter().map(|(name, reason, idref)| {
+        let idref = idref.as_deref().map_or(Json::Null, Json::text);
+        let field = Json::map(Vec::from([
+            ("reason", Json::text(reason)),
+            ("idref", idref),
+        ]));
+        (name.clone(), field)
+    });
+    Json::Map(fields.collect())
+}
+
+/// `wpcf7_validate` over the validation's result as `invalid_json()` gives
+/// it and the form-tags. An answer that is no object keeps the result;
+/// otherwise its fields are the invalid ones, each kept as `invalidate()`
+/// keeps it: the form-tag of the name, the first one for an empty name or
+/// `0` as PHP's scan filter takes them, the first reason given and the
+/// form-tag's own `id` option as its `idref`.
+fn filter_validation(submission: &mut Submission<'_>) {
+    let given = Value::Json(invalid_json(&submission.invalid).encode());
+    let tags = Value::Json(tags_json(submission.tags()).encode());
+    let answer = hooks::filter::<ContactForm7>("wpcf7_validate", given, &[tags]);
+    let fields = match answer {
+        Value::Json(json) => match Json::parse(&json) {
+            Some(Json::Map(fields)) => fields,
+            Some(Json::List(items)) if items.is_empty() => Vec::new(),
+            _ => return,
+        },
+        _ => return,
+    };
+    let mut invalid: Vec<Invalid> = Vec::new();
+    for (name, field) in fields {
+        let tag = match crate::text::trim(&name) {
+            "" | "0" => submission.tags().first(),
+            name => submission.tag(name),
+        };
+        let Some(tag) = tag else {
+            continue;
+        };
+        if !is_name(&tag.name) || invalid.iter().any(|(known, ..)| *known == tag.name) {
+            continue;
+        }
+        let reason = field.get("reason").map(Json::string).unwrap_or_default();
+        invalid.push((tag.name.clone(), reason, idref(tag)));
+    }
+    submission.invalid = invalid;
+}
+
+/// `submit()`'s result, in its order, `invalid_fields` as `invalid_json()`
+/// gives them; `wpcf7_submit` fires with the form and it.
 fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> {
     let id = Json::Number(form.id.to_string());
     let can = auth::can(
@@ -51,7 +126,10 @@ fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> {
         ]));
     }
     let mut submission = Submission::new(form)?;
-    let (status, message) = if !submission.validate()? {
+    let contact_form = form_json(form, submission.tags());
+    submission.validate()?;
+    filter_validation(&mut submission);
+    let (status, message) = if !submission.invalid.is_empty() {
         ("validation_failed", "validation_error")
     } else if !submission.accepted() {
         ("acceptance_missing", "accept_terms")
@@ -63,9 +141,7 @@ fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> {
     let mut result = Vec::from([("contact_form_id".into(), id)]);
     let (shown, message, hash) = match status {
         "" => {
-            let mails = compose_all(form, &submission)?;
-            before_send_mail(form, &submission);
-            let (status, message) = mail_status(send(&mails)?);
+            let (status, message) = mail_status(mail(form, &submission, &contact_form)?);
             (status, message, submission.posted_data_hash.clone())
         }
         status => (status, message, String::new()),
@@ -73,36 +149,61 @@ fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> {
     result.push(("status".into(), Json::text(shown)));
     result.push(("message".into(), Json::Text(submission.message(message)?)));
     if status == "validation_failed" {
-        result.push(("invalid_fields".into(), invalid_fields(&submission)));
+        result.push(("invalid_fields".into(), invalid_json(&submission.invalid)));
     }
     result.push(("posted_data_hash".into(), Json::Text(hash)));
     if form.is_true("demo_mode") {
         result.push(("demo_mode".into(), Json::Bool(true)));
     }
+    let args = [
+        Value::Json(contact_form.encode()),
+        Value::Json(Json::Map(result.clone()).encode()),
+    ];
+    hooks::fire::<ContactForm7>("wpcf7_submit", &args);
     Ok(result)
 }
 
-/// The mails `mail()` sends: the mail, then `mail_2` when active, both
-/// composed first; none in demo mode or with `skip_mail`.
-fn compose_all(form: &ContactForm, submission: &Submission<'_>) -> Result<Vec<Message>, String> {
-    if form.is_true("demo_mode") || form.is_true("skip_mail") {
-        return Ok(Vec::new());
+/// `before_send_mail()` then `mail()`: whether the mail went. The mails
+/// are composed first, so that one the port cannot compose answers 501
+/// before any hook fires; `wpcf7_skip_mail` starts from the form's demo
+/// mode or `skip_mail` setting.
+fn mail(
+    form: &ContactForm,
+    submission: &Submission<'_>,
+    contact_form: &Json,
+) -> Result<bool, String> {
+    let skip = form.is_true("demo_mode") || form.is_true("skip_mail");
+    let mails = compose_all(form, submission);
+    if let (false, Err(error)) = (skip, &mails) {
+        return Err(error.clone());
     }
-    let mut mails = Vec::from([compose(submission, &form.mail)?]);
-    if form.mail_2.get("active").is_some_and(Json::truthy) {
-        mails.push(compose(submission, &form.mail_2)?);
+    before_send_mail(contact_form, submission);
+    let args = [Value::Json(contact_form.encode())];
+    let skip = hooks::filter::<ContactForm7>("wpcf7_skip_mail", Value::Bool(skip), &args);
+    if crate::assets::truthy(&skip) {
+        return Ok(true);
     }
-    Ok(mails)
+    send(&mails?)
 }
 
-/// `mail()`: whether the first mail went; PHP ignores whether `mail_2` did.
-fn send(mails: &[Message]) -> Result<bool, String> {
-    let Some((mail, rest)) = mails.split_first() else {
-        return Ok(true);
-    };
+/// The mail and `mail_2`.
+type Mails = (Message, Option<Message>);
+
+/// The mails `mail()` sends: the mail, then `mail_2` when active.
+fn compose_all(form: &ContactForm, submission: &Submission<'_>) -> Result<Mails, String> {
+    let mail = compose(submission, &form.mail)?;
+    if !form.mail_2.get("active").is_some_and(Json::truthy) {
+        return Ok((mail, None));
+    }
+    Ok((mail, Some(compose(submission, &form.mail_2)?)))
+}
+
+/// `WPCF7_Mail::send()` of each: whether the first mail went; PHP ignores
+/// whether `mail_2` did.
+fn send((mail, mail_2): &Mails) -> Result<bool, String> {
     let sent = hyscribe_sdk::mail::send(mail).map_err(why)?;
-    for mail in rest.iter().filter(|_| sent) {
-        let _ignored = hyscribe_sdk::mail::send(mail);
+    if let Some(mail_2) = mail_2.as_ref().filter(|_| sent) {
+        let _ignored = hyscribe_sdk::mail::send(mail_2);
     }
     Ok(sent)
 }
@@ -110,20 +211,7 @@ fn send(mails: &[Message]) -> Result<bool, String> {
 /// `before_send_mail()`: `wpcf7_before_send_mail` with the form, `$abort`
 /// and the submission as JSON, as PHP's objects cannot cross. `$abort` is
 /// passed as false and not read back.
-fn before_send_mail(form: &ContactForm, submission: &Submission<'_>) {
-    let tags = submission.tags().iter().map(|tag| {
-        Json::map(Vec::from([
-            ("type", Json::text(&tag.kind)),
-            ("basetype", Json::text(&tag.basetype)),
-            ("name", Json::text(&tag.name)),
-        ]))
-    });
-    let contact_form = Json::map(Vec::from([
-        ("id", Json::Number(form.id.to_string())),
-        ("title", Json::text(&form.title)),
-        ("locale", Json::text(&form.locale)),
-        ("form_tags", Json::List(tags.collect())),
-    ]));
+fn before_send_mail(contact_form: &Json, submission: &Submission<'_>) {
     let posted = Json::Map(submission.posted.clone());
     let submission = Json::map(Vec::from([
         ("posted_data", posted),
@@ -146,15 +234,13 @@ fn mail_status(sent: bool) -> (&'static str, &'static str) {
     }
 }
 
-/// The response's `invalid_fields`.
-fn invalid_fields(submission: &Submission<'_>) -> Json {
-    let unit_tag = &submission.meta.unit_tag;
-    let fields = submission.invalid.iter().map(|(name, reason, idref)| {
-        let idref = idref.as_deref().map_or(Json::Null, Json::text);
+/// The response's `invalid_fields` of the result's.
+fn invalid_fields(fields: &[(String, Json)], unit_tag: &str) -> Json {
+    let fields = fields.iter().map(|(name, field)| {
         Json::map(Vec::from([
             ("field", Json::text(name)),
-            ("message", Json::text(reason)),
-            ("idref", idref),
+            ("message", field.get("reason").cloned().unwrap_or_default()),
+            ("idref", field.get("idref").cloned().unwrap_or_default()),
             ("error_id", Json::Text(format!("{unit_tag}-ve-{name}"))),
         ]))
     });
@@ -190,15 +276,27 @@ pub(crate) fn create_feedback(args: Vec<Value>) -> Answer {
         let message = translate("There is no valid unit tag.");
         return Ok(rest::error("wpcf7_unit_tag_not_found", &message, 400));
     }
-    let Ok(mut response) = submit(&form) else {
+    let Ok(result) = submit(&form) else {
         let message = "This Contact Form 7 submission is not ported yet.";
         return Ok(rest::error("wpcf7_not_ported", message, 501));
     };
+    let mut response = result.clone();
     response.push(("into".into(), Json::Text(format!("#{unit_tag}"))));
     if !response.iter().any(|(key, _)| key == "invalid_fields") {
         response.push(("invalid_fields".into(), Json::List(Vec::new())));
     }
-    Ok(Value::Json(Json::Map(response).encode()))
+    for (key, value) in &mut response {
+        if let ("invalid_fields", Json::Map(fields)) = (key.as_str(), &*value) {
+            *value = invalid_fields(fields, &unit_tag);
+        }
+    }
+    let args = [Value::Json(Json::Map(result).encode())];
+    let response = Value::Json(Json::Map(response).encode());
+    Ok(hooks::filter::<ContactForm7>(
+        "wpcf7_feedback_response",
+        response,
+        &args,
+    ))
 }
 
 #[cfg(test)]

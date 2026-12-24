@@ -108,6 +108,13 @@ fn server(name: &str) -> Result<String, String> {
     Ok(sanitize(&Json::Text(text.into())).string())
 }
 
+/// The `idref` `invalidate()` gives a form-tag's field: its `id` option,
+/// unless that is no name or starts with `wpcf7`.
+pub(crate) fn idref(tag: &FormTag) -> Option<String> {
+    let id = tag.get_option("id", Pattern::Id);
+    id.filter(|id| crate::form_tag::is_name(id) && !id.starts_with("wpcf7"))
+}
+
 /// `wpcf7_sanitize_unit_tag( $tag )`.
 pub(crate) fn sanitize_unit_tag(tag: &str) -> String {
     let ok = |c: &char| c.is_ascii_alphanumeric() || *c == '_' || *c == '-';
@@ -532,20 +539,17 @@ impl<'a> Submission<'a> {
 
     /// `validate()`: each rule over the raw `$_POST`, the first error of a
     /// field kept.
-    pub(crate) fn validate(&mut self) -> Result<bool, String> {
+    pub(crate) fn validate(&mut self) -> Result<(), String> {
         for rule in self.rules()? {
             let known = self.invalid.iter().any(|(name, ..)| *name == rule.field);
             if known || rule.check.passes(&get_all(&self.post, &rule.field)) {
                 continue;
             }
-            let id = self
-                .tag(&rule.field)
-                .and_then(|tag| tag.get_option("id", Pattern::Id));
-            let id = id.filter(|id| crate::form_tag::is_name(id) && !id.starts_with("wpcf7"));
+            let id = self.tag(&rule.field).and_then(idref);
             let reason = self.error(rule.error)?;
             self.invalid.push((rule.field, reason, id));
         }
-        Ok(self.invalid.is_empty())
+        Ok(())
     }
 
     /// `wpcf7_acceptance_filter()`: every acceptance not optional checked,

@@ -6,14 +6,16 @@
 // deleted after, with the mail oracle.php keeps instead of sending, into
 // tests/golden/submit.tsv: first the forms and the site's options the
 // submissions read, then for each case its form, user agent and fields
-// as JSON, the status, the answer as JSON, the mail as JSON and what
-// wp_hash() signed under `wpcf7_submission` as JSON, texts in hex. Each
-// signed text is checked against the answer's posted data hash.
+// as JSON, the status, the answer as JSON, the mail as JSON, what
+// wp_hash() signed under `wpcf7_submission` as JSON and the hooks the
+// test add-on of oracle.php logged as JSON, texts in hex. Each signed
+// text is checked against the answer's posted data hash.
 
 require '/var/www/html/wp-load.php';
 
 const MAIL_LOG = '/tmp/cf7-golden/mail.log';
 const HASH_LOG = '/tmp/cf7-golden/hash.log';
+const HOOKS_LOG = '/tmp/cf7-golden/hooks.log';
 $json = static fn ( $value ) => wp_json_encode( $value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 
 $rich = <<<'FORM'
@@ -121,6 +123,13 @@ $cases = array(
 	array( 'rich', $ua, array( 'site' => '', 'phone' => '0312345678', 'msg' => '', 'fruits[0]' => 'Other' ) + $rich_ok ),
 	array( 'pipes', $ua, array( 'your-name' => 'Cy', 'your-email' => 'cy@example.com', 'menu' => 'Two', 'opts[0]' => 'A', 'opts[1]' => 'Other', '_wpcf7_free_text_opts' => ' typed ', 'note' => '' ) ),
 	array( 'pipes', $ua, array( 'your-name' => 'Di', 'your-email' => 'di@example.com', 'menu' => 'One', 'note' => "Two\nlines" ) ),
+	array( 'default', $ua, array( 'your-subject' => 'addon-invalid' ) + $default ),
+	array( 'default', $ua, array( 'your-subject' => 'addon-invalid', 'your-name' => '' ) + $default ),
+	array( 'default', $ua, array( 'your-subject' => 'addon-valid', 'your-email' => 'not-an-email' ) + $default ),
+	array( 'default', $ua, array( 'your-subject' => 'addon-skip' ) + $default ),
+	array( 'skip', $ua, array( 'your-subject' => 'addon-send' ) + $default ),
+	array( 'demo', $ua, array( 'your-subject' => 'addon-skip' ) + $default ),
+	array( 'subscribers', $ua, array( 'your-subject' => 'addon-invalid' ) + $default ),
 );
 @mkdir( dirname( MAIL_LOG ), 0777, true );
 chmod( dirname( MAIL_LOG ), 0777 );
@@ -138,6 +147,7 @@ foreach ( $cases as list( $key, $agent, $fields ) ) {
 	}
 	@unlink( MAIL_LOG );
 	@unlink( HASH_LOG );
+	@unlink( HOOKS_LOG );
 	$curl = curl_init( "http://127.0.0.1/?rest_route=/contact-form-7/v1/contact-forms/$id/feedback" );
 	curl_setopt_array( $curl, array( CURLOPT_POST => true, CURLOPT_POSTFIELDS => $post, CURLOPT_USERAGENT => $agent, CURLOPT_RETURNTRANSFER => true ) );
 	$body = curl_exec( $curl );
@@ -145,6 +155,7 @@ foreach ( $cases as list( $key, $agent, $fields ) ) {
 	$answer = json_decode( $body, true );
 	$mail = file_exists( MAIL_LOG ) ? array_map( 'json_decode', file( MAIL_LOG, FILE_IGNORE_NEW_LINES ) ) : array();
 	$signed = file_exists( HASH_LOG ) ? array_map( 'json_decode', file( HASH_LOG, FILE_IGNORE_NEW_LINES ) ) : array();
+	$hooks = file_exists( HOOKS_LOG ) ? file( HOOKS_LOG, FILE_IGNORE_NEW_LINES ) : array();
 	foreach ( $signed as $data ) {
 		if ( ! empty( $answer['posted_data_hash'] ) && wp_hash( $data, 'wpcf7_submission' ) !== $answer['posted_data_hash'] ) {
 			fwrite( STDERR, "the posted data hash is not wp_hash() of $data\n" );
@@ -152,10 +163,12 @@ foreach ( $cases as list( $key, $agent, $fields ) ) {
 		}
 	}
 	echo "case\t$key\t", bin2hex( $agent ), "\t", bin2hex( $json( $post ) ), "\t", $status, "\t",
-		bin2hex( $json( $answer ) ), "\t", bin2hex( $json( $mail ) ), "\t", bin2hex( $json( $signed ) ), "\n";
+		bin2hex( $json( $answer ) ), "\t", bin2hex( $json( $mail ) ), "\t", bin2hex( $json( $signed ) ), "\t",
+		bin2hex( implode( "\n", $hooks ) ), "\n";
 }
 @unlink( MAIL_LOG );
 @unlink( HASH_LOG );
+@unlink( HOOKS_LOG );
 update_option( 'disallowed_keys', $disallowed );
 foreach ( $ids as $id ) {
 	wp_delete_post( $id, true );

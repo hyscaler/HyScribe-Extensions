@@ -6,7 +6,8 @@
 // after its `wp_mail` filter, instead of sending; over HTTP it appends
 // them to /tmp/cf7-golden/mail.log, which submit-golden.php reads. It
 // also defines wp_hash() as pluggable.php does, logging what it signs
-// under `wpcf7_submission` to /tmp/cf7-golden/hash.log the same way.
+// under `wpcf7_submission` to /tmp/cf7-golden/hash.log the same way. Last,
+// a test add-on on the hooks Contact Form 7 fires for other plugins.
 
 add_filter(
 	'option_active_plugins',
@@ -38,4 +39,74 @@ function wp_hash( $data, $scheme = 'auth', $algo = 'md5' ) {
 		throw new InvalidArgumentException( $algo );
 	}
 	return hash_hmac( $algo, $data, wp_salt( $scheme ) );
+}
+
+// A test add-on over HTTP: it logs the arguments of the hooks Contact Form 7
+// fires for other plugins to /tmp/cf7-golden/hooks.log, objects as the port
+// passes them, and changes the submission when `your-subject` asks it to.
+if ( is_dir( '/tmp/cf7-golden' ) && 'cli' !== PHP_SAPI ) {
+	$cf7_log = static function ( ...$entry ) {
+		file_put_contents( '/tmp/cf7-golden/hooks.log', wp_json_encode( $entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n", FILE_APPEND );
+	};
+	$cf7_tags = static function ( $tags ) {
+		return array_map(
+			static fn ( $tag ) => array( 'type' => $tag->type, 'basetype' => $tag->basetype, 'name' => $tag->name ),
+			array_values( $tags )
+		);
+	};
+	$cf7_form = static function ( $form ) use ( $cf7_tags ) {
+		return array( 'id' => $form->id(), 'title' => $form->title(), 'locale' => $form->locale(), 'form_tags' => $cf7_tags( $form->scan_form_tags() ) );
+	};
+	$cf7_asked = static function () {
+		$submission = WPCF7_Submission::get_instance();
+		return $submission ? (string) $submission->get_posted_data( 'your-subject' ) : '';
+	};
+	add_filter(
+		'wpcf7_validate',
+		function ( $result, $tags ) use ( $cf7_log, $cf7_tags, $cf7_asked ) {
+			$cf7_log( 'wpcf7_validate', (object) $result->get_invalid_fields(), $cf7_tags( $tags ) );
+			if ( 'addon-invalid' === $cf7_asked() ) {
+				$result->invalidate( 'your-message', 'Add-on: tell us more.' );
+				$result->invalidate( ' your-message ', 'Add-on: twice.' );
+				$result->invalidate( '', 'Add-on: no name, so the first field.' );
+				$result->invalidate( 'your-name', 'Add-on: a name.' );
+				$result->invalidate( 'nope', 'Add-on: no such field.' );
+			} elseif ( 'addon-valid' === $cf7_asked() ) {
+				return new WPCF7_Validation();
+			}
+			return $result;
+		},
+		10,
+		2
+	);
+	add_filter(
+		'wpcf7_skip_mail',
+		function ( $skip, $form ) use ( $cf7_log, $cf7_form, $cf7_asked ) {
+			$cf7_log( 'wpcf7_skip_mail', $skip, $cf7_form( $form ) );
+			$asked = $cf7_asked();
+			return 'addon-skip' === $asked ? true : ( 'addon-send' === $asked ? false : $skip );
+		},
+		10,
+		2
+	);
+	add_action(
+		'wpcf7_submit',
+		function ( $form, $result ) use ( $cf7_log, $cf7_form ) {
+			$cf7_log( 'wpcf7_submit', $cf7_form( $form ), $result );
+		},
+		10,
+		2
+	);
+	add_filter(
+		'wpcf7_feedback_response',
+		function ( $response, $result ) use ( $cf7_log, $cf7_asked ) {
+			$cf7_log( 'wpcf7_feedback_response', $response, $result );
+			if ( str_starts_with( $cf7_asked(), 'addon-' ) ) {
+				$response['addon'] = array( 'seen' => $cf7_asked() );
+			}
+			return $response;
+		},
+		10,
+		2
+	);
 }
