@@ -5,14 +5,41 @@ package ast
 import "strings"
 
 // astraPageLayout is astra_page_layout(): the sidebar layout for the current page.
+// It follows the cascade: post meta > single/archive post type > global.
 func astraPageLayout() string {
-	layout := astraGetOption("site-sidebar-layout", S("right-sidebar")).String()
-	// Per-page meta override.
-	meta := astraGetOptionMeta("site-sidebar-layout")
-	if !Empty(meta) && meta.String() != "" && meta.String() != "default" {
-		layout = meta.String()
+	layout := ""
+	if is("is_singular") {
+		// Post meta override.
+		layout = astraGetOptionMeta("site-sidebar-layout").String()
+		if layout == "" || layout == "default" {
+			postType := get("get_post_type").String()
+			if postType != "" {
+				layout = astraGetOption("single-" + postType + "-sidebar-layout").String()
+			}
+			if layout == "" || layout == "default" {
+				layout = astraGetOption("site-sidebar-layout", S("right-sidebar")).String()
+			}
+		}
+	} else if is("is_search") {
+		layout = astraGetOption("archive-post-sidebar-layout").String()
+		searchLayout := astraGetOption("ast-search-sidebar-layout", S("default")).String()
+		if searchLayout != "default" {
+			layout = searchLayout
+		}
+		if layout == "" || layout == "default" {
+			layout = astraGetOption("site-sidebar-layout", S("right-sidebar")).String()
+		}
+	} else {
+		// Archive.
+		postType := get("get_post_type").String()
+		if postType != "" {
+			layout = astraGetOption("archive-" + postType + "-sidebar-layout").String()
+		}
+		if layout == "" || layout == "default" {
+			layout = astraGetOption("site-sidebar-layout", S("right-sidebar")).String()
+		}
 	}
-	return layout
+	return applyFilters("astra_page_layout", S(layout)).String()
 }
 
 // astraPrimaryClass prints the primary content wrapper class attribute.
@@ -27,32 +54,101 @@ func astraSchemaBody() {
 }
 
 // astraAttr is astra_attr(): generates HTML attributes for a context.
+// PHP merges defaults (class = sanitize_html_class(context)), runs the
+// astra_attr_{context} filter, then builds key="value" pairs skipping
+// empty values and printing bare attributes for true.
 func astraAttr(context string, attrs V) string {
 	if !attrs.IsArray() {
 		attrs = NewArray()
 	}
-	var parts []string
+	// Default class is the context if not set.
+	if !attrs.Isset("class") {
+		attrs = attrs.Copy()
+		attrs.Set("class", S(context))
+	}
+	// Apply the contextual filter.
+	attrs = applyFilters("astra_attr_"+context, attrs, S(context))
+	var b strings.Builder
 	for _, k := range keysOf(attrs) {
 		v := attrs.Get(k)
-		if v.K == Null {
+		s := v.String()
+		if s == "" && v.K != Bool {
 			continue
 		}
-		parts = append(parts, " "+EscHTML(k)+"=\""+escAttr(v.String())+"\"")
+		if v.K == Bool && Truthy(v) {
+			b.WriteString(EscHTML(k))
+			b.WriteByte(' ')
+		} else if s != "" {
+			b.WriteString(EscHTML(k))
+			b.WriteString("=\"")
+			b.WriteString(escAttr(s))
+			b.WriteString("\" ")
+		}
 	}
-	return strings.Join(parts, "")
+	out := b.String()
+	out = applyFilters("astra_attr_"+context+"_output", S(out), attrs, S(context)).String()
+	return strings.TrimRight(out, " ")
 }
 
-// astraDefaultStrings is astra_default_strings( $key ).
+// astraDefaultStrings is astra_default_strings( $key, false ).
 func astraDefaultStrings(key string) string {
 	switch key {
 	case "string-header-skip-link":
 		return __("Skip to content")
-	case "string-single-page-title":
-		return ""
+	case "string-404-sub-title":
+		return __("It looks like the link pointing here was faulty. Maybe try searching?")
+	case "string-search-nothing-found":
+		return __("Nothing Found")
+	case "string-search-nothing-found-message":
+		return __("Sorry, but nothing matched your search terms. Please try again with some different keywords.")
+	case "string-full-width-search-message":
+		return __("Start typing and press enter to search")
+	case "string-full-width-search-placeholder", "string-header-cover-search-placeholder", "string-search-input-placeholder":
+		return __("Search...")
+	case "string-comment-reply-link":
+		return __("Reply")
+	case "string-comment-edit-link":
+		return __("Edit")
+	case "string-comment-awaiting-moderation":
+		return __("Your comment is awaiting moderation.")
+	case "string-comment-title-reply":
+		return __("Leave a Comment")
+	case "string-comment-cancel-reply-link":
+		return __("Cancel Reply")
+	case "string-comment-label-submit":
+		return __("Post Comment")
+	case "string-comment-label-message":
+		return __("Type here..")
+	case "string-comment-label-name":
+		return __("Name")
+	case "string-comment-label-email":
+		return __("Email")
+	case "string-comment-label-website":
+		return __("Website")
+	case "string-comment-closed":
+		return __("Comments are closed.")
+	case "string-comment-navigation-title":
+		return __("Comment navigation")
 	case "string-comment-navigation-next":
-		return __("Newer Comments") + " &raquo;"
+		return __("Newer Comments")
 	case "string-comment-navigation-previous":
-		return "&laquo; " + __("Older Comments")
+		return __("Older Comments")
+	case "string-blog-page-links-before", "string-single-page-links-before":
+		return __("Pages:")
+	case "string-blog-meta-author-by":
+		return __("By ")
+	case "string-blog-meta-leave-a-comment":
+		return __("Leave a Comment")
+	case "string-blog-meta-one-comment":
+		return __("1 Comment")
+	case "string-blog-meta-multiple-comment":
+		return __("% Comments")
+	case "string-blog-navigation-next":
+		return __("Next") + ` <span class="ast-right-arrow" aria-hidden="true">&rarr;</span>`
+	case "string-blog-navigation-previous":
+		return `<span class="ast-left-arrow" aria-hidden="true">&larr;</span> ` + __("Previous")
+	case "string-content-nothing-found-message":
+		return __("It seems we can&rsquo;t find what you&rsquo;re looking for. Perhaps searching can help.")
 	}
 	return ""
 }
