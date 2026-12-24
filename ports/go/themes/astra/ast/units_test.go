@@ -137,6 +137,145 @@ func TestDefaultStrings(t *testing.T) {
 	if s == "" {
 		t.Error("404 sub title empty")
 	}
+	// Check all defined keys return non-empty.
+	keys := []string{
+		"string-search-nothing-found", "string-search-nothing-found-message",
+		"string-comment-reply-link", "string-comment-title-reply",
+		"string-blog-page-links-before", "string-blog-meta-author-by",
+		"string-blog-navigation-next", "string-blog-navigation-previous",
+		"string-content-nothing-found-message",
+	}
+	for _, k := range keys {
+		if astraDefaultStrings(k) == "" {
+			t.Errorf("astraDefaultStrings(%q) is empty", k)
+		}
+	}
+	// Unknown key returns empty.
+	if astraDefaultStrings("nonexistent") != "" {
+		t.Error("unknown key should return empty")
+	}
+}
+
+func TestAstraAttr(t *testing.T) {
+	Bind(nilHost{})
+	out := astraAttr("sidebar", Map("id", "secondary", "class", "widget-area"))
+	if !contains(out, "id=") {
+		t.Errorf("astraAttr missing id: %s", out)
+	}
+	if !contains(out, "class=") {
+		t.Errorf("astraAttr missing class: %s", out)
+	}
+	// Without attrs: default class = context.
+	out = astraAttr("main-header-bar", NewArray())
+	if !contains(out, "main-header-bar") {
+		t.Errorf("astraAttr missing default class: %s", out)
+	}
+}
+
+func TestAstraPageLayout(t *testing.T) {
+	Bind(nilHost{})
+	layout := astraPageLayout()
+	// Default from defaults map is "right-sidebar".
+	if layout != "right-sidebar" {
+		t.Errorf("default layout = %q, want right-sidebar", layout)
+	}
+}
+
+func TestAstraBodyClasses(t *testing.T) {
+	Bind(nilHost{})
+	classes := astraBodyClasses(NewArray())
+	found := false
+	for _, v := range classes.Values() {
+		if v.String() == "ast-desktop" {
+			found = true
+		}
+	}
+	if !found {
+		t.Error("body classes missing ast-desktop")
+	}
+	// Should have version class.
+	hasVer := false
+	for _, v := range classes.Values() {
+		if contains(v.String(), "astra-") {
+			hasVer = true
+		}
+	}
+	if !hasVer {
+		t.Error("body classes missing version class")
+	}
+}
+
+func TestAstra404PageLayout(t *testing.T) {
+	Bind(nilHost{})
+	// Not on 404, should pass through.
+	layout := astra404PageLayout("right-sidebar")
+	if layout != "right-sidebar" {
+		t.Errorf("non-404 layout = %q", layout)
+	}
+}
+
+func TestTypographyCSS(t *testing.T) {
+	Bind(nilHost{})
+	css := typographyCSS()
+	// Should contain the system font stack since body-font-family defaults to "inherit".
+	if !contains(css, "font-family:") {
+		t.Errorf("typography CSS missing font-family: %s", css)
+	}
+}
+
+func TestTemplateFiles(t *testing.T) {
+	files := Files()
+	if len(files) == 0 {
+		t.Fatal("no template files registered")
+	}
+	want := []string{
+		"header.php", "footer.php", "index.php", "single.php", "page.php",
+		"archive.php", "search.php", "404.php", "sidebar.php", "comments.php",
+		"searchform.php", "template-parts/content-blog.php",
+		"template-parts/header/header-main-layout.php",
+		"template-parts/footer/footer-sml-layout.php",
+		"template-parts/blog/blog-layout.php",
+	}
+	for _, w := range want {
+		found := false
+		for _, f := range files {
+			if f == w {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("missing template %s", w)
+		}
+	}
+}
+
+func TestRender(t *testing.T) {
+	Bind(nilHost{})
+	// Render a simple template.
+	out, err := Render("searchform.php")
+	if err != nil {
+		t.Fatalf("Render searchform: %v", err)
+	}
+	if !contains(out, "search-form") {
+		t.Errorf("searchform output missing search-form class: %s", out[:min(len(out), 200)])
+	}
+}
+
+func TestSmallFooter(t *testing.T) {
+	Bind(nilHost{})
+	// Default: empty section = no output.
+	out := astraGetSmallFooter("footer-sml-section-1")
+	if out != "" {
+		t.Errorf("default small footer should be empty, got %q", out)
+	}
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }
 
 func contains(s, sub string) bool {
@@ -151,32 +290,32 @@ func contains(s, sub string) bool {
 // nilHost is a minimal Host for tests.
 type nilHost struct{}
 
-func (nilHost) Filter(hook string, value V, args ...V) V          { return value }
-func (nilHost) Do(hook string, args ...V) string                   { return "" }
-func (nilHost) Is(name string, args ...V) (bool, error)            { return false, nil }
-func (nilHost) Print(name string, args ...V) (string, error)       { return "", nil }
-func (nilHost) Get(name string, args ...V) (V, error)              { return none, nil }
-func (nilHost) Context(name string, args ...V) (V, error)          { return none, nil }
-func (nilHost) HavePosts() bool                                    { return false }
-func (nilHost) ThePost()                                           {}
-func (nilHost) RewindPosts()                                       {}
-func (nilHost) ResetPostdata()                                     {}
-func (nilHost) Part(kind Part, slug, name string, args V) string   { return "" }
-func (nilHost) Option(name string) (V, bool, error)                { return none, false, nil }
-func (nilHost) Meta(id int64, key string) (V, error)               { return S(""), nil }
-func (nilHost) Can(capability string) bool                         { return false }
-func (nilHost) Nonce(action string) string                         { return "" }
-func (nilHost) Translate(text, context string) string              { return text }
-func (nilHost) Plural(s, p string, n int64, ctx string) string     { return s }
-func (nilHost) AddSupport(feature string, args ...V) error         { return nil }
-func (nilHost) RegisterNavMenus(locations [][2]string) error       { return nil }
-func (nilHost) RegisterSidebar(args V) (string, error)             { return "", nil }
-func (nilHost) AddImageSize(n string, w, h uint32, crop V) error   { return nil }
-func (nilHost) AddEditorStyle(files ...string) error               { return nil }
-func (nilHost) SetContentWidth(width uint32) error                 { return nil }
-func (nilHost) Register(a Asset) error                             { return nil }
-func (nilHost) Enqueue(script bool, handle string) error           { return nil }
-func (nilHost) Deregister(script bool, handle string) error        { return nil }
+func (nilHost) Filter(hook string, value V, args ...V) V            { return value }
+func (nilHost) Do(hook string, args ...V) string                    { return "" }
+func (nilHost) Is(name string, args ...V) (bool, error)             { return false, nil }
+func (nilHost) Print(name string, args ...V) (string, error)        { return "", nil }
+func (nilHost) Get(name string, args ...V) (V, error)               { return none, nil }
+func (nilHost) Context(name string, args ...V) (V, error)           { return none, nil }
+func (nilHost) HavePosts() bool                                     { return false }
+func (nilHost) ThePost()                                            {}
+func (nilHost) RewindPosts()                                        {}
+func (nilHost) ResetPostdata()                                      {}
+func (nilHost) Part(kind Part, slug, name string, args V) string    { return "" }
+func (nilHost) Option(name string) (V, bool, error)                 { return none, false, nil }
+func (nilHost) Meta(id int64, key string) (V, error)                { return S(""), nil }
+func (nilHost) Can(capability string) bool                          { return false }
+func (nilHost) Nonce(action string) string                          { return "" }
+func (nilHost) Translate(text, context string) string               { return text }
+func (nilHost) Plural(s, p string, n int64, ctx string) string      { return s }
+func (nilHost) AddSupport(feature string, args ...V) error          { return nil }
+func (nilHost) RegisterNavMenus(locations [][2]string) error        { return nil }
+func (nilHost) RegisterSidebar(args V) (string, error)              { return "", nil }
+func (nilHost) AddImageSize(n string, w, h uint32, crop V) error    { return nil }
+func (nilHost) AddEditorStyle(files ...string) error                { return nil }
+func (nilHost) SetContentWidth(width uint32) error                  { return nil }
+func (nilHost) Register(a Asset) error                              { return nil }
+func (nilHost) Enqueue(script bool, handle string) error            { return nil }
+func (nilHost) Deregister(script bool, handle string) error         { return nil }
 func (nilHost) AddInline(script bool, h, data string, b bool) error { return nil }
-func (nilHost) Localize(handle, name string, l10n V) error         { return nil }
-func (nilHost) RemoveCore(hook, fn string, priority int32) error   { return nil }
+func (nilHost) Localize(handle, name string, l10n V) error          { return nil }
+func (nilHost) RemoveCore(hook, fn string, priority int32) error    { return nil }

@@ -52,6 +52,13 @@ func init() {
 	action("astra_blog_post_featured_format", 10, 0, func([]V) { blogPostGetFeaturedItem() })
 	filter("excerpt_length", 1, 1, func(a []V) V { return I(customExcerptLength(arg(a, 0).Int())) })
 
+	// markup-extras.php hooks.
+	action("wp_head", 10, 0, func([]V) { pingbackHeader() })
+	filter("body_class", 10, 1, func(a []V) V { return astraBodyClasses(arg(a, 0)) })
+
+	// extras.php hooks.
+	filter("astra_page_layout", 10, 1, func(a []V) V { return S(astra404PageLayout(arg(a, 0).String())) })
+
 	// Dynamic CSS on wp_head.
 	action("wp_head", 10, 0, func([]V) { printDynamicCSS() })
 }
@@ -140,4 +147,3 @@ func enqueueNew(script bool, handle, src string, deps []string, version, placeme
 	register(script, handle, src, deps, version, placement)
 	enqueue(script, handle)
 }
-

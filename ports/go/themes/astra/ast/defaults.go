@@ -14,29 +14,29 @@ var defaults = map[string]V{
 	"site-sidebar-layout":        S("right-sidebar"),
 
 	// Header.
-	"disable-primary-nav":          B(false),
-	"header-main-layout-width":     S("content"),
-	"header-main-rt-section":       S("none"),
-	"header-display-outside-menu":  B(false),
-	"header-main-rt-section-html":  S(""),
-	"header-main-menu-label":       S(""),
-	"header-main-menu-align":       S("inline"),
+	"disable-primary-nav":            B(false),
+	"header-main-layout-width":       S("content"),
+	"header-main-rt-section":         S("none"),
+	"header-display-outside-menu":    B(false),
+	"header-main-rt-section-html":    S(""),
+	"header-main-menu-label":         S(""),
+	"header-main-menu-align":         S("inline"),
 	"mobile-header-toggle-btn-style": S("minimal"),
 
 	// Logo.
-	"header-logo-width":               S(""),
+	"header-logo-width":                S(""),
 	"ast-header-responsive-logo-width": Map(),
 
 	// Blog.
-	"blog-width":               S("default"),
-	"blog-max-width":           I(1200),
-	"blog-layout":              S("blog-layout-1"),
-	"blog-grid":                I(1),
-	"blog-post-content":        S("excerpt"),
-	"blog-meta":                List("comments", "category", "author"),
-	"blog-meta-separator":      S("/"),
+	"blog-width":                  S("default"),
+	"blog-max-width":              I(1200),
+	"blog-layout":                 S("blog-layout-1"),
+	"blog-grid":                   I(1),
+	"blog-post-content":           S("excerpt"),
+	"blog-meta":                   List("comments", "category", "author"),
+	"blog-meta-separator":         S("/"),
 	"blog-post-meta-divider-type": S(""),
-	"blog-pagination":          S("number"),
+	"blog-pagination":             S("number"),
 
 	// Single.
 	"blog-single-width":     S("default"),
@@ -44,16 +44,16 @@ var defaults = map[string]V{
 	"blog-single-meta":      List("comments", "category", "author"),
 
 	// Sidebar.
-	"single-page-sidebar-layout": S("default"),
-	"single-post-sidebar-layout": S("default"),
+	"single-page-sidebar-layout":  S("default"),
+	"single-post-sidebar-layout":  S("default"),
 	"archive-post-sidebar-layout": S("default"),
 
 	// Colors.
-	"text-color":          S(""),
-	"theme-color":         S(""),
-	"link-color":          S(""),
-	"link-h-color":        S(""),
-	"heading-base-color":  S(""),
+	"text-color":         S(""),
+	"theme-color":        S(""),
+	"link-color":         S(""),
+	"link-h-color":       S(""),
+	"heading-base-color": S(""),
 
 	// Typography.
 	"body-font-family":     S("inherit"),
@@ -68,9 +68,9 @@ var defaults = map[string]V{
 	"footer-sml-divider-color": S("#7a7a7a"),
 
 	// Comments.
-	"enable-comments-area":      B(true),
-	"comment-form-position":     S("below"),
-	"comments-box-placement":    S(""),
+	"enable-comments-area":         B(true),
+	"comment-form-position":        S("below"),
+	"comments-box-placement":       S(""),
 	"comments-box-container-width": S(""),
 
 	// Scroll to top.
@@ -86,6 +86,6 @@ var defaults = map[string]V{
 	"live-search": B(false),
 
 	// Display.
-	"display-site-title-responsive": Map("desktop", true, "tablet", true, "mobile", true),
+	"display-site-title-responsive":   Map("desktop", true, "tablet", true, "mobile", true),
 	"display-site-tagline-responsive": Map("desktop", false, "tablet", false, "mobile", false),
 }

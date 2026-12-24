@@ -141,9 +141,84 @@ func dynamicCSS() string {
 		), "", ""))
 	}
 
+	// Typography.
+	b.WriteString(typographyCSS())
+
+	// Header breakpoint: full-width header when configured.
+	headerWidth := astraGetOption("header-main-layout-width", S("content")).String()
+	if headerWidth == "full" {
+		b.WriteString(parseCSS(Map(
+			"#masthead .ast-container, .ast-header-breadcrumb .ast-container", Map(
+				"max-width", "100%", "padding-left", "35px", "padding-right", "35px",
+			),
+		), "", ""))
+		b.WriteString(parseCSS(Map(
+			"#masthead .ast-container, .ast-header-breadcrumb .ast-container", Map(
+				"padding-left", "20px", "padding-right", "20px",
+			),
+		), "", tabletBreakpoint))
+	}
+
 	// Apply the dynamic CSS filter.
 	out := applyFilters("astra_dynamic_theme_css", S(b.String())).String()
 	return out
+}
+
+// typographyCSS generates the typography CSS from body and heading font settings.
+func typographyCSS() string {
+	var b strings.Builder
+
+	// Body font family.
+	bodyFont := astraGetOption("body-font-family", S("inherit")).String()
+	if bodyFont == "inherit" {
+		bodyFont = "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen-Sans, Ubuntu, Cantarell, Helvetica Neue, sans-serif"
+	}
+	bodyCSS := Map("font-family", "'"+bodyFont+"'")
+
+	// Body font extras (line-height, text-transform, letter-spacing).
+	bodyExtras := astraGetOption("body-font-extras")
+	if bodyExtras.K != Null {
+		if lh := bodyExtras.Get("line-height"); lh.K != Null && lh.String() != "" {
+			unit := bodyExtras.Get("line-height-unit").String()
+			if unit == "" {
+				unit = "em"
+			}
+			bodyCSS.Set("line-height", S(lh.String()+unit))
+		}
+		if tt := bodyExtras.Get("text-transform"); tt.K != Null && tt.String() != "" {
+			bodyCSS.Set("text-transform", S(tt.String()))
+		}
+		if ls := bodyExtras.Get("letter-spacing"); ls.K != Null && ls.String() != "" {
+			unit := bodyExtras.Get("letter-spacing-unit").String()
+			if unit == "" {
+				unit = "px"
+			}
+			bodyCSS.Set("letter-spacing", S(ls.String()+unit))
+		}
+	}
+	b.WriteString(parseCSS(Map("body, button, input, select, textarea, .ast-button, .ast-custom-button", bodyCSS), "", ""))
+
+	// Heading font family.
+	headFont := astraGetOption("headings-font-family", S("inherit")).String()
+	headWeight := astraGetOption("headings-font-weight", S("inherit")).String()
+	if headFont != "inherit" || headWeight != "inherit" {
+		headCSS := NewArray()
+		if headFont != "inherit" {
+			headCSS.Set("font-family", S("'"+headFont+"'"))
+		}
+		if headWeight != "inherit" {
+			headCSS.Set("font-weight", S(headWeight))
+		}
+		b.WriteString(parseCSS(Map("h1, .entry-content h1, h2, .entry-content h2, h3, .entry-content h3, h4, .entry-content h4, h5, .entry-content h5, h6, .entry-content h6, .site-title, .site-description", headCSS), "", ""))
+	}
+
+	// Paragraph margin.
+	paraMargin := astraGetOption("para-margin-bottom")
+	if paraMargin.K != Null && paraMargin.String() != "" {
+		b.WriteString(parseCSS(Map("p, .entry-content p", Map("margin-bottom", paraMargin.String()+"em")), "", ""))
+	}
+
+	return b.String()
 }
 
 // globalPaletteCSS generates the :root CSS variables for the global colour palette.

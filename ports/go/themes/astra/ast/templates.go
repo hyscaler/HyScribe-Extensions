@@ -36,6 +36,15 @@ func init() {
 	template("template-parts/content-404.php", tplContent404)
 	template("template-parts/content-none.php", tplContentNone)
 	template("template-parts/scroll-to-top.php", tplScrollToTop)
+	// Header.
+	template("template-parts/header/header-main-layout.php", tplHeaderMainLayout)
+	// Footer.
+	template("template-parts/footer/footer-sml-layout.php", tplFooterSmlLayout)
+	template("template-parts/footer/advanced-footer/layout-4.php", tplAdvancedFooterLayout4)
+	// Blog layouts.
+	template("template-parts/blog/blog-layout.php", tplBlogLayout)
+	// 404 layout.
+	template("template-parts/404/404-layout.php", tpl404Layout)
 }
 
 // tplHeader is header.php.
@@ -267,14 +276,19 @@ func tpl404() {
 // tplSidebar is sidebar.php.
 func tplSidebar() {
 	sidebar := applyFilters("astra_get_sidebar", S("sidebar-1")).String()
+	w("<div ")
+	w(ksesPost(astraAttr("sidebar", Map("id", "secondary", "class", "widget-area secondary"))))
+	w(">")
+	w("\n\n\t<div class=\"sidebar-main\" >")
+	w("\n\t\t")
 	do("astra_sidebars_before")
-	w("\n<aside ")
-	w(ksesPost(astraAttr("sidebar", Map("id", "secondary", "class", "widget-area secondary", "role", "complementary"))))
-	w(">\n\t<div class=\"sidebar-main\"")
-	w(">\n\t\t")
-	w(tag("dynamic_sidebar", S(sidebar)))
-	w("\n\t</div><!-- .sidebar-main -->\n</aside><!-- #secondary -->\n")
+	w("\n\n\t\t")
+	if is("is_active_sidebar", S(sidebar)) {
+		w(tag("dynamic_sidebar", S(sidebar)))
+	}
+	w("\n\n\t\t")
 	do("astra_sidebars_after")
+	w("\n\n\t</div><!-- .sidebar-main -->\n</div><!-- #secondary -->\n")
 }
 
 // tplComments is comments.php.
@@ -289,9 +303,9 @@ func tplComments() {
 	w("\n<div id=\"comments\" class=\"comments-area\">\n\t")
 	if is("have_comments") {
 		commentTag := applyFilters("astra_comment_title_tag", S("h3")).String()
-		w("\n\t<"+commentTag+" class=\"comments-title\">\n\t\t")
+		w("\n\t<" + commentTag + " class=\"comments-title\">\n\t\t")
 		echo("comments_number")
-		w("\n\t</"+commentTag+">\n\t")
+		w("\n\t</" + commentTag + ">\n\t")
 		echo("the_comments_navigation")
 		w("\n\t")
 		echo("wp_list_comments")
@@ -435,8 +449,270 @@ func tplScrollToTop() {
 	if !Truthy(astraGetOption("scroll-to-top-enable")) {
 		return
 	}
-	w(`<a id="ast-scroll-top" class="ast-scroll-top-icon" href="#" data-on-devices="both">`)
+	alignment := astraGetOption("scroll-to-top-icon-position", S("right")).String()
+	devices := astraGetOption("scroll-to-top-on-devices", S("both")).String()
+	w(`<div id="ast-scroll-top" tabindex="0" class="ast-scroll-top-icon ast-scroll-to-top-`)
+	w(escAttr(alignment))
+	w(`" data-on-devices="`)
+	w(escAttr(devices))
+	w("\">\n\t")
 	w(`<span class="screen-reader-text">`)
 	w(EscHTML(__("Scroll to Top")))
-	w(`</span></a>`)
+	w("</span>\n</div>")
+}
+
+// tplHeaderMainLayout is template-parts/header/header-main-layout.php.
+func tplHeaderMainLayout() {
+	w("\n<div class=\"main-header-bar-wrap\">\n\t<div ")
+	w(ksesPost(astraAttr("main-header-bar", NewArray())))
+	w(">\n\t\t")
+	do("astra_main_header_bar_top")
+	w("\n\t\t<div class=\"ast-container\">\n\n\t\t\t<div class=\"ast-flex main-header-container\">\n\t\t\t\t")
+	do("astra_masthead_content")
+	w("\n\t\t\t</div><!-- Main Header Container -->\n\t\t</div><!-- ast-row -->\n\t\t")
+	do("astra_main_header_bar_bottom")
+	w("\n\t</div> <!-- Main Header Bar -->\n</div> <!-- Main Header Bar Wrap -->\n")
+}
+
+// tplFooterSmlLayout is template-parts/footer/footer-sml-layout.php.
+func tplFooterSmlLayout() {
+	section1 := astraGetSmallFooter("footer-sml-section-1")
+	section2 := astraGetSmallFooter("footer-sml-section-2")
+	w("\n<div class=\"ast-small-footer footer-sml-layout-1\">\n\t<div class=\"ast-footer-overlay\">\n\t\t<div class=\"ast-container\">\n\t\t\t<div class=\"ast-small-footer-wrap\" >\n")
+	if section1 != "" {
+		w("\t\t\t\t<div class=\"ast-small-footer-section ast-small-footer-section-1\" >\n\t\t\t\t\t")
+		w(section1)
+		w("\n\t\t\t\t</div>\n")
+	}
+	if section2 != "" {
+		w("\t\t\t\t<div class=\"ast-small-footer-section ast-small-footer-section-2\" >\n\t\t\t\t\t")
+		w(section2)
+		w("\n\t\t\t\t</div>\n")
+	}
+	w("\t\t\t</div><!-- .ast-row .ast-small-footer-wrap -->\n\t\t</div><!-- .ast-container -->\n\t</div><!-- .ast-footer-overlay -->\n</div><!-- .ast-small-footer-->\n")
+}
+
+// astraGetSmallFooter is astra_get_small_footer(): returns the content
+// of a small footer section.
+func astraGetSmallFooter(section string) string {
+	content := astraGetOption(section, S("")).String()
+	if content == "" {
+		return ""
+	}
+	switch content {
+	case "custom":
+		html := astraGetOption(section+"-credit", S("")).String()
+		if html == "" {
+			return ""
+		}
+		return `<div class="ast-small-footer-section-` + section + `-credit">` + ksesPost(html) + `</div>`
+	case "widget":
+		return tag("dynamic_sidebar", S(section))
+	case "menu":
+		return tag("wp_nav_menu", Map("theme_location", "footer_menu", "menu_id", "footer-menu", "container", "", "depth", 1))
+	}
+	return ksesPost(content)
+}
+
+// tplAdvancedFooterLayout4 is template-parts/advanced-footer/layout-4.php.
+func tplAdvancedFooterLayout4() {
+	// Skip if no widgets are active and user is not logged in.
+	hasAny := is("is_active_sidebar", S("advanced-footer-widget-1")) ||
+		is("is_active_sidebar", S("advanced-footer-widget-2")) ||
+		is("is_active_sidebar", S("advanced-footer-widget-3")) ||
+		is("is_active_sidebar", S("advanced-footer-widget-4"))
+	if !hasAny && !site.h.Can("read") {
+		return
+	}
+	w("\n<div class=\"footer-adv footer-adv-layout-4\">\n\t<div class=\"footer-adv-overlay\">\n\t\t<div class=\"ast-container\">\n\t\t\t<div class=\"ast-row\">\n")
+	for i := 1; i <= 4; i++ {
+		num := itoa(int64(i))
+		w("\t\t\t\t<div class=\"")
+		w(ksesPost(astraAttr("ast-layout-4-grid", NewArray())))
+		w(" footer-adv-widget footer-adv-widget-" + num + "\">\n\t\t\t\t\t")
+		astraGetFooterWidget("advanced-footer-widget-" + num)
+		w("\n\t\t\t\t</div>\n")
+	}
+	w("\t\t\t</div><!-- .ast-row -->\n\t\t</div><!-- .ast-container -->\n\t</div><!-- .footer-adv-overlay-->\n</div><!-- .ast-theme-footer .footer-adv-layout-4 -->\n")
+}
+
+// astraGetFooterWidget is astra_get_footer_widget(): prints a sidebar.
+func astraGetFooterWidget(sidebarID string) {
+	if is("is_active_sidebar", S(sidebarID)) {
+		w(tag("dynamic_sidebar", S(sidebarID)))
+	}
+}
+
+// tplBlogLayout is template-parts/blog/blog-layout.php.
+func tplBlogLayout() {
+	w("<div ")
+	astraBlogLayoutClass("blog-layout-1")
+	w(">\n\t<div class=\"post-content ")
+	w(ksesPost(astraAttr("ast-grid-common-col", NewArray())))
+	w("\" >\n\t\t")
+	astraBlogPostThumbnailAndTitleOrder()
+	w("\n\t\t<div class=\"entry-content clear\"\n\t\t")
+	w(ksesPost(astraAttr("article-entry-content-blog-layout", Map("class", ""))))
+	w("\n\t\t>\n\t\t\t")
+	do("astra_entry_content_before")
+	do("astra_entry_content_after")
+	w("\n\t\t</div><!-- .entry-content .clear -->\n\t</div><!-- .post-content -->\n</div> <!-- .blog-layout-1 -->\n")
+}
+
+// astraBlogLayoutClass is astra_blog_layout_class( $layout ).
+func astraBlogLayoutClass(layout string) {
+	classes := applyFilters("astra_blog_layout_class", S(layout)).String()
+	w("class=\"" + escAttr(classes) + "\"")
+}
+
+// astraBlogPostThumbnailAndTitleOrder is astra_blog_post_thumbnail_and_title_order().
+func astraBlogPostThumbnailAndTitleOrder() {
+	structure := astraGetOption("blog-post-structure")
+	if structure.K == Null || !structure.IsArray() {
+		// Default structure: image, title-meta, excerpt.
+		do("astra_blog_post_featured_format")
+		astraGetBlogPostTitleMeta()
+		return
+	}
+	for _, item := range structure.Values() {
+		switch item.String() {
+		case "image":
+			astraGetBlogPostThumbnail("archive")
+		case "title":
+			astraGetBlogPostTitle()
+		case "title-meta":
+			astraGetBlogPostTitleMeta()
+		case "excerpt":
+			astraTheExcerpt()
+		case "read-more":
+			astraPostLink()
+		}
+	}
+}
+
+// astraGetBlogPostThumbnail is astra_get_blog_post_thumbnail().
+func astraGetBlogPostThumbnail(typ string) {
+	if typ == "archive" {
+		astraGetPostThumbnail(`<div class="ast-blog-featured-section post-thumb ast-blog-single-element">`, `</div>`)
+	} else {
+		astraGetPostThumbnail("", "")
+	}
+}
+
+// astraGetPostThumbnail is astra_get_post_thumbnail().
+func astraGetPostThumbnail(before, after string) {
+	if !is("has_post_thumbnail") {
+		return
+	}
+	w(before)
+	w(`<a href="`)
+	echo("the_permalink")
+	w(`">`)
+	echo("the_post_thumbnail")
+	w(`</a>`)
+	w(after)
+}
+
+// astraGetBlogPostTitle is astra_get_blog_post_title().
+func astraGetBlogPostTitle() {
+	w(`<h2 class="entry-title">`)
+	w(`<a href="`)
+	echo("the_permalink")
+	w(`" rel="bookmark">`)
+	echo("the_title")
+	w(`</a>`)
+	w(`</h2>`)
+}
+
+// astraGetBlogPostTitleMeta is astra_get_blog_post_title_meta().
+func astraGetBlogPostTitleMeta() {
+	w("\n<header class=\"entry-header ast-blog-single-element ast-blog-meta-container\">\n\t")
+	astraBlogGetPostMeta()
+	w("\n</header><!-- .entry-header -->\n")
+}
+
+// astraBlogGetPostMeta is astra_blog_get_post_meta().
+func astraBlogGetPostMeta() {
+	postMetas := astraGetOption("blog-meta")
+	if postMetas.K == Null || !postMetas.IsArray() {
+		return
+	}
+	output := astraGetPostMeta(postMetas, "/")
+	if output != "" {
+		w(`<div class="entry-meta">`)
+		w(output)
+		w(`</div>`)
+	}
+}
+
+// astraGetPostMeta is astra_get_post_meta( $post_meta, $separator ).
+func astraGetPostMeta(postMeta V, separator string) string {
+	var parts []string
+	for _, meta := range postMeta.Values() {
+		switch meta.String() {
+		case "author":
+			parts = append(parts, `<span class="posted-by"><span class="ast-author-text">`+EscHTML(astraDefaultStrings("string-blog-meta-author-by"))+`</span>`+tag("the_author_posts_link")+`</span>`)
+		case "date":
+			parts = append(parts, `<span class="posted-on">`+tag("the_date")+`</span>`)
+		case "category":
+			cats := tag("get_the_category_list", S(", "))
+			if cats != "" {
+				parts = append(parts, `<span class="cat-links">`+cats+`</span>`)
+			}
+		case "tag":
+			tags := tag("get_the_tag_list", S(""), S(", "))
+			if tags != "" {
+				parts = append(parts, `<span class="tags-links">`+tags+`</span>`)
+			}
+		case "comments":
+			parts = append(parts, `<span class="comments-link">`+tag("comments_popup_link", S(astraDefaultStrings("string-blog-meta-leave-a-comment")), S(astraDefaultStrings("string-blog-meta-one-comment")), S(astraDefaultStrings("string-blog-meta-multiple-comment")))+`</span>`)
+		}
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	sep := ` <span class="ast-meta-separator">` + EscHTML(separator) + `</span> `
+	result := ""
+	for i, p := range parts {
+		if i > 0 {
+			result += sep
+		}
+		result += p
+	}
+	return result
+}
+
+// astraTheExcerpt is astra_the_excerpt().
+func astraTheExcerpt() {
+	content := astraGetOption("blog-post-content", S("excerpt")).String()
+	if content == "full-content" {
+		echo("the_content")
+	} else {
+		echo("the_excerpt")
+	}
+}
+
+// astraPostLink is astra_post_link().
+func astraPostLink() {
+	w(`<p class="ast-read-more-container">`)
+	w(`<a class="ast-button" href="`)
+	echo("the_permalink")
+	w(`">`)
+	w(EscHTML(__("Read More")))
+	w(` &raquo;</a></p>`)
+}
+
+// tpl404Layout is template-parts/404/404-layout.php.
+func tpl404Layout() {
+	w("<div ")
+	w(ksesPost(astraAttr("404_page", Map("class", "ast-404-layout-1"))))
+	w(" >\n\n\t")
+	w(`<header class="page-header"><h1 class="page-title">`)
+	echo("the_title")
+	w("</h1></header><!-- .page-header -->\n\n\t")
+	w("<div class=\"page-content\">\n\n\t\t<h3 class=\"page-sub-title\">\n\t\t\t")
+	w(EscHTML(astraDefaultStrings("string-404-sub-title")))
+	w("\n\t\t</h3>\n\n\t\t<div class=\"ast-404-search\">\n\t\t\t")
+	echo("get_search_form")
+	w("\n\t\t</div>\n\n\t</div><!-- .page-content -->\n</div>\n")
 }

@@ -48,11 +48,6 @@ func astraPrimaryClass() {
 	w("class=\"" + escAttr(classes) + "\"")
 }
 
-// astraSchemaBody prints the body schema markup.
-func astraSchemaBody() {
-	w("itemtype=\"https://schema.org/WebPage\" itemscope=\"itemscope\"")
-}
-
 // astraAttr is astra_attr(): generates HTML attributes for a context.
 // PHP merges defaults (class = sanitize_html_class(context)), runs the
 // astra_attr_{context} filter, then builds key="value" pairs skipping
@@ -420,6 +415,107 @@ func customExcerptLength(length int64) int64 {
 		return custom.Int()
 	}
 	return length
+}
+
+// pingbackHeader is astra_pingback_header().
+func pingbackHeader() {
+	if is("is_singular") && is("pings_open") {
+		w(`<link rel="pingback" href="`)
+		w(escURL(get("get_bloginfo", S("pingback_url")).String()))
+		w("\">\n")
+	}
+}
+
+// astraBodyClasses is astra_body_classes(): adds the theme's own body classes.
+func astraBodyClasses(classes V) V {
+	classes = classes.Copy()
+
+	// Desktop vs mobile breakpoint.
+	classes.Push(S("ast-desktop"))
+
+	// Content layout classes.
+	contentLayout := astraGetContentLayout()
+	switch contentLayout {
+	case "content-boxed-container":
+		classes.Push(S("ast-separate-container"))
+	case "boxed-container":
+		classes.Push(S("ast-separate-container"))
+		classes.Push(S("ast-two-container"))
+	case "page-builder":
+		classes.Push(S("ast-page-builder-template"))
+	case "plain-container":
+		classes.Push(S("ast-plain-container"))
+	case "narrow-container":
+		classes.Push(S("ast-narrow-container"))
+	}
+
+	// Sidebar position class.
+	sidebarLayout := astraPageLayout()
+	classes.Push(S("ast-" + sidebarLayout))
+
+	// Version class.
+	classes.Push(S("astra-" + Version))
+
+	// Header custom item class (legacy, non-builder).
+	menuItem := astraGetOption("header-main-rt-section", S("none")).String()
+	outsideMenu := astraGetOption("header-display-outside-menu")
+	if menuItem != "none" && Truthy(outsideMenu) {
+		classes.Push(S("ast-header-custom-item-outside"))
+	} else {
+		classes.Push(S("ast-header-custom-item-inside"))
+	}
+
+	// Header width class.
+	headerWidth := astraGetOption("header-main-layout-width", S("content")).String()
+	if headerWidth == "full" {
+		classes.Push(S("ast-full-width-primary-header"))
+	}
+
+	return classes
+}
+
+// astraGetContentLayout is astra_get_content_layout(): returns the content
+// layout for the current page.
+func astraGetContentLayout() string {
+	layout := ""
+	if is("is_singular") {
+		postType := get("get_post_type").String()
+		if postType == "post" {
+			layout = "narrow-container"
+		}
+		if layout == "" || layout == "default" {
+			layout = "plain-container"
+		}
+	} else {
+		layout = "plain-container"
+	}
+	return applyFilters("astra_get_content_layout", S(layout)).String()
+}
+
+// astra404PageLayout is astra_404_page_layout(): forces no-sidebar on 404.
+func astra404PageLayout(layout string) string {
+	if is("is_404") {
+		layout = "no-sidebar"
+	}
+	return applyFilters("astra_404_page_layout", S(layout)).String()
+}
+
+// astraSchemaBody prints the body schema markup, matching PHP's output.
+func astraSchemaBody() {
+	if !Truthy(applyFilters("astra_schema_enabled", B(true))) {
+		return
+	}
+	itemtype := "WebPage"
+	isBlog := is("is_home") || is("is_archive") || is("is_attachment") || is("is_tax") || is("is_single")
+	if isBlog {
+		itemtype = "Blog"
+	}
+	if is("is_search") {
+		itemtype = "SearchResultsPage"
+	}
+	itemtype = applyFilters("astra_schema_body_itemtype", S(itemtype)).String()
+	out := applyFilters("astra_schema_body", S("itemtype='https://schema.org/"+escAttr(itemtype)+"' itemscope='itemscope'")).String()
+	w(out)
 }
 
 // printDynamicCSS prints the theme's dynamic CSS on wp_head.
