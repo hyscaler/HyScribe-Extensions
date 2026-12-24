@@ -431,16 +431,3 @@ func printDynamicCSS() {
 		w("\n</style>\n")
 	}
 }
-
-// dynamicCSS builds the theme's dynamic CSS from its settings.
-func dynamicCSS() string {
-	var b strings.Builder
-
-	siteWidth := astraGetOption("site-content-width", I(1200)).Int()
-	b.WriteString(".ast-container{max-width:" + itoaStr(siteWidth) + "px;}")
-
-	return b.String()
-}
-
-// itoaStr converts an int64 to its decimal string.
-func itoaStr(n int64) string { return itoa(n) }
