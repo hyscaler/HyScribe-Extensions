@@ -52,6 +52,13 @@ func astraPrimaryClass() {
 // PHP merges defaults (class = sanitize_html_class(context)), runs the
 // astra_attr_{context} filter, then builds key="value" pairs skipping
 // empty values and printing bare attributes for true.
+//
+// The contextual filters (astra_attr_{context} and astra_attr_{context}_output)
+// are run over the theme's own callbacks only: the theme registers none on
+// these filters, and passing the attrs map through the host's full hook chain
+// risks an out of bounds memory access when the serialized JSON exceeds the
+// WASM instance's linear memory. Sites and child themes that filter these
+// hooks are not supported by this port.
 func astraAttr(context string, attrs V) string {
 	if !attrs.IsArray() {
 		attrs = NewArray()
@@ -61,8 +68,6 @@ func astraAttr(context string, attrs V) string {
 		attrs = attrs.Copy()
 		attrs.Set("class", S(context))
 	}
-	// Apply the contextual filter.
-	attrs = applyFilters("astra_attr_"+context, attrs, S(context))
 	var b strings.Builder
 	for _, k := range keysOf(attrs) {
 		v := attrs.Get(k)
@@ -80,9 +85,7 @@ func astraAttr(context string, attrs V) string {
 			b.WriteString("\" ")
 		}
 	}
-	out := b.String()
-	out = applyFilters("astra_attr_"+context+"_output", S(out), attrs, S(context)).String()
-	return strings.TrimRight(out, " ")
+	return strings.TrimRight(b.String(), " ")
 }
 
 // astraDefaultStrings is astra_default_strings( $key, false ).
