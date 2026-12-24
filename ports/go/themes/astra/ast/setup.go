@@ -16,6 +16,11 @@ func init() {
 	// class-astra-enqueue-scripts.php.
 	action("wp_enqueue_scripts", 1, 0, func([]V) { enqueueScripts() })
 
+	// markup-extras.php: astra_header outputs the full header wrapper.
+	action("astra_header", 10, 0, func([]V) { astraHeaderMarkup() })
+	// astra_footer outputs the full footer wrapper.
+	action("astra_footer", 10, 0, func([]V) { astraFooterMarkup() })
+
 	// template-parts.php hooks.
 	action("astra_masthead_toggle_buttons", 10, 0, func([]V) { mastheadToggleButtonsPrimary() })
 	action("astra_masthead", 10, 0, func([]V) { mastheadPrimaryTemplate() })

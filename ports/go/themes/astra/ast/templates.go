@@ -463,13 +463,50 @@ func tplScrollToTop() {
 
 // tplHeaderMainLayout is template-parts/header/header-main-layout.php.
 func tplHeaderMainLayout() {
-	w("\n<div class=\"main-header-bar-wrap\">\n\t<div ")
-	w(ksesPost(astraAttr("main-header-bar", NewArray())))
-	w(">\n\t\t")
+	w("\n<div class=\"main-header-bar-wrap\">\n\t<div class=\"main-header-bar\">\n\t\t")
 	do("astra_main_header_bar_top")
-	w("\n\t\t<div class=\"ast-container\">\n\n\t\t\t<div class=\"ast-flex main-header-container\">\n\t\t\t\t")
+	w("\n\t\t<div class=\"ast-container\">\n\n\t\t\t<div class=\"ast-flex main-header-container\">\n")
+	// Site branding.
+	w("\t\t\t\t<div class=\"site-branding\">\n")
+	w("\t\t\t\t\t<div class=\"ast-site-identity\">\n")
+	// Site title.
+	display := astraGetOption("display-site-title-responsive")
+	showTitle := true
+	if display.K != Null {
+		showTitle = Truthy(display.Get("desktop"))
+	}
+	if showTitle {
+		w("\t\t\t\t\t\t<span class=\"site-title\">\n")
+		w("\t\t\t\t\t\t\t<a href=\"")
+		w(escURL(get("home_url", S("/")).String()))
+		w("\" rel=\"home\">")
+		echo("bloginfo", S("name"))
+		w("</a>\n")
+		w("\t\t\t\t\t\t</span>\n")
+	}
+	// Tagline.
+	displayTag := astraGetOption("display-site-tagline-responsive")
+	showTag := false
+	if displayTag.K != Null {
+		showTag = Truthy(displayTag.Get("desktop"))
+	}
+	if showTag {
+		w("\t\t\t\t\t\t<p class=\"site-description\">")
+		echo("bloginfo", S("description"))
+		w("</p>\n")
+	}
+	w("\t\t\t\t\t</div><!-- .ast-site-identity -->\n")
+	w("\t\t\t\t</div><!-- .site-branding -->\n")
+	// Navigation.
+	w("\t\t\t\t<nav class=\"main-navigation\">\n")
+	do("astra_masthead_toggle_buttons_before")
+	do("astra_masthead_toggle_buttons")
+	do("astra_masthead_toggle_buttons_after")
+	w("\t\t\t\t\t")
+	echo("wp_nav_menu", Map("theme_location", "primary", "menu_id", "primary-menu", "container", "div", "container_class", "main-nav"))
+	w("\n\t\t\t\t</nav><!-- .main-navigation -->\n")
 	do("astra_masthead_content")
-	w("\n\t\t\t</div><!-- Main Header Container -->\n\t\t</div><!-- ast-row -->\n\t\t")
+	w("\n\t\t\t</div><!-- Main Header Container -->\n\t\t</div><!-- ast-container -->\n\t\t")
 	do("astra_main_header_bar_bottom")
 	w("\n\t</div> <!-- Main Header Bar -->\n</div> <!-- Main Header Bar Wrap -->\n")
 }
@@ -478,6 +515,11 @@ func tplHeaderMainLayout() {
 func tplFooterSmlLayout() {
 	section1 := astraGetSmallFooter("footer-sml-section-1")
 	section2 := astraGetSmallFooter("footer-sml-section-2")
+	// Default copyright when both sections are empty.
+	if section1 == "" && section2 == "" {
+		siteName := get("get_bloginfo", S("name")).String()
+		section1 = "Copyright &copy; 2024 " + EscHTML(siteName)
+	}
 	w("\n<div class=\"ast-small-footer footer-sml-layout-1\">\n\t<div class=\"ast-footer-overlay\">\n\t\t<div class=\"ast-container\">\n\t\t\t<div class=\"ast-small-footer-wrap\" >\n")
 	if section1 != "" {
 		w("\t\t\t\t<div class=\"ast-small-footer-section ast-small-footer-section-1\" >\n\t\t\t\t\t")
@@ -547,13 +589,9 @@ func astraGetFooterWidget(sidebarID string) {
 func tplBlogLayout() {
 	w("<div ")
 	astraBlogLayoutClass("blog-layout-1")
-	w(">\n\t<div class=\"post-content ")
-	w(ksesPost(astraAttr("ast-grid-common-col", NewArray())))
-	w("\" >\n\t\t")
+	w(">\n\t<div class=\"post-content ast-grid-common-col\" >\n\t\t")
 	astraBlogPostThumbnailAndTitleOrder()
-	w("\n\t\t<div class=\"entry-content clear\"\n\t\t")
-	w(ksesPost(astraAttr("article-entry-content-blog-layout", Map("class", ""))))
-	w("\n\t\t>\n\t\t\t")
+	w("\n\t\t<div class=\"entry-content clear\">\n\t\t\t")
 	do("astra_entry_content_before")
 	do("astra_entry_content_after")
 	w("\n\t\t</div><!-- .entry-content .clear -->\n\t</div><!-- .post-content -->\n</div> <!-- .blog-layout-1 -->\n")
@@ -569,7 +607,7 @@ func astraBlogLayoutClass(layout string) {
 func astraBlogPostThumbnailAndTitleOrder() {
 	structure := astraGetOption("blog-post-structure")
 	if structure.K == Null || !structure.IsArray() {
-		// Default structure: image, title-meta, excerpt.
+		// Default structure: image, title-meta (title is included in title-meta).
 		do("astra_blog_post_featured_format")
 		astraGetBlogPostTitleMeta()
 		return
@@ -615,18 +653,20 @@ func astraGetPostThumbnail(before, after string) {
 
 // astraGetBlogPostTitle is astra_get_blog_post_title().
 func astraGetBlogPostTitle() {
-	w(`<h2 class="entry-title">`)
-	w(`<a href="`)
-	echo("the_permalink")
+	permalink := tag("the_permalink")
+	w(`<h2 class="entry-title"><a href="`)
+	w(escURL(permalink))
 	w(`" rel="bookmark">`)
 	echo("the_title")
-	w(`</a>`)
-	w(`</h2>`)
+	w("</a></h2>\n")
 }
 
 // astraGetBlogPostTitleMeta is astra_get_blog_post_title_meta().
 func astraGetBlogPostTitleMeta() {
 	w("\n<header class=\"entry-header ast-blog-single-element ast-blog-meta-container\">\n\t")
+	// Title.
+	astraGetBlogPostTitle()
+	// Meta.
 	astraBlogGetPostMeta()
 	w("\n</header><!-- .entry-header -->\n")
 }

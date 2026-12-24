@@ -151,6 +151,28 @@ func astraDefaultStrings(key string) string {
 	return ""
 }
 
+// astraHeaderMarkup outputs the full header element with masthead.
+func astraHeaderMarkup() {
+	w("\n<header class=\"site-header\" role=\"banner\">\n\t")
+	do("astra_masthead_top")
+	w("\n\t")
+	do("astra_masthead")
+	w("\n\t")
+	do("astra_masthead_bottom")
+	w("\n</header><!-- .site-header -->\n")
+}
+
+// astraFooterMarkup outputs the full footer element.
+func astraFooterMarkup() {
+	w("\n<footer class=\"site-footer\" role=\"contentinfo\">\n\t")
+	do("astra_footer_content_top")
+	w("\n\t")
+	do("astra_footer_content")
+	w("\n\t")
+	do("astra_footer_content_bottom")
+	w("\n</footer><!-- .site-footer -->\n")
+}
+
 // mastheadToggleButtonsPrimary is astra_masthead_toggle_buttons_primary():
 // the mobile menu toggle button.
 func mastheadToggleButtonsPrimary() {
@@ -186,9 +208,10 @@ func mastheadToggleButtonsPrimary() {
 }
 
 // mastheadPrimaryTemplate is astra_masthead_primary_template():
-// the main header markup.
+// the main header markup. Renders the template directly since the host's
+// Part resolution may not find template parts by their PHP path.
 func mastheadPrimaryTemplate() {
-	templatePart("template-parts/header/header-main-layout", "")
+	include("template-parts/header/header-main-layout.php")
 }
 
 // mastheadCustomPageMenuItems is astra_masthead_custom_page_menu_items():
@@ -209,7 +232,7 @@ func footerSmallFooterTemplate() {
 	if layout == "" || layout == "disabled" {
 		return
 	}
-	templatePart("template-parts/footer/footer-sml-layout", "")
+	include("template-parts/footer/footer-sml-layout.php")
 }
 
 // advancedFooterMarkup is astra_advanced_footer_markup().
