@@ -1,0 +1,26 @@
+Third party notices for the files of BlogHash 1.0.32 this package ships unchanged in public/.
+
+public/style.css, public/readme.txt, public/screenshot.jpg, public/assets/css/style.min.css, public/assets/css/editor-style.min.css, public/assets/js/bloghash.min.js and public/assets/js/bloghash-slider.min.js are BlogHash's own files, by Peregrine Themes. Its style.css header states "License: GPLv2 or later" (http://www.gnu.org/licenses/gpl-2.0.html), as does its readme.txt. They keep those terms here, unchanged.
+
+BlogHash's readme.txt lists the third party resources it bundles. Of those, this package holds:
+
+- Feather Icons (Copyright (c) 2013-2017 Cole Bemis, MIT, https://feathericons.com/): the icons' markup is ported as data into extension.wasm, which prints it.
+- Breadcrumb Trail (Copyright (c) 2008-2017 Justin Tadlock, GNU GPL v2 or later): ported, not shipped, into extension.wasm.
+- The screenshot's images, which readme.txt names as CC0 (https://pxhere.com/en/license, https://stocksnap.io/license).
+
+The package also ships two resources readme.txt does not list, under the terms their own files state:
+
+- public/assets/css/swiper-bundle.min.css (Swiper 11.0.3) and public/assets/js/vendors/swiper-bundle.min.js (Swiper 11.0.5), Copyright 2014-2023 Vladimir Kharlampidi, whose headers state "Released under the MIT License" (https://swiperjs.com).
+- public/assets/css/all.min.css: Font Awesome Free 5.15.4 by @fontawesome, whose header states "License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License)". Only the stylesheet (code, MIT) is shipped; its @font-face rules point at font files on another host, which the package does not hold.
+
+The MIT licence of those it names:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Not in this package: assets/js/vendors/vanilla-marquee.min.js (and its source in assets/js/dev/vendors/), which readme.txt does not list and whose files state no licence; the development sources of assets/js/dev/; the compatibility styles for BuddyPress, Elementor and WooCommerce; assets/fonts/google-fonts.json (the font names and categories the port needs are data in extension.wasm); the other images of assets/images; the Customizer, admin, notices and WooCommerce files; HTML5 Shiv, Flexibility, WP Color Picker Alpha and Select2, which only the Customizer and admin load, and Normalize.css, which no file of the package names.
+
+BlogHash's own code is ported, not shipped: the port's code, in extension.wasm, is AGPL-3.0-or-later (LICENSE).

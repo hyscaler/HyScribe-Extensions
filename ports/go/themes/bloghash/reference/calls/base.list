@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The calls the port makes whose answers facts.php records: scope (page;
+# post for each post of the main query; id for each post another query
+# found), kind (is, get, print, context, option, can or queued), the
+# function and its arguments as a JSON list, by tabs. "%id%" is the post's
+# ID, or the queried object's on the page; "%author%" the post's author's.
+# The rest of what the port asks is in keys.tsv.gz, by page.
+page	is	is_404	
+page	is	is_archive	
+page	is	is_attachment	
+page	is	is_author	
+page	is	is_category	
+page	is	is_day	
+page	is	is_front_page	
+page	is	is_home	
+page	is	is_month	
+page	is	is_page	
+page	is	is_paged	
+page	is	is_search	
+page	is	is_single	
+page	is	is_singular	
+page	is	is_tag	
+page	is	is_tax	
+page	is	is_year	
+page	is	is_user_logged_in	
+page	is	is_customize_preview	
+page	is	is_rtl	
+page	is	comments_open	
+page	is	post_password_required	
+page	is	pings_open	
+page	is	have_comments	
+page	is	has_custom_logo	
+page	is	is_singular	["post"]
+page	is	has_nav_menu	["bloghash-primary"]
+page	is	is_active_sidebar	["sidebar-1"]
+page	is	is_active_sidebar	["bloghash-footer-1"]
+page	is	is_active_sidebar	["bloghash-footer-2"]
+page	is	is_active_sidebar	["bloghash-footer-3"]
+page	is	is_active_sidebar	["bloghash-footer-4"]
+page	get	get_the_ID	
+page	get	get_queried_object_id	
+page	get	get_post_type	
+page	get	get_permalink	
+page	get	get_the_title	
+page	get	get_template_directory_uri	
+page	get	get_comments_number	
+page	get	get_header_image	
+page	get	get_background_color	
+page	get	wp_get_custom_css	
+page	get	max_num_pages	
+page	get	bh_found_posts	
+page	get	bh_post_count	
+page	get	get_search_query	
+page	get	home_url	["/"]
+page	get	get_bloginfo	["name"]
+page	get	get_bloginfo	["description"]
+page	get	get_bloginfo	["pingback_url"]
+page	get	admin_url	["admin-ajax.php"]
+page	get	get_query_var	["paged"]
+page	get	wp_create_nonce	["bloghash-nonce"]
+page	get	wp_create_nonce	["bloghash-live-search-nonce"]
+page	get	wp_create_nonce	["bloghash-post-like-nonce"]
+page	context	get_terms	[{"taxonomy":"category","hide_empty":1,"number":1000}]
+page	option	show_on_front	
+page	option	page_on_front	
+page	option	page_for_posts	
+page	option	thread_comments	
+page	option	date_format	
+page	option	page_comments	
+page	option	permalink_structure	
+page	can	edit_theme_options	
+post	is	is_sticky	
+post	is	has_post_thumbnail	
+post	is	has_excerpt	
+post	is	post_password_required	
+post	is	comments_open	
+post	get	get_the_ID	
+post	get	get_post_type	
+post	get	get_permalink	
+post	get	get_the_title	
+post	get	get_post_format	
+post	get	get_the_category	
+post	get	get_comments_number	
+post	get	get_the_author	
+post	get	get_edit_post_link	

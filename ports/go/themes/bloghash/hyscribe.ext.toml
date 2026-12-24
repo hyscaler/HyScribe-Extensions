@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# BlogHash's manifest (HyScribe's ADR 0023): the options, meta, terms and
+# hooks its port reads and uses. Its name and headers are its public/style.css's.
+
+[extension]
+kind = "theme"
+id = "bloghash"
+version = "1.0.32"
+sdk = "0.8"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+
+[options]
+read = [
+  "theme_mods_bloghash", "show_on_front", "page_on_front", "page_for_posts", "thread_comments", "page_comments", "date_format",
+  "permalink_structure",
+]
+
+[meta]
+read = [
+  "_wp_attachment_image_alt", "bloghash_content_layout", "bloghash_disable_blog_card_border", "bloghash_disable_breadcrumbs",
+  "bloghash_disable_copyright", "bloghash_disable_footer", "bloghash_disable_header", "bloghash_disable_page_title",
+  "bloghash_disable_thumbnail", "bloghash_disable_topbar", "bloghash_sidebar_position", "bloghash_transparent_header",
+]
+
+[capabilities]
+# Menu items, whose descriptions the header menu prints.
+post_types = ["nav_menu_item"]
+
+[taxonomies]
+read = ["category", "post_tag"]
+
+[users]
+# The authors' names, links and biographies the entry meta, the about author
+# box and the breadcrumbs print.
+profiles = true
+
+[hooks]
+actions = [
+  "after_setup_theme", "widgets_init", "wp", "wp_enqueue_scripts", "wp_head", "wp_print_footer_scripts",
+  "bloghash_after_container", "bloghash_after_masthead", "bloghash_after_page_wrapper", "bloghash_after_singular",
+  "bloghash_before_comments", "bloghash_before_content", "bloghash_before_page_wrapper", "bloghash_blog_heading",
+  "bloghash_content", "bloghash_content_archive", "bloghash_content_search", "bloghash_content_404",
+  "bloghash_content_page", "bloghash_content_single", "bloghash_content_singular", "bloghash_copyright_widgets",
+  "bloghash_enqueue_scripts", "bloghash_entry_after_author_description", "bloghash_footer", "bloghash_header",
+  "bloghash_header_content", "bloghash_header_navigation_widget_location", "bloghash_header_widget_location",
+  "bloghash_main_end", "bloghash_main_start", "bloghash_page_header", "bloghash_page_header_end", "bloghash_sidebar",
+  "bloghash_topbar_widgets", "bloghash_before_single_content", "bloghash_after_single_content", "bloghash_before_masthead",
+  "bloghash_before_colophon", "bloghash_after_colophon", "bloghash_header_4_ad", "bloghash_before_content_area",
+]
+filters = [
+  "body_class", "comment_form_submit_button", "excerpt_length", "excerpt_more", "get_archives_link", "nav_menu_item_args",
+  "the_content_more_link", "walker_nav_menu_start_el", "wp_headers", "wp_list_categories",
+  "bloghash_breadcrumb_trail_items", "bloghash_dynamic_strings", "bloghash_dynamic_styles",
+  "theme_mod_bloghash_ticker_category", "theme_mod_bloghash_hero_slider_category", "theme_mod_bloghash_popular_post_category",
+  "theme_mod_bloghash_popular_post_post", "theme_mod_bloghash_editors_choice_category", "theme_mod_bloghash_editors_choice_post",
+  "theme_mod_bloghash_pyml_category",
+]
