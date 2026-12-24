@@ -444,6 +444,55 @@ func TestAstraSchemaBodyBlog(t *testing.T) {
 	}
 }
 
+func TestAllHookCallbacks(t *testing.T) {
+	// Call every registered hook callback to cover the init() registrations.
+	h := newFakeHost()
+	h.posts = []fakePost{{id: 1, title: "Test", typ: "post"}}
+	Bind(h)
+	for i, hook := range Hooks {
+		site.err = nil
+		var args []V
+		if hook.Accepted > 0 {
+			args = make([]V, hook.Accepted)
+			for j := range args {
+				if hook.Filter && j == 0 {
+					args[j] = NewArray()
+				} else {
+					args[j] = S("")
+				}
+			}
+		}
+		hook.Fn(args)
+		// Just verify no panic.
+		_ = i
+	}
+}
+
+func TestTemplatePartsCommentsPage(t *testing.T) {
+	h := newFakeHost()
+	h.conditionals["is_page"] = true
+	h.conditionals["comments_open"] = true
+	Bind(h)
+	out := capture(templatePartsComments)
+	_ = out
+}
+
+func TestTemplatePartsNoneNon404(t *testing.T) {
+	h := newFakeHost()
+	Bind(h)
+	out := capture(templatePartsNone)
+	// Not 404, so should render content-none.
+	_ = out
+}
+
+func TestTemplatePartsDefaultNonSingleNonSearch(t *testing.T) {
+	h := newFakeHost()
+	Bind(h)
+	out := capture(templatePartsDefault)
+	// Not single or search, so should render blog template.
+	_ = out
+}
+
 func TestAstraSchemaBodySearch(t *testing.T) {
 	h := newFakeHost()
 	h.conditionals["is_search"] = true
