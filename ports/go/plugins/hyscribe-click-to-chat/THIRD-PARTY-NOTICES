@@ -1,0 +1,19 @@
+Third party notices for the files of Click to Chat 4.49 this package ships unchanged in public/.
+
+Click to Chat ("Click to Chat for WhatsApp") is by HoliThemes, under the GNU General Public License, version 2 or any later version. Its readme.txt states "License: GPLv2 or later"; its plugin header states "License: GPL2" and holds no notice of its own. The licence's text is at https://www.gnu.org/licenses/gpl-2.0.html.
+
+public/new/inc/assets/css/main.css is the button's stylesheet, public/new/inc/assets/js/app.js its script, public/new/inc/assets/js/group.js and public/new/inc/assets/js/share.js the group and share buttons' scripts, and public/new/inc/assets/img/whatsapp-logo.svg and public/new/inc/assets/img/whatsapp-icon-square.svg the images of styles 2, 3 and 99. public/new/admin2/assets/min/ holds the settings page's stylesheet and scripts.
+
+WhatsApp and its logo are trademarks of WhatsApp LLC; the two images are the plugin's drawings of the logo, shipped as the plugin ships them.
+
+The port's own code, in extension.wasm, is AGPL-3.0-or-later (LICENSE), which section 13 of the GPL version 3 allows it to be combined with, as the plugin's "or any later version" lets it be taken under version 3; it is a translation of the plugin's PHP.
+
+public/new/tools/phone-field/intl-tel-input/ is International Telephone Input 29.1.2, Copyright (c) Jack O'Connor, in a build the plugin made of it (js/intlTelInput.esm.min.js, js/utils.js, css/intlTelInput.min.css and its flag images img/flags.webp and img/flags2x.webp), under the MIT License below:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+js/utils.js also holds libphonenumber, Copyright (C) 2010 The Libphonenumber Authors, and parts of the Closure Library, Copyright The Closure Library Authors and Copyright 2008 Google Inc., under the Apache License, version 2.0 (https://www.apache.org/licenses/LICENSE-2.0), whose notices the file keeps.
