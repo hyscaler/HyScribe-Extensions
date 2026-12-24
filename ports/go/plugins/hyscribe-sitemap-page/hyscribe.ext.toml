@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# WP Sitemap Page's manifest (HyScribe's ADR 0022): its options, the hooks it
+# adds to and its shortcode.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-sitemap-page"
+version = "1.9.6"
+sdk = "0.8"
+replaces = "wp-sitemap-page/wp-sitemap-page.php"
+replaces_versions = "=1.9.6"
+compatibility = "full"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Sitemap Page"
+description = "Drop-in port for WP Sitemap Page. Generates an HTML sitemap of pages, posts, categories, tags, archives, authors and custom post types using the [wp_sitemap_page] shortcode, with a settings page for customization."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["wsp_posts_by_category", "wsp_exclude_pages", "wsp_exclude_cpt_page", "wsp_exclude_cpt_post", "wsp_exclude_cpt_archive", "wsp_exclude_cpt_author", "wsp_add_nofollow", "wsp_is_display_copyright", "wsp_is_display_post_multiple_time", "wsp_is_exclude_password_protected", "wsp_version_key"]
+
+[hooks]
+actions = ["load-settings_page_wp_sitemap_page"]
+filters = ["plugin_row_meta"]
+shortcodes = ["wp_sitemap_page"]
