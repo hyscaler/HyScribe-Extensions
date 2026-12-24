@@ -1,0 +1,21 @@
+THIRD-PARTY NOTICES
+
+This HyScribe package carries files from the Astra WordPress theme and from
+the third-party works it bundles, unchanged. The original licences are below.
+
+Astra 4.12.6
+  Licence: GNU General Public License v2 or later
+  URL: https://wordpress.org/themes/astra/
+  Files: style.css, readme.txt, the front end stylesheets and scripts
+         its pages load
+
+Astra is based on Underscores https://underscores.me/
+  (C) 2012-2020 Automattic, Inc.
+  Licence: GNU GPL v2 or later
+
+Normalizing styles: Nicolas Gallagher and Jonathan Neal
+  https://necolas.github.com/normalize.css/
+
+Astra icon font is based on IcoMoon-Free vector icon by Keyamoon
+  Licence: CC BY 4.0 or GPL
+  https://creativecommons.org/licenses/by/4.0/
