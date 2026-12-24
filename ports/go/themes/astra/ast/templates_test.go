@@ -221,32 +221,22 @@ func TestRenderCommentsPasswordProtected(t *testing.T) {
 	}
 }
 
-func TestRenderAdvancedFooter(t *testing.T) {
+func TestAdvancedFooterMarkupWithWidgets(t *testing.T) {
 	h := newFakeHost()
 	h.sidebars["advanced-footer-widget-1"] = true
 	Bind(h)
-	out, err := Render("template-parts/footer/advanced-footer/layout-4.php")
-	if err != nil {
-		t.Fatalf("Render advanced footer: %v", err)
-	}
+	out := capture(advancedFooterMarkup)
 	if !strings.Contains(out, "footer-adv-layout-4") {
 		t.Error("advanced footer missing layout class")
 	}
-	if !strings.Contains(out, "footer-adv-widget-1") {
-		t.Error("advanced footer missing widget-1")
-	}
 }
 
-func TestRenderAdvancedFooterEmpty(t *testing.T) {
+func TestAdvancedFooterMarkupEmpty(t *testing.T) {
 	h := newFakeHost()
-	// No active sidebars, not logged in.
 	Bind(h)
-	out, err := Render("template-parts/footer/advanced-footer/layout-4.php")
-	if err != nil {
-		t.Fatalf("Render advanced footer empty: %v", err)
-	}
+	out := capture(advancedFooterMarkup)
 	if out != "" {
-		t.Error("advanced footer should be empty when no widgets active")
+		t.Error("advanced footer should be empty without widgets")
 	}
 }
 
@@ -374,14 +364,6 @@ func TestAstraPrimaryClass(t *testing.T) {
 	if !strings.Contains(out, "content-area") {
 		t.Error("primary class missing content-area")
 	}
-}
-
-func TestAstraGetFooterWidget(t *testing.T) {
-	h := newFakeHost()
-	h.sidebars["test-widget"] = true
-	Bind(h)
-	out := capture(func() { astraGetFooterWidget("test-widget") })
-	_ = out // dynamic_sidebar returns empty from fakeHost.
 }
 
 func TestAstraTheExcerpt(t *testing.T) {

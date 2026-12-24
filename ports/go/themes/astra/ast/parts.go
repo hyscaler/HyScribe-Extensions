@@ -351,10 +351,17 @@ func mastheadToggleButtonsPrimary() {
 }
 
 // mastheadPrimaryTemplate is astra_masthead_primary_template():
-// the main header markup. Renders the template directly since the host's
-// Part resolution may not find template parts by their PHP path.
+// the main header bar with the ast-container.
 func mastheadPrimaryTemplate() {
-	include("template-parts/header/header-main-layout.php")
+	w("\n<div class=\"main-header-bar-wrap\">\n\t<div ")
+	w(ksesPost(astraAttr("main-header-bar", NewArray())))
+	w(">\n\t\t")
+	do("astra_main_header_bar_top")
+	w("\n\t\t<div class=\"ast-container\">\n\n\t\t\t<div class=\"ast-flex main-header-container\">\n\t\t\t\t")
+	do("astra_masthead_content")
+	w("\n\t\t\t</div><!-- Main Header Container -->\n\t\t</div><!-- ast-row -->\n\t\t")
+	do("astra_main_header_bar_bottom")
+	w("\n\t</div> <!-- Main Header Bar -->\n</div> <!-- Main Header Bar Wrap -->\n")
 }
 
 // mastheadCustomPageMenuItems is astra_masthead_custom_page_menu_items():
@@ -369,17 +376,37 @@ func mastheadCustomNavMenuItems(items string, args V) string {
 	return items
 }
 
-// footerSmallFooterTemplate is astra_footer_small_footer_template().
+// footerSmallFooterTemplate is astra_footer_small_footer_template():
+// the small footer bar with copyright.
 func footerSmallFooterTemplate() {
 	layout := astraGetOption("footer-sml-layout", S("footer-sml-layout-1")).String()
 	if layout == "" || layout == "disabled" {
 		return
 	}
-	include("template-parts/footer/footer-sml-layout.php")
+	section1 := astraGetSmallFooter("footer-sml-section-1")
+	section2 := astraGetSmallFooter("footer-sml-section-2")
+	if section1 == "" && section2 == "" {
+		siteName := get("get_bloginfo", S("name")).String()
+		section1 = "Copyright &copy; 2024 " + EscHTML(siteName)
+	}
+	w("\n<div class=\"ast-small-footer ")
+	w(escAttr(layout))
+	w("\">\n\t<div class=\"ast-footer-overlay\">\n\t\t<div class=\"ast-container\">\n\t\t\t<div class=\"ast-small-footer-wrap\" >\n")
+	if section1 != "" {
+		w("\t\t\t\t<div class=\"ast-small-footer-section ast-small-footer-section-1\" >\n\t\t\t\t\t")
+		w(section1)
+		w("\n\t\t\t\t</div>\n")
+	}
+	if section2 != "" {
+		w("\t\t\t\t<div class=\"ast-small-footer-section ast-small-footer-section-2\" >\n\t\t\t\t\t")
+		w(section2)
+		w("\n\t\t\t\t</div>\n")
+	}
+	w("\t\t\t</div><!-- .ast-row .ast-small-footer-wrap -->\n\t\t</div><!-- .ast-container -->\n\t</div><!-- .ast-footer-overlay -->\n</div><!-- .ast-small-footer-->\n")
 }
 
-// advancedFooterMarkup is astra_advanced_footer_markup().
-// Only renders when at least one advanced footer widget is active.
+// advancedFooterMarkup is astra_advanced_footer_markup():
+// the advanced footer with four widget areas.
 func advancedFooterMarkup() {
 	hasAny := is("is_active_sidebar", S("advanced-footer-widget-1")) ||
 		is("is_active_sidebar", S("advanced-footer-widget-2")) ||
@@ -388,7 +415,19 @@ func advancedFooterMarkup() {
 	if !hasAny {
 		return
 	}
-	include("template-parts/footer/advanced-footer/layout-4.php")
+	w("\n<div class=\"footer-adv footer-adv-layout-4\">\n\t<div class=\"footer-adv-overlay\">\n\t\t<div class=\"ast-container\">\n\t\t\t<div class=\"ast-row\">\n")
+	for i := 1; i <= 4; i++ {
+		num := itoa(int64(i))
+		sidebarID := "advanced-footer-widget-" + num
+		w("\t\t\t\t<div class=\"")
+		w(ksesPost(astraAttr("ast-layout-4-grid", NewArray())))
+		w(" footer-adv-widget footer-adv-widget-" + num + "\">\n\t\t\t\t\t")
+		if is("is_active_sidebar", S(sidebarID)) {
+			w(tag("dynamic_sidebar", S(sidebarID)))
+		}
+		w("\n\t\t\t\t</div>\n")
+	}
+	w("\t\t\t</div><!-- .ast-row -->\n\t\t</div><!-- .ast-container -->\n\t</div><!-- .footer-adv-overlay-->\n</div><!-- .footer-adv-layout-4 -->\n")
 }
 
 // headerCustomItemOutsideMenu is astra_header_custom_item_outside_menu().
@@ -430,40 +469,78 @@ func astraDynamicHeaderContent(section string) {
 	}
 }
 
-// entryContentSingleTemplate is astra_entry_content_single_template().
-// PHP calls get_template_part( 'template-parts/single/single-layout' ).
+// entryContentSingleTemplate is astra_entry_content_single_template():
+// the single post layout with title, meta and content.
 func entryContentSingleTemplate() {
-	templatePart("template-parts/single/single-layout", "")
+	w("<div class=\"single-layout-1\">\n\n\t")
+	do("astra_single_header_before")
+	w("\n\n\t<header class=\"entry-header\">\n\n\t\t")
+	do("astra_single_header_top")
+	w("\n\n\t\t")
+	echo("the_title", S(`<h1 class="entry-title" itemprop="headline">`), S("</h1>"))
+	w("\n\n\t\t")
+	singleMeta := astraGetOption("blog-single-meta")
+	if singleMeta.K != Null && singleMeta.IsArray() {
+		metaOutput := astraGetPostMeta(singleMeta, "/")
+		if metaOutput != "" {
+			w(`<div class="entry-meta">`)
+			w(metaOutput)
+			w("</div>\n\t\t")
+		}
+	}
+	do("astra_single_header_bottom")
+	w("\n\n\t</header><!-- .entry-header -->\n\n\t")
+	do("astra_single_header_after")
+	w("\n\n\t<div class=\"entry-content clear\">\n\n\t\t")
+	do("astra_entry_content_before")
+	w("\n\n\t\t")
+	echo("the_content")
+	w("\n\n\t\t")
+	do("astra_entry_content_after")
+	w("\n\n\t</div><!-- .entry-content .clear -->\n</div>\n")
 }
 
-// entryContentSinglePageTemplate is astra_entry_content_single_page_template().
-// PHP calls get_template_part( 'template-parts/single/content-header' ).
+// entryContentSinglePageTemplate is astra_entry_content_single_page_template():
+// the page content with header and content.
 func entryContentSinglePageTemplate() {
-	templatePart("template-parts/single/content-header", "")
+	w("<header class=\"entry-header\">\n\t")
+	echo("the_title", S(`<h1 class="entry-title" itemprop="headline">`), S("</h1>"))
+	w("\n</header> <!-- .entry-header -->\n\n")
+	w("<div class=\"entry-content clear\">\n\n\t")
+	do("astra_entry_content_before")
+	w("\n\n\t")
+	echo("the_content")
+	w("\n\n\t")
+	do("astra_entry_content_after")
+	w("\n\n</div><!-- .entry-content .clear -->\n")
 }
 
-// entryContentBlogTemplate is astra_entry_content_blog_template().
-// PHP calls get_template_part( 'template-parts/blog/blog-layout' ).
-// This must NOT call templatePart("template-parts/content", "blog")
-// which would recursively re-enter tplContentBlog.
+// entryContentBlogTemplate is astra_entry_content_blog_template():
+// the blog post layout with thumbnail, title, meta and excerpt.
 func entryContentBlogTemplate() {
 	blogLayout := astraGetOption("blog-layout", S("blog-layout-1")).String()
-	switch blogLayout {
-	case "blog-layout-4":
-		include("template-parts/blog/blog-layout-4.php")
-	case "blog-layout-5":
-		include("template-parts/blog/blog-layout-5.php")
-	case "blog-layout-6":
-		include("template-parts/blog/blog-layout-6.php")
-	default:
-		include("template-parts/blog/blog-layout.php")
-	}
+	w("<div class=\"")
+	w(escAttr(applyFilters("astra_blog_layout_class", S(blogLayout)).String()))
+	w("\">\n\t<div class=\"post-content ast-grid-common-col\" >\n\t\t")
+	astraBlogPostThumbnailAndTitleOrder()
+	w("\n\t\t<div class=\"entry-content clear\">\n\t\t\t")
+	do("astra_entry_content_before")
+	do("astra_entry_content_after")
+	w("\n\t\t</div><!-- .entry-content .clear -->\n\t</div><!-- .post-content -->\n</div>\n")
 }
 
-// entryContent404PageTemplate is astra_entry_content_404_page_template().
-// PHP calls get_template_part( 'template-parts/404/404-layout' ).
+// entryContent404PageTemplate is astra_entry_content_404_page_template():
+// the 404 page content with subtitle and search.
 func entryContent404PageTemplate() {
-	include("template-parts/404/404-layout.php")
+	w("<div ")
+	w(ksesPost(astraAttr("404_page", Map("class", "ast-404-layout-1"))))
+	w(" >\n\n\t")
+	echo("the_title", S(`<header class="page-header"><h1 class="page-title">`), S("</h1></header><!-- .page-header -->"))
+	w("\n\n\t<div class=\"page-content\">\n\n\t\t<h3 class=\"page-sub-title\">\n\t\t\t")
+	w(EscHTML(astraDefaultStrings("string-404-sub-title")))
+	w("\n\t\t</h3>\n\n\t\t<div class=\"ast-404-search\">\n\t\t\t")
+	echo("get_search_form")
+	w("\n\t\t</div>\n\n\t</div><!-- .page-content -->\n</div>\n")
 }
 
 // loopMarkup is Astra_Loop::loop_markup(): the main blog loop.
@@ -719,6 +796,43 @@ func astraSchemaBody() {
 	itemtype = applyFilters("astra_schema_body_itemtype", S(itemtype)).String()
 	out := applyFilters("astra_schema_body", S("itemtype='https://schema.org/"+escAttr(itemtype)+"' itemscope='itemscope'")).String()
 	w(out)
+}
+
+// astraGetPostMeta renders post meta items with separators.
+func astraGetPostMeta(postMeta V, separator string) string {
+	var parts []string
+	for _, meta := range postMeta.Values() {
+		switch meta.String() {
+		case "author":
+			parts = append(parts, `<span class="posted-by"><span class="ast-author-text">`+EscHTML(astraDefaultStrings("string-blog-meta-author-by"))+`</span>`+tag("the_author_posts_link")+`</span>`)
+		case "date":
+			parts = append(parts, `<span class="posted-on">`+tag("the_date")+`</span>`)
+		case "category":
+			cats := tag("get_the_category_list", S(", "))
+			if cats != "" {
+				parts = append(parts, `<span class="cat-links">`+cats+`</span>`)
+			}
+		case "tag":
+			tags := tag("get_the_tag_list", S(""), S(", "))
+			if tags != "" {
+				parts = append(parts, `<span class="tags-links">`+tags+`</span>`)
+			}
+		case "comments":
+			parts = append(parts, `<span class="comments-link">`+tag("comments_popup_link", S(astraDefaultStrings("string-blog-meta-leave-a-comment")), S(astraDefaultStrings("string-blog-meta-one-comment")), S(astraDefaultStrings("string-blog-meta-multiple-comment")))+`</span>`)
+		}
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	sep := ` <span class="ast-meta-separator">` + EscHTML(separator) + `</span> `
+	result := ""
+	for i, p := range parts {
+		if i > 0 {
+			result += sep
+		}
+		result += p
+	}
+	return result
 }
 
 // printDynamicCSS prints the theme's dynamic CSS on wp_head.

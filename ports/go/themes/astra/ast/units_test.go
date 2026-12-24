@@ -232,9 +232,8 @@ func TestTemplateFiles(t *testing.T) {
 		"header.php", "footer.php", "index.php", "single.php", "page.php",
 		"archive.php", "search.php", "404.php", "sidebar.php", "comments.php",
 		"searchform.php", "template-parts/content-blog.php",
-		"template-parts/header/header-main-layout.php",
-		"template-parts/footer/footer-sml-layout.php",
-		"template-parts/blog/blog-layout.php",
+		"template-parts/content-single.php", "template-parts/content-page.php",
+		"template-parts/content-404.php", "template-parts/content-none.php",
 	}
 	for _, w := range want {
 		found := false
@@ -1007,20 +1006,20 @@ func TestLooseMore(t *testing.T) {
 	}
 }
 
-func TestGetPostThumbnailWithThumb(t *testing.T) {
+func TestGetBlogPostThumbnailWithThumb(t *testing.T) {
 	h := newFakeHost()
 	h.conditionals["has_post_thumbnail"] = true
 	Bind(h)
-	out := capture(func() { astraGetPostThumbnail("<div>", "</div>") })
-	if !contains(out, "<div>") || !contains(out, "</div>") {
+	out := capture(astraGetBlogPostThumbnail)
+	if !contains(out, "ast-blog-featured-section") {
 		t.Error("thumbnail missing wrapper")
 	}
 }
 
-func TestGetPostThumbnailNoThumb(t *testing.T) {
+func TestGetBlogPostThumbnailNoThumb(t *testing.T) {
 	h := newFakeHost()
 	Bind(h)
-	out := capture(func() { astraGetPostThumbnail("<div>", "</div>") })
+	out := capture(astraGetBlogPostThumbnail)
 	if out != "" {
 		t.Error("no thumbnail should produce empty")
 	}
