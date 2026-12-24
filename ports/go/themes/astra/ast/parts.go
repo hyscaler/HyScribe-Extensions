@@ -258,23 +258,39 @@ func astraDynamicHeaderContent(section string) {
 }
 
 // entryContentSingleTemplate is astra_entry_content_single_template().
+// PHP calls get_template_part( 'template-parts/single/single-layout' ).
 func entryContentSingleTemplate() {
-	templatePart("template-parts/content", "single")
+	templatePart("template-parts/single/single-layout", "")
 }
 
 // entryContentSinglePageTemplate is astra_entry_content_single_page_template().
+// PHP calls get_template_part( 'template-parts/single/content-header' ).
 func entryContentSinglePageTemplate() {
-	templatePart("template-parts/content", "page")
+	templatePart("template-parts/single/content-header", "")
 }
 
 // entryContentBlogTemplate is astra_entry_content_blog_template().
+// PHP calls get_template_part( 'template-parts/blog/blog-layout' ).
+// This must NOT call templatePart("template-parts/content", "blog")
+// which would recursively re-enter tplContentBlog.
 func entryContentBlogTemplate() {
-	templatePart("template-parts/content", "blog")
+	blogLayout := astraGetOption("blog-layout", S("blog-layout-1")).String()
+	switch blogLayout {
+	case "blog-layout-4":
+		include("template-parts/blog/blog-layout-4.php")
+	case "blog-layout-5":
+		include("template-parts/blog/blog-layout-5.php")
+	case "blog-layout-6":
+		include("template-parts/blog/blog-layout-6.php")
+	default:
+		include("template-parts/blog/blog-layout.php")
+	}
 }
 
 // entryContent404PageTemplate is astra_entry_content_404_page_template().
+// PHP calls get_template_part( 'template-parts/404/404-layout' ).
 func entryContent404PageTemplate() {
-	templatePart("template-parts/content", "404")
+	include("template-parts/404/404-layout.php")
 }
 
 // loopMarkup is Astra_Loop::loop_markup(): the main blog loop.
