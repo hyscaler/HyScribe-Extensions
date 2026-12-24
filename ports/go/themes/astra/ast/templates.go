@@ -41,6 +41,9 @@ func init() {
 	// Footer.
 	template("template-parts/footer/footer-sml-layout.php", tplFooterSmlLayout)
 	template("template-parts/footer/advanced-footer/layout-4.php", tplAdvancedFooterLayout4)
+	// Single layouts.
+	template("template-parts/single/single-layout.php", tplSingleLayout)
+	template("template-parts/single/content-header.php", tplSingleContentHeader)
 	// Blog layouts.
 	template("template-parts/blog/blog-layout.php", tplBlogLayout)
 	// 404 layout.
@@ -740,6 +743,62 @@ func astraPostLink() {
 	w(`">`)
 	w(EscHTML(__("Read More")))
 	w(` &raquo;</a></p>`)
+}
+
+// tplSingleLayout is template-parts/single/single-layout.php.
+func tplSingleLayout() {
+	w("<div class=\"single-layout-1\">\n\n\t")
+	do("astra_single_header_before")
+	w("\n\n\t")
+	// Entry header with title.
+	w("<header class=\"entry-header\">\n\n\t\t")
+	do("astra_single_header_top")
+	w("\n\n\t\t")
+	// Title.
+	echo("the_title", S(`<h1 class="entry-title" itemprop="headline">`), S("</h1>"))
+	w("\n\n\t\t")
+	// Post meta for single.
+	singleMeta := astraGetOption("blog-single-meta")
+	if singleMeta.K != Null && singleMeta.IsArray() {
+		metaOutput := astraGetPostMeta(singleMeta, "/")
+		if metaOutput != "" {
+			w(`<div class="entry-meta">`)
+			w(metaOutput)
+			w("</div>\n\t\t")
+		}
+	}
+	do("astra_single_header_bottom")
+	w("\n\n\t</header><!-- .entry-header -->\n\n\t")
+	do("astra_single_header_after")
+	w("\n\n\t")
+	// Entry content.
+	w("<div class=\"entry-content clear\">\n\n\t\t")
+	do("astra_entry_content_before")
+	w("\n\n\t\t")
+	echo("the_content")
+	w("\n\n\t\t")
+	do("astra_entry_content_after")
+	w("\n\n\t\t")
+	echo("wp_link_pages", Map("before", `<div class="page-links">`+EscHTML(astraDefaultStrings("string-single-page-links-before")), "after", "</div>", "link_before", `<span class="page-link">`, "link_after", "</span>"))
+	w("\n\t</div><!-- .entry-content .clear -->\n</div>\n")
+}
+
+// tplSingleContentHeader is template-parts/single/content-header.php (for pages).
+func tplSingleContentHeader() {
+	// Entry header.
+	w("<header class=\"entry-header\">\n\t")
+	echo("the_title", S(`<h1 class="entry-title" itemprop="headline">`), S("</h1>"))
+	w("\n</header> <!-- .entry-header -->\n\n")
+	// Entry content.
+	w("<div class=\"entry-content clear\">\n\n\t")
+	do("astra_entry_content_before")
+	w("\n\n\t")
+	echo("the_content")
+	w("\n\n\t")
+	do("astra_entry_content_after")
+	w("\n\n\t")
+	echo("wp_link_pages", Map("before", `<div class="page-links">`+EscHTML(astraDefaultStrings("string-single-page-links-before")), "after", "</div>", "link_before", `<span class="page-link">`, "link_after", "</span>"))
+	w("\n</div><!-- .entry-content .clear -->\n")
 }
 
 // tpl404Layout is template-parts/404/404-layout.php.
