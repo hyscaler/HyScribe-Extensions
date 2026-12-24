@@ -153,24 +153,24 @@ func astraDefaultStrings(key string) string {
 
 // astraHeaderMarkup outputs the full header element with masthead.
 func astraHeaderMarkup() {
-	w("\n<header class=\"site-header\" role=\"banner\">\n\t")
+	w("\n<header class=\"site-header\" id=\"masthead\" role=\"banner\" itemtype=\"https://schema.org/WPHeader\" itemscope>\n\t")
 	do("astra_masthead_top")
 	w("\n\t")
 	do("astra_masthead")
 	w("\n\t")
 	do("astra_masthead_bottom")
-	w("\n</header><!-- .site-header -->\n")
+	w("\n</header><!-- #masthead .site-header -->\n")
 }
 
 // astraFooterMarkup outputs the full footer element.
 func astraFooterMarkup() {
-	w("\n<footer class=\"site-footer\" role=\"contentinfo\">\n\t")
+	w("\n<footer class=\"site-footer\" id=\"colophon\" role=\"contentinfo\" itemtype=\"https://schema.org/WPFooter\" itemscope>\n\t")
 	do("astra_footer_content_top")
 	w("\n\t")
 	do("astra_footer_content")
 	w("\n\t")
 	do("astra_footer_content_bottom")
-	w("\n</footer><!-- .site-footer -->\n")
+	w("\n</footer><!-- #colophon .site-footer -->\n")
 }
 
 // mastheadToggleButtonsPrimary is astra_masthead_toggle_buttons_primary():
@@ -475,6 +475,9 @@ func astraBodyClasses(classes V) V {
 	// Desktop vs mobile breakpoint.
 	classes.Push(S("ast-desktop"))
 
+	// Theme name class for CSS specificity.
+	classes.Push(S("ast-theme-transparent-header"))
+
 	// Content layout classes.
 	contentLayout := astraGetContentLayout()
 	switch contentLayout {
@@ -489,6 +492,8 @@ func astraBodyClasses(classes V) V {
 		classes.Push(S("ast-plain-container"))
 	case "narrow-container":
 		classes.Push(S("ast-narrow-container"))
+	default:
+		classes.Push(S("ast-separate-container"))
 	}
 
 	// Sidebar position class.
@@ -512,6 +517,12 @@ func astraBodyClasses(classes V) V {
 	if headerWidth == "full" {
 		classes.Push(S("ast-full-width-primary-header"))
 	}
+
+	// Header alignment.
+	classes.Push(S("ast-header-custom-item-inside"))
+
+	// Mobile header class.
+	classes.Push(S("ast-mobile-inherit-site-logo"))
 
 	return classes
 }

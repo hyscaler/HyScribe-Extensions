@@ -174,9 +174,103 @@ func dynamicCSS() string {
 	// Single post improvements CSS.
 	b.WriteString(singlePostCSS())
 
+	// Core layout CSS that style.min.css needs.
+	b.WriteString(coreLayoutCSS())
+
 	// Apply the dynamic CSS filter.
 	out := applyFilters("astra_dynamic_theme_css", S(b.String())).String()
 	return out
+}
+
+// coreLayoutCSS generates essential layout CSS that the Astra style.min.css
+// depends on for the theme to look right.
+func coreLayoutCSS() string {
+	var b strings.Builder
+
+	// Site layout.
+	b.WriteString(`html{font-size:93.75%;}`)
+	b.WriteString(`body{font-size:1rem;line-height:1.65;font-weight:400;overflow-wrap:break-word;}`)
+	b.WriteString(`.site-content .ast-container{display:flex;flex-direction:column;}`)
+	b.WriteString(`@media(min-width:922px){.site-content .ast-container{flex-direction:row;}}`)
+
+	// Primary and sidebar widths.
+	sidebarLayout := astraPageLayout()
+	if sidebarLayout == "no-sidebar" {
+		b.WriteString(`#primary{width:100%;}`)
+	} else {
+		b.WriteString(`#primary{width:70%;}#secondary{width:25%;margin-left:auto;}`)
+		if sidebarLayout == "left-sidebar" {
+			b.WriteString(`#secondary{order:-1;margin-left:0;margin-right:auto;}`)
+		}
+	}
+
+	// Header.
+	b.WriteString(`.site-header{border-bottom:1px solid #eaeaea;padding:0;}`)
+	b.WriteString(`.main-header-bar{padding:1em 0;}`)
+	b.WriteString(`.main-header-container{display:flex;align-items:center;justify-content:space-between;}`)
+	b.WriteString(`.site-branding{flex-shrink:0;}`)
+	b.WriteString(`.site-title{font-size:1.5rem;font-weight:700;margin:0;line-height:1.2;}`)
+	b.WriteString(`.site-title a{color:inherit;text-decoration:none;}`)
+	b.WriteString(`.site-title a:hover{text-decoration:none;}`)
+	b.WriteString(`.site-description{font-size:0.875rem;color:#757575;margin:0;}`)
+	b.WriteString(`.main-navigation{flex-grow:1;text-align:right;}`)
+	b.WriteString(`.main-navigation .main-nav{display:inline-block;}`)
+	b.WriteString(`.main-navigation ul{list-style:none;margin:0;padding:0;}`)
+	b.WriteString(`.main-navigation li{display:inline-block;position:relative;}`)
+	b.WriteString(`.main-navigation a{display:block;padding:0 1em;line-height:3em;color:inherit;text-decoration:none;}`)
+	b.WriteString(`.main-navigation a:hover{color:var(--ast-global-color-0);}`)
+	b.WriteString(`.menu-toggle{background:none;border:1px solid #ddd;padding:0.5em 1em;cursor:pointer;display:none;font-size:0.875rem;}`)
+	b.WriteString(`@media(max-width:921px){.menu-toggle{display:inline-block;}.main-navigation .main-nav{display:none;}}`)
+
+	// Skip link.
+	b.WriteString(`.skip-link{position:absolute;left:-9999px;top:auto;overflow:hidden;}`)
+	b.WriteString(`.skip-link:focus{position:static;display:inline-block;padding:0.5em 1em;z-index:100000;}`)
+
+	// Content area.
+	b.WriteString(`.site-content{padding:2em 0;}`)
+
+	// Blog entries.
+	b.WriteString(`.blog-layout-1{margin-bottom:3em;padding-bottom:3em;border-bottom:1px solid #eaeaea;}`)
+	b.WriteString(`.blog-layout-1:last-child{border-bottom:none;}`)
+	b.WriteString(`.entry-title{font-size:1.5rem;margin:0 0 0.5em;line-height:1.3;}`)
+	b.WriteString(`.entry-title a{color:inherit;text-decoration:none;}`)
+	b.WriteString(`.entry-title a:hover{color:var(--ast-global-color-0);}`)
+	b.WriteString(`.entry-meta{font-size:0.875rem;color:#757575;margin-bottom:1em;}`)
+	b.WriteString(`.ast-meta-separator{margin:0 0.5em;}`)
+	b.WriteString(`.entry-content{margin-bottom:1em;}`)
+	b.WriteString(`.post-thumb{margin-bottom:1.5em;}`)
+	b.WriteString(`.post-thumb img{width:100%;height:auto;display:block;}`)
+
+	// Single post.
+	b.WriteString(`.single-layout-1{max-width:100%;}`)
+	b.WriteString(`.single-layout-1 .entry-header{margin-bottom:1.5em;}`)
+	b.WriteString(`.single-layout-1 .entry-title{font-size:2rem;}`)
+
+	// Footer.
+	b.WriteString(`.site-footer{margin-top:2em;border-top:1px solid #eaeaea;}`)
+	b.WriteString(`.ast-small-footer{padding:1.5em 0;text-align:center;font-size:0.875rem;color:#757575;}`)
+	b.WriteString(`.ast-small-footer a{color:inherit;}`)
+	b.WriteString(`.footer-adv{padding:2em 0;border-bottom:1px solid #eaeaea;}`)
+	b.WriteString(`.footer-adv .ast-row{display:flex;flex-wrap:wrap;}`)
+	b.WriteString(`.footer-adv-widget{flex:1 1 25%;padding:0 1em;min-width:200px;}`)
+
+	// Sidebar.
+	b.WriteString(`.sidebar-main .widget{margin-bottom:2em;}`)
+	b.WriteString(`.widget-title{font-size:1.1rem;margin-bottom:1em;font-weight:600;}`)
+
+	// Comments.
+	b.WriteString(`.comments-area{margin-top:2em;}`)
+
+	// 404.
+	b.WriteString(`.error-404{text-align:center;padding:3em 0;}`)
+	b.WriteString(`.error-404 .page-title{font-size:2rem;}`)
+	b.WriteString(`.ast-404-layout-1{text-align:center;padding:3em 0;}`)
+
+	// Read more.
+	b.WriteString(`.ast-read-more-container{margin-top:1em;}`)
+	b.WriteString(`.ast-read-more-container a{color:var(--ast-global-color-0);text-decoration:none;font-weight:600;}`)
+
+	return b.String()
 }
 
 // paginationCSS generates pagination styling.

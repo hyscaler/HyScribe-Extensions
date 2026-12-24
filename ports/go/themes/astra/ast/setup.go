@@ -64,8 +64,8 @@ func init() {
 	// extras.php hooks.
 	filter("astra_page_layout", 10, 1, func(a []V) V { return S(astra404PageLayout(arg(a, 0).String())) })
 
-	// Dynamic CSS on wp_head.
-	action("wp_head", 10, 0, func([]V) { printDynamicCSS() })
+	// Dynamic CSS is attached as inline style on astra-theme-css handle
+	// in enqueueScripts(), not printed separately on wp_head.
 }
 
 func support(feature string, args ...V) {
@@ -130,8 +130,14 @@ func enqueueScripts() {
 	cssDir := "assets/css/minified/"
 	jsDir := "assets/js/minified/"
 
-	// Main stylesheet.
+	// Main stylesheet (the non-builder path uses style.min.css).
 	enqueueNew(false, "astra-theme-css", cssDir+"style.min.css", nil, Version, "all")
+
+	// Dynamic CSS as inline styles on the main stylesheet handle.
+	css := dynamicCSS()
+	if css != "" {
+		site.fail("wp_add_inline_style", site.h.AddInline(false, "astra-theme-css", css, false))
+	}
 
 	// Main JS.
 	enqueueNew(true, "astra-theme-js", jsDir+"style.min.js", nil, Version, "true")
