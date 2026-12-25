@@ -15,6 +15,7 @@ root=$(cd "$here/../../../.." && pwd)
 slug=seo-by-rank-math
 id=hyscribe-seo-suite
 version=1.0.283
+package_version=1.0.283-1
 sha=873f3df9496b1ade5f684b866f9bb8c1eddc900838e4aed983b38d298b116088
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
@@ -60,7 +61,7 @@ cp "$root/LICENSE" "$package/LICENSE"
 )
 
 mkdir -p "$out"
-hyx="$(cd "$out" && pwd)/$id-$version.hyx"
+hyx="$(cd "$out" && pwd)/$id-$package_version.hyx"
 rm -f "$hyx"
 # No folder entries and no extra attributes: only the files.
 (cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)

@@ -37,6 +37,12 @@ fn encode_escapes_like_php() {
 }
 
 #[test]
+fn encode_cannot_close_the_script_it_is_printed_in() {
+    assert_eq!(encoded("</script>"), "\"\\u003C/script>\"");
+    assert_eq!(encoded("<!--"), "\"\\u003C!--\"");
+}
+
+#[test]
 fn encode_normalizes_ampersands_as_kses_does() {
     assert_eq!(encoded("a & b"), "\"a &amp; b\"");
     assert_eq!(encoded("&"), "\"&amp;\"");

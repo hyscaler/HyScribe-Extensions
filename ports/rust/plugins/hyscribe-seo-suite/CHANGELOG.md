@@ -2,8 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
-## Unreleased
+## 1.0.283-1 (unreleased)
 
+Drop-in port for Rank Math SEO 1.0.283 by Rank Math SEO, GPL-3.0-or-later.
+
+- The schema graph writes `<` as `\u003C`, so no text in it can close the script it is printed in.
+- Asks for less: `rank_math_registration_skip` and `rank_math_connect_data` are read only.
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
 - Activation stores the options Rank Math stores for a default install (`rank-math-options-general`, `-titles` and `-sitemap`), where the site has none, as recorded from PHP in `tests/golden/options.tsv`. The site is still not registered until Rank Math's registration is skipped or connected, which the setup wizard does and this port does not have.
 - Grants the manifest what the head reads: `_thumbnail_id` (read only) and the author's user meta (`[users] meta`), which the head reads through `get_the_author_meta()` as Rank Math does, in place of the post meta call the host denied.
 - The head, the title and the robots tag report the reason a page is left to core (an error the host logs with the hook's name), where they dropped it.

@@ -70,6 +70,8 @@ fn string(text: &str, out: &mut String) {
         match c {
             '"' => out.push_str("\\\""),
             '\\' => out.push_str("\\\\"),
+            // PHP takes tags out before; this keeps any `</script` from closing the script.
+            '<' => out.push_str("\\u003C"),
             '\u{8}' => out.push_str("\\b"),
             '\u{c}' => out.push_str("\\f"),
             '\n' => out.push_str("\\n"),

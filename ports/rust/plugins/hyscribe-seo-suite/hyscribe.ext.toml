@@ -9,8 +9,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-seo-suite"
-version = "1.0.283"
-sdk = "0.8"
+version = "1.0.283-1"
+sdk = "0.9"
 replaces = "seo-by-rank-math/rank-math.php"
 replaces_versions = "=1.0.283"
 compatibility = "partial"
@@ -22,7 +22,11 @@ author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
 
 [capabilities]
-options = ["rank-math-options-general", "rank-math-options-titles", "rank-math-options-sitemap", "rank_math_registration_skip", "rank_math_connect_data"]
+options = ["rank-math-options-general", "rank-math-options-titles", "rank-math-options-sitemap"]
+
+[options]
+# Only read, never written.
+read = ["rank_math_registration_skip", "rank_math_connect_data"]
 
 [meta]
 read = ["rank_math_*", "_thumbnail_id"]
