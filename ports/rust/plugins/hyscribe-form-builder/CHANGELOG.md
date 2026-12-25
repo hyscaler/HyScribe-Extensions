@@ -2,6 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
+## Unreleased
+
+Drop-in port for WPForms Lite 2.0.6 by WPForms, GPL-2.0-or-later.
+
+- Asks for less: `wpforms_settings` and `wpforms_crypto_secret_key` are read only, and `blogname`, which every plugin may read, is no longer asked for.
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
+
 ## 2.0.6 (2026-12-23)
 
 Drop-in port for WPForms Lite 2.0.6 by WPForms, GPL-2.0-or-later.
