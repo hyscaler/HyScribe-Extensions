@@ -246,3 +246,75 @@ fn forms_are_found_by_id_hash_and_title() {
     host.state(|state| state.fails = ["query.posts"].into());
     assert!(ContactForm::by_title("x").is_err());
 }
+
+#[test]
+fn other_extensions_answers_are_read_as_php_reads_them() {
+    let host = Host::<ContactForm7>::new();
+    host.state(|state| {
+        state.posts.push(Post {
+            id: 9,
+            post_type: POST_TYPE.into(),
+            ..Post::default()
+        });
+        let key = |key: &str| (ObjectKind::Post, 9, String::from(key));
+        state
+            .meta
+            .insert(key("_form"), vec![Value::Text("[text a]".into())]);
+        let mail = Value::Json(r#"{"body":"B"}"#.into());
+        state.meta.insert(key("_mail"), vec![mail]);
+    });
+    let answer = std::rc::Rc::new(std::cell::RefCell::new(Value::Null));
+    let given = answer.clone();
+    host.add("wpcf7_contact_form_properties", 10, move |args| {
+        let answer = given.borrow().clone();
+        if answer == Value::Null {
+            args[0].clone()
+        } else {
+            answer
+        }
+    });
+    let found = || ContactForm::find(9).unwrap().unwrap();
+    let form = found();
+    assert_eq!(
+        (form.form.as_str(), &form.mail_2),
+        ("[text a]", &Json::List(Vec::new()))
+    );
+    *answer.borrow_mut() = Value::Text("kept".into());
+    assert_eq!(found().mail, Json::parse(r#"{"body":"B"}"#).unwrap());
+    *answer.borrow_mut() = Value::Json("[\"x\"]".into());
+    let emptied = found();
+    assert_eq!((emptied.form.as_str(), &emptied.mail), ("", &Json::Null));
+    *answer.borrow_mut() =
+        Value::Json(r#"{"form":"[text b]","additional_settings":"demo_mode: on"}"#.into());
+    let changed = found();
+    assert!(changed.is_true("demo_mode") && changed.form == "[text b]");
+
+    let fields = std::rc::Rc::new(std::cell::RefCell::new(Value::Null));
+    let given = fields.clone();
+    host.add("wpcf7_form_hidden_fields", 10, move |_| {
+        given.borrow().clone()
+    });
+    let page = page(false);
+    let printed = |answer: &str| {
+        *fields.borrow_mut() = Value::Json(answer.into());
+        let html = form_html(&form, &BTreeMap::new(), &page, &mut 0).unwrap();
+        let fieldset = html.split("hidden-fields-container\">").nth(1).unwrap();
+        fieldset.split("</fieldset>").next().unwrap().to_string()
+    };
+    let plain = printed("[]");
+    assert!(
+        plain.ends_with("name=\"_wpcf7_posted_data_hash\" value=\"\" />\n"),
+        "{plain}"
+    );
+    assert_eq!(printed("true"), plain);
+    assert_eq!(
+        printed(r#"["a",{"b":1}]"#),
+        format!(
+            "{}<input type=\"hidden\" name=\"0\" value=\"a\" /><input type=\"hidden\" name=\"1\" />\n",
+            plain.trim_end()
+        )
+    );
+    *fields.borrow_mut() = Value::Text("x".into());
+    let html = form_html(&form, &BTreeMap::new(), &page, &mut 0).unwrap();
+    assert!(html.contains(&plain));
+}

@@ -10,11 +10,10 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use hyscribe_sdk::i18n::translate;
-use hyscribe_sdk::mail::Message;
 use hyscribe_sdk::{Value, auth, hooks, rest};
 
-use crate::form::ContactForm;
-use crate::form_tag::{FormTag, is_name};
+use crate::form::{ContactForm, form_json, tags_json};
+use crate::form_tag::is_name;
 use crate::json::Json;
 use crate::mail::compose;
 use crate::submission::{Invalid, Submission, idref, sanitize_unit_tag};
@@ -42,30 +41,6 @@ pub(crate) fn anyone(_: Vec<Value>) -> Answer {
 fn param(request: &Json, name: &str) -> String {
     let value = request.get("params").and_then(|params| params.get(name));
     value.map(Json::string).unwrap_or_default()
-}
-
-/// The form as other extensions get it in place of PHP's object: its
-/// `id`, `title`, `locale` and `form_tags`.
-fn form_json(form: &ContactForm, tags: &[FormTag]) -> Json {
-    Json::map(Vec::from([
-        ("id", Json::Number(form.id.to_string())),
-        ("title", Json::text(&form.title)),
-        ("locale", Json::text(&form.locale)),
-        ("form_tags", tags_json(tags)),
-    ]))
-}
-
-/// Form-tags as other extensions get them: each one's `type`, `basetype`
-/// and `name`.
-fn tags_json(tags: &[FormTag]) -> Json {
-    let tags = tags.iter().map(|tag| {
-        Json::map(Vec::from([
-            ("type", Json::text(&tag.kind)),
-            ("basetype", Json::text(&tag.basetype)),
-            ("name", Json::text(&tag.name)),
-        ]))
-    });
-    Json::List(tags.collect())
 }
 
 /// `get_invalid_fields()`: each field's `reason` and `idref` by its name.
@@ -172,18 +147,19 @@ pub(crate) fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> 
 }
 
 /// `before_send_mail()` then `mail()`: whether the mail went. The mails
-/// are composed first, so that one the port cannot compose answers 501
-/// before any hook fires; `wpcf7_skip_mail` starts from the form's demo
-/// mode or `skip_mail` setting.
+/// are composed first without the filters, so that one the port cannot
+/// compose answers 501 before any hook fires; `wpcf7_skip_mail` starts
+/// from the form's demo mode or `skip_mail` setting. Each mail is then
+/// composed through the filters where PHP composes it.
 fn mail(
     form: &ContactForm,
     submission: &Submission<'_>,
     contact_form: &Json,
 ) -> Result<bool, String> {
+    let composes = || mails(form).try_for_each(|mail| compose(submission, mail, true).map(drop));
     let skip = form.is_true("demo_mode") || form.is_true("skip_mail");
-    let mails = compose_all(form, submission);
-    if let (false, Err(error)) = (skip, &mails) {
-        return Err(error.clone());
+    if !skip {
+        composes()?;
     }
     before_send_mail(contact_form, submission);
     let args = [Value::Json(contact_form.encode())];
@@ -191,29 +167,23 @@ fn mail(
     if crate::assets::truthy(&skip) {
         return Ok(true);
     }
-    send(&mails?)
-}
-
-/// The mail and `mail_2`.
-type Mails = (Message, Option<Message>);
-
-/// The mails `mail()` sends: the mail, then `mail_2` when active.
-fn compose_all(form: &ContactForm, submission: &Submission<'_>) -> Result<Mails, String> {
-    let mail = compose(submission, &form.mail)?;
-    if !form.mail_2.get("active").is_some_and(Json::truthy) {
-        return Ok((mail, None));
-    }
-    Ok((mail, Some(compose(submission, &form.mail_2)?)))
-}
-
-/// `WPCF7_Mail::send()` of each: whether the first mail went; PHP ignores
-/// whether `mail_2` did.
-fn send((mail, mail_2): &Mails) -> Result<bool, String> {
-    let sent = hyscribe_sdk::mail::send(mail).map_err(why)?;
-    if let Some(mail_2) = mail_2.as_ref().filter(|_| sent) {
-        let _ignored = hyscribe_sdk::mail::send(mail_2);
+    composes()?;
+    let mut mails = mails(form);
+    let first = mails.next().unwrap_or(("mail", &form.mail));
+    let sent = hyscribe_sdk::mail::send(&compose(submission, first, false)?).map_err(why)?;
+    // PHP ignores whether `mail_2` went.
+    if let (true, Some(mail_2)) = (sent, mails.next()) {
+        let _ignored = hyscribe_sdk::mail::send(&compose(submission, mail_2, false)?);
     }
     Ok(sent)
+}
+
+/// The templates `mail()` sends, by name: the mail, then `mail_2` when
+/// active.
+fn mails(form: &ContactForm) -> impl Iterator<Item = (&'static str, &Json)> {
+    let active = form.mail_2.get("active").is_some_and(Json::truthy);
+    let mail_2 = active.then_some(("mail_2", &form.mail_2));
+    core::iter::once(("mail", &form.mail)).chain(mail_2)
 }
 
 /// `before_send_mail()`: `wpcf7_before_send_mail` with the form, `$abort`

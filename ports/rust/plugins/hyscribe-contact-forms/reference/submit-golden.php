@@ -75,6 +75,7 @@ $forms = array(
 	'subscribers' => array( 'additional_settings' => 'subscribers_only: true' ),
 	'skip' => array( 'additional_settings' => "skip_mail: on\nacceptance_as_validation: off" ),
 	'pipes' => array( 'form' => $pipes, 'mail' => $pipes_mail ),
+	'addon' => array(),
 );
 $ids = array();
 foreach ( $forms as $key => $properties ) {
@@ -130,6 +131,11 @@ $cases = array(
 	array( 'skip', $ua, array( 'your-subject' => 'addon-send' ) + $default ),
 	array( 'demo', $ua, array( 'your-subject' => 'addon-skip' ) + $default ),
 	array( 'subscribers', $ua, array( 'your-subject' => 'addon-invalid' ) + $default ),
+	array( 'default', $ua, array( 'your-subject' => 'addon-blank' ) + $default ),
+	array( 'default', $ua, array( 'your-subject' => 'addon-components' ) + $default ),
+	array( 'rich', $ua, array( 'your-subject' => 'addon-blank' ) + $rich_ok ),
+	array( 'addon', $ua, array( 'extra' => 'More' ) + $default ),
+	array( 'addon', $ua, array( 'your-email' => 'nope' ) + $default ),
 );
 @mkdir( dirname( MAIL_LOG ), 0777, true );
 chmod( dirname( MAIL_LOG ), 0777 );

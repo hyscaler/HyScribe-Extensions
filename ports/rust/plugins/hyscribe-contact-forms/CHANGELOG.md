@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## 6.2.6-2 (Unreleased)
+
+Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.
+
+- Other extensions change a form through the filters Contact Form 7 applies for other plugins, each fired where PHP fires it: `wpcf7_contact_form_properties` of the form's properties (`form`, `mail`, `mail_2`, `messages`, `additional_settings`, in PHP's order) with the form as JSON, wherever a form is read (the shortcode, the feedback, schema and refill routes and a submission without JavaScript), its answer read as `(array)` reads it; `wpcf7_form_hidden_fields` of an empty array where a form is printed, its fields added after the form's own as `+=` adds them, each value printed as `wpcf7_format_atts()` takes it; `wpcf7_mail_tag_replaced` of each mail-tag's replacement with the submitted value, `false` for `$html` and the mail-tag as JSON (`tag_name`, `field_name`), in a mail and in a message; and `wpcf7_mail_components` of a mail's components with the form and the mail (`name`) as JSON. A mail is now composed through them after `wpcf7_skip_mail`, `mail_2` only once the mail went, as PHP composes them; a first pass without the filters still answers 501 before any hook fires for a mail the port cannot compose. Matched against PHP Contact Form 7 6.2.6 with the test add-on on the four hooks, over the shortcode (`reference/addon-golden.php`) and five more submissions.
+
 ## 6.2.6-1 (2026-12-27)
 
 Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.
