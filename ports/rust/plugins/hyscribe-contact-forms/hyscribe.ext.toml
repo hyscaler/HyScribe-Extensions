@@ -6,8 +6,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-contact-forms"
-version = "6.2.6"
-sdk = "0.8"
+version = "6.2.6-1"
+sdk = "0.9"
 replaces = "contact-form-7/wp-contact-form-7.php"
 replaces_versions = ">=6.2"
 compatibility = "partial"
@@ -19,10 +19,14 @@ author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
 
 [capabilities]
-options = ["wpcf7", "admin_email", "disallowed_keys"]
+options = ["wpcf7"]
 post_types = ["wpcf7_contact_form"]
 mail = true
 hash_schemes = ["wpcf7_submission"]
+
+[options]
+# Only read, never written.
+read = ["admin_email", "disallowed_keys"]
 
 [meta]
 keys = ["_form", "_mail", "_mail_2", "_messages", "_additional_settings", "_locale", "_hash", "_config_validation"]

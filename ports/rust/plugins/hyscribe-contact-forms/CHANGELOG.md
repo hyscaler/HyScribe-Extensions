@@ -2,8 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
-## Unreleased
+## 6.2.6-1 (unreleased)
 
+Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.
+
+- Asks for less: `admin_email` and `disallowed_keys` are read only.
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
 - The front end script loads as Contact Form 7 loads it: `swv`, then `contact-form-7` after `wp-i18n` and `swv`, with its translations and the inline `var wpcf7` settings naming the REST root, then the stylesheet, its RTL one registered, through the `wpcf7_load_js` and `wpcf7_load_css` filters and the `wpcf7_enqueue_scripts` and `wpcf7_enqueue_styles` actions. The HTML5 date fallback and its jQuery UI theme follow `wpcf7_support_html5_fallback`. Matched against PHP's registered, enqueued and printed tags.
 - The schema route (`/contact-forms/<id>/feedback/schema`, the SWV rules of the ported form-tags, 501 for a form with others) and the refill route (`/contact-forms/<id>/refill`, through `wpcf7_refill_response`), which the script reads, are served.
 - A form posted without JavaScript is submitted on `parse_request`, as `wpcf7_control_init()` submits it, and the page shows it as PHP does: its status class, response, screen reader list, tips through `wpcf7_validation_error`, `aria-invalid` and `aria-describedby`, and the values posted until the mail is sent. A form the port cannot submit answers 501 before anything is sent.

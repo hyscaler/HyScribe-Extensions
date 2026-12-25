@@ -17,6 +17,7 @@ root=$(cd "$here/../../../.." && pwd)
 slug=contact-form-7
 id=hyscribe-contact-forms
 version=6.2.6
+package_version=6.2.6-1
 sha=888061ac9498860ea6576ef1f82548e2ecbf55bb8dfaa0631f16149605d1247a
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
@@ -64,7 +65,7 @@ cp "$root/LICENSE" "$package/LICENSE"
 )
 
 mkdir -p "$out"
-hyx="$(cd "$out" && pwd)/$id-$version.hyx"
+hyx="$(cd "$out" && pwd)/$id-$package_version.hyx"
 rm -f "$hyx"
 # Every file dated SOURCE_DATE_EPOCH, 1980 by default, so two builds match.
 find "$package" -exec touch -d "@${SOURCE_DATE_EPOCH:-315532800}" {} +
