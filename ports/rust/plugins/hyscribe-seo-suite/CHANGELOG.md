@@ -2,7 +2,7 @@
 
 Every release note of this port carries the credit line below.
 
-## 1.0.283-1 (unreleased)
+## 1.0.283-1 (2026-12-26)
 
 Drop-in port for Rank Math SEO 1.0.283 by Rank Math SEO, GPL-3.0-or-later.
 
