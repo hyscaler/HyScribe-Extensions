@@ -15,6 +15,7 @@ root=$(cd "$here/../../../.." && pwd)
 slug=google-sitemap-generator
 id=hyscribe-xml-sitemaps
 version=4.1.26
+package_version=4.1.26-1
 sha=e2b86f4a9471b9c4970a885bda5bee94740fab0866de766b1f35c0f4896a3d3a
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
@@ -54,7 +55,7 @@ cp "$root/LICENSE" "$package/LICENSE"
 cp "$work/archive/$slug/sitemap.xsl" "$work/archive/$slug/readme.txt" "$work/archive/$slug/license.txt" "$package/public/"
 
 mkdir -p "$out"
-hyx="$(cd "$out" && pwd)/$id-$version.hyx"
+hyx="$(cd "$out" && pwd)/$id-$package_version.hyx"
 rm -f "$hyx"
 # No folder entries and no extra attributes: only the files.
 (cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)

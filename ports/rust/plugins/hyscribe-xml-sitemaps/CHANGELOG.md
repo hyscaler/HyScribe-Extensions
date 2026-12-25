@@ -2,8 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
-## Unreleased
+## 4.1.26-1 (unreleased)
 
+Drop-in port for XML Sitemap Generator for Google 4.1.26 by Auctollo, GPL-2.0-or-later.
+
+- Asks for less: its options are read only, and the core settings every plugin may read are no longer asked for.
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
 - A sitemap or settings the port cannot serve still answers 501, and the reason is returned for the host's log; robots.txt returns a settings error in place of hiding it.
 
 ## 4.1.26 (2026-12-06)
