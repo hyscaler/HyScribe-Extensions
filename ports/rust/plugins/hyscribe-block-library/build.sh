@@ -16,6 +16,7 @@ root=$(cd "$here/../../../.." && pwd)
 slug=ultimate-addons-for-gutenberg
 id=hyscribe-block-library
 version=2.20.7
+package_version=2.20.7-1
 sha=9b4d17e74c45d654171c9c485c0fadf0c8d3488819ac4ac951f9959dce098820
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
@@ -63,7 +64,7 @@ cp "$root/LICENSE" "$package/LICENSE"
 )
 
 mkdir -p "$out"
-hyx="$(cd "$out" && pwd)/$id-$version.hyx"
+hyx="$(cd "$out" && pwd)/$id-$package_version.hyx"
 rm -f "$hyx"
 # No folder entries and no extra attributes: only the files.
 (cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
