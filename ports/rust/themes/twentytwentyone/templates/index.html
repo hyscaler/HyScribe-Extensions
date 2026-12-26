@@ -1,6 +1,5 @@
-{% block title %}
-{% if let Some(title) = title %}	<header class="page-header alignwide">
-		<h1 class="page-title">{{ title }}</h1>
+{% block title %}	<header class="page-header alignwide">
+		<h1 class="page-title">{% endblock %}
+{% block titled %}</h1>
 	</header><!-- .page-header -->
-{% endif %}
 {% endblock %}
