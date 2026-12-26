@@ -1481,6 +1481,17 @@ fn the_excerpt_parts_print_or_need_the_first_block() {
             printed
         );
     }
+    // A cut excerpt gets the theme's link where the host adds none.
+    set(&host, |state| {
+        let cut = b"<p>a [&hellip;]</p>\n".to_vec();
+        state.printed.insert("the_excerpt".into(), cut);
+    });
+    let chat = page(&host, "template-parts/excerpt/excerpt-chat.php");
+    assert!(chat.contains("class=\"more-link\""), "{chat}");
+    set(&host, |state| {
+        let whole = b"[the_excerpt]".to_vec();
+        state.printed.insert("the_excerpt".into(), whole);
+    });
     // With its block in the content, a part prints the first ones.
     let paragraph = |n: u32| format!("<p class=\"wp-block-paragraph\">{n}</p>");
     let block = |name: &str| format!("<figure class=\"wp-block-{name} x\"><p>in</p></figure>");

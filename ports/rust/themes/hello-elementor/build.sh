@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Builds Hello Elementor's port into its HyScribe package,
-# hello-elementor-<version>.hyx: the manifest, the component built for
+# hello-elementor-<package version>.hyx: the manifest, the component built for
 # wasm32-wasip2, the licence and, as public/, the theme's own files from
 # its verified wordpress.org archive (not its PHP, its bundled libraries or
 # its admin page's images and bundles, which are not served). Prints the
@@ -16,6 +16,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../../.." && pwd)
 slug=hello-elementor
 version=3.5.2
+release=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$here/hyscribe.ext.toml")
 sha=f3f8b0f8503c46af264bfe5a1079836ee9d8eb18c34ddef47ed7b053e2b1d4c8
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
@@ -64,7 +65,7 @@ cp "$root/LICENSE" "$package/LICENSE"
 )
 
 mkdir -p "$out"
-hyx="$(cd "$out" && pwd)/$slug-$version.hyx"
+hyx="$(cd "$out" && pwd)/$slug-$release.hyx"
 rm -f "$hyx"
 # No folder entries and no extra attributes: only the files.
 (cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)

@@ -2,6 +2,15 @@
 
 Every release note of this port carries the credit line below.
 
+## 3.6.1-1 (2026-12-27)
+
+Drop-in port for GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later.
+
+- Excerpts and posts cut by a more tag end in GeneratePress's own read more links on HyScribe 0.2.10 too, which does not run the filters `excerpt_more` and `the_content_more_link`.
+- An author's archive shows their avatar and name as GeneratePress does. The port asks for reads of public user profiles for it (`[users] profiles`), which an administrator approves on update.
+- A listed post with a password no longer shows its comments link.
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
+
 ## 3.6.1
 
 Port of GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later (as its `style.css` and `readme.txt` declare "GPLv2 or later").

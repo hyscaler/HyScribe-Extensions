@@ -207,7 +207,11 @@ fn the_values_are_read_from_the_post_and_the_request() {
 fn the_reads_stand_in_for_the_tags_that_print_them() {
     let host = host();
     let html = [text("<b>x</b>"), Value::Json("{\"b\":[]}".into())];
-    assert_eq!(printed("wp_kses", &html), "kept");
+    set(&host, |state| {
+        let allowed = r#"wp_kses[Text("<b>x</b>"), Text("{\"b\":[]}")]"#;
+        state.values.insert(allowed.into(), text("<b>x</b>"));
+    });
+    assert_eq!(printed("wp_kses", &html), "<b>x</b>");
     assert_eq!(printed("wp_kses", &[text("x"), text("post")]), "kept");
     assert_eq!(printed("wp_kses", &[text("x")]), "kept");
     assert_eq!(
@@ -222,10 +226,16 @@ fn the_reads_stand_in_for_the_tags_that_print_them() {
         printed("esc_url_raw", &[text("x")]),
         "http://s.test/?a=1&b='"
     );
-    assert_eq!(printed("wp_get_attachment_caption", &[]), "field");
+    set(&host, |state| {
+        for (id, caption) in [(9, "Its own"), (7, "Another")] {
+            let key = format!("get_post_field[Text(\"post_excerpt\"), Int({id})]");
+            state.values.insert(key, text(caption));
+        }
+    });
+    assert_eq!(printed("wp_get_attachment_caption", &[]), "Its own");
     assert_eq!(
         printed("wp_get_attachment_caption", &[Value::Int(7)]),
-        "field"
+        "Another"
     );
     assert_eq!(printed("get_the_content", &[]), "field");
     assert_eq!(
@@ -413,6 +423,11 @@ fn an_archive_is_described_by_its_term() {
         state.printed.insert("the_archive_description".into(), own);
     });
     assert_eq!(describe(), Ok(b"<p>By the host</p>".to_vec()));
+    // A tag that fails for another reason fails the page.
+    set(&host, |state| {
+        state.printed.remove("the_archive_description");
+    });
+    assert!(describe().is_err());
     // The host prints no tag of its own there.
     set(&host, |state| {
         state.unserved.insert("template.print");
@@ -439,9 +454,10 @@ fn an_archive_is_described_by_its_term() {
     assert!(describe().is_err());
     set(&host, |state| {
         state.unserved.clear();
-        state.printed.remove("the_archive_description");
     });
     assert!(describe().is_err());
+    let denied = SdkError::Denied("taxonomy brand is not in the manifest".into());
+    assert_eq!(older::description(Err(denied)), Ok(Vec::new()));
 }
 
 #[test]

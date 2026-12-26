@@ -85,3 +85,76 @@ fn the_menu_and_pagination_filters_answer_as_php_does() {
     }
     assert!(checked > 1000, "{checked}");
 }
+
+/// An author's title that already has the avatar is left as it is.
+#[test]
+fn an_author_s_title_gets_one_avatar() {
+    let host = Host::<GeneratePress>::new();
+    host.init().unwrap();
+    host.state(|state| state.conditionals.insert("is_author".into()));
+    let made = Value::Text("<img/><span class=\"vcard\">admin</span>".into());
+    let answer = host.filter("get_the_archive_title", made.clone(), &[]);
+    assert_eq!(answer, made);
+}
+
+/// On a host that runs neither `excerpt_more` nor `the_content_more_link`,
+/// the theme's links take the place of WordPress's own.
+#[test]
+fn the_read_more_links_stand_in_for_the_host_s_own() {
+    let host = Host::<GeneratePress>::new();
+    host.init().unwrap();
+    let text = |text: &str| Value::Text(text.into());
+    host.state(|state| {
+        for (name, value) in [
+            ("get_the_ID", Value::Int(7)),
+            ("the_title_attribute", text("Later")),
+            ("get_permalink", text("u")),
+        ] {
+            state.values.insert(name.into(), value);
+        }
+        state.values.insert("esc_url".into(), text("u#more-7"));
+    });
+    let printed = |tag: &str, content: &str| {
+        host.state(|state| {
+            state
+                .printed
+                .insert(tag.into(), content.as_bytes().to_vec());
+        });
+        let made = match tag {
+            "the_excerpt" => crate::setup::the_excerpt(),
+            _ => crate::setup::the_content(),
+        };
+        made.map(|made| String::from_utf8(made).unwrap())
+    };
+    let link = |class: &str| {
+        alloc::format!(
+            "<a title=\"Later\" class=\"{class}\" href=\"u#more-7\" aria-label=\"Read more about Later\">Read more</a>"
+        )
+    };
+    let more = link("read-more");
+    assert_eq!(
+        printed("the_excerpt", "<p>a [&hellip;]</p>\n"),
+        Ok(alloc::format!("<p>a &#8230; {more}</p>\n"))
+    );
+    let more = link("read-more content-read-more");
+    let more = alloc::format!("<p class=\"read-more-container\">{more}</p>");
+    let own = " <a href=\"u#more-7\" class=\"more-link\"><span aria-label=\"x\">(more)</span></a>";
+    for (before, after, made) in [
+        ("<p>a", "</p>\nb", alloc::format!("<p>a</p>\n{more}\nb")),
+        ("a\n<p>", "</p>\nb", alloc::format!("a\n{more}\nb")),
+        ("a", " b", alloc::format!("a{more} b")),
+    ] {
+        let content = alloc::format!("{before}{own}{after}");
+        assert_eq!(printed("the_content", &content), Ok(made), "{content}");
+    }
+    let open = own.replace("</a>", "");
+    let bare = own.replace(" <a", "<b");
+    for whole in ["<p>a</p>\n", "a [&hellip;] b", &open, &bare] {
+        for tag in ["the_excerpt", "the_content"] {
+            assert_eq!(printed(tag, whole), Ok(whole.into()));
+        }
+    }
+    host.state(|state| state.values.clear());
+    assert!(printed("the_excerpt", "a [&hellip;]</p>\n").is_err());
+    assert!(printed("the_content", own).is_err());
+}

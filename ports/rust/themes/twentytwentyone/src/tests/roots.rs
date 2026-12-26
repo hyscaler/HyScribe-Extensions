@@ -20,6 +20,7 @@ fn the_roots_are_the_elements_no_other_holds() {
             "<div title=\"a > b\" lang='>'><div>in</div><img src=x></div>"
         ]
     );
+    assert_eq!(roots("<!-- a <b --><i>x</i>"), ["<i>x</i>"]);
     for broken in [
         "",
         "no tag",

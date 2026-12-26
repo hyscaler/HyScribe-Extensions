@@ -19,7 +19,7 @@ use crate::settings::Settings;
 use crate::site::{Hooked, Site, json_list, php_bool, post_meta, strings};
 use crate::structure::{fire, home};
 use crate::{
-    Answer, VERSION, all, bytes, esc_attr, esc_url, filter, filter_text, first, get, is,
+    Answer, Made, VERSION, all, bytes, esc_attr, esc_url, filter, filter_text, first, get, is,
     php_string, served, text, theme_mod, tr, tr_x, why,
 };
 
@@ -619,6 +619,43 @@ pub(crate) fn content_more(_: Vec<Value>) -> Answer {
     )))
 }
 
+/// `the_excerpt()`. One ending in WordPress's own mark was made by a host
+/// that does not run `excerpt_more`, whose link goes there.
+pub(crate) fn the_excerpt() -> Made {
+    let printed = bytes("the_excerpt", &[])?;
+    let Some(cut) = printed.strip_suffix(b" [&hellip;]</p>\n".as_slice()) else {
+        return Ok(printed);
+    };
+    // As wptexturize() leaves its dots.
+    let more = php_string(&excerpt_more(Vec::new())?).replacen(" ... ", " &#8230; ", 1);
+    Ok([cut, more.as_bytes(), b"</p>\n"].concat())
+}
+
+/// `the_content()`. WordPress's own more link was made by a host that does
+/// not run `the_content_more_link`: the theme's goes there, a paragraph.
+pub(crate) fn the_content() -> Made {
+    let printed = bytes("the_content", &[])?;
+    let content = String::from_utf8_lossy(&printed);
+    let found = content
+        .split_once("\" class=\"more-link\"><span aria-label=\"")
+        .and_then(|(before, after)| {
+            let (before, _) = before.rsplit_once(" <a href=\"")?;
+            Some((before, after.split_once("</a>")?.1))
+        });
+    let Some((before, after)) = found else {
+        return Ok(printed);
+    };
+    let link = php_string(&content_more(Vec::new())?);
+    Ok(
+        match (after.strip_prefix("</p>"), before.strip_suffix("<p>")) {
+            (None, _) => format!("{before}{link}{after}"),
+            (Some(after), Some(before)) => format!("{before}{link}{after}"),
+            (Some(after), None) => format!("{before}</p>\n{link}{after}"),
+        }
+        .into_bytes(),
+    )
+}
+
 /// A field of a JSON object that crossed.
 fn field(value: &Value, name: &str) -> Php {
     Php::from_value(value).key(name)
@@ -754,6 +791,10 @@ pub(crate) fn archive_title(args: Vec<Value>) -> Answer {
     // The names are what core's title wraps in a span after its prefix;
     // without a prefix the title is the name.
     let given = php_string(&title);
+    // A host that runs this filter itself has the avatar in the title.
+    if given.contains("<span class=\"vcard\">") {
+        return Ok(title);
+    }
     let name = given
         .split_once("<span>")
         .and_then(|(_, rest)| rest.rsplit_once("</span>"))

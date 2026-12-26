@@ -330,9 +330,16 @@ fn archive_description() -> Made {
         return Ok(Vec::new());
     };
     let term = number(&queried, "term_id");
-    match reads::get_term(term, &member(&queried, "taxonomy")).map_err(why)? {
-        Value::Json(term) => Ok(paragraphs(&member(&term, "description")).into_bytes()),
-        _ => Ok(Vec::new()),
+    description(reads::get_term(term, &member(&queried, "taxonomy")))
+}
+
+/// A term's description as `term_description()` prints it.
+pub(crate) fn description(term: Result<Value, SdkError>) -> Made {
+    match term {
+        Ok(Value::Json(term)) => Ok(paragraphs(&member(&term, "description")).into_bytes()),
+        // A plugin's taxonomy is not in the manifest.
+        Ok(_) | Err(SdkError::Denied(_)) => Ok(Vec::new()),
+        Err(error) => Err(why(error)),
     }
 }
 

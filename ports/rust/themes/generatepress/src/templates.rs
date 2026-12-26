@@ -13,6 +13,7 @@ use hyscribe_sdk::page::{self, Html};
 use hyscribe_sdk::{Value, auth, i18n, json, template};
 
 use crate::php::Php;
+use crate::setup;
 use crate::site::{Site, php_bool};
 use crate::structure::{self, fire};
 use crate::{
@@ -334,7 +335,7 @@ fn content(site: &Site, kind: Kind) -> Made {
         out.extend(s(&format!(
             "\n\t\t\t<div class=\"entry-summary\"{itemprop}>\n\t\t\t\t"
         )));
-        out.extend(bytes("the_excerpt", &[])?);
+        out.extend(setup::the_excerpt()?);
         out.extend(s("\t\t\t</div>\n\n\t\t"));
     } else {
         let indent = match kind {
@@ -346,12 +347,9 @@ fn content(site: &Site, kind: Kind) -> Made {
         )));
         let before = format!("<div class=\"page-links\">{}", tr("Pages:"));
         let args = json::object(&[("before", &json::string(&before)), ("after", "\"</div>\"")]);
-        let tags = [
-            ("the_content", Vec::new()),
-            ("wp_link_pages", alloc::vec![Value::Json(args)]),
-        ];
-        for (name, args) in tags {
-            out.extend(bytes(name, &args)?);
+        let link_pages = [Value::Json(args)];
+        for made in [setup::the_content(), bytes("wp_link_pages", &link_pages)] {
+            out.extend(made?);
         }
         out.extend(s(&format!("{indent}</div>\n\n{indent}")));
     }
