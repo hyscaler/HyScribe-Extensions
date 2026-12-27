@@ -384,7 +384,16 @@ fn permalinks_rewrite_unless_the_structure_is_empty_or_an_index() {
 }
 
 fn site(settings: &Settings) -> Site<'_> {
-    Site { settings }
+    Site::new(settings)
+}
+
+/// The site's posts with a password, which every query of the test answers.
+fn locked(host: &Host<SitemapGenerator>, ids: impl IntoIterator<Item = u64>) {
+    let post = |id| hyscribe_sdk::query::Post {
+        id,
+        ..Default::default()
+    };
+    host.state(|state| state.found.posts = ids.into_iter().map(post).collect());
 }
 
 fn statements(host: &Host<SitemapGenerator>) -> String {
@@ -1027,4 +1036,58 @@ fn a_post_modified_in_the_future_stops_five_minutes_on() {
         answer(&host, &[&[&[modified]]]);
         assert_eq!(site.blog_lastmod().is_ok(), ok, "{modified}");
     }
+}
+
+/// The manifest asks for no personal data, so a statement that names a
+/// post's password is refused on a site.
+#[test]
+fn no_statement_names_a_posts_password() {
+    let host = host();
+    let settings = Settings::load(None).unwrap();
+    let site = site(&settings);
+    locked(&host, [5, 6]);
+    site.type_summary("post", true).unwrap();
+    site.posts("post", 0, 10).unwrap();
+    site.authors(&["post".into(), "page".into()]).unwrap();
+    let all = statements(&host);
+    assert!(!all.contains("post_password"), "{all}");
+    assert_eq!(all.matches("p.ID NOT IN (%d,%d)").count(), 3, "{all}");
+    assert_eq!(
+        all.matches("(Int, 5, 0.0, \"\"), (Int, 6, 0.0, \"\")")
+            .count(),
+        3,
+        "{all}"
+    );
+    host.state(|state| {
+        assert_eq!(state.queries.len(), 2, "{:?}", state.queries);
+        let expected = r#""post_type":["post","page"],"post_status":"publish","has_password":true"#;
+        assert!(state.queries[1].contains(expected), "{:?}", state.queries);
+    });
+}
+
+#[test]
+fn the_posts_with_a_password_are_read_in_parts_up_to_a_bound() {
+    let settings = Settings::load(None).unwrap();
+    let host = host();
+    locked(&host, 1..PART);
+    assert_eq!(
+        site(&settings)
+            .locked(&["post"])
+            .map(|ids| ids.len() as u64),
+        Ok(PART - 1)
+    );
+    locked(&host, 1..=PART);
+    host.state(|state| state.queries.clear());
+    assert_eq!(
+        site(&settings).locked(&["post"]),
+        Err(unported("more than 1000 posts have a password"))
+    );
+    host.state(|state| {
+        assert_eq!(state.queries.len(), 21);
+        assert!(state.queries[20].contains(r#""offset":1000"#));
+    });
+    failing(&host, "query.posts");
+    let settings = Settings::load(None).unwrap();
+    assert!(site(&settings).type_summary("post", true).is_err());
+    assert!(site(&settings).authors(&["post".into()]).is_err());
 }

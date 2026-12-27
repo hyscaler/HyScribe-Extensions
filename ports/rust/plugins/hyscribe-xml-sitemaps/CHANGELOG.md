@@ -8,6 +8,7 @@ Drop-in port for XML Sitemap Generator for Google 4.1.26 by Auctollo, GPL-2.0-or
 
 - Asks for less: its options are read only, and the core settings every plugin may read are no longer asked for.
 - Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
+- Serves the sitemap index and the sitemaps of posts, pages and authors, which answered 501 on a site: their statements named the posts' passwords, which a plugin reads only with a permission that also opens the commenters' addresses. The posts with a password are found through `WP_Query` and left out by their ID, as the original leaves them out. No new permission. A post type with more than 1,000 of them answers 501.
 - A sitemap or settings the port cannot serve still answers 501, and the reason is returned for the host's log; robots.txt returns a settings error in place of hiding it.
 
 ## 4.1.26 (2026-12-06)
