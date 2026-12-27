@@ -42,148 +42,282 @@ const GLOBAL: [&str; 30] = [
     "xml:lang",
 ];
 
-/// The elements the screens print, as `wpcf7_kses_allowed_html()` and the screens'
-/// own `form` and `dialog` list them: whether each keeps the global ones, and its own.
-pub(crate) const ALLOWED: [(&str, bool, &[&str]); 32] = [
+/// `wpcf7_kses_allowed_html( 'form' )`: each element and its attributes
+/// beside the [`GLOBAL`] ones, `dialog`'s as WordPress's post list has them.
+const ALLOWED: [(&str, &str); 130] = [
+    ("a", "href rel rev name target download"),
+    ("abbr", ""),
+    ("acronym", ""),
+    ("address", ""),
     (
-        "a",
-        true,
-        &["href", "rel", "rev", "name", "target", "download"],
+        "annotation",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize encoding",
     ),
-    ("br", true, &[]),
+    ("area", "alt coords href nohref shape target"),
+    ("article", "align"),
+    ("aside", "align"),
+    ("audio", "autoplay controls loop muted preload src"),
+    ("b", ""),
+    ("bdo", ""),
+    ("big", ""),
+    ("blockquote", "cite"),
+    ("br", ""),
     (
         "button",
-        true,
-        &[
-            "command",
-            "commandfor",
-            "disabled",
-            "name",
-            "type",
-            "value",
-            "popovertarget",
-            "popovertargetaction",
-            "aria-haspopup",
-        ],
+        "command commandfor disabled name type value popovertarget popovertargetaction aria-haspopup",
     ),
-    ("caption", true, &["align"]),
-    ("dialog", false, &["id", "class"]),
-    ("div", true, &["align"]),
-    ("fieldset", true, &["disabled", "name"]),
-    ("footer", true, &["align"]),
+    ("caption", "align"),
+    ("cite", ""),
+    ("code", ""),
+    ("col", "align char charoff span valign width"),
+    ("colgroup", "align char charoff span valign width"),
+    ("data", "value"),
+    ("datalist", ""),
+    ("dd", ""),
+    ("del", "datetime"),
+    ("details", "align open name"),
+    ("dfn", ""),
+    ("dialog", "closedby open autofocus"),
+    ("div", "align"),
+    ("dl", ""),
+    ("dt", ""),
+    ("em", ""),
+    ("fieldset", "disabled name"),
+    ("figcaption", "align"),
+    ("figure", "align"),
+    ("font", "color face size"),
+    ("footer", "align"),
+    ("h1", "align"),
+    ("h2", "align"),
+    ("h3", "align"),
+    ("h4", "align"),
+    ("h5", "align"),
+    ("h6", "align"),
+    ("header", "align"),
+    ("hgroup", "align"),
+    ("hr", "align noshade size width"),
+    ("i", ""),
     (
-        "form",
-        false,
-        &["action", "method", "id", "class", "disabled", "data-*"],
+        "img",
+        "alt align border height hspace loading longdesc vspace src usemap width",
     ),
-    ("h1", true, &["align"]),
-    ("h2", true, &["align"]),
-    ("h3", true, &["align"]),
-    ("header", true, &["align"]),
-    ("hr", true, &["align", "noshade", "size", "width"]),
     (
         "input",
-        true,
-        &[
-            "accept",
-            "alt",
-            "autocomplete",
-            "capture",
-            "checked",
-            "disabled",
-            "list",
-            "max",
-            "maxlength",
-            "min",
-            "minlength",
-            "multiple",
-            "name",
-            "pattern",
-            "placeholder",
-            "readonly",
-            "required",
-            "size",
-            "step",
-            "type",
-            "value",
-        ],
+        "accept alt autocomplete capture checked disabled list max maxlength min minlength multiple name pattern placeholder readonly required size step type value",
     ),
-    ("label", true, &["for"]),
-    ("legend", true, &["align"]),
-    ("nav", true, &["align"]),
-    ("option", true, &["disabled", "label", "selected", "value"]),
-    ("p", true, &["align"]),
-    ("section", true, &["align"]),
+    ("ins", "datetime cite"),
+    ("kbd", ""),
+    ("label", "for"),
+    ("legend", "align"),
+    ("li", "align value"),
+    ("main", "align"),
+    ("map", "name"),
+    ("mark", ""),
+    (
+        "math",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize display",
+    ),
+    (
+        "menclose",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize notation",
+    ),
+    ("menu", "type"),
+    (
+        "merror",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    ("meter", "high low max min optimum value"),
+    (
+        "mfrac",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize linethickness",
+    ),
+    (
+        "mi",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize mathvariant",
+    ),
+    (
+        "mmultiscripts",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    (
+        "mn",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    (
+        "mo",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize form fence separator lspace rspace stretchy symmetric maxsize minsize largeop movablelimits",
+    ),
+    (
+        "mover",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize accentunder accent",
+    ),
+    (
+        "mpadded",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize width height depth lspace voffset",
+    ),
+    (
+        "mphantom",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    (
+        "mprescripts",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    (
+        "mroot",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    (
+        "mrow",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    (
+        "ms",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    (
+        "mspace",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize width height depth",
+    ),
+    (
+        "msqrt",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    (
+        "mstyle",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    (
+        "msub",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    (
+        "msubsup",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    (
+        "msup",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    (
+        "mtable",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize columnalign rowspacing columnspacing align rowalign columnlines rowlines frame framespacing width",
+    ),
+    (
+        "mtd",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize columnspan rowspan columnalign rowalign",
+    ),
+    (
+        "mtext",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    (
+        "mtr",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize columnalign rowalign",
+    ),
+    (
+        "munder",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize accentunder accent",
+    ),
+    (
+        "munderover",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize accentunder accent",
+    ),
+    ("nav", "align"),
+    ("object", "data type"),
+    ("ol", "start type reversed"),
+    ("optgroup", "disabled label"),
+    ("option", "disabled label selected value"),
+    ("output", "for name"),
+    ("p", "align"),
+    ("pre", "width"),
+    ("progress", "max value"),
+    ("q", "cite"),
+    ("rb", ""),
+    ("rp", ""),
+    ("rt", ""),
+    ("rtc", ""),
+    ("ruby", ""),
+    ("s", ""),
+    ("samp", ""),
+    ("search", ""),
+    ("section", "align"),
     (
         "select",
-        true,
-        &[
-            "autocomplete",
-            "disabled",
-            "multiple",
-            "name",
-            "required",
-            "size",
-        ],
+        "autocomplete disabled multiple name required size",
     ),
-    ("span", true, &["align"]),
-    ("strong", true, &[]),
+    (
+        "semantics",
+        "displaystyle scriptlevel mathbackground mathcolor mathsize",
+    ),
+    ("small", ""),
+    ("span", "align"),
+    ("strike", ""),
+    ("strong", ""),
+    ("sub", ""),
+    ("summary", "align"),
+    ("sup", ""),
     (
         "table",
-        true,
-        &[
-            "align",
-            "bgcolor",
-            "border",
-            "cellpadding",
-            "cellspacing",
-            "rules",
-            "summary",
-            "width",
-        ],
+        "align bgcolor border cellpadding cellspacing rules summary width",
     ),
-    ("tbody", true, &["align", "char", "charoff", "valign"]),
+    ("tbody", "align char charoff valign"),
     (
         "td",
-        true,
-        &[
-            "abbr", "align", "axis", "bgcolor", "char", "charoff", "colspan", "headers", "height",
-            "nowrap", "rowspan", "scope", "valign", "width",
-        ],
+        "abbr align axis bgcolor char charoff colspan headers height nowrap rowspan scope valign width",
     ),
     (
         "textarea",
-        true,
-        &[
-            "autocomplete",
-            "cols",
-            "disabled",
-            "maxlength",
-            "minlength",
-            "name",
-            "placeholder",
-            "readonly",
-            "required",
-            "rows",
-            "wrap",
-        ],
+        "autocomplete cols disabled maxlength minlength name placeholder readonly required rows wrap",
     ),
-    ("tfoot", true, &["align", "char", "charoff", "valign"]),
+    ("tfoot", "align char charoff valign"),
     (
         "th",
-        true,
-        &[
-            "abbr", "align", "axis", "bgcolor", "char", "charoff", "colspan", "headers", "height",
-            "nowrap", "rowspan", "scope", "valign", "width",
-        ],
+        "abbr align axis bgcolor char charoff colspan headers height nowrap rowspan scope valign width",
     ),
-    ("thead", true, &["align", "char", "charoff", "valign"]),
+    ("thead", "align char charoff valign"),
+    ("time", "datetime"),
+    ("title", ""),
+    ("tr", "align bgcolor char charoff valign"),
+    ("track", "default kind label src srclang"),
+    ("tt", ""),
+    ("u", ""),
+    ("ul", "type"),
+    ("var", ""),
     (
-        "tr",
-        true,
-        &["align", "bgcolor", "char", "charoff", "valign"],
+        "video",
+        "autoplay controls height loop muted playsinline poster preload src width",
     ),
+    ("wbr", ""),
 ];
+
+/// The elements the screens add to the list, with all they keep.
+const SCREENS: [(&str, &str); 2] = [
+    ("dialog", "id class"),
+    ("form", "action method id class disabled data-*"),
+];
+
+/// The attributes a screen's element keeps: whether the global ones, and
+/// its own; none for an element taken out.
+fn allowed(name: &str) -> Option<(bool, &'static str)> {
+    let own = |list: &[(&str, &'static str)]| {
+        let found = list.iter().find(|(tag, _)| name.eq_ignore_ascii_case(tag));
+        found.map(|(_, own)| *own)
+    };
+    let screen = own(&SCREENS).map(|own| (false, own));
+    screen.or_else(|| own(&ALLOWED).map(|own| (true, own)))
+}
+
+/// `wpcf7_kses_allowed_html( 'form' )` as `wp_kses()` takes it in JSON.
+pub(crate) fn form_html() -> String {
+    let tags = ALLOWED.iter().map(|(tag, own)| {
+        let atts = GLOBAL.iter().copied().chain(own.split_whitespace());
+        let atts: Vec<String> = atts.map(|att| format!("\"{att}\":true")).collect();
+        format!("\"{tag}\":{{{}}}", atts.join(","))
+    });
+    let tags: Vec<String> = tags.collect();
+    format!("{{{}}}", tags.join(","))
+}
 
 /// `$allowedentitynames` and the character each names, sorted by name.
 pub(crate) const ENTITIES: [(&str, char); 253] = [
@@ -443,14 +577,16 @@ pub(crate) const ENTITIES: [(&str, char); 253] = [
 ];
 
 /// `wp_kses_uri_attributes()` among those kept.
-const URI: [&str; 2] = ["href", "action"];
+const URI: [&str; 8] = [
+    "href", "action", "cite", "data", "longdesc", "poster", "src", "usemap",
+];
 
-fn keeps((global, own): (bool, &[&str]), attr: &str) -> bool {
+fn keeps((global, own): (bool, &str), attr: &str) -> bool {
     let data = attr
         .strip_prefix("data-")
         .is_some_and(|rest| !rest.is_empty() && rest.split('-').all(data_part));
-    let listed = |list: &[&str]| list.contains(&attr) || (data && list.contains(&"data-*"));
-    listed(own) || (global && listed(&GLOBAL))
+    let listed = |att: &str| att == attr || (data && att == "data-*");
+    own.split_whitespace().any(listed) || (global && GLOBAL.iter().any(|att| listed(att)))
 }
 
 /// `/^data(?:-[a-z0-9_]+)+$/`'s parts.
@@ -640,8 +776,7 @@ fn start_tag(tag: &str) -> String {
         .find(|c: char| !c.is_ascii_alphanumeric())
         .unwrap_or(tag.len());
     let name = tag.get(..name_end).unwrap_or_default();
-    let lower = name.to_ascii_lowercase();
-    let Some(&(_, global, own)) = ALLOWED.iter().find(|(allowed, _, _)| *allowed == lower) else {
+    let Some((global, own)) = allowed(name) else {
         return String::new();
     };
     let rest = tag.get(name_end..).unwrap_or_default();
@@ -689,10 +824,7 @@ pub fn kses(html: &str) -> String {
         match inner.strip_prefix('/') {
             Some(name) => {
                 let name = name.trim_matches(|c: char| c.is_ascii() && is_space(c as u8));
-                if ALLOWED
-                    .iter()
-                    .any(|(allowed, _, _)| name.eq_ignore_ascii_case(allowed))
-                {
+                if allowed(name).is_some() {
                     out.push_str(&format!("</{name}>"));
                 }
             }

@@ -21,11 +21,13 @@ use crate::text::strip_ws;
 use crate::why;
 
 /// The base types whose submissions are ported.
-const PORTED: [&str; 12] = [
+const PORTED: [&str; 14] = [
     "text",
     "email",
     "url",
     "tel",
+    "number",
+    "range",
     "textarea",
     "select",
     "checkbox",
@@ -230,6 +232,28 @@ fn is_tel(value: &str) -> bool {
         && (6..16).contains(&value.len())
 }
 
+/// `NumberRule::isNumber()`: an optional `-`, digits, or a point and
+/// digits after them, then an optional exponent.
+fn is_number(value: &str) -> bool {
+    let digits = |text: &str| !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit());
+    let (base, exponent) = match value.split_once(['e', 'E']) {
+        Some((base, exponent)) => (base, Some(exponent)),
+        None => (value, None),
+    };
+    let base = base.strip_prefix('-').unwrap_or(base);
+    let base_ok = match base.split_once('.') {
+        Some((whole, part)) => (whole.is_empty() || digits(whole)) && digits(part),
+        None => digits(base),
+    };
+    let signed = |text: &str| digits(text.strip_prefix(['+', '-']).unwrap_or(text));
+    base_ok && exponent.is_none_or(signed)
+}
+
+/// PHP's `(float)` of a number's text.
+fn float(value: &str) -> f64 {
+    value.parse().unwrap_or_default()
+}
+
 /// A schema rule: its field, its check and its error.
 struct Rule {
     field: String,
@@ -251,6 +275,9 @@ enum Check {
     Email,
     Url,
     Tel,
+    Number,
+    MinNumber(String),
+    MaxNumber(String),
     MinLength(usize),
     MaxLength(usize),
     MaxItems(usize),
@@ -262,11 +289,15 @@ impl Check {
     fn passes(&self, values: &[String]) -> bool {
         let total = || values.iter().map(|v| code_units(v)).sum::<usize>();
         let newline = |text: &str| text.replace("\r\n", "\n").replace('\r', "\n");
+        let numbers = || values.iter().filter(|v| is_number(v)).map(|v| float(v));
         match self {
             Check::Required => !values.is_empty(),
             Check::Email => values.iter().all(|v| is_email(v)),
             Check::Url => values.iter().all(|v| is_url(v)),
             Check::Tel => values.iter().all(|v| is_tel(v)),
+            Check::Number => values.iter().all(|v| is_number(v)),
+            Check::MinNumber(min) => numbers().all(|n| float(min) <= n),
+            Check::MaxNumber(max) => numbers().all(|n| n <= float(max)),
             Check::MinLength(min) => values.is_empty() || *min <= total(),
             Check::MaxLength(max) => total() <= *max,
             Check::MaxItems(max) => values.len() <= *max,
@@ -282,12 +313,16 @@ impl Rule {
     /// The rule as its `toArray()` gives it, with its error.
     fn into_json(self, error: String) -> Json {
         // SWV keeps a threshold as a string.
-        let threshold = |name, n: usize| (name, Some(("threshold", Json::Text(n.to_string()))));
+        let bound = |name, bound: String| (name, Some(("threshold", Json::Text(bound))));
+        let threshold = |name, n: usize| bound(name, n.to_string());
         let (name, extra) = match self.check {
             Check::Required => ("required", None),
             Check::Email => ("email", None),
             Check::Url => ("url", None),
             Check::Tel => ("tel", None),
+            Check::Number => ("number", None),
+            Check::MinNumber(min) => bound("minnumber", min),
+            Check::MaxNumber(max) => bound("maxnumber", max),
             Check::MinLength(n) => threshold("minlength", n),
             Check::MaxLength(n) => threshold("maxlength", n),
             Check::MaxItems(n) => threshold("maxitems", n),
@@ -496,8 +531,8 @@ impl<'a> Submission<'a> {
         Ok(crate::text::trim(&replaced).into())
     }
 
-    /// The schema's rules, as the modules add them: the checkbox, select,
-    /// text and textarea rules, then the checkbox and select values.
+    /// The schema's rules, as the modules add them: the checkbox, number,
+    /// select, text and textarea rules, then the checkbox and select values.
     fn rules(&self) -> Result<Vec<Rule>, String> {
         let required = Error::Message("invalid_required");
         let mut rules = Vec::new();
@@ -513,6 +548,25 @@ impl<'a> Submission<'a> {
             }
             if tag.kind == "radio" || tag.has_option("exclusive") {
                 rules.push(rule(&tag.name, Check::MaxItems(1), too_many));
+            }
+        }
+        for tag in self.of(&["number", "range"]) {
+            if tag.is_required() {
+                rules.push(rule(&tag.name, Check::Required, required));
+            }
+            let message = Error::Message;
+            rules.push(rule(&tag.name, Check::Number, message("invalid_number")));
+            let bound = |name: &str, range: &str| {
+                let given = tag.get_option(name, Pattern::SignedNum);
+                given.or_else(|| (tag.basetype == "range").then(|| range.into()))
+            };
+            if let Some(min) = bound("min", "0") {
+                let error = message("number_too_small");
+                rules.push(rule(&tag.name, Check::MinNumber(min), error));
+            }
+            if let Some(max) = bound("max", "100") {
+                let error = message("number_too_large");
+                rules.push(rule(&tag.name, Check::MaxNumber(max), error));
             }
         }
         for tag in self.tags.iter().filter(|tag| tag.kind == "select*") {

@@ -24,6 +24,7 @@ fn request(host: &Host<ContactForm7>, agent: &str, flat: &Json) {
     host.state(|state| {
         state.post = posted(flat).encode();
         state.server = [
+            ("REQUEST_URI".into(), Some(b"/?page_id=2".to_vec())),
             ("REMOTE_ADDR".into(), Some(b"127.0.0.1".to_vec())),
             ("HTTP_USER_AGENT".into(), Some(agent.as_bytes().to_vec())),
         ]
@@ -52,16 +53,6 @@ fn forms_posted_without_javascript_show_as_php_s() {
         request(&host, &unhex(f[2]), &flat);
         assert_eq!(control(Vec::new()), Ok(Value::Null), "{line}");
         let (answer, mails) = host.state(|state| (state.answer.take(), state.mails.len()));
-        if f[1] == "number" {
-            // The number form-tag's submission is not ported.
-            let Some(Sent::Sent(501, headers, body)) = answer else {
-                panic!("{answer:?}")
-            };
-            assert_eq!(headers[0].1, "text/plain; charset=UTF-8");
-            assert!(String::from_utf8(body).unwrap().contains("not ported"));
-            cases += 1;
-            continue;
-        }
         assert_eq!(answer, None);
         assert_eq!(held_status(), f[4], "{}", unhex(f[3]));
         assert_eq!(mails.to_string(), f[5], "{}", unhex(f[3]));
@@ -84,7 +75,7 @@ fn forms_posted_without_javascript_show_as_php_s() {
 #[test]
 fn a_failing_call_fails_the_control() {
     let host = Host::<ContactForm7>::new();
-    let form = "[number n]";
+    let form = "[date d]";
     let flat = Json::map(Vec::from([("_wpcf7", Json::text("5"))]));
     request(&host, "x", &flat);
     host.state(|state| {
@@ -97,8 +88,14 @@ fn a_failing_call_fails_the_control() {
         state
             .meta
             .insert(key, Vec::from([Value::Text(form.into())]));
-        state.fails.insert("rewrite.respond");
     });
+    assert_eq!(control(Vec::new()), Ok(Value::Null));
+    let Some(Sent::Sent(501, headers, body)) = host.state(|state| state.answer.take()) else {
+        panic!("not refused")
+    };
+    assert_eq!(headers[0].1, "text/plain; charset=UTF-8");
+    assert!(String::from_utf8(body).unwrap().contains("not ported"));
+    host.state(|state| state.fails.insert("rewrite.respond"));
     assert!(control(Vec::new()).is_err());
     host.state(|state| state.fails.insert("query.get-post"));
     assert!(control(Vec::new()).is_err());

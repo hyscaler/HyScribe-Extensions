@@ -9,7 +9,7 @@ const NEW: u64 = 9_999_999;
 
 /// A plan checked against PHP's answer: its redirect or `wp_die()`, and
 /// the rows of each form after it.
-fn compare(plan: &Plan, php: &Json, name: &str) {
+fn compare(plan: &Plan, php: &Json, (name, filtered): (&str, bool)) {
     let rows = php.get("rows").unwrap();
     match plan {
         Plan::Die(message, status) => {
@@ -33,16 +33,17 @@ fn compare(plan: &Plan, php: &Json, name: &str) {
                 None => (String::from("post %new%"), NEW),
             };
             let row = rows.get(&key).unwrap();
-            assert_eq!(
-                row.get("post_title").unwrap().string(),
-                write.title,
-                "{name}"
-            );
-            assert_eq!(
-                row.get("post_content").unwrap().string(),
-                write.content,
-                "{name}"
-            );
+            // The host's save takes what else kses takes from these two.
+            let post = |text: &str| match filtered {
+                true => text
+                    .replace("New & ", "New &amp; ")
+                    .replace(" <form>", "")
+                    .replace("Site <admin@default-install.test>", "Site "),
+                false => text.into(),
+            };
+            let stored = |key: &str| row.get(key).unwrap().string();
+            assert_eq!(stored("post_title"), post(&write.title), "{name}");
+            assert_eq!(stored("post_content"), post(&write.content), "{name}");
             let stored: Vec<(String, Json)> = row
                 .get("meta")
                 .unwrap()
@@ -66,7 +67,7 @@ fn compare(plan: &Plan, php: &Json, name: &str) {
                 let gone = row == Some(&Json::Null);
                 assert_eq!(gone, ids.contains(&form.form.id), "{name} {}", form.form.id);
             }
-            compare(then, php, name);
+            compare(then, php, (name, filtered));
         }
     }
 }
@@ -83,16 +84,12 @@ fn saves_are_php_s() {
         let site = Golden::new(&case);
         let action = request(&site, "action");
         let planned = plan(&site, &action, &find);
-        if case.filtered {
-            let refused = "wpcf7_kses() for a user without unfiltered_html is not ported";
-            assert_eq!(planned, Err(refused.into()), "{}", case.name);
-            continue;
-        }
         let php = Json::parse(&case.answer).unwrap();
-        compare(&planned.unwrap().unwrap(), &php, &case.name);
+        let planned = planned.unwrap().unwrap();
+        compare(&planned, &php, (&case.name, case.filtered));
         seen += 1;
     }
-    assert_eq!(seen, 25);
+    assert_eq!(seen, 27);
 }
 
 #[test]
@@ -147,22 +144,22 @@ fn what_is_not_ported_is_refused() {
     assert!(plan_of("\"wpcf7-messages\":[]").is_ok());
     let failed = Err("wp_strip_all_tags failed".into());
     assert_eq!(plan_of("\"post_title\":\"%fail%\""), failed);
-    let mut filtered = site(
-        1,
-        "",
-        &format!("{{{nonce},\"wpcf7-mail-2\":{{\"body\":\"b\"}}}}"),
-    );
-    filtered.filtered = true;
-    let kses = || Err("wpcf7_kses() for a user without unfiltered_html is not ported".into());
-    assert_eq!(plan(&filtered, "save", &none), kses());
-    for posted in ["\"wpcf7-form\":\"x\"", "\"wpcf7-mail\":{\"body\":\"b\"}"] {
+    for (posted, context) in [
+        ("\"wpcf7-form\":\"%fail%\"", "Form"),
+        ("\"wpcf7-mail\":{\"body\":\"%fail%\"}", "Mail"),
+        ("\"wpcf7-mail-2\":{\"body\":\"%fail%\"}", "Mail"),
+    ] {
         let mut filtered = site(1, "", &format!("{{{nonce},{posted}}}"));
+        assert!(plan(&filtered, "save", &none).is_ok());
         filtered.filtered = true;
-        assert_eq!(plan(&filtered, "save", &none), kses());
+        let failed = Err(format!("{context} failed"));
+        assert_eq!(plan(&filtered, "save", &none), failed);
     }
-    let mut filtered = site(1, "", &format!("{{{nonce}}}"));
-    filtered.filtered = true;
-    assert!(plan(&filtered, "save", &none).is_ok());
+    let refused = "Contact Form 7's configuration validation is not ported";
+    let validate = site(1, "action=validate", "{\"action\":\"validate\"}");
+    assert_eq!(plan(&validate, "validate", &none), Err(refused.into()));
+    let shown = site(1, "action=validate", "[]");
+    assert_eq!(plan(&shown, "validate", &none), Ok(None));
     assert_eq!(plan(&site(1, "", "[]"), "edit", &none), Ok(None));
     let mut bracketed = site(1, "", "[]");
     bracketed.admin = "/a?b[]=1".into();

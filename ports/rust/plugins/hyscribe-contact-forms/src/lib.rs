@@ -4,9 +4,10 @@
 //! `wpcf7_contact_form` post type, the form-tag scanner, the
 //! `[contact-form-7]` shortcode's forms, its styles and scripts, the
 //! feedback route's submissions and those posted without JavaScript, with
-//! their validation, spam checks and mail, the first form its activation saves, and its admin screens. Its
-//! dashboard and the modules for files, quizzes, CAPTCHAs and the services
-//! it talks to are not ported.
+//! their validation, spam checks and mail, the first form its activation
+//! saves, and its admin screens with their saves. Its dashboard,
+//! configuration validator and the modules for files, quizzes, CAPTCHAs and
+//! the services it talks to are not ported.
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
@@ -58,6 +59,7 @@ hyscribe_sdk::callbacks! {
         Dashboard => admin::host::dashboard,
         Forms => admin::host::forms,
         AddNew => admin::host::add_new,
+        LoadAdmin => admin::host::load,
         MapMetaCap => admin::host::map_meta_cap,
     }
 }
@@ -144,9 +146,24 @@ fn found_items<R>(update: impl FnOnce(&mut u32) -> R) -> R {
     FOUND.with(counted)
 }
 
+/// `$_SERVER['REQUEST_URI']`, empty when it is not set.
+pub(crate) fn request_uri() -> Result<String, SdkError> {
+    let uri = hyscribe_sdk::superglobals::server("REQUEST_URI")?.unwrap_or_default();
+    Ok(String::from_utf8_lossy(&uri).into_owned())
+}
+
+/// A conditional tag; the host fails one where no page renders, as in a
+/// post's REST content, where PHP's main query is empty and answers false.
+fn is(tag: Result<bool, SdkError>) -> Result<bool, SdkError> {
+    match tag {
+        Err(SdkError::Failed(_)) => Ok(false),
+        answer => answer,
+    }
+}
+
 /// What `form_html()` reads of the page being rendered.
 fn page() -> Result<Page, SdkError> {
-    let uri = context::request_uri()?;
+    let uri = request_uri()?;
     let uri = format!("/{}", uri.trim_start_matches('/'));
     let html_type = match options::get("html_type")? {
         Some(Value::Text(text)) => text,
@@ -163,14 +180,14 @@ fn page() -> Result<Page, SdkError> {
         home: context::home_url("")?,
         html_type,
         in_loop,
-        rtl: context::is_rtl()?,
+        rtl: is(context::is_rtl())?,
     })
 }
 
 /// `wpcf7_contact_form_tag_func()`, for `[contact-form-7]`: the form by
 /// hash, id or title, or the shortcode itself in a feed.
 fn shortcode(args: Vec<Value>) -> Answer {
-    if context::is_feed().map_err(why)? {
+    if is(context::is_feed()).map_err(why)? {
         return Ok(Value::Text("[contact-form-7]".into()));
     }
     let atts = shortcode_atts(args.first().unwrap_or(&Value::Null));
@@ -234,6 +251,8 @@ impl Plugin for ContactForm7 {
             ),
             hooks::on_filter("map_meta_cap", Cb::MapMetaCap, 10, 4),
             admin::host::menu(),
+            hooks::on_action("load-contact_page_wpcf7", Cb::LoadAdmin, 10, 0),
+            hooks::on_action("load-contact_page_wpcf7-new", Cb::LoadAdmin, 10, 0),
         ];
         done.into_iter()
             .collect::<Result<Vec<()>, SdkError>>()

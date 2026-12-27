@@ -168,11 +168,6 @@ fn schemas_and_refills_answer_as_php_s() {
         };
         let got: serde_json::Value = serde_json::from_str(&got).unwrap();
         checked += 1;
-        if (f[0], f[1]) == ("feedback/schema", "number") {
-            // The number module's rules are not ported.
-            assert_eq!(got["data"]["status"], 501, "{line}");
-            continue;
-        }
         let expected: serde_json::Value = serde_json::from_str(f[3]).unwrap();
         assert_eq!(got, expected, "{line}");
         let status = got["data"]["status"].as_u64().unwrap_or(200);

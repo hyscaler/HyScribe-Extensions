@@ -24,6 +24,15 @@ pub(crate) mod url;
 
 use url::Url;
 
+/// The `$context` of `wpcf7_kses()`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kses {
+    /// A form's template: the post list and the form elements.
+    Form,
+    /// A mail's body: the post list.
+    Mail,
+}
+
 /// What a screen reads of the request and the site.
 pub trait Site {
     /// `current_user_can( $cap, $post )`, Contact Form 7's capabilities
@@ -48,6 +57,8 @@ pub trait Site {
     fn verify_nonce(&self, nonce: &str, action: &str) -> bool;
     /// `wp_strip_all_tags( $text, true )`.
     fn strip_all_tags(&self, text: &str) -> Result<String, String>;
+    /// `wpcf7_kses( $html, $context )`.
+    fn kses(&self, html: &str, context: Kses) -> Result<String, String>;
     /// `determine_locale()`.
     fn locale(&self) -> String;
     /// `WPCF7::get_option( 'bulk_validate' )`'s `version`, empty when
