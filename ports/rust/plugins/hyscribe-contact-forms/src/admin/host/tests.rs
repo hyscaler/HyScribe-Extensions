@@ -120,31 +120,42 @@ fn the_menu_and_capabilities_are_registered() {
         assert_eq!(state.pages[0].icon, "dashicons-email");
         assert_eq!(state.pages[2].capability, "wpcf7_edit_contact_forms");
     });
-    let mapped = |caps: &str, cap: &str| {
-        map_meta_cap(Vec::from([Value::Json(caps.into()), text(cap)])).unwrap()
-    };
-    let json = |text: &str| Value::Json(text.into());
-    assert_eq!(
-        mapped(
-            "[\"wpcf7_edit_contact_form\",\"x\"]",
-            "wpcf7_edit_contact_form"
-        ),
-        json("[\"x\",\"publish_pages\"]")
-    );
-    assert_eq!(
-        mapped("[]", "wpcf7_read_contact_forms"),
-        json("[\"edit_posts\"]")
-    );
-    assert_eq!(
-        mapped("[]", "wpcf7_manage_integration"),
-        json("[\"manage_options\"]")
-    );
-    assert_eq!(mapped("[]", "wpcf7_submit"), json("[\"read\"]"));
-    assert_eq!(map_meta_cap(Vec::new()), Ok(json("[]")));
-    assert_eq!(
-        dashboard(Vec::new()),
-        Err("Contact Form 7's dashboard is not ported".into())
-    );
+    host.state(|state| {
+        let expected = CAPABILITIES.map(|(own, core)| (own.into(), vec![core.into()]));
+        assert_eq!(state.meta_caps, expected.into());
+        assert_eq!(
+            state.meta_caps["wpcf7_edit_contact_form"],
+            ["publish_pages"]
+        );
+        assert_eq!(state.meta_caps["wpcf7_read_contact_forms"], ["edit_posts"]);
+        assert!(!state.hooks().iter().any(|hook| hook.hook == "map_meta_cap"));
+    });
+}
+
+#[test]
+fn the_dashboard_leads_to_the_forms() {
+    let host = site(&EDITOR, "{}");
+    let forms = "http://127.0.0.1:8081/hs-admin/admin?page=wpcf7&a=b";
+    host.state(|state| state.values.insert("admin_url".into(), text(forms)));
+    let page = "<div class=\"wrap\"><h1>Contact Form 7 Dashboard</h1><p>Contact Form 7&#039;s dashboard widgets are not part of this port.</p><p><a href=\"http://127.0.0.1:8081/hs-admin/admin?page=wpcf7&amp;a=b\">Contact Forms</a></p></div>";
+    assert_eq!(dashboard(Vec::new()), Ok(text(page)));
+    host.state(|state| state.values.remove("admin_url"));
+    assert!(dashboard(Vec::new()).is_err());
+}
+
+/// The host does not tell a screen's locale: the site's language stands in.
+#[test]
+fn a_screen_without_a_locale_takes_the_sites() {
+    let host = site(&EDITOR, "{}");
+    assert_eq!(locale(), Ok("en_US".into()));
+    host.state(|state| state.values.insert("determine_locale".into(), text("ja")));
+    assert_eq!(locale(), Ok("ja".into()));
+    host.state(|state| state.fails.insert("context.get"));
+    assert_eq!(locale(), Ok("en_US".into()));
+    host.state(|state| state.options.insert("WPLANG".into(), text("de_DE")));
+    assert_eq!(locale(), Ok("de_DE".into()));
+    host.state(|state| state.fails.insert("options.get"));
+    assert!(locale().is_err());
 }
 
 #[test]
@@ -389,4 +400,25 @@ fn the_list_links_and_nonces_come_from_the_site() {
         !list.contains("Add Contact Form") && !list.contains("cb-select-7001"),
         "{list}"
     );
+}
+
+/// The host refuses a query with `s`, even an empty one.
+#[test]
+fn the_list_is_read_without_a_search() {
+    let host = site(&EDITOR, "{}");
+    ask(&host, "{}", "{}");
+    assert!(forms(Vec::new()).is_ok());
+    let query = host.state(|state| state.queries.pop().unwrap());
+    assert!(
+        !query.contains("\"s\"") && query.contains("\"orderby\":\"title\""),
+        "{query}"
+    );
+    ask(&host, "{}", "{\"s\":\"<b>\"}");
+    let Ok(Value::Text(page)) = forms(Vec::new()) else {
+        panic!("no page")
+    };
+    assert!(page.contains("Searching the contact forms is not part of this port."));
+    assert!(host.state(|state| state.queries.is_empty()));
+    host.state(|state| state.values.insert("admin_url".into(), Value::Null));
+    assert!(forms(Vec::new()).is_ok());
 }

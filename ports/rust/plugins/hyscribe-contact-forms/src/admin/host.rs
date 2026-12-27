@@ -41,6 +41,22 @@ fn text(value: Value) -> String {
     }
 }
 
+/// `determine_locale()`, or the site's language where the host cannot tell the
+/// language of the user a screen is shown to.
+fn locale() -> Result<String, SdkError> {
+    match context::determine_locale() {
+        Err(SdkError::Failed(_)) => {
+            let site = options::get("WPLANG")?.map(text).unwrap_or_default();
+            Ok(if site.is_empty() {
+                "en_US".into()
+            } else {
+                site
+            })
+        }
+        answer => answer,
+    }
+}
+
 impl Host {
     pub(crate) fn read() -> Result<Host, SdkError> {
         let admin = text(context::get(
@@ -68,7 +84,7 @@ impl Host {
             get: superglobals::get()?,
             post: superglobals::post()?,
             request: Json::parse(&superglobals::request()?).unwrap_or_default(),
-            locale: context::determine_locale()?,
+            locale: locale()?,
             site,
             validated: (version, invalid),
         })
@@ -153,9 +169,24 @@ pub(crate) fn menu() -> Result<(), SdkError> {
     added.into_iter().collect()
 }
 
-/// `wpcf7_admin_dashboard_page()`, whose widgets are not ported.
+/// `wpcf7_admin_dashboard_page()`, whose widgets are not ported: a page of the
+/// port's own, so the menu's first item does not open an empty one.
 pub(crate) fn dashboard(_: Vec<Value>) -> Answer {
-    Err("Contact Form 7's dashboard is not ported".into())
+    let title = translate("Contact Form 7 Dashboard");
+    let message = "Contact Form 7's dashboard widgets are not part of this port.";
+    own_page(&title, message).map(Value::Text)
+}
+
+/// A page that says what the port leaves out and leads to the forms.
+fn own_page(title: &str, message: &str) -> Result<String, String> {
+    let forms = context::get("admin_url", &[Value::Text("admin.php?page=wpcf7".into())]);
+    Ok(format!(
+        "<div class=\"wrap\"><h1>{}</h1><p>{}</p><p><a href=\"{}\">{}</a></p></div>",
+        wp::esc_html(title),
+        wp::esc_html(message),
+        wp::esc_attr(&text(forms.map_err(why)?)),
+        wp::esc_html(&translate("Contact Forms")),
+    ))
 }
 
 /// A form by its ID, none for no form or a failed read.
@@ -280,9 +311,14 @@ pub(crate) fn forms(_: Vec<Value>) -> Answer {
         let all = found(&[("posts_per_page", "-1".into())])?;
         return list::validate_page(&site, all.total).map(Value::Text);
     }
+    if !request(&site, "s").is_empty() {
+        let message = "Searching the contact forms is not part of this port.";
+        return own_page(&translate("Contact Forms"), message).map(Value::Text);
+    }
     let per_page = list::per_page(None);
     let args = list::find_args(&site, per_page);
-    let args: Vec<(&str, String)> = args.into_iter().collect();
+    // `s`, which the host does not search by, was refused above.
+    let args: Vec<_> = args.into_iter().filter(|(name, _)| *name != "s").collect();
     let page = found(&args)?;
     let mut rows = Vec::new();
     for post in page.posts {
@@ -326,37 +362,24 @@ pub(crate) fn add_new(_: Vec<Value>) -> Answer {
     editor::page(&site, &editing).map(Value::Text)
 }
 
-/// `wpcf7_map_meta_cap( $caps, $cap )`: Contact Form 7's capabilities
-/// as the primitive ones they need.
-pub(crate) fn map_meta_cap(args: Vec<Value>) -> Answer {
-    let caps = match args.first() {
-        Some(Value::Json(json)) => Json::parse(json).unwrap_or_default(),
-        _ => Json::Null,
-    };
-    let cap = match args.get(1) {
-        Some(Value::Text(cap)) => cap.as_str(),
-        _ => "",
-    };
-    let mapped = |name: &str| match name {
-        "wpcf7_edit_contact_form"
-        | "wpcf7_edit_contact_forms"
-        | "wpcf7_delete_contact_form"
-        | "wpcf7_delete_contact_forms" => Some("publish_pages"),
-        "wpcf7_read_contact_form" | "wpcf7_read_contact_forms" => Some("edit_posts"),
-        "wpcf7_manage_integration" => Some("manage_options"),
-        "wpcf7_submit" => Some("read"),
-        _ => None,
-    };
-    let mut kept: Vec<Json> = caps
-        .items()
-        .into_iter()
-        .filter(|held| mapped(&held.string()).is_none())
-        .cloned()
-        .collect();
-    if let Some(primitive) = mapped(cap) {
-        kept.push(Json::text(primitive));
-    }
-    Ok(Value::Json(Json::List(kept).encode()))
+/// `wpcf7_map_meta_cap()`: Contact Form 7's capabilities and the one of
+/// WordPress's each needs.
+const CAPABILITIES: [(&str, &str); 8] = [
+    ("wpcf7_edit_contact_form", "publish_pages"),
+    ("wpcf7_edit_contact_forms", "publish_pages"),
+    ("wpcf7_read_contact_form", "edit_posts"),
+    ("wpcf7_read_contact_forms", "edit_posts"),
+    ("wpcf7_delete_contact_form", "publish_pages"),
+    ("wpcf7_delete_contact_forms", "publish_pages"),
+    ("wpcf7_manage_integration", "manage_options"),
+    ("wpcf7_submit", "read"),
+];
+
+/// Maps them where they are checked, the port's own checks among them, which
+/// a callback on `map_meta_cap` would not reach.
+pub(crate) fn capabilities() -> Result<(), SdkError> {
+    let map = |(own, core): &(&str, &str)| auth::map_meta_cap(own, &[core]);
+    CAPABILITIES.iter().try_for_each(map)
 }
 
 #[cfg(test)]

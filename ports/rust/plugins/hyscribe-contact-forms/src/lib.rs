@@ -60,7 +60,6 @@ hyscribe_sdk::callbacks! {
         Forms => admin::host::forms,
         AddNew => admin::host::add_new,
         LoadAdmin => admin::host::load,
-        MapMetaCap => admin::host::map_meta_cap,
     }
 }
 
@@ -249,7 +248,7 @@ impl Plugin for ContactForm7 {
                 Cb::Anyone,
                 "{}",
             ),
-            hooks::on_filter("map_meta_cap", Cb::MapMetaCap, 10, 4),
+            admin::host::capabilities(),
             admin::host::menu(),
             hooks::on_action("load-contact_page_wpcf7", Cb::LoadAdmin, 10, 0),
             hooks::on_action("load-contact_page_wpcf7-new", Cb::LoadAdmin, 10, 0),
