@@ -69,21 +69,20 @@ const DEFAULTS: [(&str, &str); 3] = [
 /// Activation and an update: the options Rank Math adds when it is activated,
 /// left as they are where the site already holds them, as `add_option()` does.
 pub(crate) fn add_defaults() -> Result<(), String> {
-    let quoted = |option| {
+    let mut defaults = DEFAULTS.map(|(option, json)| (option, String::from(json)));
+    // HyScribe 0.2.10 has no `home_url()` in an activation.
+    for (option, mark) in [("home", "\"@home@\""), ("blogname", "\"@name@\"")] {
         let text = match options::get(option).map_err(why)? {
             Some(Value::Text(text)) => text,
             _ => String::new(),
         };
-        Ok::<_, String>(hyscribe_sdk::json::string(&text))
-    };
-    // HyScribe 0.2.10 has no `home_url()` in an activation.
-    let home = quoted("home")?;
-    let name = quoted("blogname")?;
-    for (option, defaults) in DEFAULTS {
-        let defaults = defaults
-            .replace("\"@home@\"", &home)
-            .replace("\"@name@\"", &name);
-        options::add(option, &Value::Json(defaults), None).map_err(why)?;
+        let text = hyscribe_sdk::json::string(&text);
+        for (_, json) in &mut defaults {
+            *json = json.replace(mark, &text);
+        }
+    }
+    for (option, json) in defaults {
+        options::add(option, &Value::Json(json), None).map_err(why)?;
     }
     Ok(())
 }
