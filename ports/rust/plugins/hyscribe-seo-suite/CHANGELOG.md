@@ -2,6 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
+## 1.0.283-2 (unreleased)
+
+Drop-in port for Rank Math SEO 1.0.283 by Rank Math SEO, GPL-3.0-or-later.
+
+- An update adds the options Rank Math stores for a default install where the site has none, as activation does, and changes none it holds. A site updated from 1.0.283 printed no head until the plugin was activated again.
+- Activates on HyScribe 0.2.9 and 0.2.10 too: the site's address for those options is read from the `home` option.
+
 ## 1.0.283-1 (2026-12-26)
 
 Drop-in port for Rank Math SEO 1.0.283 by Rank Math SEO, GPL-3.0-or-later.

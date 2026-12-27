@@ -66,15 +66,19 @@ const DEFAULTS: [(&str, &str); 3] = [
     ),
 ];
 
-/// Activation: the options Rank Math adds when it is activated, left as they
-/// are where the site already holds them, as `add_option()` does.
-pub(crate) fn activate() -> Result<(), String> {
-    let home = hyscribe_sdk::json::string(&context::home_url("").map_err(why)?);
-    let name = match options::get("blogname").map_err(why)? {
-        Some(Value::Text(name)) => name,
-        _ => String::new(),
+/// Activation and an update: the options Rank Math adds when it is activated,
+/// left as they are where the site already holds them, as `add_option()` does.
+pub(crate) fn add_defaults() -> Result<(), String> {
+    let quoted = |option| {
+        let text = match options::get(option).map_err(why)? {
+            Some(Value::Text(text)) => text,
+            _ => String::new(),
+        };
+        Ok::<_, String>(hyscribe_sdk::json::string(&text))
     };
-    let name = hyscribe_sdk::json::string(&name);
+    // HyScribe 0.2.10 has no `home_url()` in an activation.
+    let home = quoted("home")?;
+    let name = quoted("blogname")?;
     for (option, defaults) in DEFAULTS {
         let defaults = defaults
             .replace("\"@home@\"", &home)

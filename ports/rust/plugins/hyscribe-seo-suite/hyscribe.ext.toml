@@ -9,7 +9,7 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-seo-suite"
-version = "1.0.283-1"
+version = "1.0.283-2"
 sdk = "0.9"
 replaces = "seo-by-rank-math/rank-math.php"
 replaces_versions = "=1.0.283"
