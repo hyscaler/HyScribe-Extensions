@@ -2,6 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
+## 5.0.7-1 (2026-12-27)
+
+Drop-in port for All in One SEO 5.0.7 by All in One SEO Team, GPL-3.0-or-later.
+
+- New permission: `[users] logins`. All in One SEO prints an author's registration date in the schema graph of the author's page (`dateCreated`), and HyScribe gives registration dates only with this permission. It also opens the names users sign in with, which the port never reads. Until it is approved the port prints nothing on posts, pages, author pages and a home page with posts, and core's head stays.
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later to install. HyScribe 0.2.11 and earlier do not answer the registration date, so the pages above keep core's head there. The manifest still named SDK 0.8, which HyScribe refuses for a component built with the SDK `Cargo.lock` names.
+
 ## 5.0.7 (2026-12-23)
 
 Drop-in port for All in One SEO 5.0.7 by All in One SEO Team, GPL-3.0-or-later.

@@ -3,15 +3,16 @@
 # all-in-one-seo-pack/all_in_one_seo_pack.php. It reads the plugin's
 # stored settings, a post's featured image, its row in the plugin's own
 # table and whether it has an image attachment (the posts table), categories
-# and tags and an author's public profile, and adds the head's hooks. The plugin's settings are read as options, which needs a
+# and tags, an author's public profile and registration date, and adds the
+# head's hooks. The plugin's settings are read as options, which needs a
 # read-only grant the host does not take yet: the same applies to
 # `blog_public` and `permalink_structure`.
 
 [extension]
 kind = "plugin"
 id = "hyscribe-search-optimizer"
-version = "5.0.7"
-sdk = "0.8"
+version = "5.0.7-1"
+sdk = "0.9"
 replaces = "all-in-one-seo-pack/all_in_one_seo_pack.php"
 replaces_versions = "=5.0"
 compatibility = "partial"
@@ -33,6 +34,9 @@ read = ["category", "post_tag", "post_format"]
 
 [users]
 profiles = true
+# The registration date, `dateCreated` of an author's page in the schema
+# graph. The sign in name this also opens is never read.
+logins = true
 
 [database]
 # AIOSEO's table of a post's own settings, which it makes when a post is

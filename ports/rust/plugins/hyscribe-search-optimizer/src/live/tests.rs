@@ -16,6 +16,7 @@ use crate::head::tests::{TestWp, contexts, page as golden_page, site as golden_s
 const HEADS: &str = include_str!("../../tests/golden/head.tsv");
 const OPTIONS: &str = include_str!("../../tests/golden/aioseo_options.json");
 const DYNAMIC: &str = include_str!("../../tests/golden/aioseo_options_dynamic.json");
+const MANIFEST: &str = include_str!("../../hyscribe.ext.toml");
 const ATTACHED: &str = include_str!("../../tests/golden/attached.tsv");
 
 type Context = BTreeMap<String, String>;
@@ -297,6 +298,18 @@ fn the_live_head_is_php_s_where_the_sdk_lets_it_read_the_page() {
         checked += 1;
     }
     assert_eq!(checked, 27);
+}
+
+#[test]
+fn the_registration_date_an_author_s_page_shows_is_asked_for() {
+    let host = on("default", "/?author=1");
+    let head = host.action("wp_head", &[]);
+    assert!(head.contains("\"dateCreated\""), "{head}");
+    let (_, users) = MANIFEST.split_once("\n[users]\n").unwrap();
+    let (users, _) = users.split_once("\n[").unwrap();
+    for grant in ["profiles = true", "logins = true"] {
+        assert!(users.lines().any(|line| line == grant), "{users}");
+    }
 }
 
 /// 5.0.7's `auto` image source shows a post's attached image on the post's

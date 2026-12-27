@@ -26,4 +26,12 @@ Not ported: the XML sitemaps (and the HTML and RSS ones), the Vue admin screens,
 
 ## Versions
 
-The crate, the manifest and the block the port prints say 5.0.7, as the original does. The port's 5.0.6 followed the original's 5.0.6.1, whose four part version is not a semantic one.
+The crate and the block the port prints say 5.0.7, as the original does. The package is 5.0.7-1, the port's first change since it followed 5.0.7. The port's 5.0.6 followed the original's 5.0.6.1, whose four part version is not a semantic one.
+
+## Release notes
+
+Version 5.0.7-1, 2026-12-27.
+
+- **New permissions:** The names users sign in with and their registration dates (`[users] logins`). All in One SEO prints an author's registration date in the schema graph of the author's page (`dateCreated`), which HyScribe gives only with this permission. The port never reads or prints a sign in name. Until it is approved, posts, pages, author pages and a home page with posts keep core's head, as they do on HyScribe 0.2.11 and earlier, which do not answer the registration date.
+
+See [CHANGELOG.md](CHANGELOG.md).
