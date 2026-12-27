@@ -48,3 +48,12 @@ Where the port differs from PHP by choice:
 - A number setting that is not a number, such as a `container_width` of `''`: PHP 8 stops the page with a TypeError where the theme adds to it, while the port reads it as 0 and prints the page
 
 Build the package with `build.sh [out folder]` (`GP_ZIP=<file>` reads the pinned archive from a file). Pages are checked against PHP's with `reference/golden.sh`.
+
+## Release notes
+
+Version 3.6.1-1, 2026-12-27.
+
+- **Repaired:** GeneratePress's own read more links, the author's avatar and name on their archive, and no comments link on a listed post with a password.
+- **New permissions:** Reads of public user profiles, for the avatar and name on an author's archive.
+
+See [CHANGELOG.md](CHANGELOG.md).

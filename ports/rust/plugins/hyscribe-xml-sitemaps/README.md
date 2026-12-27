@@ -31,4 +31,9 @@ No part is GPL-2.0-only, unlicensed or non-free.
 
 ## Release notes
 
+Version 4.1.26-1, 2026-12-27.
+
+- **Repaired:** The sitemap index and the sitemaps of posts, pages and authors answer on a site, where they answered 501. Posts with a password are left out, as the original leaves them out.
+- **New permissions:** None. It asks for less, so the update asks to approve its options `sm_options`, `sm_cpages` and `gsg_indexnow-admin_api_key` again, as read only.
+
 See [CHANGELOG.md](CHANGELOG.md).

@@ -38,4 +38,9 @@ No part taken is GPL-2.0-only, unlicensed or non-free.
 
 ## Release notes
 
+Version 1.0.283-2, 2026-12-27.
+
+- **Repaired:** A site updated from 1.0.283 gets the default options it lacked, so its pages have the plugin's head without activating it again.
+- **New permissions:** None since 1.0.283-1. An update from 1.0.283 asks to read the post meta `_thumbnail_id`, for a post's image in the head, and the author's user meta `rank_math_*` and `additional_profile_urls`, for the author's titles and profiles, and to approve `rank_math_registration_skip` and `rank_math_connect_data` again, as read only.
+
 See [CHANGELOG.md](CHANGELOG.md).

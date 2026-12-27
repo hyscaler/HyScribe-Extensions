@@ -2,12 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
-## 1.0.283-2 (unreleased)
+## 1.0.283-2 (2026-12-27)
 
 Drop-in port for Rank Math SEO 1.0.283 by Rank Math SEO, GPL-3.0-or-later.
 
 - An update adds the options Rank Math stores for a default install where the site has none, as activation does, and changes none it holds. A site updated from 1.0.283 printed no head until the plugin was activated again.
 - Activates on HyScribe 0.2.9 and 0.2.10 too: the site's address for those options is read from the `home` option.
+- No new permission since 1.0.283-1. An update from 1.0.283 asks for the ones 1.0.283-1 added: the post meta `_thumbnail_id` (a post's image in the head) and the author's user meta `rank_math_*` and `additional_profile_urls` (the author's titles and profiles), all read only, and for `rank_math_registration_skip` and `rank_math_connect_data` again as read only.
 
 ## 1.0.283-1 (2026-12-26)
 

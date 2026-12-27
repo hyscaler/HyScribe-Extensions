@@ -35,4 +35,9 @@ Tested natively against the SDK's test host.
 
 ## Release notes
 
+Version 2.0.6, 2026-12-27.
+
+- **Repaired:** A form is printed in a post's REST content and on a block theme's page, and the honeypot's script follows WPForms Lite 2.0.6.
+- **New permissions:** None. It asks for less, so the update asks to approve its options `wpforms_settings` and `wpforms_crypto_secret_key` again, as read only.
+
 See [CHANGELOG.md](CHANGELOG.md).

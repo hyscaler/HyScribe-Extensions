@@ -2,12 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
-## 2.20.7-1 (unreleased)
+## 2.20.7-1 (2026-12-27)
 
 Drop-in port for Spectra Legacy 2.20.7 by Brainstorm Force, GPLv2 or later.
 
 - Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
-- Grants the manifest what the head reads: the post meta `_uag_custom_page_level_css` and the option `uag_btn_inherit_from_theme`, both read only, which the host denied and left every page's head without the plugin's styles.
+- Every page's head has the plugin's styles again. They were left out because the package did not ask for two values the head reads.
+- New permissions, which an administrator approves on update, both read only: the post meta `_uag_custom_page_level_css` (a page's own CSS) and the option `uag_btn_inherit_from_theme` (whether buttons follow the theme).
 
 ## 2.20.7 (2026-12-06)
 

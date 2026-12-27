@@ -18,3 +18,12 @@ That version does not serve some template tags the theme calls. `src/older.rs` a
 - The block patterns and their category, and the starter content of the Customizer's preview
 - `admin_body_class`, the suggested text of the privacy policy guide, and the notices for old versions of WordPress
 - The filters other code may add to the theme's icons (`twenty_twenty_one_svg_icons_*`, `twenty_twenty_one_social_icons_map`)
+
+## Release notes
+
+Version 2.9-1, 2026-12-27.
+
+- **Repaired:** Every page is served on HyScribe 0.2.10, where the port answered 500, and the theme's parts that were left out are added.
+- **New permissions:** Reads of the options `wp_page_for_privacy_policy` and `sticky_posts`, for the footer's link and the sticky posts; of the terms of `category`, `post_tag` and `post_format`, for a term's description; and of public user profiles, for an author's avatar.
+
+See [CHANGELOG.md](CHANGELOG.md).

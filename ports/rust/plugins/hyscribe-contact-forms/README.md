@@ -42,4 +42,9 @@ Tested natively against the SDK's test host.
 
 ## Release notes
 
+Version 6.2.6-1, 2026-12-27.
+
+- **Repaired:** The contact form screens open, save, copy and delete forms in hs-admin; a form is printed in a post's REST content; forms with number and range fields are submitted; a form posted without JavaScript is submitted.
+- **New permissions:** Writing its own contact forms from its screens, to save a form; the capabilities `wpcf7_*`, so its users see the menu; public user profiles, for the list's Author column. It no longer asks for the sensitive hook `map_meta_cap`, and asks for `admin_email` and `disallowed_keys` again as read only.
+
 See [CHANGELOG.md](CHANGELOG.md).
