@@ -299,9 +299,8 @@ impl<'a> Site<'a> {
         }
     }
 
-    /// The published posts of `types` with a password. SQL may name
-    /// `post_password` only with the grant that also opens the commenters'
-    /// addresses, so `WP_Query` finds them.
+    /// The published posts of `types` with a password, from `WP_Query`: SQL
+    /// needs the grant that opens commenters' addresses for `post_password`.
     fn locked(&self, types: &[&str]) -> Result<Vec<u64>, Error> {
         let types = strings(types);
         if let Some(ids) = self.locked.borrow().get(&types) {

@@ -201,9 +201,8 @@ fn single(id: u64, key: &str) -> Option<Value> {
     values.and_then(|values| values.into_iter().next())
 }
 
-/// `wpcf7_load_contact_form_admin()` on each page's `load-` action: the
-/// save, copy or delete asked for. One that cannot finish ends the request
-/// too, so no page prints as if it had.
+/// `wpcf7_load_contact_form_admin()`: the save, copy or delete asked for.
+/// One that cannot finish ends the request, so no page prints as if it had.
 pub(crate) fn load(_: Vec<Value>) -> Answer {
     let done = Host::read().map_err(why).and_then(|site| {
         let action = request(&site, "action");
