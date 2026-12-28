@@ -203,12 +203,12 @@ func SaveSettings(post map[string]string) *Settings {
 	if s.WPM <= 0 {
 		s.WPM = 300
 	}
-	// Post types come as rt_reading_time_post_types[typename]=on in the POST
-	// data. The host's JSON encoding flattens them. We look for keys that
-	// match the pattern.
-	for k, v := range post {
-		if strings.HasPrefix(k, "rt_reading_time_post_types[") && strings.HasSuffix(k, "]") {
-			name := k[len("rt_reading_time_post_types[") : len(k)-1]
+	// Post types come as rt_reading_time_post_types[typename]=on in PHP's
+	// $_POST. The host nests them as a JSON object:
+	// {"rt_reading_time_post_types":{"post":"on","page":"on"}}
+	if nested, ok := post["rt_reading_time_post_types"]; ok {
+		inner := parseJSONObject(nested)
+		for name, v := range inner {
 			if v != "" {
 				s.PostTypes[name] = true
 			}

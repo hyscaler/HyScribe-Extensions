@@ -145,8 +145,7 @@ func TestSaveSettings(t *testing.T) {
 		"rt_reading_time_check_excerpt":    "on",
 		"rt_reading_time_images":           "on",
 		"rt_reading_time_shortcodes":       "on",
-		"rt_reading_time_post_types[post]": "on",
-		"rt_reading_time_post_types[page]": "on",
+		"rt_reading_time_post_types": `{"post":"on","page":"on"}`,
 	}
 	s := SaveSettings(post)
 	if s == nil {
