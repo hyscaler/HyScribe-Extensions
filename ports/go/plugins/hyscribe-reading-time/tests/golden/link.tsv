@@ -1,0 +1,3 @@
+link	input	{"deactivate":"<a href=\"plugins.php?action=deactivate&amp;plugin=reading-time-wp%2Frt-reading-time.php\">Deactivate</a>"}
+link	output	{"deactivate":"<a href=\"plugins.php?action=deactivate&amp;plugin=reading-time-wp%2Frt-reading-time.php\">Deactivate</a>"}
+link	output_keys	["deactivate"]

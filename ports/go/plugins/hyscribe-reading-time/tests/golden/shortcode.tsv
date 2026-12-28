@@ -1,0 +1,5 @@
+default	output	"<span class=\"span-reading-time rt-reading-time\"><span class=\"rt-label rt-prefix\"></span> <span class=\"rt-time\"> 2</span> <span class=\"rt-label rt-postfix\"></span></span>"
+custom	output	"<span class=\"span-reading-time rt-reading-time\"><span class=\"rt-label rt-prefix\">Time: </span> <span class=\"rt-time\"> 2</span> <span class=\"rt-label rt-postfix\">mins</span></span>"
+post_id	output	"<span class=\"span-reading-time rt-reading-time\"><span class=\"rt-label rt-prefix\"></span> <span class=\"rt-time\"> 2</span> <span class=\"rt-label rt-postfix\"></span></span>"
+generate	output	"<span class=\"span-reading-time rt-reading-time\"><span class=\"rt-label rt-prefix\">Label: </span> <span class=\"rt-time\"> 5</span> <span class=\"rt-label rt-postfix\">mins</span></span>"
+generate_block	output	"<span class=\"span-reading-time rt-reading-time\" style=\"display: block;\"><span class=\"rt-label rt-prefix\">Label: </span> <span class=\"rt-time\"> 5</span> <span class=\"rt-label rt-postfix\">mins</span></span>"

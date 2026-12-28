@@ -1,0 +1,24 @@
+empty	default	"< 1"
+empty	no_images	"< 1"
+empty	with_shortcodes	"< 1"
+short	default	"< 1"
+short	no_images	"< 1"
+short	with_shortcodes	"< 1"
+one_minute	default	1.0
+one_minute	no_images	1.0
+one_minute	with_shortcodes	1.0
+two_minutes	default	2.0
+two_minutes	no_images	2.0
+two_minutes	with_shortcodes	2.0
+with_html	default	"< 1"
+with_html	no_images	"< 1"
+with_html	with_shortcodes	"< 1"
+with_images	default	"< 1"
+with_images	no_images	"< 1"
+with_images	with_shortcodes	"< 1"
+with_shortcodes	default	"< 1"
+with_shortcodes	no_images	"< 1"
+with_shortcodes	with_shortcodes	"< 1"
+mixed	default	"< 1"
+mixed	no_images	"< 1"
+mixed	with_shortcodes	"< 1"
