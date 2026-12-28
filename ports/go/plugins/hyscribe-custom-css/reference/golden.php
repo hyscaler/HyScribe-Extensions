@@ -79,14 +79,15 @@ if ( 'clean' === $mode ) {
 
 // === link: plugin_action_links filter ===
 if ( 'link' === $mode ) {
-	require_once $plugin_dir . '/simple-custom-css.php';
+	define( 'SCCSS_FILE', $plugin_dir . '/simple-custom-css.php' );
+	require_once $plugin_dir . '/includes/admin.php';
 
 	// The host sends an associative array (object).
 	$existing = array( 'deactivate' => '<a href="x">Deactivate</a>' );
-	$result   = sccss_plugin_action_links( $existing );
+	$result   = sccss_settings_link( $existing );
 	out( 'object', 'links', $result );
 
 	// Empty input.
-	$result = sccss_plugin_action_links( array() );
+	$result = sccss_settings_link( array() );
 	out( 'empty', 'links', $result );
 }
