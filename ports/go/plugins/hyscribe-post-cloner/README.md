@@ -33,9 +33,16 @@ All logic is implemented as pure Go in the `pc` package, testable natively with 
 
 ## Wired today
 
-SDK 0.8 reaches only the activation defaults and the capabilities, so the component stores them and nothing else: the REST routes, the row actions, the bulk actions, the settings page and the Gutenberg button are pure code over `pc.Wp`, whose methods are the WordPress calls the host must offer. Not wired: until the host has them, the plugin does not add the link or serve the route.
+SDK 0.8 wires:
 
-Host features HyScribe needs, each by its WordPress name:
+- Activation stores the default settings and grants the `duplicate_posts` and `duplicate_others_posts` capabilities to the standard roles
+- The settings page under Settings > Post Duplicator with 5 tabs (General, Defaults, Post Types, Permissions, Advanced), saved through the form's POST with nonce verification, merging into the stored option so keys the form does not set (like `post_types_config`) are preserved
+- The Settings link on the Plugins screen, appended to the host's action links object
+- The `plugin_action_links_post-duplicator/m4c-postduplicator.php` filter
+
+The REST routes, the row actions, the bulk actions and the Gutenberg button are pure code over `pc.Wp`, whose methods are the WordPress calls the host must offer. Not wired: until the host has them, the plugin does not add the link or serve the route.
+
+Host features HyScribe needs for the duplication, each by its WordPress name:
 
 - `register_rest_route()` with POST callbacks that write posts (the SDK's REST interface today only serves GET routes whose callbacks read)
 - `wp_insert_post()` of any post type (the SDK's `posts.insert` on the development branch only serves an extension's own registered types, not core's `post`, `page` or other plugins' types)
@@ -45,18 +52,15 @@ Host features HyScribe needs, each by its WordPress name:
 - `get_post_type_object()` with capabilities
 - `current_user_can()` with a post type's capability, `get_current_user_id()`
 - `wp_kses_post()`, `sanitize_title()`, `current_time()`
-- The filters `post_row_actions`, `page_row_actions` and `plugin_action_links_post-duplicator/m4c-postduplicator.php`
-- `add_options_page()` or `add_submenu_page()` for the settings page
+- The filters `post_row_actions` and `page_row_actions`
 
 ## Not yet ported
 
-- The React-based modal interface for single, bulk and multiple clone duplication (the port would use a server-rendered settings page when the SDK supports it)
+- The React-based modal interface for single, bulk and multiple clone duplication (the port uses a server-rendered settings page)
 - The Gutenberg editor toolbar button (`enqueue_block_editor_assets`)
 - The `admin_post_mtphr_quick_duplicate` PHP fallback handler
 - The settings page's React app (MtphrSettings framework) and its REST route at `MtphrPostDuplicator/v1/settings`
 - The upgrade notices and version tracking
-- The post types configuration tab (which post types allow duplication)
-- The permissions tab (per-role capability management via the admin UI)
 - Integrations: Divi, WPML, WooCommerce review count exclusion, The Events Calendar, Simple Custom Post Order
 - The date offset feature
 - The search-terms, parent-posts and users REST endpoints
