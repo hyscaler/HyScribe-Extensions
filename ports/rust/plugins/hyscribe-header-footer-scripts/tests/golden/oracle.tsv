@@ -1,0 +1,460 @@
+option	empty	jamify_hfs_insert_header	null
+option	empty	jamify_hfs_insert_body	null
+option	empty	jamify_hfs_insert_footer	null
+option	empty	jamify_hfs_insert_header_priority	null
+option	empty	jamify_hfs_insert_body_priority	null
+option	empty	jamify_hfs_insert_footer_priority	null
+option	empty	jamify_hfs_allow_author	null
+option	empty	jamify_hfs_allow_contributor	null
+option	empty	jamify_hfs_clean_on_uninstall	null
+hook	empty	wp_head	10	10
+hook	empty	wp_body_open	10	10
+hook	empty	wp_footer	10	10
+print	empty	home	wp_head	""
+print	empty	home	wp_body_open	""
+print	empty	home	wp_footer	""
+meta	keyed	{"synth_header_script":"<script>p();</script>"}
+print	empty	singular-keyed	wp_head	"<script>p();</script>\n"
+print	empty	singular-keyed	wp_body_open	""
+print	empty	singular-keyed	wp_footer	""
+meta	blank	{"synth_header_script":""}
+print	empty	singular-blank	wp_head	"\n"
+print	empty	singular-blank	wp_body_open	""
+print	empty	singular-blank	wp_footer	""
+meta	other	{"other":"x"}
+print	empty	singular-other	wp_head	"\n"
+print	empty	singular-other	wp_body_open	""
+print	empty	singular-other	wp_footer	""
+meta	nested	{"synth_header_script":["x"]}
+print	empty	singular-nested	wp_head	"Array\n"
+print	empty	singular-nested	wp_body_open	""
+print	empty	singular-nested	wp_footer	""
+meta	number	{"synth_header_script":5}
+print	empty	singular-number	wp_head	"5\n"
+print	empty	singular-number	wp_body_open	""
+print	empty	singular-number	wp_footer	""
+meta	text	"abc"
+print	empty	singular-text	wp_head	throws TypeError
+print	empty	singular-text	wp_body_open	""
+print	empty	singular-text	wp_footer	""
+meta	none	""
+print	empty	singular-none	wp_head	""
+print	empty	singular-none	wp_body_open	""
+print	empty	singular-none	wp_footer	""
+print	empty	feed	wp_head	""
+print	empty	feed	wp_body_open	""
+print	empty	feed	wp_footer	""
+print	empty	admin	wp_head	""
+print	empty	admin	wp_body_open	""
+print	empty	admin	wp_footer	""
+settings_fields	empty	"<input type='hidden' name='option_page' value='header-and-footer-scripts' /><input type=\"hidden\" name=\"action\" value=\"update\" /><input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"%nonce%\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"\" />"
+page	empty	"<div class=\"wrap\">\n  <h2>Header and Footer Scripts - Options <a class=\"add-new-h2\" target=\"_blank\" href=\"https://github.com/anandkumar/header-and-footer-scripts/wiki\">Read Tutorial</a></h2>\n\n  <hr />\n  <div id=\"poststuff\">\n  <div id=\"post-body\" class=\"metabox-holder columns-2\">\n    <div id=\"post-body-content\">\n      <div class=\"postbox\">\n        <div class=\"inside\">\n          <form name=\"dofollow\" action=\"options.php\" method=\"post\">\n\n            <input type='hidden' name='option_page' value='header-and-footer-scripts' /><input type=\"hidden\" name=\"action\" value=\"update\" /><input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"%nonce%\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"\" />\n            <h3 class=\"shfs-labels\">Permissions</h3>\n            <p>By default, only Administrators can add scripts. Use the options below to grant access to other roles.</p>\n            \n            <fieldset>\n                <label for=\"jamify_hfs_allow_author\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_allow_author\" id=\"jamify_hfs_allow_author\" value=\"yes\" >\n                    Allow Authors to add scripts                </label>\n                <br>\n                <label for=\"jamify_hfs_allow_contributor\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_allow_contributor\" id=\"jamify_hfs_allow_contributor\" value=\"yes\" >\n                    Allow Contributors to add scripts                </label>\n            </fieldset>\n\n            <p class=\"description\" style=\"color: #ea580c; font-weight: bold;\">\n                Security Warning: Enabling these options grants the &quot;unfiltered_html&quot; capability. This allows users to execute arbitrary JavaScript. Only enable this for trusted users.            </p>\n            <hr />\n\n            <h3 class=\"shfs-labels\" for=\"jamify_hfs_insert_header\">Head Scripts (&lt;head&gt;)</h3>\n            <p>Scripts entered here will be output in the &lt;head&gt; section.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_header\" name=\"jamify_hfs_insert_header\"></textarea>\n\n            <p><label for=\"jamify_hfs_insert_header_priority\">Priority</label>\n            <input type=\"number\" value=\"10\" name=\"jamify_hfs_insert_header_priority\" id=\"jamify_hfs_insert_header_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels\" for=\"jamify_hfs_insert_body\">Body Scripts (After &lt;body&gt;)</h3>\n            <p>Scripts entered here will be output immediately after the opening &lt;body&gt; tag.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_body\" name=\"jamify_hfs_insert_body\"></textarea>\n\n            <p><label for=\"jamify_hfs_insert_body_priority\">Priority</label>\n            <input type=\"number\" value=\"10\" name=\"jamify_hfs_insert_body_priority\" id=\"jamify_hfs_insert_body_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels footerlabel\" for=\"jamify_hfs_insert_footer\">Footer Scripts (Before &lt;/body&gt;)</h3>\n            <p>Scripts entered here will be output immediately before the closing &lt;/body&gt; tag.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_footer\" name=\"jamify_hfs_insert_footer\"></textarea>\n\n            <p><label for=\"jamify_hfs_insert_footer_priority\">Priority</label>\n            <input type=\"number\" value=\"10\" name=\"jamify_hfs_insert_footer_priority\" id=\"jamify_hfs_insert_footer_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels\">Uninstall Code Cleanup</h3>\n            <fieldset>\n                <label for=\"jamify_hfs_clean_on_uninstall\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_clean_on_uninstall\" id=\"jamify_hfs_clean_on_uninstall\" value=\"yes\" >\n                    Delete all data on uninstall                </label>\n            </fieldset>\n            <p class=\"description\" style=\"color: #ea580c; font-weight: bold;\">\n                Warning: If checked, all saved scripts and settings will be permanently erased when you delete the plugin. This action cannot be undone.            </p>\n\n          <p class=\"submit\">\n            <input class=\"button button-primary\" type=\"submit\" name=\"Submit\" value=\"Save settings\" />\n          </p>\n\n          </form>\n        </div>\n    </div>\n    </div>\n\n    <div id=\"postbox-container-1\" class=\"postbox-container\">\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Need Help?</h3>\n    <div class=\"inside\">\n      <p>Check the documentation for usage instructions, or ask a question if you need help.</p>\n      <p><strong><a href=\"https://github.com/anandkumar/header-and-footer-scripts/wiki\" class=\"button\">Explore Docs and Support</a></strong></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Contribute!</h3>\n    <div class=\"inside\">\n      <p>Help us to make this plugin even better. Please follow the link to know more and contribute.</p>\n      <p><a href=\"https://github.com/anandkumar/header-and-footer-scripts\" class=\"button\">Contribute</a></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Rate 5 Stars</h3>\n    <div class=\"inside\">\n      <p>Find this plugin useful rate it 5 stars and leave a nice little comment at wordpress.org. I would really appreciate that.</p>\n      <p><a href=\"https://wordpress.org/support/plugin/header-and-footer-scripts/reviews/\" class=\"button\">Rate 5 Stars</a></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Join Our Community</h3>\n    <div class=\"inside\">\n      <p>Join the discussions and share your ideas.</p>\n      <p><a href=\"https://github.com/anandkumar/header-and-footer-scripts/discussions\" class=\"button\">Join Discussions</a></p>\n    </div>\n  </div>\n\n</div>\n    </div>\n  </div>\n</div>\n"
+menu	["Header and Footer Scripts","manage_options","header-and-footer-scripts","Header and Footer Scripts"]	settings_page_header-and-footer-scripts
+migrate	none	{"shfs_insert_header":null,"shfs_insert_body":null,"shfs_insert_footer":null,"shfs_insert_header_priority":null,"shfs_insert_body_priority":null,"shfs_insert_footer_priority":null,"shfs_allow_author":null,"shfs_allow_contributor":null,"shfs_script_access_level":null,"jamify_hfs_insert_header":null,"jamify_hfs_insert_body":null,"jamify_hfs_insert_footer":null,"jamify_hfs_insert_header_priority":null,"jamify_hfs_insert_body_priority":null,"jamify_hfs_insert_footer_priority":null,"jamify_hfs_allow_author":null,"jamify_hfs_allow_contributor":null,"jamify_hfs_clean_on_uninstall":null}	{"shfs_insert_header":null,"shfs_insert_body":null,"shfs_insert_footer":null,"shfs_insert_header_priority":null,"shfs_insert_body_priority":null,"shfs_insert_footer_priority":null,"shfs_allow_author":null,"shfs_allow_contributor":null,"shfs_script_access_level":null,"jamify_hfs_insert_header":null,"jamify_hfs_insert_body":null,"jamify_hfs_insert_footer":null,"jamify_hfs_insert_header_priority":null,"jamify_hfs_insert_body_priority":null,"jamify_hfs_insert_footer_priority":null,"jamify_hfs_allow_author":null,"jamify_hfs_allow_contributor":null,"jamify_hfs_clean_on_uninstall":null}
+migrate	copy	{"shfs_insert_header":"<script>old();</script>","shfs_insert_body":"<!-- b -->","shfs_insert_footer":"<!-- f -->","shfs_insert_header_priority":"3","shfs_insert_body_priority":"4","shfs_insert_footer_priority":"5","shfs_allow_author":"yes","shfs_allow_contributor":"no","shfs_script_access_level":"manage_options","jamify_hfs_insert_header":null,"jamify_hfs_insert_body":null,"jamify_hfs_insert_footer":null,"jamify_hfs_insert_header_priority":null,"jamify_hfs_insert_body_priority":null,"jamify_hfs_insert_footer_priority":null,"jamify_hfs_allow_author":null,"jamify_hfs_allow_contributor":null,"jamify_hfs_clean_on_uninstall":null}	{"shfs_insert_header":"<script>old();</script>","shfs_insert_body":"<!-- b -->","shfs_insert_footer":"<!-- f -->","shfs_insert_header_priority":"3","shfs_insert_body_priority":"4","shfs_insert_footer_priority":"5","shfs_allow_author":"yes","shfs_allow_contributor":"no","shfs_script_access_level":"manage_options","jamify_hfs_insert_header":"<script>old();</script>","jamify_hfs_insert_body":"<!-- b -->","jamify_hfs_insert_footer":"<!-- f -->","jamify_hfs_insert_header_priority":"3","jamify_hfs_insert_body_priority":"4","jamify_hfs_insert_footer_priority":"5","jamify_hfs_allow_author":"yes","jamify_hfs_allow_contributor":"no","jamify_hfs_clean_on_uninstall":null}
+migrate	kept	{"shfs_insert_header":null,"shfs_insert_body":"old","shfs_insert_footer":"old","shfs_insert_header_priority":null,"shfs_insert_body_priority":null,"shfs_insert_footer_priority":null,"shfs_allow_author":null,"shfs_allow_contributor":null,"shfs_script_access_level":null,"jamify_hfs_insert_header":null,"jamify_hfs_insert_body":"","jamify_hfs_insert_footer":"new","jamify_hfs_insert_header_priority":null,"jamify_hfs_insert_body_priority":null,"jamify_hfs_insert_footer_priority":null,"jamify_hfs_allow_author":null,"jamify_hfs_allow_contributor":null,"jamify_hfs_clean_on_uninstall":null}	{"shfs_insert_header":null,"shfs_insert_body":"old","shfs_insert_footer":"old","shfs_insert_header_priority":null,"shfs_insert_body_priority":null,"shfs_insert_footer_priority":null,"shfs_allow_author":null,"shfs_allow_contributor":null,"shfs_script_access_level":null,"jamify_hfs_insert_header":null,"jamify_hfs_insert_body":"","jamify_hfs_insert_footer":"new","jamify_hfs_insert_header_priority":null,"jamify_hfs_insert_body_priority":null,"jamify_hfs_insert_footer_priority":null,"jamify_hfs_allow_author":null,"jamify_hfs_allow_contributor":null,"jamify_hfs_clean_on_uninstall":null}
+migrate	array	{"shfs_insert_header":null,"shfs_insert_body":null,"shfs_insert_footer":null,"shfs_insert_header_priority":null,"shfs_insert_body_priority":[1],"shfs_insert_footer_priority":null,"shfs_allow_author":null,"shfs_allow_contributor":null,"shfs_script_access_level":null,"jamify_hfs_insert_header":null,"jamify_hfs_insert_body":null,"jamify_hfs_insert_footer":null,"jamify_hfs_insert_header_priority":null,"jamify_hfs_insert_body_priority":null,"jamify_hfs_insert_footer_priority":null,"jamify_hfs_allow_author":null,"jamify_hfs_allow_contributor":null,"jamify_hfs_clean_on_uninstall":null}	{"shfs_insert_header":null,"shfs_insert_body":null,"shfs_insert_footer":null,"shfs_insert_header_priority":null,"shfs_insert_body_priority":[1],"shfs_insert_footer_priority":null,"shfs_allow_author":null,"shfs_allow_contributor":null,"shfs_script_access_level":null,"jamify_hfs_insert_header":null,"jamify_hfs_insert_body":null,"jamify_hfs_insert_footer":null,"jamify_hfs_insert_header_priority":null,"jamify_hfs_insert_body_priority":[1],"jamify_hfs_insert_footer_priority":null,"jamify_hfs_allow_author":null,"jamify_hfs_allow_contributor":null,"jamify_hfs_clean_on_uninstall":null}
+migrate	spaces	{"shfs_insert_header":"  x  ","shfs_insert_body":null,"shfs_insert_footer":null,"shfs_insert_header_priority":null,"shfs_insert_body_priority":null,"shfs_insert_footer_priority":null,"shfs_allow_author":null,"shfs_allow_contributor":null,"shfs_script_access_level":null,"jamify_hfs_insert_header":null,"jamify_hfs_insert_body":null,"jamify_hfs_insert_footer":null,"jamify_hfs_insert_header_priority":null,"jamify_hfs_insert_body_priority":null,"jamify_hfs_insert_footer_priority":null,"jamify_hfs_allow_author":null,"jamify_hfs_allow_contributor":null,"jamify_hfs_clean_on_uninstall":null}	{"shfs_insert_header":"  x  ","shfs_insert_body":null,"shfs_insert_footer":null,"shfs_insert_header_priority":null,"shfs_insert_body_priority":null,"shfs_insert_footer_priority":null,"shfs_allow_author":null,"shfs_allow_contributor":null,"shfs_script_access_level":null,"jamify_hfs_insert_header":"  x  ","jamify_hfs_insert_body":null,"jamify_hfs_insert_footer":null,"jamify_hfs_insert_header_priority":null,"jamify_hfs_insert_body_priority":null,"jamify_hfs_insert_footer_priority":null,"jamify_hfs_allow_author":null,"jamify_hfs_allow_contributor":null,"jamify_hfs_clean_on_uninstall":null}
+sanitize	jamify_hfs_insert_header	""	""
+sanitize	jamify_hfs_insert_header	"  x  "	"x"
+sanitize	jamify_hfs_insert_header	"\t\n<script>\n</script>\n\r "	"<script>\n</script>"
+sanitize	jamify_hfs_insert_header	"\u0000a\u000b"	"a"
+sanitize	jamify_hfs_insert_header	"a b"	"a b"
+sanitize	jamify_hfs_insert_header	null	""
+sanitize	jamify_hfs_insert_header	5	"5"
+sanitize	jamify_hfs_insert_header	true	"1"
+sanitize	jamify_hfs_insert_header	false	""
+sanitize	jamify_hfs_insert_header	["x"]	throws TypeError
+sanitize	jamify_hfs_insert_body	""	""
+sanitize	jamify_hfs_insert_body	"  x  "	"x"
+sanitize	jamify_hfs_insert_body	"\t\n<script>\n</script>\n\r "	"<script>\n</script>"
+sanitize	jamify_hfs_insert_body	"\u0000a\u000b"	"a"
+sanitize	jamify_hfs_insert_body	"a b"	"a b"
+sanitize	jamify_hfs_insert_body	null	""
+sanitize	jamify_hfs_insert_body	5	"5"
+sanitize	jamify_hfs_insert_body	true	"1"
+sanitize	jamify_hfs_insert_body	false	""
+sanitize	jamify_hfs_insert_body	["x"]	throws TypeError
+sanitize	jamify_hfs_insert_footer	""	""
+sanitize	jamify_hfs_insert_footer	"  x  "	"x"
+sanitize	jamify_hfs_insert_footer	"\t\n<script>\n</script>\n\r "	"<script>\n</script>"
+sanitize	jamify_hfs_insert_footer	"\u0000a\u000b"	"a"
+sanitize	jamify_hfs_insert_footer	"a b"	"a b"
+sanitize	jamify_hfs_insert_footer	null	""
+sanitize	jamify_hfs_insert_footer	5	"5"
+sanitize	jamify_hfs_insert_footer	true	"1"
+sanitize	jamify_hfs_insert_footer	false	""
+sanitize	jamify_hfs_insert_footer	["x"]	throws TypeError
+sanitize	jamify_hfs_insert_header_priority	"10"	10
+sanitize	jamify_hfs_insert_header_priority	" 7 "	7
+sanitize	jamify_hfs_insert_header_priority	"-3"	-3
+sanitize	jamify_hfs_insert_header_priority	"+4"	4
+sanitize	jamify_hfs_insert_header_priority	"1e3"	1000
+sanitize	jamify_hfs_insert_header_priority	"12abc"	12
+sanitize	jamify_hfs_insert_header_priority	"abc"	0
+sanitize	jamify_hfs_insert_header_priority	""	0
+sanitize	jamify_hfs_insert_header_priority	"0x1A"	0
+sanitize	jamify_hfs_insert_header_priority	"9999999999999999999"	9223372036854775807
+sanitize	jamify_hfs_insert_header_priority	"-9999999999999999999"	-9223372036854775808
+sanitize	jamify_hfs_insert_header_priority	"1.9"	1
+sanitize	jamify_hfs_insert_header_priority	"-1.9"	-1
+sanitize	jamify_hfs_insert_header_priority	"3.0e-2"	0
+sanitize	jamify_hfs_insert_header_priority	".5"	0
+sanitize	jamify_hfs_insert_header_priority	"\n42"	42
+sanitize	jamify_hfs_insert_header_priority	"1e400"	0
+sanitize	jamify_hfs_insert_header_priority	"-0"	0
+sanitize	jamify_hfs_insert_header_priority	null	0
+sanitize	jamify_hfs_insert_header_priority	true	1
+sanitize	jamify_hfs_insert_header_priority	false	0
+sanitize	jamify_hfs_insert_header_priority	[1]	1
+sanitize	jamify_hfs_insert_header_priority	[]	0
+sanitize	jamify_hfs_insert_header_priority	7	7
+sanitize	jamify_hfs_insert_header_priority	2.7	2
+sanitize	jamify_hfs_insert_body_priority	"10"	10
+sanitize	jamify_hfs_insert_body_priority	" 7 "	7
+sanitize	jamify_hfs_insert_body_priority	"-3"	-3
+sanitize	jamify_hfs_insert_body_priority	"+4"	4
+sanitize	jamify_hfs_insert_body_priority	"1e3"	1000
+sanitize	jamify_hfs_insert_body_priority	"12abc"	12
+sanitize	jamify_hfs_insert_body_priority	"abc"	0
+sanitize	jamify_hfs_insert_body_priority	""	0
+sanitize	jamify_hfs_insert_body_priority	"0x1A"	0
+sanitize	jamify_hfs_insert_body_priority	"9999999999999999999"	9223372036854775807
+sanitize	jamify_hfs_insert_body_priority	"-9999999999999999999"	-9223372036854775808
+sanitize	jamify_hfs_insert_body_priority	"1.9"	1
+sanitize	jamify_hfs_insert_body_priority	"-1.9"	-1
+sanitize	jamify_hfs_insert_body_priority	"3.0e-2"	0
+sanitize	jamify_hfs_insert_body_priority	".5"	0
+sanitize	jamify_hfs_insert_body_priority	"\n42"	42
+sanitize	jamify_hfs_insert_body_priority	"1e400"	0
+sanitize	jamify_hfs_insert_body_priority	"-0"	0
+sanitize	jamify_hfs_insert_body_priority	null	0
+sanitize	jamify_hfs_insert_body_priority	true	1
+sanitize	jamify_hfs_insert_body_priority	false	0
+sanitize	jamify_hfs_insert_body_priority	[1]	1
+sanitize	jamify_hfs_insert_body_priority	[]	0
+sanitize	jamify_hfs_insert_body_priority	7	7
+sanitize	jamify_hfs_insert_body_priority	2.7	2
+sanitize	jamify_hfs_insert_footer_priority	"10"	10
+sanitize	jamify_hfs_insert_footer_priority	" 7 "	7
+sanitize	jamify_hfs_insert_footer_priority	"-3"	-3
+sanitize	jamify_hfs_insert_footer_priority	"+4"	4
+sanitize	jamify_hfs_insert_footer_priority	"1e3"	1000
+sanitize	jamify_hfs_insert_footer_priority	"12abc"	12
+sanitize	jamify_hfs_insert_footer_priority	"abc"	0
+sanitize	jamify_hfs_insert_footer_priority	""	0
+sanitize	jamify_hfs_insert_footer_priority	"0x1A"	0
+sanitize	jamify_hfs_insert_footer_priority	"9999999999999999999"	9223372036854775807
+sanitize	jamify_hfs_insert_footer_priority	"-9999999999999999999"	-9223372036854775808
+sanitize	jamify_hfs_insert_footer_priority	"1.9"	1
+sanitize	jamify_hfs_insert_footer_priority	"-1.9"	-1
+sanitize	jamify_hfs_insert_footer_priority	"3.0e-2"	0
+sanitize	jamify_hfs_insert_footer_priority	".5"	0
+sanitize	jamify_hfs_insert_footer_priority	"\n42"	42
+sanitize	jamify_hfs_insert_footer_priority	"1e400"	0
+sanitize	jamify_hfs_insert_footer_priority	"-0"	0
+sanitize	jamify_hfs_insert_footer_priority	null	0
+sanitize	jamify_hfs_insert_footer_priority	true	1
+sanitize	jamify_hfs_insert_footer_priority	false	0
+sanitize	jamify_hfs_insert_footer_priority	[1]	1
+sanitize	jamify_hfs_insert_footer_priority	[]	0
+sanitize	jamify_hfs_insert_footer_priority	7	7
+sanitize	jamify_hfs_insert_footer_priority	2.7	2
+sanitize	jamify_hfs_allow_author	"yes"	"yes"
+sanitize	jamify_hfs_allow_author	" yes "	"yes"
+sanitize	jamify_hfs_allow_author	"<b>yes</b>"	"yes"
+sanitize	jamify_hfs_allow_author	"a\nb"	"a b"
+sanitize	jamify_hfs_allow_author	"%41b"	"b"
+sanitize	jamify_hfs_allow_author	""	""
+sanitize	jamify_hfs_allow_author	null	""
+sanitize	jamify_hfs_allow_author	true	"1"
+sanitize	jamify_hfs_allow_author	3	"3"
+sanitize	jamify_hfs_allow_author	["yes"]	""
+sanitize	jamify_hfs_allow_contributor	"yes"	"yes"
+sanitize	jamify_hfs_allow_contributor	" yes "	"yes"
+sanitize	jamify_hfs_allow_contributor	"<b>yes</b>"	"yes"
+sanitize	jamify_hfs_allow_contributor	"a\nb"	"a b"
+sanitize	jamify_hfs_allow_contributor	"%41b"	"b"
+sanitize	jamify_hfs_allow_contributor	""	""
+sanitize	jamify_hfs_allow_contributor	null	""
+sanitize	jamify_hfs_allow_contributor	true	"1"
+sanitize	jamify_hfs_allow_contributor	3	"3"
+sanitize	jamify_hfs_allow_contributor	["yes"]	""
+sanitize	jamify_hfs_clean_on_uninstall	"yes"	"yes"
+sanitize	jamify_hfs_clean_on_uninstall	" yes "	"yes"
+sanitize	jamify_hfs_clean_on_uninstall	"<b>yes</b>"	"yes"
+sanitize	jamify_hfs_clean_on_uninstall	"a\nb"	"a b"
+sanitize	jamify_hfs_clean_on_uninstall	"%41b"	"b"
+sanitize	jamify_hfs_clean_on_uninstall	""	""
+sanitize	jamify_hfs_clean_on_uninstall	null	""
+sanitize	jamify_hfs_clean_on_uninstall	true	"1"
+sanitize	jamify_hfs_clean_on_uninstall	3	"3"
+sanitize	jamify_hfs_clean_on_uninstall	["yes"]	""
+option	boxes	jamify_hfs_insert_header	"<script>var h = 1;</script>\n<meta name=\"hfs\" content=\"1\">"
+option	boxes	jamify_hfs_insert_body	"<noscript><img src=\"/p.gif\" alt=\"\"></noscript>"
+option	boxes	jamify_hfs_insert_footer	"<script>\nf();\n</script>"
+option	boxes	jamify_hfs_insert_header_priority	null
+option	boxes	jamify_hfs_insert_body_priority	null
+option	boxes	jamify_hfs_insert_footer_priority	null
+option	boxes	jamify_hfs_allow_author	null
+option	boxes	jamify_hfs_allow_contributor	null
+option	boxes	jamify_hfs_clean_on_uninstall	"yes"
+hook	boxes	wp_head	10	10
+hook	boxes	wp_body_open	10	10
+hook	boxes	wp_footer	10	10
+print	boxes	home	wp_head	"<script>var h = 1;</script>\n<meta name=\"hfs\" content=\"1\">\n"
+print	boxes	home	wp_body_open	"<noscript><img src=\"/p.gif\" alt=\"\"></noscript>\n"
+print	boxes	home	wp_footer	"<script>\nf();\n</script>\n"
+print	boxes	singular-keyed	wp_head	"<script>var h = 1;</script>\n<meta name=\"hfs\" content=\"1\">\n<script>p();</script>\n"
+print	boxes	singular-keyed	wp_body_open	"<noscript><img src=\"/p.gif\" alt=\"\"></noscript>\n"
+print	boxes	singular-keyed	wp_footer	"<script>\nf();\n</script>\n"
+print	boxes	singular-blank	wp_head	"<script>var h = 1;</script>\n<meta name=\"hfs\" content=\"1\">\n\n"
+print	boxes	singular-blank	wp_body_open	"<noscript><img src=\"/p.gif\" alt=\"\"></noscript>\n"
+print	boxes	singular-blank	wp_footer	"<script>\nf();\n</script>\n"
+print	boxes	singular-other	wp_head	"<script>var h = 1;</script>\n<meta name=\"hfs\" content=\"1\">\n\n"
+print	boxes	singular-other	wp_body_open	"<noscript><img src=\"/p.gif\" alt=\"\"></noscript>\n"
+print	boxes	singular-other	wp_footer	"<script>\nf();\n</script>\n"
+print	boxes	singular-nested	wp_head	"<script>var h = 1;</script>\n<meta name=\"hfs\" content=\"1\">\nArray\n"
+print	boxes	singular-nested	wp_body_open	"<noscript><img src=\"/p.gif\" alt=\"\"></noscript>\n"
+print	boxes	singular-nested	wp_footer	"<script>\nf();\n</script>\n"
+print	boxes	singular-number	wp_head	"<script>var h = 1;</script>\n<meta name=\"hfs\" content=\"1\">\n5\n"
+print	boxes	singular-number	wp_body_open	"<noscript><img src=\"/p.gif\" alt=\"\"></noscript>\n"
+print	boxes	singular-number	wp_footer	"<script>\nf();\n</script>\n"
+print	boxes	singular-text	wp_head	throws TypeError
+print	boxes	singular-text	wp_body_open	"<noscript><img src=\"/p.gif\" alt=\"\"></noscript>\n"
+print	boxes	singular-text	wp_footer	"<script>\nf();\n</script>\n"
+print	boxes	singular-none	wp_head	"<script>var h = 1;</script>\n<meta name=\"hfs\" content=\"1\">\n"
+print	boxes	singular-none	wp_body_open	"<noscript><img src=\"/p.gif\" alt=\"\"></noscript>\n"
+print	boxes	singular-none	wp_footer	"<script>\nf();\n</script>\n"
+print	boxes	feed	wp_head	"<script>var h = 1;</script>\n<meta name=\"hfs\" content=\"1\">\n"
+print	boxes	feed	wp_body_open	""
+print	boxes	feed	wp_footer	""
+print	boxes	admin	wp_head	"<script>var h = 1;</script>\n<meta name=\"hfs\" content=\"1\">\n"
+print	boxes	admin	wp_body_open	""
+print	boxes	admin	wp_footer	""
+settings_fields	boxes	"<input type='hidden' name='option_page' value='header-and-footer-scripts' /><input type=\"hidden\" name=\"action\" value=\"update\" /><input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"%nonce%\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"\" />"
+page	boxes	"<div class=\"wrap\">\n  <h2>Header and Footer Scripts - Options <a class=\"add-new-h2\" target=\"_blank\" href=\"https://github.com/anandkumar/header-and-footer-scripts/wiki\">Read Tutorial</a></h2>\n\n  <hr />\n  <div id=\"poststuff\">\n  <div id=\"post-body\" class=\"metabox-holder columns-2\">\n    <div id=\"post-body-content\">\n      <div class=\"postbox\">\n        <div class=\"inside\">\n          <form name=\"dofollow\" action=\"options.php\" method=\"post\">\n\n            <input type='hidden' name='option_page' value='header-and-footer-scripts' /><input type=\"hidden\" name=\"action\" value=\"update\" /><input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"%nonce%\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"\" />\n            <h3 class=\"shfs-labels\">Permissions</h3>\n            <p>By default, only Administrators can add scripts. Use the options below to grant access to other roles.</p>\n            \n            <fieldset>\n                <label for=\"jamify_hfs_allow_author\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_allow_author\" id=\"jamify_hfs_allow_author\" value=\"yes\" >\n                    Allow Authors to add scripts                </label>\n                <br>\n                <label for=\"jamify_hfs_allow_contributor\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_allow_contributor\" id=\"jamify_hfs_allow_contributor\" value=\"yes\" >\n                    Allow Contributors to add scripts                </label>\n            </fieldset>\n\n            <p class=\"description\" style=\"color: #ea580c; font-weight: bold;\">\n                Security Warning: Enabling these options grants the &quot;unfiltered_html&quot; capability. This allows users to execute arbitrary JavaScript. Only enable this for trusted users.            </p>\n            <hr />\n\n            <h3 class=\"shfs-labels\" for=\"jamify_hfs_insert_header\">Head Scripts (&lt;head&gt;)</h3>\n            <p>Scripts entered here will be output in the &lt;head&gt; section.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_header\" name=\"jamify_hfs_insert_header\">&lt;script&gt;var h = 1;&lt;/script&gt;\n&lt;meta name=&quot;hfs&quot; content=&quot;1&quot;&gt;</textarea>\n\n            <p><label for=\"jamify_hfs_insert_header_priority\">Priority</label>\n            <input type=\"number\" value=\"10\" name=\"jamify_hfs_insert_header_priority\" id=\"jamify_hfs_insert_header_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels\" for=\"jamify_hfs_insert_body\">Body Scripts (After &lt;body&gt;)</h3>\n            <p>Scripts entered here will be output immediately after the opening &lt;body&gt; tag.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_body\" name=\"jamify_hfs_insert_body\">&lt;noscript&gt;&lt;img src=&quot;/p.gif&quot; alt=&quot;&quot;&gt;&lt;/noscript&gt;</textarea>\n\n            <p><label for=\"jamify_hfs_insert_body_priority\">Priority</label>\n            <input type=\"number\" value=\"10\" name=\"jamify_hfs_insert_body_priority\" id=\"jamify_hfs_insert_body_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels footerlabel\" for=\"jamify_hfs_insert_footer\">Footer Scripts (Before &lt;/body&gt;)</h3>\n            <p>Scripts entered here will be output immediately before the closing &lt;/body&gt; tag.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_footer\" name=\"jamify_hfs_insert_footer\">&lt;script&gt;\nf();\n&lt;/script&gt;</textarea>\n\n            <p><label for=\"jamify_hfs_insert_footer_priority\">Priority</label>\n            <input type=\"number\" value=\"10\" name=\"jamify_hfs_insert_footer_priority\" id=\"jamify_hfs_insert_footer_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels\">Uninstall Code Cleanup</h3>\n            <fieldset>\n                <label for=\"jamify_hfs_clean_on_uninstall\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_clean_on_uninstall\" id=\"jamify_hfs_clean_on_uninstall\" value=\"yes\"  checked='checked'>\n                    Delete all data on uninstall                </label>\n            </fieldset>\n            <p class=\"description\" style=\"color: #ea580c; font-weight: bold;\">\n                Warning: If checked, all saved scripts and settings will be permanently erased when you delete the plugin. This action cannot be undone.            </p>\n\n          <p class=\"submit\">\n            <input class=\"button button-primary\" type=\"submit\" name=\"Submit\" value=\"Save settings\" />\n          </p>\n\n          </form>\n        </div>\n    </div>\n    </div>\n\n    <div id=\"postbox-container-1\" class=\"postbox-container\">\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Need Help?</h3>\n    <div class=\"inside\">\n      <p>Check the documentation for usage instructions, or ask a question if you need help.</p>\n      <p><strong><a href=\"https://github.com/anandkumar/header-and-footer-scripts/wiki\" class=\"button\">Explore Docs and Support</a></strong></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Contribute!</h3>\n    <div class=\"inside\">\n      <p>Help us to make this plugin even better. Please follow the link to know more and contribute.</p>\n      <p><a href=\"https://github.com/anandkumar/header-and-footer-scripts\" class=\"button\">Contribute</a></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Rate 5 Stars</h3>\n    <div class=\"inside\">\n      <p>Find this plugin useful rate it 5 stars and leave a nice little comment at wordpress.org. I would really appreciate that.</p>\n      <p><a href=\"https://wordpress.org/support/plugin/header-and-footer-scripts/reviews/\" class=\"button\">Rate 5 Stars</a></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Join Our Community</h3>\n    <div class=\"inside\">\n      <p>Join the discussions and share your ideas.</p>\n      <p><a href=\"https://github.com/anandkumar/header-and-footer-scripts/discussions\" class=\"button\">Join Discussions</a></p>\n    </div>\n  </div>\n\n</div>\n    </div>\n  </div>\n</div>\n"
+option	priorities	jamify_hfs_insert_header	"<!-- h -->"
+option	priorities	jamify_hfs_insert_body	"<!-- b -->"
+option	priorities	jamify_hfs_insert_footer	"<!-- f -->"
+option	priorities	jamify_hfs_insert_header_priority	"1"
+option	priorities	jamify_hfs_insert_body_priority	"-5"
+option	priorities	jamify_hfs_insert_footer_priority	"999"
+option	priorities	jamify_hfs_allow_author	null
+option	priorities	jamify_hfs_allow_contributor	null
+option	priorities	jamify_hfs_clean_on_uninstall	null
+hook	priorities	wp_head	1	1
+hook	priorities	wp_body_open	-5	-5
+hook	priorities	wp_footer	999	999
+print	priorities	home	wp_head	"<!-- h -->\n"
+print	priorities	home	wp_body_open	"<!-- b -->\n"
+print	priorities	home	wp_footer	"<!-- f -->\n"
+print	priorities	singular-keyed	wp_head	"<!-- h -->\n<script>p();</script>\n"
+print	priorities	singular-keyed	wp_body_open	"<!-- b -->\n"
+print	priorities	singular-keyed	wp_footer	"<!-- f -->\n"
+print	priorities	singular-blank	wp_head	"<!-- h -->\n\n"
+print	priorities	singular-blank	wp_body_open	"<!-- b -->\n"
+print	priorities	singular-blank	wp_footer	"<!-- f -->\n"
+print	priorities	singular-other	wp_head	"<!-- h -->\n\n"
+print	priorities	singular-other	wp_body_open	"<!-- b -->\n"
+print	priorities	singular-other	wp_footer	"<!-- f -->\n"
+print	priorities	singular-nested	wp_head	"<!-- h -->\nArray\n"
+print	priorities	singular-nested	wp_body_open	"<!-- b -->\n"
+print	priorities	singular-nested	wp_footer	"<!-- f -->\n"
+print	priorities	singular-number	wp_head	"<!-- h -->\n5\n"
+print	priorities	singular-number	wp_body_open	"<!-- b -->\n"
+print	priorities	singular-number	wp_footer	"<!-- f -->\n"
+print	priorities	singular-text	wp_head	throws TypeError
+print	priorities	singular-text	wp_body_open	"<!-- b -->\n"
+print	priorities	singular-text	wp_footer	"<!-- f -->\n"
+print	priorities	singular-none	wp_head	"<!-- h -->\n"
+print	priorities	singular-none	wp_body_open	"<!-- b -->\n"
+print	priorities	singular-none	wp_footer	"<!-- f -->\n"
+print	priorities	feed	wp_head	"<!-- h -->\n"
+print	priorities	feed	wp_body_open	""
+print	priorities	feed	wp_footer	""
+print	priorities	admin	wp_head	"<!-- h -->\n"
+print	priorities	admin	wp_body_open	""
+print	priorities	admin	wp_footer	""
+settings_fields	priorities	"<input type='hidden' name='option_page' value='header-and-footer-scripts' /><input type=\"hidden\" name=\"action\" value=\"update\" /><input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"%nonce%\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"\" />"
+page	priorities	"<div class=\"wrap\">\n  <h2>Header and Footer Scripts - Options <a class=\"add-new-h2\" target=\"_blank\" href=\"https://github.com/anandkumar/header-and-footer-scripts/wiki\">Read Tutorial</a></h2>\n\n  <hr />\n  <div id=\"poststuff\">\n  <div id=\"post-body\" class=\"metabox-holder columns-2\">\n    <div id=\"post-body-content\">\n      <div class=\"postbox\">\n        <div class=\"inside\">\n          <form name=\"dofollow\" action=\"options.php\" method=\"post\">\n\n            <input type='hidden' name='option_page' value='header-and-footer-scripts' /><input type=\"hidden\" name=\"action\" value=\"update\" /><input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"%nonce%\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"\" />\n            <h3 class=\"shfs-labels\">Permissions</h3>\n            <p>By default, only Administrators can add scripts. Use the options below to grant access to other roles.</p>\n            \n            <fieldset>\n                <label for=\"jamify_hfs_allow_author\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_allow_author\" id=\"jamify_hfs_allow_author\" value=\"yes\" >\n                    Allow Authors to add scripts                </label>\n                <br>\n                <label for=\"jamify_hfs_allow_contributor\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_allow_contributor\" id=\"jamify_hfs_allow_contributor\" value=\"yes\" >\n                    Allow Contributors to add scripts                </label>\n            </fieldset>\n\n            <p class=\"description\" style=\"color: #ea580c; font-weight: bold;\">\n                Security Warning: Enabling these options grants the &quot;unfiltered_html&quot; capability. This allows users to execute arbitrary JavaScript. Only enable this for trusted users.            </p>\n            <hr />\n\n            <h3 class=\"shfs-labels\" for=\"jamify_hfs_insert_header\">Head Scripts (&lt;head&gt;)</h3>\n            <p>Scripts entered here will be output in the &lt;head&gt; section.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_header\" name=\"jamify_hfs_insert_header\">&lt;!-- h --&gt;</textarea>\n\n            <p><label for=\"jamify_hfs_insert_header_priority\">Priority</label>\n            <input type=\"number\" value=\"1\" name=\"jamify_hfs_insert_header_priority\" id=\"jamify_hfs_insert_header_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels\" for=\"jamify_hfs_insert_body\">Body Scripts (After &lt;body&gt;)</h3>\n            <p>Scripts entered here will be output immediately after the opening &lt;body&gt; tag.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_body\" name=\"jamify_hfs_insert_body\">&lt;!-- b --&gt;</textarea>\n\n            <p><label for=\"jamify_hfs_insert_body_priority\">Priority</label>\n            <input type=\"number\" value=\"-5\" name=\"jamify_hfs_insert_body_priority\" id=\"jamify_hfs_insert_body_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels footerlabel\" for=\"jamify_hfs_insert_footer\">Footer Scripts (Before &lt;/body&gt;)</h3>\n            <p>Scripts entered here will be output immediately before the closing &lt;/body&gt; tag.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_footer\" name=\"jamify_hfs_insert_footer\">&lt;!-- f --&gt;</textarea>\n\n            <p><label for=\"jamify_hfs_insert_footer_priority\">Priority</label>\n            <input type=\"number\" value=\"999\" name=\"jamify_hfs_insert_footer_priority\" id=\"jamify_hfs_insert_footer_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels\">Uninstall Code Cleanup</h3>\n            <fieldset>\n                <label for=\"jamify_hfs_clean_on_uninstall\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_clean_on_uninstall\" id=\"jamify_hfs_clean_on_uninstall\" value=\"yes\" >\n                    Delete all data on uninstall                </label>\n            </fieldset>\n            <p class=\"description\" style=\"color: #ea580c; font-weight: bold;\">\n                Warning: If checked, all saved scripts and settings will be permanently erased when you delete the plugin. This action cannot be undone.            </p>\n\n          <p class=\"submit\">\n            <input class=\"button button-primary\" type=\"submit\" name=\"Submit\" value=\"Save settings\" />\n          </p>\n\n          </form>\n        </div>\n    </div>\n    </div>\n\n    <div id=\"postbox-container-1\" class=\"postbox-container\">\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Need Help?</h3>\n    <div class=\"inside\">\n      <p>Check the documentation for usage instructions, or ask a question if you need help.</p>\n      <p><strong><a href=\"https://github.com/anandkumar/header-and-footer-scripts/wiki\" class=\"button\">Explore Docs and Support</a></strong></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Contribute!</h3>\n    <div class=\"inside\">\n      <p>Help us to make this plugin even better. Please follow the link to know more and contribute.</p>\n      <p><a href=\"https://github.com/anandkumar/header-and-footer-scripts\" class=\"button\">Contribute</a></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Rate 5 Stars</h3>\n    <div class=\"inside\">\n      <p>Find this plugin useful rate it 5 stars and leave a nice little comment at wordpress.org. I would really appreciate that.</p>\n      <p><a href=\"https://wordpress.org/support/plugin/header-and-footer-scripts/reviews/\" class=\"button\">Rate 5 Stars</a></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Join Our Community</h3>\n    <div class=\"inside\">\n      <p>Join the discussions and share your ideas.</p>\n      <p><a href=\"https://github.com/anandkumar/header-and-footer-scripts/discussions\" class=\"button\">Join Discussions</a></p>\n    </div>\n  </div>\n\n</div>\n    </div>\n  </div>\n</div>\n"
+option	odd	jamify_hfs_insert_header	"0"
+option	odd	jamify_hfs_insert_body	" "
+option	odd	jamify_hfs_insert_footer	""
+option	odd	jamify_hfs_insert_header_priority	"abc"
+option	odd	jamify_hfs_insert_body_priority	"05"
+option	odd	jamify_hfs_insert_footer_priority	""
+option	odd	jamify_hfs_allow_author	null
+option	odd	jamify_hfs_allow_contributor	null
+option	odd	jamify_hfs_clean_on_uninstall	"no"
+hook	odd	wp_head	"abc"	0
+hook	odd	wp_body_open	"05"	5
+hook	odd	wp_footer	""	0
+print	odd	home	wp_head	"0\n"
+print	odd	home	wp_body_open	" \n"
+print	odd	home	wp_footer	""
+print	odd	singular-keyed	wp_head	"0\n<script>p();</script>\n"
+print	odd	singular-keyed	wp_body_open	" \n"
+print	odd	singular-keyed	wp_footer	""
+print	odd	singular-blank	wp_head	"0\n\n"
+print	odd	singular-blank	wp_body_open	" \n"
+print	odd	singular-blank	wp_footer	""
+print	odd	singular-other	wp_head	"0\n\n"
+print	odd	singular-other	wp_body_open	" \n"
+print	odd	singular-other	wp_footer	""
+print	odd	singular-nested	wp_head	"0\nArray\n"
+print	odd	singular-nested	wp_body_open	" \n"
+print	odd	singular-nested	wp_footer	""
+print	odd	singular-number	wp_head	"0\n5\n"
+print	odd	singular-number	wp_body_open	" \n"
+print	odd	singular-number	wp_footer	""
+print	odd	singular-text	wp_head	throws TypeError
+print	odd	singular-text	wp_body_open	" \n"
+print	odd	singular-text	wp_footer	""
+print	odd	singular-none	wp_head	"0\n"
+print	odd	singular-none	wp_body_open	" \n"
+print	odd	singular-none	wp_footer	""
+print	odd	feed	wp_head	"0\n"
+print	odd	feed	wp_body_open	""
+print	odd	feed	wp_footer	""
+print	odd	admin	wp_head	"0\n"
+print	odd	admin	wp_body_open	""
+print	odd	admin	wp_footer	""
+settings_fields	odd	"<input type='hidden' name='option_page' value='header-and-footer-scripts' /><input type=\"hidden\" name=\"action\" value=\"update\" /><input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"%nonce%\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"\" />"
+page	odd	"<div class=\"wrap\">\n  <h2>Header and Footer Scripts - Options <a class=\"add-new-h2\" target=\"_blank\" href=\"https://github.com/anandkumar/header-and-footer-scripts/wiki\">Read Tutorial</a></h2>\n\n  <hr />\n  <div id=\"poststuff\">\n  <div id=\"post-body\" class=\"metabox-holder columns-2\">\n    <div id=\"post-body-content\">\n      <div class=\"postbox\">\n        <div class=\"inside\">\n          <form name=\"dofollow\" action=\"options.php\" method=\"post\">\n\n            <input type='hidden' name='option_page' value='header-and-footer-scripts' /><input type=\"hidden\" name=\"action\" value=\"update\" /><input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"%nonce%\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"\" />\n            <h3 class=\"shfs-labels\">Permissions</h3>\n            <p>By default, only Administrators can add scripts. Use the options below to grant access to other roles.</p>\n            \n            <fieldset>\n                <label for=\"jamify_hfs_allow_author\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_allow_author\" id=\"jamify_hfs_allow_author\" value=\"yes\" >\n                    Allow Authors to add scripts                </label>\n                <br>\n                <label for=\"jamify_hfs_allow_contributor\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_allow_contributor\" id=\"jamify_hfs_allow_contributor\" value=\"yes\" >\n                    Allow Contributors to add scripts                </label>\n            </fieldset>\n\n            <p class=\"description\" style=\"color: #ea580c; font-weight: bold;\">\n                Security Warning: Enabling these options grants the &quot;unfiltered_html&quot; capability. This allows users to execute arbitrary JavaScript. Only enable this for trusted users.            </p>\n            <hr />\n\n            <h3 class=\"shfs-labels\" for=\"jamify_hfs_insert_header\">Head Scripts (&lt;head&gt;)</h3>\n            <p>Scripts entered here will be output in the &lt;head&gt; section.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_header\" name=\"jamify_hfs_insert_header\">0</textarea>\n\n            <p><label for=\"jamify_hfs_insert_header_priority\">Priority</label>\n            <input type=\"number\" value=\"abc\" name=\"jamify_hfs_insert_header_priority\" id=\"jamify_hfs_insert_header_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels\" for=\"jamify_hfs_insert_body\">Body Scripts (After &lt;body&gt;)</h3>\n            <p>Scripts entered here will be output immediately after the opening &lt;body&gt; tag.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_body\" name=\"jamify_hfs_insert_body\"> </textarea>\n\n            <p><label for=\"jamify_hfs_insert_body_priority\">Priority</label>\n            <input type=\"number\" value=\"05\" name=\"jamify_hfs_insert_body_priority\" id=\"jamify_hfs_insert_body_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels footerlabel\" for=\"jamify_hfs_insert_footer\">Footer Scripts (Before &lt;/body&gt;)</h3>\n            <p>Scripts entered here will be output immediately before the closing &lt;/body&gt; tag.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_footer\" name=\"jamify_hfs_insert_footer\"></textarea>\n\n            <p><label for=\"jamify_hfs_insert_footer_priority\">Priority</label>\n            <input type=\"number\" value=\"\" name=\"jamify_hfs_insert_footer_priority\" id=\"jamify_hfs_insert_footer_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels\">Uninstall Code Cleanup</h3>\n            <fieldset>\n                <label for=\"jamify_hfs_clean_on_uninstall\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_clean_on_uninstall\" id=\"jamify_hfs_clean_on_uninstall\" value=\"yes\" >\n                    Delete all data on uninstall                </label>\n            </fieldset>\n            <p class=\"description\" style=\"color: #ea580c; font-weight: bold;\">\n                Warning: If checked, all saved scripts and settings will be permanently erased when you delete the plugin. This action cannot be undone.            </p>\n\n          <p class=\"submit\">\n            <input class=\"button button-primary\" type=\"submit\" name=\"Submit\" value=\"Save settings\" />\n          </p>\n\n          </form>\n        </div>\n    </div>\n    </div>\n\n    <div id=\"postbox-container-1\" class=\"postbox-container\">\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Need Help?</h3>\n    <div class=\"inside\">\n      <p>Check the documentation for usage instructions, or ask a question if you need help.</p>\n      <p><strong><a href=\"https://github.com/anandkumar/header-and-footer-scripts/wiki\" class=\"button\">Explore Docs and Support</a></strong></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Contribute!</h3>\n    <div class=\"inside\">\n      <p>Help us to make this plugin even better. Please follow the link to know more and contribute.</p>\n      <p><a href=\"https://github.com/anandkumar/header-and-footer-scripts\" class=\"button\">Contribute</a></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Rate 5 Stars</h3>\n    <div class=\"inside\">\n      <p>Find this plugin useful rate it 5 stars and leave a nice little comment at wordpress.org. I would really appreciate that.</p>\n      <p><a href=\"https://wordpress.org/support/plugin/header-and-footer-scripts/reviews/\" class=\"button\">Rate 5 Stars</a></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Join Our Community</h3>\n    <div class=\"inside\">\n      <p>Join the discussions and share your ideas.</p>\n      <p><a href=\"https://github.com/anandkumar/header-and-footer-scripts/discussions\" class=\"button\">Join Discussions</a></p>\n    </div>\n  </div>\n\n</div>\n    </div>\n  </div>\n</div>\n"
+option	escape	jamify_hfs_insert_header	"</textarea><script>alert(1)</script>"
+option	escape	jamify_hfs_insert_body	"a & b < c > d"
+option	escape	jamify_hfs_insert_footer	"<b>\"q\" 'x'</b>"
+option	escape	jamify_hfs_insert_header_priority	"5\"><x"
+option	escape	jamify_hfs_insert_body_priority	"7 "
+option	escape	jamify_hfs_insert_footer_priority	"12abc"
+option	escape	jamify_hfs_allow_author	"yes"
+option	escape	jamify_hfs_allow_contributor	"yes"
+option	escape	jamify_hfs_clean_on_uninstall	"yes"
+hook	escape	wp_head	"5\"><x"	5
+hook	escape	wp_body_open	"7 "	7
+hook	escape	wp_footer	"12abc"	12
+print	escape	home	wp_head	"</textarea><script>alert(1)</script>\n"
+print	escape	home	wp_body_open	"a & b < c > d\n"
+print	escape	home	wp_footer	"<b>\"q\" 'x'</b>\n"
+print	escape	singular-keyed	wp_head	"</textarea><script>alert(1)</script>\n<script>p();</script>\n"
+print	escape	singular-keyed	wp_body_open	"a & b < c > d\n"
+print	escape	singular-keyed	wp_footer	"<b>\"q\" 'x'</b>\n"
+print	escape	singular-blank	wp_head	"</textarea><script>alert(1)</script>\n\n"
+print	escape	singular-blank	wp_body_open	"a & b < c > d\n"
+print	escape	singular-blank	wp_footer	"<b>\"q\" 'x'</b>\n"
+print	escape	singular-other	wp_head	"</textarea><script>alert(1)</script>\n\n"
+print	escape	singular-other	wp_body_open	"a & b < c > d\n"
+print	escape	singular-other	wp_footer	"<b>\"q\" 'x'</b>\n"
+print	escape	singular-nested	wp_head	"</textarea><script>alert(1)</script>\nArray\n"
+print	escape	singular-nested	wp_body_open	"a & b < c > d\n"
+print	escape	singular-nested	wp_footer	"<b>\"q\" 'x'</b>\n"
+print	escape	singular-number	wp_head	"</textarea><script>alert(1)</script>\n5\n"
+print	escape	singular-number	wp_body_open	"a & b < c > d\n"
+print	escape	singular-number	wp_footer	"<b>\"q\" 'x'</b>\n"
+print	escape	singular-text	wp_head	throws TypeError
+print	escape	singular-text	wp_body_open	"a & b < c > d\n"
+print	escape	singular-text	wp_footer	"<b>\"q\" 'x'</b>\n"
+print	escape	singular-none	wp_head	"</textarea><script>alert(1)</script>\n"
+print	escape	singular-none	wp_body_open	"a & b < c > d\n"
+print	escape	singular-none	wp_footer	"<b>\"q\" 'x'</b>\n"
+print	escape	feed	wp_head	"</textarea><script>alert(1)</script>\n"
+print	escape	feed	wp_body_open	""
+print	escape	feed	wp_footer	""
+print	escape	admin	wp_head	"</textarea><script>alert(1)</script>\n"
+print	escape	admin	wp_body_open	""
+print	escape	admin	wp_footer	""
+settings_fields	escape	"<input type='hidden' name='option_page' value='header-and-footer-scripts' /><input type=\"hidden\" name=\"action\" value=\"update\" /><input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"%nonce%\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"\" />"
+page	escape	"<div class=\"wrap\">\n  <h2>Header and Footer Scripts - Options <a class=\"add-new-h2\" target=\"_blank\" href=\"https://github.com/anandkumar/header-and-footer-scripts/wiki\">Read Tutorial</a></h2>\n\n  <hr />\n  <div id=\"poststuff\">\n  <div id=\"post-body\" class=\"metabox-holder columns-2\">\n    <div id=\"post-body-content\">\n      <div class=\"postbox\">\n        <div class=\"inside\">\n          <form name=\"dofollow\" action=\"options.php\" method=\"post\">\n\n            <input type='hidden' name='option_page' value='header-and-footer-scripts' /><input type=\"hidden\" name=\"action\" value=\"update\" /><input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"%nonce%\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"\" />\n            <h3 class=\"shfs-labels\">Permissions</h3>\n            <p>By default, only Administrators can add scripts. Use the options below to grant access to other roles.</p>\n            \n            <fieldset>\n                <label for=\"jamify_hfs_allow_author\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_allow_author\" id=\"jamify_hfs_allow_author\" value=\"yes\"  checked='checked'>\n                    Allow Authors to add scripts                </label>\n                <br>\n                <label for=\"jamify_hfs_allow_contributor\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_allow_contributor\" id=\"jamify_hfs_allow_contributor\" value=\"yes\"  checked='checked'>\n                    Allow Contributors to add scripts                </label>\n            </fieldset>\n\n            <p class=\"description\" style=\"color: #ea580c; font-weight: bold;\">\n                Security Warning: Enabling these options grants the &quot;unfiltered_html&quot; capability. This allows users to execute arbitrary JavaScript. Only enable this for trusted users.            </p>\n            <hr />\n\n            <h3 class=\"shfs-labels\" for=\"jamify_hfs_insert_header\">Head Scripts (&lt;head&gt;)</h3>\n            <p>Scripts entered here will be output in the &lt;head&gt; section.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_header\" name=\"jamify_hfs_insert_header\">&lt;/textarea&gt;&lt;script&gt;alert(1)&lt;/script&gt;</textarea>\n\n            <p><label for=\"jamify_hfs_insert_header_priority\">Priority</label>\n            <input type=\"number\" value=\"5&quot;&gt;&lt;x\" name=\"jamify_hfs_insert_header_priority\" id=\"jamify_hfs_insert_header_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels\" for=\"jamify_hfs_insert_body\">Body Scripts (After &lt;body&gt;)</h3>\n            <p>Scripts entered here will be output immediately after the opening &lt;body&gt; tag.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_body\" name=\"jamify_hfs_insert_body\">a &amp; b &lt; c &gt; d</textarea>\n\n            <p><label for=\"jamify_hfs_insert_body_priority\">Priority</label>\n            <input type=\"number\" value=\"7 \" name=\"jamify_hfs_insert_body_priority\" id=\"jamify_hfs_insert_body_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels footerlabel\" for=\"jamify_hfs_insert_footer\">Footer Scripts (Before &lt;/body&gt;)</h3>\n            <p>Scripts entered here will be output immediately before the closing &lt;/body&gt; tag.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_footer\" name=\"jamify_hfs_insert_footer\">&lt;b&gt;&quot;q&quot; &#039;x&#039;&lt;/b&gt;</textarea>\n\n            <p><label for=\"jamify_hfs_insert_footer_priority\">Priority</label>\n            <input type=\"number\" value=\"12abc\" name=\"jamify_hfs_insert_footer_priority\" id=\"jamify_hfs_insert_footer_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels\">Uninstall Code Cleanup</h3>\n            <fieldset>\n                <label for=\"jamify_hfs_clean_on_uninstall\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_clean_on_uninstall\" id=\"jamify_hfs_clean_on_uninstall\" value=\"yes\"  checked='checked'>\n                    Delete all data on uninstall                </label>\n            </fieldset>\n            <p class=\"description\" style=\"color: #ea580c; font-weight: bold;\">\n                Warning: If checked, all saved scripts and settings will be permanently erased when you delete the plugin. This action cannot be undone.            </p>\n\n          <p class=\"submit\">\n            <input class=\"button button-primary\" type=\"submit\" name=\"Submit\" value=\"Save settings\" />\n          </p>\n\n          </form>\n        </div>\n    </div>\n    </div>\n\n    <div id=\"postbox-container-1\" class=\"postbox-container\">\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Need Help?</h3>\n    <div class=\"inside\">\n      <p>Check the documentation for usage instructions, or ask a question if you need help.</p>\n      <p><strong><a href=\"https://github.com/anandkumar/header-and-footer-scripts/wiki\" class=\"button\">Explore Docs and Support</a></strong></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Contribute!</h3>\n    <div class=\"inside\">\n      <p>Help us to make this plugin even better. Please follow the link to know more and contribute.</p>\n      <p><a href=\"https://github.com/anandkumar/header-and-footer-scripts\" class=\"button\">Contribute</a></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Rate 5 Stars</h3>\n    <div class=\"inside\">\n      <p>Find this plugin useful rate it 5 stars and leave a nice little comment at wordpress.org. I would really appreciate that.</p>\n      <p><a href=\"https://wordpress.org/support/plugin/header-and-footer-scripts/reviews/\" class=\"button\">Rate 5 Stars</a></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Join Our Community</h3>\n    <div class=\"inside\">\n      <p>Join the discussions and share your ideas.</p>\n      <p><a href=\"https://github.com/anandkumar/header-and-footer-scripts/discussions\" class=\"button\">Join Discussions</a></p>\n    </div>\n  </div>\n\n</div>\n    </div>\n  </div>\n</div>\n"
+option	array	jamify_hfs_insert_header	["a"]
+option	array	jamify_hfs_insert_body	[]
+option	array	jamify_hfs_insert_footer	"<!-- f -->"
+option	array	jamify_hfs_insert_header_priority	null
+option	array	jamify_hfs_insert_body_priority	null
+option	array	jamify_hfs_insert_footer_priority	null
+option	array	jamify_hfs_allow_author	null
+option	array	jamify_hfs_allow_contributor	null
+option	array	jamify_hfs_clean_on_uninstall	null
+hook	array	wp_head	10	10
+hook	array	wp_body_open	10	10
+hook	array	wp_footer	10	10
+print	array	home	wp_head	"Array\n"
+print	array	home	wp_body_open	"Array\n"
+print	array	home	wp_footer	"<!-- f -->\n"
+print	array	singular-keyed	wp_head	"Array\n<script>p();</script>\n"
+print	array	singular-keyed	wp_body_open	"Array\n"
+print	array	singular-keyed	wp_footer	"<!-- f -->\n"
+print	array	singular-blank	wp_head	"Array\n\n"
+print	array	singular-blank	wp_body_open	"Array\n"
+print	array	singular-blank	wp_footer	"<!-- f -->\n"
+print	array	singular-other	wp_head	"Array\n\n"
+print	array	singular-other	wp_body_open	"Array\n"
+print	array	singular-other	wp_footer	"<!-- f -->\n"
+print	array	singular-nested	wp_head	"Array\nArray\n"
+print	array	singular-nested	wp_body_open	"Array\n"
+print	array	singular-nested	wp_footer	"<!-- f -->\n"
+print	array	singular-number	wp_head	"Array\n5\n"
+print	array	singular-number	wp_body_open	"Array\n"
+print	array	singular-number	wp_footer	"<!-- f -->\n"
+print	array	singular-text	wp_head	throws TypeError
+print	array	singular-text	wp_body_open	"Array\n"
+print	array	singular-text	wp_footer	"<!-- f -->\n"
+print	array	singular-none	wp_head	"Array\n"
+print	array	singular-none	wp_body_open	"Array\n"
+print	array	singular-none	wp_footer	"<!-- f -->\n"
+print	array	feed	wp_head	"Array\n"
+print	array	feed	wp_body_open	""
+print	array	feed	wp_footer	""
+print	array	admin	wp_head	"Array\n"
+print	array	admin	wp_body_open	""
+print	array	admin	wp_footer	""
+settings_fields	array	"<input type='hidden' name='option_page' value='header-and-footer-scripts' /><input type=\"hidden\" name=\"action\" value=\"update\" /><input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"%nonce%\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"\" />"
+page	array	"<div class=\"wrap\">\n  <h2>Header and Footer Scripts - Options <a class=\"add-new-h2\" target=\"_blank\" href=\"https://github.com/anandkumar/header-and-footer-scripts/wiki\">Read Tutorial</a></h2>\n\n  <hr />\n  <div id=\"poststuff\">\n  <div id=\"post-body\" class=\"metabox-holder columns-2\">\n    <div id=\"post-body-content\">\n      <div class=\"postbox\">\n        <div class=\"inside\">\n          <form name=\"dofollow\" action=\"options.php\" method=\"post\">\n\n            <input type='hidden' name='option_page' value='header-and-footer-scripts' /><input type=\"hidden\" name=\"action\" value=\"update\" /><input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"%nonce%\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"\" />\n            <h3 class=\"shfs-labels\">Permissions</h3>\n            <p>By default, only Administrators can add scripts. Use the options below to grant access to other roles.</p>\n            \n            <fieldset>\n                <label for=\"jamify_hfs_allow_author\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_allow_author\" id=\"jamify_hfs_allow_author\" value=\"yes\" >\n                    Allow Authors to add scripts                </label>\n                <br>\n                <label for=\"jamify_hfs_allow_contributor\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_allow_contributor\" id=\"jamify_hfs_allow_contributor\" value=\"yes\" >\n                    Allow Contributors to add scripts                </label>\n            </fieldset>\n\n            <p class=\"description\" style=\"color: #ea580c; font-weight: bold;\">\n                Security Warning: Enabling these options grants the &quot;unfiltered_html&quot; capability. This allows users to execute arbitrary JavaScript. Only enable this for trusted users.            </p>\n            <hr />\n\n            <h3 class=\"shfs-labels\" for=\"jamify_hfs_insert_header\">Head Scripts (&lt;head&gt;)</h3>\n            <p>Scripts entered here will be output in the &lt;head&gt; section.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_header\" name=\"jamify_hfs_insert_header\">Array</textarea>\n\n            <p><label for=\"jamify_hfs_insert_header_priority\">Priority</label>\n            <input type=\"number\" value=\"10\" name=\"jamify_hfs_insert_header_priority\" id=\"jamify_hfs_insert_header_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels\" for=\"jamify_hfs_insert_body\">Body Scripts (After &lt;body&gt;)</h3>\n            <p>Scripts entered here will be output immediately after the opening &lt;body&gt; tag.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_body\" name=\"jamify_hfs_insert_body\">Array</textarea>\n\n            <p><label for=\"jamify_hfs_insert_body_priority\">Priority</label>\n            <input type=\"number\" value=\"10\" name=\"jamify_hfs_insert_body_priority\" id=\"jamify_hfs_insert_body_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels footerlabel\" for=\"jamify_hfs_insert_footer\">Footer Scripts (Before &lt;/body&gt;)</h3>\n            <p>Scripts entered here will be output immediately before the closing &lt;/body&gt; tag.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_footer\" name=\"jamify_hfs_insert_footer\">&lt;!-- f --&gt;</textarea>\n\n            <p><label for=\"jamify_hfs_insert_footer_priority\">Priority</label>\n            <input type=\"number\" value=\"10\" name=\"jamify_hfs_insert_footer_priority\" id=\"jamify_hfs_insert_footer_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels\">Uninstall Code Cleanup</h3>\n            <fieldset>\n                <label for=\"jamify_hfs_clean_on_uninstall\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_clean_on_uninstall\" id=\"jamify_hfs_clean_on_uninstall\" value=\"yes\" >\n                    Delete all data on uninstall                </label>\n            </fieldset>\n            <p class=\"description\" style=\"color: #ea580c; font-weight: bold;\">\n                Warning: If checked, all saved scripts and settings will be permanently erased when you delete the plugin. This action cannot be undone.            </p>\n\n          <p class=\"submit\">\n            <input class=\"button button-primary\" type=\"submit\" name=\"Submit\" value=\"Save settings\" />\n          </p>\n\n          </form>\n        </div>\n    </div>\n    </div>\n\n    <div id=\"postbox-container-1\" class=\"postbox-container\">\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Need Help?</h3>\n    <div class=\"inside\">\n      <p>Check the documentation for usage instructions, or ask a question if you need help.</p>\n      <p><strong><a href=\"https://github.com/anandkumar/header-and-footer-scripts/wiki\" class=\"button\">Explore Docs and Support</a></strong></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Contribute!</h3>\n    <div class=\"inside\">\n      <p>Help us to make this plugin even better. Please follow the link to know more and contribute.</p>\n      <p><a href=\"https://github.com/anandkumar/header-and-footer-scripts\" class=\"button\">Contribute</a></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Rate 5 Stars</h3>\n    <div class=\"inside\">\n      <p>Find this plugin useful rate it 5 stars and leave a nice little comment at wordpress.org. I would really appreciate that.</p>\n      <p><a href=\"https://wordpress.org/support/plugin/header-and-footer-scripts/reviews/\" class=\"button\">Rate 5 Stars</a></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Join Our Community</h3>\n    <div class=\"inside\">\n      <p>Join the discussions and share your ideas.</p>\n      <p><a href=\"https://github.com/anandkumar/header-and-footer-scripts/discussions\" class=\"button\">Join Discussions</a></p>\n    </div>\n  </div>\n\n</div>\n    </div>\n  </div>\n</div>\n"
+option	smiley	jamify_hfs_insert_header	null
+option	smiley	jamify_hfs_insert_body	"Hi :)"
+option	smiley	jamify_hfs_insert_footer	"Thanks :) <script>x(':)');</script>"
+option	smiley	jamify_hfs_insert_header_priority	null
+option	smiley	jamify_hfs_insert_body_priority	null
+option	smiley	jamify_hfs_insert_footer_priority	null
+option	smiley	jamify_hfs_allow_author	null
+option	smiley	jamify_hfs_allow_contributor	null
+option	smiley	jamify_hfs_clean_on_uninstall	null
+hook	smiley	wp_head	10	10
+hook	smiley	wp_body_open	10	10
+hook	smiley	wp_footer	10	10
+print	smiley	home	wp_head	""
+print	smiley	home	wp_body_open	"Hi :)\n"
+print	smiley	home	wp_footer	"Thanks 🙂 <script>x(':)');</script>\n"
+print	smiley	singular-keyed	wp_head	"<script>p();</script>\n"
+print	smiley	singular-keyed	wp_body_open	"Hi :)\n"
+print	smiley	singular-keyed	wp_footer	"Thanks 🙂 <script>x(':)');</script>\n"
+print	smiley	singular-blank	wp_head	"\n"
+print	smiley	singular-blank	wp_body_open	"Hi :)\n"
+print	smiley	singular-blank	wp_footer	"Thanks 🙂 <script>x(':)');</script>\n"
+print	smiley	singular-other	wp_head	"\n"
+print	smiley	singular-other	wp_body_open	"Hi :)\n"
+print	smiley	singular-other	wp_footer	"Thanks 🙂 <script>x(':)');</script>\n"
+print	smiley	singular-nested	wp_head	"Array\n"
+print	smiley	singular-nested	wp_body_open	"Hi :)\n"
+print	smiley	singular-nested	wp_footer	"Thanks 🙂 <script>x(':)');</script>\n"
+print	smiley	singular-number	wp_head	"5\n"
+print	smiley	singular-number	wp_body_open	"Hi :)\n"
+print	smiley	singular-number	wp_footer	"Thanks 🙂 <script>x(':)');</script>\n"
+print	smiley	singular-text	wp_head	throws TypeError
+print	smiley	singular-text	wp_body_open	"Hi :)\n"
+print	smiley	singular-text	wp_footer	"Thanks 🙂 <script>x(':)');</script>\n"
+print	smiley	singular-none	wp_head	""
+print	smiley	singular-none	wp_body_open	"Hi :)\n"
+print	smiley	singular-none	wp_footer	"Thanks 🙂 <script>x(':)');</script>\n"
+print	smiley	feed	wp_head	""
+print	smiley	feed	wp_body_open	""
+print	smiley	feed	wp_footer	""
+print	smiley	admin	wp_head	""
+print	smiley	admin	wp_body_open	""
+print	smiley	admin	wp_footer	""
+settings_fields	smiley	"<input type='hidden' name='option_page' value='header-and-footer-scripts' /><input type=\"hidden\" name=\"action\" value=\"update\" /><input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"%nonce%\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"\" />"
+page	smiley	"<div class=\"wrap\">\n  <h2>Header and Footer Scripts - Options <a class=\"add-new-h2\" target=\"_blank\" href=\"https://github.com/anandkumar/header-and-footer-scripts/wiki\">Read Tutorial</a></h2>\n\n  <hr />\n  <div id=\"poststuff\">\n  <div id=\"post-body\" class=\"metabox-holder columns-2\">\n    <div id=\"post-body-content\">\n      <div class=\"postbox\">\n        <div class=\"inside\">\n          <form name=\"dofollow\" action=\"options.php\" method=\"post\">\n\n            <input type='hidden' name='option_page' value='header-and-footer-scripts' /><input type=\"hidden\" name=\"action\" value=\"update\" /><input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"%nonce%\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"\" />\n            <h3 class=\"shfs-labels\">Permissions</h3>\n            <p>By default, only Administrators can add scripts. Use the options below to grant access to other roles.</p>\n            \n            <fieldset>\n                <label for=\"jamify_hfs_allow_author\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_allow_author\" id=\"jamify_hfs_allow_author\" value=\"yes\" >\n                    Allow Authors to add scripts                </label>\n                <br>\n                <label for=\"jamify_hfs_allow_contributor\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_allow_contributor\" id=\"jamify_hfs_allow_contributor\" value=\"yes\" >\n                    Allow Contributors to add scripts                </label>\n            </fieldset>\n\n            <p class=\"description\" style=\"color: #ea580c; font-weight: bold;\">\n                Security Warning: Enabling these options grants the &quot;unfiltered_html&quot; capability. This allows users to execute arbitrary JavaScript. Only enable this for trusted users.            </p>\n            <hr />\n\n            <h3 class=\"shfs-labels\" for=\"jamify_hfs_insert_header\">Head Scripts (&lt;head&gt;)</h3>\n            <p>Scripts entered here will be output in the &lt;head&gt; section.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_header\" name=\"jamify_hfs_insert_header\"></textarea>\n\n            <p><label for=\"jamify_hfs_insert_header_priority\">Priority</label>\n            <input type=\"number\" value=\"10\" name=\"jamify_hfs_insert_header_priority\" id=\"jamify_hfs_insert_header_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels\" for=\"jamify_hfs_insert_body\">Body Scripts (After &lt;body&gt;)</h3>\n            <p>Scripts entered here will be output immediately after the opening &lt;body&gt; tag.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_body\" name=\"jamify_hfs_insert_body\">Hi :)</textarea>\n\n            <p><label for=\"jamify_hfs_insert_body_priority\">Priority</label>\n            <input type=\"number\" value=\"10\" name=\"jamify_hfs_insert_body_priority\" id=\"jamify_hfs_insert_body_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels footerlabel\" for=\"jamify_hfs_insert_footer\">Footer Scripts (Before &lt;/body&gt;)</h3>\n            <p>Scripts entered here will be output immediately before the closing &lt;/body&gt; tag.</p>\n            <textarea style=\"width:98%;font-family:monospace;\" rows=\"10\" cols=\"57\" id=\"jamify_hfs_insert_footer\" name=\"jamify_hfs_insert_footer\">Thanks :) &lt;script&gt;x(&#039;:)&#039;);&lt;/script&gt;</textarea>\n\n            <p><label for=\"jamify_hfs_insert_footer_priority\">Priority</label>\n            <input type=\"number\" value=\"10\" name=\"jamify_hfs_insert_footer_priority\" id=\"jamify_hfs_insert_footer_priority\" style=\"width:6em;\" /> Default: 10</p><hr />\n\n            <h3 class=\"shfs-labels\">Uninstall Code Cleanup</h3>\n            <fieldset>\n                <label for=\"jamify_hfs_clean_on_uninstall\">\n                    <input type=\"checkbox\" name=\"jamify_hfs_clean_on_uninstall\" id=\"jamify_hfs_clean_on_uninstall\" value=\"yes\" >\n                    Delete all data on uninstall                </label>\n            </fieldset>\n            <p class=\"description\" style=\"color: #ea580c; font-weight: bold;\">\n                Warning: If checked, all saved scripts and settings will be permanently erased when you delete the plugin. This action cannot be undone.            </p>\n\n          <p class=\"submit\">\n            <input class=\"button button-primary\" type=\"submit\" name=\"Submit\" value=\"Save settings\" />\n          </p>\n\n          </form>\n        </div>\n    </div>\n    </div>\n\n    <div id=\"postbox-container-1\" class=\"postbox-container\">\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Need Help?</h3>\n    <div class=\"inside\">\n      <p>Check the documentation for usage instructions, or ask a question if you need help.</p>\n      <p><strong><a href=\"https://github.com/anandkumar/header-and-footer-scripts/wiki\" class=\"button\">Explore Docs and Support</a></strong></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Contribute!</h3>\n    <div class=\"inside\">\n      <p>Help us to make this plugin even better. Please follow the link to know more and contribute.</p>\n      <p><a href=\"https://github.com/anandkumar/header-and-footer-scripts\" class=\"button\">Contribute</a></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Rate 5 Stars</h3>\n    <div class=\"inside\">\n      <p>Find this plugin useful rate it 5 stars and leave a nice little comment at wordpress.org. I would really appreciate that.</p>\n      <p><a href=\"https://wordpress.org/support/plugin/header-and-footer-scripts/reviews/\" class=\"button\">Rate 5 Stars</a></p>\n    </div>\n  </div>\n\n  <div class=\"postbox\">\n    <h3 class=\"hndle\">Join Our Community</h3>\n    <div class=\"inside\">\n      <p>Join the discussions and share your ideas.</p>\n      <p><a href=\"https://github.com/anandkumar/header-and-footer-scripts/discussions\" class=\"button\">Join Discussions</a></p>\n    </div>\n  </div>\n\n</div>\n    </div>\n  </div>\n</div>\n"
+uninstall	yes	"yes"	["shfs_insert_body","shfs_insert_body_priority","shfs_allow_author","shfs_allow_contributor"]
+uninstall	Yes	"Yes"	["shfs_insert_header","shfs_insert_body","shfs_insert_footer","shfs_insert_header_priority","shfs_insert_body_priority","shfs_insert_footer_priority","shfs_allow_author","shfs_allow_contributor","shfs_script_access_level","jamify_hfs_insert_header","jamify_hfs_insert_body","jamify_hfs_insert_footer","jamify_hfs_insert_header_priority","jamify_hfs_insert_body_priority","jamify_hfs_insert_footer_priority","jamify_hfs_allow_author","jamify_hfs_allow_contributor","jamify_hfs_clean_on_uninstall"]
+uninstall	spaced	" yes"	["shfs_insert_header","shfs_insert_body","shfs_insert_footer","shfs_insert_header_priority","shfs_insert_body_priority","shfs_insert_footer_priority","shfs_allow_author","shfs_allow_contributor","shfs_script_access_level","jamify_hfs_insert_header","jamify_hfs_insert_body","jamify_hfs_insert_footer","jamify_hfs_insert_header_priority","jamify_hfs_insert_body_priority","jamify_hfs_insert_footer_priority","jamify_hfs_allow_author","jamify_hfs_allow_contributor","jamify_hfs_clean_on_uninstall"]
+uninstall	no	null	["shfs_insert_header","shfs_insert_body","shfs_insert_footer","shfs_insert_header_priority","shfs_insert_body_priority","shfs_insert_footer_priority","shfs_allow_author","shfs_allow_contributor","shfs_script_access_level","jamify_hfs_insert_header","jamify_hfs_insert_body","jamify_hfs_insert_footer","jamify_hfs_insert_header_priority","jamify_hfs_insert_body_priority","jamify_hfs_insert_footer_priority","jamify_hfs_allow_author","jamify_hfs_allow_contributor"]

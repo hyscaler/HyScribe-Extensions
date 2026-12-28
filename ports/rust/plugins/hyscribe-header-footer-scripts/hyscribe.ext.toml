@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# HyScribe Header Footer Scripts' manifest (HyScribe's ADR 0022): the options
+# it prints, saves, migrates and deletes, the post meta it prints and the
+# actions it prints on.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-header-footer-scripts"
+version = "2.4.2"
+sdk = "0.8"
+replaces = "header-and-footer-scripts/shfs.php"
+replaces_versions = "=2.4.2"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Header Footer Scripts"
+description = "Drop-in port for Header and Footer Scripts. Prints the code a site saved with it in the head, after the opening body tag and in the footer of its pages, at the priorities it set, with the settings page under Settings."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["jamify_hfs_insert_header", "jamify_hfs_insert_body", "jamify_hfs_insert_footer", "jamify_hfs_insert_header_priority", "jamify_hfs_insert_body_priority", "jamify_hfs_insert_footer_priority", "jamify_hfs_allow_author", "jamify_hfs_allow_contributor", "jamify_hfs_clean_on_uninstall", "shfs_insert_header", "shfs_insert_body", "shfs_insert_footer", "shfs_insert_header_priority", "shfs_insert_body_priority", "shfs_insert_footer_priority", "shfs_allow_author", "shfs_allow_contributor", "shfs_script_access_level"]
+
+[meta]
+read = ["_inpost_head_script"]
+
+[hooks]
+actions = ["wp_head", "wp_body_open", "wp_footer", "admin_init"]

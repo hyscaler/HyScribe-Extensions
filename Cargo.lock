@@ -344,6 +344,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyscribe-plugin-header-footer-scripts"
+version = "2.4.2"
+dependencies = [
+ "hyscribe-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "hyscribe-plugin-maintenance-mode"
 version = "4.33.0"
 dependencies = [
