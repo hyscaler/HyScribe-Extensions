@@ -1,0 +1,11 @@
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+This HyScribe package does not ship any files from the WP Sitemap Page 1.9.6
+WordPress plugin archive. The port's own code, in extension.wasm, is
+AGPL-3.0-or-later (LICENSE).
+
+WP Sitemap Page 1.9.6
+  Source:  https://downloads.wordpress.org/plugin/wp-sitemap-page.zip
+  Licence: GPL-2.0-or-later (readme.txt: "License: GPLv2 or later";
+           the plugin header holds no licence statement)
+  Author:  Tony Archambeau
