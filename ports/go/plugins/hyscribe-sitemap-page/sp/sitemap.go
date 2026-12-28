@@ -152,7 +152,7 @@ func renderCategories(wp Wp, showTitle, nofollow bool, sort string) string {
 		b.WriteString("\"")
 		b.WriteString(nf)
 		b.WriteString(">")
-		b.WriteString(cat.Name)
+		b.WriteString(EscHTML(cat.Name))
 		b.WriteString("</a></li>\n")
 	}
 	b.WriteString("</ul>\n")
@@ -176,7 +176,7 @@ func renderTags(wp Wp, showTitle, nofollow bool) string {
 		b.WriteString("\"")
 		b.WriteString(nf)
 		b.WriteString(">")
-		b.WriteString(tag.Name)
+		b.WriteString(EscHTML(tag.Name))
 		b.WriteString("</a></li>\n")
 	}
 	b.WriteString("</ul>\n")
@@ -236,7 +236,7 @@ func renderCPTItems(wp Wp, showTitle, nofollow bool, cpt PostTypeInfo, exclude, 
 		b.WriteString("\"")
 		b.WriteString(nf)
 		b.WriteString(">")
-		b.WriteString(p.Title)
+		b.WriteString(EscHTML(p.Title))
 		b.WriteString("</a></li>\n")
 	}
 	b.WriteString("</ul>\n")
@@ -266,7 +266,7 @@ func renderTaxonomyItems(wp Wp, showTitle, nofollow bool, tax TaxonomyInfo) stri
 		b.WriteString("\"")
 		b.WriteString(nf)
 		b.WriteString(">")
-		b.WriteString(t.Name)
+		b.WriteString(EscHTML(t.Name))
 		b.WriteString("</a></li>\n")
 	}
 	b.WriteString("</ul>\n")
