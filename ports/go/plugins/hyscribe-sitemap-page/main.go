@@ -278,6 +278,10 @@ func load([]hs.Value) (hs.Value, error) {
 	if raw == "" || raw == "{}" {
 		return hs.Null(), nil
 	}
+	// Verify nonce: abort the save when the check fails.
+	if ok, _ := hs.Get("check_admin_referer", hs.Text(sp.NonceName), hs.Text("_wpnonce")); fromHost(ok) == "" {
+		return hs.Null(), hs.WPDie("The link you followed has expired.", "Something went wrong.", 403)
+	}
 	post := sp.ParsePostData(raw)
 	opts := sp.SaveSettings(post)
 	if opts == nil {
