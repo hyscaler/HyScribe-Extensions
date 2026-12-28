@@ -131,10 +131,9 @@ func load([]hs.Value) (hs.Value, error) {
 	if _, ok := post["mtphr_pd_save"]; !ok {
 		return hs.Null(), nil
 	}
-	// Verify nonce.
-	nonce := post["_wpnonce"]
+	// Verify nonce: abort the save when the check fails.
 	if ok, _ := hs.Get("check_admin_referer", hs.Text(pc.NonceName), hs.Text("_wpnonce")); fromHost(ok) == "" {
-		_ = nonce // nonce checked by check_admin_referer
+		return hs.Null(), hs.WPDie("The link you followed has expired.", "Something went wrong.", 403)
 	}
 	json := pc.SaveSettings(post)
 	if json != "" {
