@@ -18,7 +18,7 @@ HyScribe XML Sitemaps is an independent port. It is not made, endorsed, sponsore
 
 ## What is ported and what is left out
 
-XML Sitemap Generator for Google 4.1.26's sitemaps (`hyscribe-plugin-xml-sitemaps`, SDK 0.7): the sitemap index and the sitemaps of posts, pages, categories, tags, authors, the archives and the misc page as pure functions of the rows the host reads (paging, priorities by comment count, average or fixed, change frequencies, the last modified dates, the URL escaping and `sitemap.xsl`), its robots.txt lines (the sitemap line under its options, left out where the site discourages search engines) and its IndexNow ping body and URLs. On a site, its rewrite rules and query var, the sitemaps answered on `template_redirect` with core's sitemaps turned off, the robots lines on `robots_txt` and the IndexNow ping when a post is published, to the host its owner approves. Matched against PHP's answers to the requests of `reference/requests.list` over the default install and the Theme Test Data, the rows they are built from, the robots.txt answers, the ping requests and PHP's own conversions; fuzz targets `json` and `route`. Refused, not guessed: the product tag, product category and external pages sitemaps, a post modified in the future, month and post type archive links and the `esc_url_raw()` of an address the host does not serve, and a setting the port does not follow. Not ported: the settings page, the upgrade routine, the dashboard and consent notices, the settings it does not follow and the multisite file. Its manifest says `compatibility = "partial"`
+XML Sitemap Generator for Google 4.1.26's sitemaps (`hyscribe-plugin-xml-sitemaps`, SDK 0.9): the sitemap index and the sitemaps of posts, pages, categories, tags, authors, the archives and the misc page as pure functions of the rows the host reads (paging, priorities by comment count, average or fixed, change frequencies, the last modified dates, the URL escaping and `sitemap.xsl`), its robots.txt lines (the sitemap line under its options, left out where the site discourages search engines) and its IndexNow ping body and URLs. On a site, its rewrite rules and query var, the sitemaps answered on `template_redirect` with core's sitemaps turned off, the robots lines on `robots_txt` and the IndexNow ping when a post is published, to the host its owner approves. Matched against PHP's answers to the requests of `reference/requests.list` over the default install and the Theme Test Data, the rows they are built from, the robots.txt answers, the ping requests and PHP's own conversions; fuzz targets `json` and `route`. Refused, not guessed: the product tag, product category and external pages sitemaps, a post modified in the future, more than 1,000 posts of a type with a password, the posts of a type another plugin registers, month and post type archive links and the `esc_url_raw()` of an address the host does not serve, and a setting the port does not follow. Not ported: the settings page, the upgrade routine, the dashboard and consent notices, the settings it does not follow and the multisite file. Its manifest says `compatibility = "partial"`
 
 ## Bundled third-party parts
 
@@ -30,5 +30,10 @@ What the original's archive bundles, each with its licence and whether this port
 No part is GPL-2.0-only, unlicensed or non-free.
 
 ## Release notes
+
+Version 4.1.26-1, 2026-12-27.
+
+- **Repaired:** The sitemap index and the sitemaps of posts, pages and authors answer on a site, where they answered 501. Posts with a password are left out, as the original leaves them out.
+- **New permissions:** None. It asks for less, so the update asks to approve its options `sm_options`, `sm_cpages` and `gsg_indexnow-admin_api_key` again, as read only.
 
 See [CHANGELOG.md](CHANGELOG.md).

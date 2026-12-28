@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The content area's pages: fixture, variants of variants/*.php (by commas)
+# and the URL, by tabs.
+default	b-meta-all,b-excerpt-5,b-full-content,b-thumb-right	/
+default	b-meta-all,b-single-h3,b-single-h4,b-single-h6,b-single-h7,b-comments-before	/?p=1
+default	b-meta-all	/?s=hello
+ttd	b-meta-all,b-thumb-right,b-next-prev	/
+ttd	b-meta-all,b-single-h3	/?p=1241
+ttd	b-excerpt-5	/?s=post

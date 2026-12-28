@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ascent's manifest (HyScribe's ADR 0023): the options, meta and hooks its
+# port uses. Its name and headers are its public/style.css's.
+
+[extension]
+kind = "theme"
+id = "ascent"
+version = "3.9.0"
+sdk = "0.8"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+
+[capabilities]
+options = ["theme_mods_ascent", "thread_comments", "page_comments"]
+
+[meta]
+read = ["_wp_attached_file"]
+
+[hooks]
+actions = ["after_setup_theme", "widgets_init", "wp_enqueue_scripts", "wp_head"]
+filters = [
+  "current_theme_supports-ascent_hooks", "wp_page_menu_args", "body_class", "attachment_link",
+  "wp_get_attachment_metadata",
+]

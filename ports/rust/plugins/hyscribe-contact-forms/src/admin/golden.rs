@@ -7,8 +7,8 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
-use super::Site;
 use super::url::urldecode;
+use super::{Kses, Site};
 use crate::form::ContactForm;
 use crate::json::Json;
 use crate::tests::unhex;
@@ -231,6 +231,13 @@ impl Site for Golden {
         }
         out.push_str(rest);
         Ok(out.trim().into())
+    }
+    /// The host's `wp_kses()` of the recorded forms: only their scripts go.
+    fn kses(&self, html: &str, context: Kses) -> Result<String, String> {
+        if html == "%fail%" {
+            return Err(format!("{context:?} failed"));
+        }
+        Ok(html.replace("<script>", "").replace("</script>", ""))
     }
     fn locale(&self) -> String {
         "en_US".into()

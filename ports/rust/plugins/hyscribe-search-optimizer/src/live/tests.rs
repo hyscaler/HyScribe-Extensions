@@ -16,6 +16,7 @@ use crate::head::tests::{TestWp, contexts, page as golden_page, site as golden_s
 const HEADS: &str = include_str!("../../tests/golden/head.tsv");
 const OPTIONS: &str = include_str!("../../tests/golden/aioseo_options.json");
 const DYNAMIC: &str = include_str!("../../tests/golden/aioseo_options_dynamic.json");
+const ATTACHED: &str = include_str!("../../tests/golden/attached.tsv");
 
 type Context = BTreeMap<String, String>;
 
@@ -298,6 +299,46 @@ fn the_live_head_is_php_s_where_the_sdk_lets_it_read_the_page() {
     assert_eq!(checked, 27);
 }
 
+/// 5.0.7's `auto` image source shows a post's attached image on the post's
+/// own page, which the port leaves to core; the home page and the `default`
+/// source show none, and the port serves them without asking.
+#[test]
+fn an_attached_image_is_left_to_core_where_php_shows_it() {
+    let mut checked = 0;
+    for line in ATTACHED.lines() {
+        let f = fields(line);
+        let case = format!("{} {}", f[0], f[1]);
+        let shown = f[0] == "attached" && f[1] == "/?p=1";
+        assert_eq!(f[5].contains("og:image"), shown, "{case}");
+        let host = on(&f[0], &f[1]);
+        if shown {
+            host.state(rows);
+            left_alone(&host, &case);
+        } else {
+            if f[0] == "attached-default" {
+                host.state(default_sources);
+            }
+            assert_eq!(host.action("wp_head", &[]), f[5], "{case}");
+            assert!(!asked_for_attachments(&host), "{case}");
+        }
+        checked += 1;
+    }
+    assert_eq!(checked, 4);
+}
+
+#[test]
+fn the_auto_source_asks_for_a_post_s_image_attachments() {
+    let host = on("default", "/?p=1");
+    host.action("wp_head", &[]);
+    let statement = host.state(|state| format!("{:?}", state.statements[0]));
+    for part in [
+        "SELECT ID FROM wp_posts WHERE post_parent = %d AND post_type = 'attachment' AND post_status = 'inherit' AND post_mime_type LIKE 'image/%%' LIMIT 1",
+        "(Int, 1, 0.0, \"\")",
+    ] {
+        assert!(statement.contains(part), "{statement}");
+    }
+}
+
 /// A change to the test host's site.
 type Edit = fn(&mut State);
 
@@ -307,6 +348,31 @@ fn set(state: &mut State, name: &str, value: Value) {
 
 fn stored(state: &mut State, name: &str, json: &str) {
     set(state, name, Value::Text(json.into()));
+}
+
+/// The image sources of posts as versions before 5.0.7 stored them.
+fn default_sources(state: &mut State) {
+    let general = "{\"general\":{\"defaultImageSourcePosts\":\"default\"}}";
+    let json = format!("{{\"social\":{{\"facebook\":{general},\"twitter\":{general}}}}}");
+    stored(state, "aioseo_options", &json);
+}
+
+/// A row for each of the next statements.
+fn rows(state: &mut State) {
+    let answer = (
+        "".into(),
+        vec!["ID".into()],
+        vec![vec![Some(b"5".to_vec())]],
+        0,
+        0,
+        None,
+    );
+    (0..8).for_each(|_| state.answers.push_back(Ok(answer.clone())));
+}
+
+/// Whether the plugin asked for a post's attachments.
+fn asked_for_attachments(host: &Host<SearchOptimizer>) -> bool {
+    host.state(|state| format!("{:?}", state.statements).contains("post_parent"))
 }
 
 #[test]
@@ -392,12 +458,13 @@ fn settings_that_are_not_the_defaults_are_left_to_core() {
             ignore(s.values.insert("get_locale".into(), "fr_FR".into()))
         }),
         ("custom logo", |s| {
-            ignore(s.mods.insert("custom_logo".into(), Value::Int(5)))
+            ignore(s.conditionals.insert("current_theme_supports".into()))
         }),
         ("option", |s| set(s, "permalink_structure", Value::Int(1))),
         ("no locale", |s| ignore(s.values.remove("get_locale"))),
-        ("custom logo text", |s| {
-            ignore(s.mods.insert("custom_logo".into(), Value::Text("5".into())))
+        ("custom logo unread", |s| {
+            s.conditionals.insert("current_theme_supports".into());
+            s.refused.insert("current_theme_supports".into());
         }),
         ("sticky object", |s| {
             set(s, "sticky_posts", Value::Json("{\"a\":1}".into()))
@@ -423,6 +490,39 @@ fn settings_that_are_not_the_defaults_are_left_to_core() {
             let json = "{\"searchAppearance\":{\"postTypes\":{\"post\":{\"advanced\":{\"robotsMeta\":{\"default\":false}}}}}}";
             stored(s, "aioseo_options_dynamic", json)
         }),
+        ("dynamic custom fields", |s| {
+            let json =
+                "{\"searchAppearance\":{\"postTypes\":{\"page\":{\"customFields\":\"photo\"}}}}";
+            stored(s, "aioseo_options_dynamic", json)
+        }),
+        ("image source", |s| {
+            stored(
+                s,
+                "aioseo_options",
+                "{\"social\":{\"twitter\":{\"general\":{\"defaultImageSourcePosts\":\"featured\"}}}}",
+            )
+        }),
+        ("image source type", |s| {
+            stored(
+                s,
+                "aioseo_options",
+                "{\"social\":{\"facebook\":{\"general\":{\"defaultImageSourcePosts\":1}}}}",
+            )
+        }),
+        ("custom field image", |s| {
+            stored(
+                s,
+                "aioseo_options",
+                "{\"social\":{\"facebook\":{\"general\":{\"customFieldImagePosts\":\"photo\"}}}}",
+            )
+        }),
+        ("x home image", |s| {
+            stored(
+                s,
+                "aioseo_options",
+                "{\"social\":{\"twitter\":{\"homePage\":{\"image\":\"x.png\"}}}}",
+            )
+        }),
     ];
     for (case, edit) in edits {
         let host = on("default", "/");
@@ -434,15 +534,16 @@ fn settings_that_are_not_the_defaults_are_left_to_core() {
 #[test]
 fn settings_at_their_defaults_are_served() {
     let edits: [Edit; 5] = [
+        default_sources,
         |s| set(s, "sticky_posts", Value::Json("[]".into())),
-        |s| ignore(s.mods.insert("custom_logo".into(), Value::Text("0".into()))),
         |s| {
-            ignore(
-                s.mods
-                    .insert("custom_logo".into(), Value::Text(String::new())),
-            )
+            s.conditionals.insert("current_theme_supports".into());
+            set(s, "site_logo", "0".into());
         },
-        |s| ignore(s.mods.insert("custom_logo".into(), Value::Bool(false))),
+        |s| {
+            s.conditionals.insert("current_theme_supports".into());
+            set(s, "site_logo", "".into());
+        },
         |s| {
             let json =
                 "{\"searchAppearance\":{\"advanced\":{\"globalRobotsMeta\":{\"maxSnippet\":-1}}}}";
@@ -532,6 +633,7 @@ fn a_page_the_port_cannot_answer_is_left_to_core() {
             s.meta.insert(key, vec![Value::Text("5".into())]);
         }),
         ("row", "/?p=1", |s| {
+            default_sources(s);
             let answer = (
                 "".into(),
                 vec!["post_id".into()],
@@ -543,6 +645,7 @@ fn a_page_the_port_cannot_answer_is_left_to_core() {
             (0..8).for_each(|_| s.answers.push_back(Ok(answer.clone())));
         }),
         ("table", "/?p=1", |s| {
+            default_sources(s);
             let answer = (
                 "".into(),
                 Vec::new(),
@@ -550,6 +653,18 @@ fn a_page_the_port_cannot_answer_is_left_to_core() {
                 0,
                 0,
                 Some("no table".into()),
+            );
+            (0..8).for_each(|_| s.answers.push_back(Ok(answer.clone())));
+        }),
+        ("attached image", "/?p=1", rows),
+        ("attachments unread", "/?page_id=2", |s| {
+            let answer = (
+                "".into(),
+                Vec::new(),
+                Vec::new(),
+                0,
+                0,
+                Some("denied".into()),
             );
             (0..8).for_each(|_| s.answers.push_back(Ok(answer.clone())));
         }),

@@ -38,11 +38,11 @@ impl Plugin for RankMath {
     }
 
     fn activate() -> Result<(), String> {
-        live::activate()
+        live::add_defaults()
     }
 
     fn upgrade(_previous: &str) -> Result<(), String> {
-        Ok(())
+        live::add_defaults()
     }
 
     fn deactivate() -> Result<(), String> {

@@ -1,0 +1,25 @@
+Third party notices for the files of Easy Table of Contents 2.0.91 this package ships unchanged in public/.
+
+public/assets/js/ (front.min.js, smooth_scroll.min.js, toc-anchor-fix.js, ez-toc-sticky.min.js and ez-toc-widget-sticky.min.js) and public/assets/css/ (screen.min.css, ez-toc-sticky.min.css, ez-toc-widget-sticky.min.css, foodie-pro.min.css and thrive-theme-builder.min.css) are Easy Table of Contents' own scripts and stylesheets. They carry no notice of their own. The plugin's readme.txt and its plugin header state "License: GPLv2 or later" (https://www.gnu.org/licenses/gpl-2.0.html); easy-table-of-contents.php reads "Copyright 2022 Magazine3 ( email : team@magazine3.in )", with "Easy Table of Contents is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License, version 2, as published by the Free Software Foundation." They keep those terms here, unchanged.
+
+public/vendor/js-cookie/js.cookie.min.js is JavaScript Cookie v2.2.1, Copyright 2006, 2015 Klaus Hartl & Fagner Brack, "Released under the MIT license":
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+public/vendor/sticky-kit/jquery.sticky-kit.min.js is Sticky-kit, by Leaf Corcoran (http://leafo.net). Its unminified source in the plugin reads "@license Sticky-kit v1.1.2 | WTFPL | Leaf Corcoran 2015 | http://leafo.net":
+
+DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
+Version 2, December 2004
+
+Everyone is permitted to copy and distribute verbatim or modified copies of this license document, and changing it is allowed as long as the name is changed.
+
+DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
+TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
+
+0. You just DO WHAT THE FUCK YOU WANT TO.
+
+The port's own code, in extension.wasm, is AGPL-3.0-or-later (LICENSE).

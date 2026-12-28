@@ -10,7 +10,7 @@ use alloc::vec::Vec;
 use hyscribe_sdk::i18n::translate;
 
 use super::url::Url;
-use super::{Site, no_null};
+use super::{Kses, Site, no_null};
 use crate::form::{ContactForm, valid_locale};
 use crate::install::{MESSAGES, flatten};
 use crate::json::Json;
@@ -144,8 +144,16 @@ fn boolean(value: Option<&Json>) -> Json {
     Json::Bool(value.is_some_and(Json::truthy))
 }
 
+/// `wpcf7_kses( $html, $context )`, for a user without `unfiltered_html`.
+fn filtered(site: &dyn Site, html: &str, context: Kses) -> Result<String, String> {
+    match site.can("unfiltered_html", None) {
+        true => Ok(html.into()),
+        false => site.kses(html, context),
+    }
+}
+
 /// `wpcf7_sanitize_mail( $input )`.
-fn sanitize_mail(input: &Json, active: bool) -> Json {
+fn sanitize_mail(site: &dyn Site, input: &Json, active: bool) -> Result<Json, String> {
     let field = |key: &str| text(input.get(key).cloned()).unwrap_or_default();
     let mut headers = String::new();
     for line in field("additional_headers")
@@ -163,17 +171,18 @@ fn sanitize_mail(input: &Json, active: bool) -> Json {
         false => boolean(input.get("active")),
     };
     let trimmed = |key: &str| Json::Text(trim(&field(key)).into());
-    Json::map(Vec::from([
+    let body = filtered(site, trim(&field("body")), Kses::Mail)?;
+    Ok(Json::map(Vec::from([
         ("active", active),
         ("subject", trimmed("subject")),
         ("sender", trimmed("sender")),
         ("recipient", trimmed("recipient")),
-        ("body", trimmed("body")),
+        ("body", Json::Text(body)),
         ("additional_headers", Json::Text(trim(&headers).into())),
         ("attachments", trimmed("attachments")),
         ("use_html", boolean(input.get("use_html"))),
         ("exclude_blank", boolean(input.get("exclude_blank"))),
-    ]))
+    ])))
 }
 
 /// `wpcf7_sanitize_messages( $input )`: the messages `wpcf7_messages()`
@@ -245,19 +254,10 @@ fn save_form(site: &dyn Site, id: i64, form: Option<ContactForm>) -> Result<Opti
         };
     }
     let body = text(posted(site, "wpcf7-form")).unwrap_or_default();
-    let mail = sanitize_mail(&posted(site, "wpcf7-mail").unwrap_or_default(), true);
-    let mail_2 = sanitize_mail(&posted(site, "wpcf7-mail-2").unwrap_or_default(), false);
-    let html = [&mail, &mail_2]
-        .iter()
-        .any(|mail| mail.get("body").is_some_and(Json::truthy));
-    if !site.can("unfiltered_html", None) && (!trim(&body).is_empty() || html) {
-        return Err(String::from(
-            "wpcf7_kses() for a user without unfiltered_html is not ported",
-        ));
-    }
-    form.form = trim(&body).into();
-    form.mail = mail;
-    form.mail_2 = mail_2;
+    form.form = filtered(site, trim(&body), Kses::Form)?;
+    let mail = |name: &str| posted(site, name).unwrap_or_default();
+    form.mail = sanitize_mail(site, &mail("wpcf7-mail"), true)?;
+    form.mail_2 = sanitize_mail(site, &mail("wpcf7-mail-2"), false)?;
     form.messages = sanitize_messages(&posted(site, "wpcf7-messages").unwrap_or_default());
     let settings = text(posted(site, "wpcf7-additional-settings")).unwrap_or_default();
     form.additional_settings = trim(&settings).into();
@@ -377,7 +377,9 @@ pub(crate) fn plan(
             }
             let mut deleted = Vec::new();
             for id in ids.iter().filter(|id| id.truthy()) {
-                let Some(form) = find(absint(&id.string())) else {
+                // One asked for twice is gone by its second turn.
+                let form = find(absint(&id.string()));
+                let Some(form) = form.filter(|form| !deleted.contains(&form.id)) else {
                     continue;
                 };
                 if !site.can("wpcf7_delete_contact_form", Some(form.id)) {
@@ -391,6 +393,10 @@ pub(crate) fn plan(
                 false => Plan::Redirect(wpcf7.with(&[("message", "deleted")]).text()),
             };
             Ok(Some(Plan::Delete(deleted, alloc::boxed::Box::new(then))))
+        }
+        // The validation page's form, whose checks are not ported.
+        "validate" if posted(site, "action").is_some() => {
+            Err("Contact Form 7's configuration validation is not ported".into())
         }
         _ => Ok(None),
     }

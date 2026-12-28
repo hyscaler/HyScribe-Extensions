@@ -35,9 +35,8 @@ fn site(host: &Host<FormBuilder>) {
                 ..Default::default()
             },
         ];
-        state
-            .values
-            .insert("REQUEST_URI".into(), text("/sample-page/?a=1&wpforms=2"));
+        let uri = b"/sample-page/?a=1&wpforms=2".to_vec();
+        state.server.insert("REQUEST_URI".into(), Some(uri));
         state
             .values
             .insert("home_url".into(), text("http://site.test"));
@@ -161,6 +160,26 @@ fn a_front_page_and_a_referer_fill_the_hidden_fields() {
     host.state(|state| assert_eq!(state.assets.last().unwrap().handle, "wpforms-modern-base"));
 }
 
+/// A post's REST content renders no page: no main query, and no assets.
+#[test]
+fn a_form_prints_in_a_posts_rest_content() {
+    let host = Host::<FormBuilder>::new();
+    site(&host);
+    host.state(|state| {
+        let uri = b"/wp-json/wp/v2/pages/2".to_vec();
+        state.server.insert("REQUEST_URI".into(), Some(uri));
+        state.values.remove("get_queried_object_id");
+        state
+            .fails
+            .extend(["context.conditional", "assets.enqueue"]);
+    });
+    let out = html(r#"{"id":"5"}"#);
+    assert!(out.contains("action=\"/wp-json/wp/v2/pages/2\""), "{out}");
+    assert!(out.contains("name=\"page_title\" value=\"Blog\""), "{out}");
+    assert!(!out.contains("page_id"), "{out}");
+    host.state(|state| assert!(state.enqueued.is_empty()));
+}
+
 #[test]
 fn what_is_not_a_published_form_prints_nothing() {
     let host = Host::<FormBuilder>::new();
@@ -187,14 +206,13 @@ fn what_the_host_refuses_stops_the_form() {
         "options.get",
         "clock.time",
         "assets.register",
-        "assets.enqueue",
     ] {
         site(&host);
         host.state(|state| state.fails.insert(fails));
         assert!(run(r#"{"id":"5"}"#).is_err(), "{fails}");
         host.state(|state| state.fails.clear());
     }
-    for name in ["REQUEST_URI", "home_url", "get_queried_object_id"] {
+    for name in ["home_url", "get_queried_object_id"] {
         site(&host);
         host.state(|state| {
             state.values.remove(name);

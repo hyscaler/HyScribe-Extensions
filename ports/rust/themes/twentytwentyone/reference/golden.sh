@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Records the pages PHP WordPress 7.1.3 prints with Twenty Twenty-One 2.9
+# Records the pages PHP WordPress 7.2 prints with Twenty Twenty-One 2.9
 # active, and what the template tags the port asks answered on each, into
 # tests/golden/pages.tsv:
 #   page<TAB>options<TAB>path<TAB>status<TAB>body   as reference/cut.py cuts it

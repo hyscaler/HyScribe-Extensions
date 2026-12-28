@@ -1,0 +1,8 @@
+{"id":"palette-stored","option":"{\"palette\":[{\"color\":\"#3182CE\",\"name\":\"Brand Primary\",\"slug\":\"palette1\"},{\"color\":\"#2B6CB0\",\"name\":\"Brand Secondary\",\"slug\":\"palette2\"},{\"color\":\"#f5a524\",\"name\":\"Rating\",\"slug\":\"palette15\"}],\"override\":false}"}
+{"id":"palette-custom","option":"{\"palette\": [{\"color\": \"#ff0000\", \"name\": \"Red\", \"slug\": \"kb-palette-1\"}, {\"color\": \"rgba(0,0,0,.5)\", \"name\": \"Shade\", \"slug\": \"shade\"}, {\"color\": \"#0f0\", \"name\": \"Sixteen\", \"slug\": \"palette16\"}], \"override\": true}"}
+{"id":"palette-escape","option":"{\"palette\": [{\"color\": \"red}</style><script>x</script>\", \"name\": \"Bad\", \"slug\": \"a\\\"b\"}]}"}
+{"id":"palette-empty","option":"{\"palette\": []}"}
+{"id":"palette-none","option":"{\"override\": true}"}
+{"id":"palette-object","option":"{\"palette\": {\"a\": {\"color\": \"#000\", \"name\": \"x\", \"slug\": \"y\"}}}"}
+{"id":"palette-invalid","option":"{not json"}
+{"id":"palette-string","option":""}

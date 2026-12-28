@@ -4,9 +4,11 @@
 //! sitemaps answered on `template_redirect`, core's sitemaps off, the
 //! robots.txt lines on `robots_txt`, and the IndexNow ping on a published post.
 
+use alloc::collections::BTreeMap;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
+use core::cell::RefCell;
 
 use hyscribe_sdk::db::{self, Db, Field, Output, Results, prepare};
 use hyscribe_sdk::{
@@ -172,7 +174,7 @@ fn build(settings: &Settings, var: &str) -> Result<(String, bool), Error> {
     let home = context::home_url("").map_err(sdk)?;
     let home = home.trim_end_matches('/');
     let uri = context::request_uri().map_err(sdk)?;
-    let site = Site { settings };
+    let site = Site::new(settings);
     let asked = required(&path(&uri, home), &settings.name, |t| {
         site.taxonomy_exists(t)
     });
@@ -217,9 +219,17 @@ fn build(settings: &Settings, var: &str) -> Result<(String, bool), Error> {
     Ok((context.render()?, options.html_true))
 }
 
+/// The posts with a password one query reads: it answers whole posts.
+const PART: u64 = 50;
+
+/// The most posts with a password a sitemap leaves out.
+const MOST: usize = 1000;
+
 /// The site as `Source`: SQL through `[database]` and the SDK's reads.
 struct Site<'a> {
     settings: &'a Settings,
+    /// The posts with a password, by the post types they were read for.
+    locked: RefCell<BTreeMap<String, Vec<u64>>>,
 }
 
 /// The prefixed names of the tables `names`.
@@ -268,11 +278,69 @@ fn number(text: &str) -> Result<u64, Error> {
         .map_err(|_| unported(format!("{text:?} is not a number")))
 }
 
+/// A JSON list of strings.
+fn strings(list: &[&str]) -> String {
+    let quoted: Vec<String> = list
+        .iter()
+        .map(|text| hyscribe_sdk::json::string(text))
+        .collect();
+    format!("[{}]", quoted.join(","))
+}
+
 fn marks(n: usize) -> String {
     alloc::vec!["%d"; n].join(",")
 }
 
-impl Site<'_> {
+impl<'a> Site<'a> {
+    fn new(settings: &'a Settings) -> Site<'a> {
+        Site {
+            settings,
+            locked: RefCell::default(),
+        }
+    }
+
+    /// The published posts of `types` with a password, from `WP_Query`: SQL
+    /// needs the grant that opens commenters' addresses for `post_password`.
+    fn locked(&self, types: &[&str]) -> Result<Vec<u64>, Error> {
+        let types = strings(types);
+        if let Some(ids) = self.locked.borrow().get(&types) {
+            return Ok(ids.clone());
+        }
+        let mut ids = Vec::new();
+        loop {
+            let found = query::Query::new()
+                .var("post_type", &types)
+                .var("post_status", "\"publish\"")
+                .var("has_password", "true")
+                .var("orderby", "\"ID\"")
+                .var("posts_per_page", &PART.to_string())
+                .var("offset", &ids.len().to_string())
+                .var("ignore_sticky_posts", "true")
+                .var("no_found_rows", "true")
+                .posts()
+                .map_err(sdk)?;
+            ids.extend(found.posts.iter().map(|post| post.id));
+            if ids.len() > MOST {
+                return Err(unported(format!("more than {MOST} posts have a password")));
+            }
+            if (found.posts.len() as u64) < PART {
+                break;
+            }
+        }
+        self.locked.borrow_mut().insert(types, ids.clone());
+        Ok(ids)
+    }
+
+    /// `p.post_password = ''` of posts of `types`, as an `AND` clause.
+    fn open(&self, types: &[&str]) -> Result<(String, Vec<Value>), Error> {
+        let ids = self.locked(types)?;
+        if ids.is_empty() {
+            return Ok((String::new(), Vec::new()));
+        }
+        let sql = format!(" AND p.ID NOT IN ({})", marks(ids.len()));
+        Ok((sql, ids.into_iter().map(int).collect()))
+    }
+
     /// The `AND` clauses of the settings' excluded posts and terms.
     fn excluded(&self, by_taxonomy: bool) -> Result<(String, Vec<Value>), Error> {
         let s = self.settings;
@@ -304,12 +372,12 @@ impl Site<'_> {
 
     /// The `WHERE` of a type's published posts, its arguments after `%i`.
     fn published(&self, post_type: &str, by_taxonomy: bool) -> Result<(String, Vec<Value>), Error> {
+        let (open, locked) = self.open(&[post_type])?;
         let (clauses, extra) = self.excluded(by_taxonomy)?;
-        let sql = format!(
-            "WHERE p.post_password = '' AND p.post_type = %s AND p.post_status = 'publish'{clauses}"
-        );
+        let sql = format!("WHERE p.post_type = %s AND p.post_status = 'publish'{open}{clauses}");
         let mut args = tables(&["posts"])?;
         args.push(Value::Text(post_type.into()));
+        args.extend(locked);
         args.extend(extra);
         Ok((sql, args))
     }
@@ -404,12 +472,15 @@ impl Source for Site<'_> {
     }
 
     fn authors(&self, types: &[String]) -> Result<Vec<AuthorRow>, Error> {
+        let named: Vec<&str> = types.iter().map(String::as_str).collect();
+        let (open, locked) = self.open(&named)?;
         let sql = format!(
-            "SELECT u.ID, MAX(p.post_modified_gmt) FROM %i u, %i p WHERE p.post_author = u.ID AND p.post_status = 'publish' AND p.post_type IN ({}) AND p.post_password = '' GROUP BY u.ID, u.user_nicename",
+            "SELECT u.ID, MAX(p.post_modified_gmt) FROM %i u, %i p WHERE p.post_author = u.ID AND p.post_status = 'publish' AND p.post_type IN ({}){open} GROUP BY u.ID, u.user_nicename",
             alloc::vec!["%s"; types.len()].join(",")
         );
         let mut args = tables(&["users", "posts"])?;
         args.extend(types.iter().cloned().map(Value::Text));
+        args.extend(locked);
         let mut found = Vec::new();
         for row in rows(&sql, &args)? {
             let id = number(row.first().map_or("", String::as_str))?;

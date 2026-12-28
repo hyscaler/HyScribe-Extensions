@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The calls the port makes whose answers facts.php records: scope (page,
+# or post for each post of the main query), kind (is, get, context, print,
+# option or can), the function and its arguments as a JSON list, by tabs.
+# "%id%" is the post's ID, or the queried object's on the page; "%thumbnail%",
+# "%parent%" and "%type%" the post's featured image, parent and type; a
+# "%related%" line is recorded for each id the get_posts line before it answered.
+page	is	is_singular	
+page	is	is_front_page	
+page	is	is_home	
+page	is	is_archive	
+page	is	is_search	
+page	is	is_single	
+page	is	is_attachment	
+page	is	is_multi_author	
+page	is	comments_open	
+page	is	wp_attachment_is_image	
+page	is	display_header_text	
+page	is	has_nav_menu	["main-menu"]
+page	is	is_active_sidebar	["sidebar-1"]
+page	is	is_active_sidebar	["sidebar-footer"]
+page	option	thread_comments	
+page	option	page_comments	
+page	can	publish_posts	
+page	get	get_template_directory_uri	
+page	get	home_url	
+page	get	home_url	["/"]
+page	get	admin_url	["post-new.php"]
+page	get	get_bloginfo	["name"]
+page	get	get_bloginfo	["name","display"]
+page	get	get_search_query	
+page	get	get_header_image	
+page	get	get_custom_header	
+page	get	date_i18n	["Y"]
+page	get	get_categories	[{"hide_empty":1}]
+page	get	get_next_posts_link	
+page	get	get_previous_posts_link	
+page	print	language_attributes	
+page	print	bloginfo	["charset"]
+page	print	bloginfo	["pingback_url"]
+page	print	bloginfo	["name"]
+page	print	bloginfo	["description"]
+page	print	the_archive_title	["<h1 class=\"page-title\" itemprop=\"headline\">","</h1>"]
+page	print	the_archive_description	["<div class=\"taxonomy-description\">","</div>"]
+page	print	next_posts_link	["<span class=\"meta-nav\">&larr;</span> Older posts"]
+page	print	previous_posts_link	["Newer posts <span class=\"meta-nav\">&rarr;</span>"]
+page	print	wp_get_archives	[{"type":"monthly"}]
+page	print	wp_register	
+page	print	wp_loginout	
+page	print	wp_list_pages	
+post	is	post_password_required	
+post	is	comments_open	
+post	is	pings_open	
+post	is	have_comments	
+post	is	has_excerpt	
+post	is	has_post_thumbnail	["%id%"]
+post	is	post_type_supports	["%type%","comments"]
+post	get	get_the_ID	
+post	get	get_post_type	
+post	get	get_post_format	
+post	get	asc_core_post_class	["%id%"]
+post	get	get_the_time	["c"]
+post	get	get_the_time	["M"]
+post	get	get_the_time	["d"]
+post	get	get_post_thumbnail_id	
+post	get	wp_get_attachment_url	
+post	get	wp_get_attachment_url	["%thumbnail%"]
+post	get	get_the_category_list	[", "]
+post	get	get_the_tag_list	["",", "]
+post	get	get_comments_number	
+post	get	get_comment_pages_count	
+post	get	get_the_title	
+post	get	get_the_title	["%parent%"]
+post	get	get_permalink	
+post	get	get_permalink	["%parent%"]
+post	get	wp_get_post_parent_id	
+post	get	wp_get_attachment_metadata	
+post	get	get_the_date	
+post	get	get_the_date	["c"]
+post	get	get_trackback_url	
+post	get	get_adjacent_post	[false,"",true]
+post	get	get_adjacent_post	[false,"",false]
+post	get	the_title_attribute	[{"echo":false}]
+post	get	get_posts	[{"post_parent":"%parent%","fields":"ids","numberposts":-1,"post_status":"inherit","post_type":"attachment","post_mime_type":"image","order":"ASC","orderby":"menu_order ID"}]
+post	get	get_attachment_link	["%related%"]
+post	print	the_permalink	
+post	print	the_title	
+post	print	the_title_attribute	
+post	print	the_author_posts_link	
+post	print	the_excerpt	
+post	print	comments_popup_link	["0","1","%"]
+post	print	the_title	["<h1 class=\"entry-title\" itemprop=\"headline\">","</h1>"]
+post	print	previous_post_link	["<li class=\"nav-previous previous\">%link</li>","<span class=\"meta-nav\">&larr;</span> %title"]
+post	print	next_post_link	["<li class=\"nav-next next\">%link</li>","%title <span class=\"meta-nav\">&rarr;</span>"]
+post	print	previous_image_link	[false,"<span class=\"meta-nav\">&larr;</span> Previous"]
+post	print	next_image_link	[false,"Next <span class=\"meta-nav\">&rarr;</span>"]
+post	print	previous_comments_link	["&larr; Older Comments"]
+post	print	next_comments_link	["Newer Comments &rarr;"]

@@ -40,4 +40,9 @@ No part taken is GPL-2.0-only, unlicensed or non-free.
 
 ## Release notes
 
+Version 2.20.7-1, 2026-12-27.
+
+- **Repaired:** The plugin's styles are in every page's head again.
+- **New permissions:** The post meta `_uag_custom_page_level_css`, a page's own CSS, and the option `uag_btn_inherit_from_theme`, whether buttons follow the theme. Both are read only.
+
 See [CHANGELOG.md](CHANGELOG.md).

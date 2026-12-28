@@ -3,7 +3,7 @@
 	</div><!-- #content -->
 
 	{% endblock %}
-{% block bottom %}
+{% block name %}
 	<footer id="colophon" class="site-footer">
 
 		{% if let Some(menu) = menu %}			<nav aria-label="{{ secondary }}" class="footer-navigation">
@@ -16,7 +16,8 @@
 				{% when SiteName::Plain(name) %}																		{{ name }}															{% when SiteName::Link(home, name) %}																		<a href="{{ home }}">{{ name }}</a>
 															{% when SiteName::Hidden %}									{% endmatch %}			</div><!-- .site-name -->
 
-			{{ privacy }}
+			{% endblock %}
+{% block bottom %}
 			<div class="powered-by">
 				{{ powered_before }}<a href="{{ wordpress }}">WordPress</a>{{ powered_after }}			</div><!-- .powered-by -->
 
