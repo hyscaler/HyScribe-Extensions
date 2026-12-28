@@ -1,0 +1,27 @@
+{
+ "default": {},
+ "width": {
+  "generateblocks": {
+   "container_width": 1240
+  }
+ },
+ "widgets": {
+  "widget_block": {
+   "2": {
+    "content": "<!-- wp:generateblocks/text {\"uniqueId\":\"wg1\",\"tagName\":\"p\",\"styles\":{},\"css\":\".gb-text-wg1{color:orange}\"} -->\n<p class=\"gb-text gb-text-wg1\">Widget text</p>\n<!-- /wp:generateblocks/text -->"
+   },
+   "3": {
+    "content": "<p>plain</p>"
+   },
+   "_multiwidget": 1
+  }
+ },
+ "breakpoints": {
+  "_media_query": {
+   "desktop": "(min-width: 1200px)",
+   "tablet": "(max-width: 900px)",
+   "tablet_only": "(min-width: 600px) and (max-width: 900px)",
+   "mobile": "(max-width: 599px)"
+  }
+ }
+}

@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Hestia's manifest (HyScribe's ADR 0023): the options, meta, terms and hooks
+# its port reads and uses. Its name and headers are its public/style.css's.
+
+[extension]
+kind = "theme"
+id = "hestia"
+version = "3.3.11"
+sdk = "0.8"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+
+[options]
+read = [
+  "theme_mods_hestia", "show_on_front", "page_on_front", "page_for_posts", "fresh_site", "date_format",
+  "require_name_email", "show_avatars", "hestia_load_shim", "hestia_install",
+]
+
+[meta]
+read = ["hestia_layout_select", "hestia_header_layout", "hestia_disable_navigation", "hestia_disable_footer", "_wp_attachment_image_alt"]
+
+[capabilities]
+# Menu items, whose descriptions the navwalker prints.
+post_types = ["nav_menu_item"]
+
+[taxonomies]
+read = ["category", "post_tag"]
+
+[hooks]
+actions = [
+  "after_setup_theme", "widgets_init", "wp_enqueue_scripts", "wp_head", "wp_footer",
+  "hestia_do_top_bar", "hestia_do_404", "hestia_do_header", "hestia_do_footer", "hestia_do_bottom_footer_content",
+  "hestia_sections", "hestia_do_about_section", "hestia_do_shop_section", "hestia_do_blog_section",
+  "hestia_do_contact_section", "hestia_do_subscribe_section", "hestia_before_index_posts_loop",
+  "hestia_after_single_post_article", "hestia_blog_social_icons", "hestia_blog_related_posts", "hestia_before_header_hook",
+  "hestia_page_sidebar", "hestia_before_single_post_wrapper", "hestia_before_single_post_content",
+  "hestia_before_single_page_wrapper", "hestia_before_page_content", "hestia_before_index_wrapper",
+  "hestia_before_index_content", "hestia_before_search_wrapper", "hestia_before_search_content",
+  "hestia_before_attachment_wrapper", "hestia_before_archive_content", "hestia_before_woocommerce_wrapper",
+  "hestia_blog_post_template_part", "hestia_header", "hestia_first_front_page_section_content", "hestia_after_header_hook",
+]
+filters = [
+  "frontpage_template", "body_class", "excerpt_length", "excerpt_more", "comment_form_fields", "comment_form_default_fields",
+  "wp_nav_menu_args", "theme_mod_background_color", "hestia_filter_skipped_posts_in_main_loop",
+  "hestia_filter_components_toggle", "hestia_filter_single_post_content_classes", "hestia_filter_page_content_classes",
+  "hestia_filter_index_search_content_classes", "hestia_filter_archive_content_classes", "hestia_filter_blog_sidebar_classes",
+  "hestia_sidebar_layout", "get_the_archive_title", "hestia_header_layout", "hestia_boxed_layout",
+  "hestia_custom_header_settings", "header_video_settings", "hestia_parallax_layer1_default", "hestia_parallax_layer2_default",
+  "widget_custom_html_content",
+]

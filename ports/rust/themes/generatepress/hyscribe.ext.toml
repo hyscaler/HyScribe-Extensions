@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# GeneratePress's manifest (ADR 0023): the options, meta and hooks its port
+# uses. Its name and headers are its public/style.css's.
+
+[extension]
+kind = "theme"
+id = "generatepress"
+version = "3.6.1-1"
+sdk = "0.9"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+
+[capabilities]
+options = ["generate_dynamic_css_output", "generate_dynamic_css_cached_version"]
+
+[options]
+read = ["generate_settings", "generate_spacing_settings", "thread_comments", "theme_mods_generatepress"]
+
+[meta]
+read = [
+  "_generate-sidebar-layout-meta", "_generate-footer-widget-meta", "_generate-full-width-content",
+  "_generate-disable-headline",
+]
+
+# An author's avatar and name on their archive.
+[users]
+profiles = true
+
+[hooks]
+actions = ["after_setup_theme", "widgets_init", "wp_enqueue_scripts", "wp_head", "wp_footer"]
+filters = [
+  "body_class", "post_class", "excerpt_more", "the_content_more_link", "nav_menu_item_title",
+  "nav_menu_link_attributes", "get_the_archive_title", "navigation_markup_template",
+  "img_caption_shortcode_width",
+]

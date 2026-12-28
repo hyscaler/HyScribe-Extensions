@@ -29,7 +29,7 @@ fn the_stylesheet_is_registered_and_enqueued() {
     host.state(|state| {
         assert_eq!(state.assets.len(), 1);
         assert_eq!(state.assets[0].handle, "wpforms-classic-full");
-        assert_eq!(state.assets[0].version.as_deref(), Some("2.0.5.3"));
+        assert_eq!(state.assets[0].version.as_deref(), Some("2.0.6"));
         assert_eq!(state.enqueued.len(), 1);
     });
 }

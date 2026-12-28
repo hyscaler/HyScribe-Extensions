@@ -1,0 +1,203 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The calls the port makes whose answers facts.php records: scope (page;
+# post for each post of the main query; id for each post another query
+# found), kind (is, get, print, context, option, can or queued), the
+# function and its arguments as a JSON list, by tabs. "%id%" is the post's
+# ID, or the queried object's on the page; "%author%" the post's author's.
+page	is	is_404	
+page	is	is_archive	
+page	is	is_attachment	
+page	is	is_author	
+page	is	is_category	
+page	is	is_day	
+page	is	is_front_page	
+page	is	is_home	
+page	is	is_month	
+page	is	is_page	
+page	is	is_paged	
+page	is	is_post_type_archive	
+page	is	is_rtl	
+page	is	is_search	
+page	is	is_single	
+page	is	is_singular	
+page	is	is_tag	
+page	is	is_tax	
+page	is	is_user_logged_in	
+page	is	is_year	
+page	is	is_page_template	
+page	is	is_sticky	
+page	is	comments_open	
+page	is	post_password_required	
+page	is	has_excerpt	
+page	is	has_post_thumbnail	
+page	is	pings_open	
+page	is	is_singular	["elementor_library"]
+page	is	is_page_template	["page-templates/template-pagebuilder-full-width.php"]
+page	is	has_nav_menu	["primary"]
+page	is	has_nav_menu	["footer"]
+page	is	has_nav_menu	["top-bar-menu"]
+page	is	is_active_sidebar	["sidebar-1"]
+page	is	is_active_sidebar	["subscribe-widgets"]
+page	is	is_active_sidebar	["sidebar-woocommerce"]
+page	is	is_active_sidebar	["sidebar-top-bar"]
+page	is	is_active_sidebar	["header-sidebar"]
+page	is	is_active_sidebar	["sidebar-big-title"]
+page	is	is_active_sidebar	["footer-one-widgets"]
+page	is	is_active_sidebar	["footer-two-widgets"]
+page	is	is_active_sidebar	["footer-three-widgets"]
+page	is	is_active_sidebar	["footer-four-widgets"]
+page	is	pings_open	["%id%"]
+page	get	get_the_ID	
+page	get	get_queried_object_id	
+page	get	get_post_type	
+page	get	get_permalink	
+page	get	get_the_permalink	
+page	get	get_the_title	
+page	get	get_template_directory_uri	
+page	get	get_page_template	
+page	get	get_header_image	
+page	get	get_background_image	
+page	get	get_nav_menu_locations	
+page	get	get_intermediate_image_sizes	
+page	get	get_search_query	
+page	get	get_the_archive_title	
+page	get	get_the_archive_description	
+page	get	get_comments_number	
+page	get	get_current_user_id	
+page	get	home_url	
+page	get	get_post_class	
+page	get	get_the_category	
+page	get	get_the_author	
+page	get	get_the_excerpt	
+page	get	get_the_content	
+page	get	get_the_date	
+page	get	comments_template	
+page	get	the_title_attribute	
+page	get	home_url	["/"]
+page	get	get_bloginfo	["name"]
+page	get	get_bloginfo	["description"]
+page	get	get_bloginfo	["version"]
+page	get	get_the_author_meta	["ID"]
+page	get	get_the_author_meta	["description"]
+page	get	get_the_author_meta	["display_name"]
+page	get	get_the_date	["c"]
+page	get	get_the_date	["F j, Y"]
+page	get	get_the_date	["F Y"]
+page	get	get_the_date	["Y-m-d"]
+page	get	get_the_date	["Y"]
+page	get	get_the_modified_date	["c"]
+page	get	get_the_modified_time	["U"]
+page	get	get_the_time	["U"]
+page	get	current_time	["timestamp"]
+page	get	date_i18n	["c"]
+page	get	date_i18n	["Y-m-d"]
+page	get	get_query_var	["paged"]
+page	get	get_search_form	[false]
+page	get	get_page_template_slug	["%id%"]
+page	get	get_post_field	["post_author"]
+page	get	get_post_field	["post_content"]
+page	get	get_the_category	["%id%"]
+page	get	the_title_attribute	[{"echo":false}]
+page	get	wp_kses_allowed_html	["post"]
+page	get	single_post_title	[""]
+page	get	single_cat_title	["",false]
+page	get	single_tag_title	["",false]
+page	get	single_term_title	["",false]
+page	get	post_type_archive_title	["",false]
+page	get	paginate_comments_links	[{"echo":false,"type":"array"}]
+page	get	hes_link_pages	
+page	get	get_avatar	[0,64]
+page	get	get_the_post_thumbnail_url	["%id%"]
+page	get	get_author_posts_url	["%author%"]
+page	get	get_avatar	["%author%",100]
+page	get	wp_get_attachment_image_src	["%id%","full"]
+page	get	wp_get_attachment_image_srcset	["%id%","full"]
+page	get	wp_get_attachment_metadata	["%id%"]
+page	get	wp_get_attachment_url	["%id%"]
+page	get	wp_get_object_terms	["%id%","category",{"fields":"ids"}]
+page	print	bloginfo	["charset"]
+page	print	bloginfo	["name"]
+page	print	bloginfo	["pingback_url"]
+page	print	body_class	
+page	print	language_attributes	
+page	print	wp_body_open	
+page	print	get_search_form	
+page	print	the_author	
+page	print	the_posts_pagination	
+page	print	the_author_meta	["description"]
+page	print	wp_list_comments	["type=comment&callback=hestia_comments_list"]
+page	print	wp_list_comments	["type=pings&callback=hestia_comments_list"]
+page	print	dynamic_sidebar	["sidebar-1"]
+page	print	dynamic_sidebar	["subscribe-widgets"]
+page	print	dynamic_sidebar	["sidebar-woocommerce"]
+page	print	dynamic_sidebar	["sidebar-top-bar"]
+page	print	dynamic_sidebar	["header-sidebar"]
+page	print	dynamic_sidebar	["sidebar-big-title"]
+page	print	dynamic_sidebar	["footer-one-widgets"]
+page	print	dynamic_sidebar	["footer-two-widgets"]
+page	print	dynamic_sidebar	["footer-three-widgets"]
+page	print	dynamic_sidebar	["footer-four-widgets"]
+page	context	admin_url	["admin-ajax.php"]
+page	context	admin_url	["nav-menus.php"]
+page	context	admin_url	["post-new.php"]
+page	context	admin_url	["customize.php?autofocus&#91;control&#93;=hestia_big_title_title"]
+page	context	admin_url	["customize.php?autofocus&#91;control&#93;=hestia_big_title_text"]
+page	context	admin_url	["customize.php?autofocus&#91;control&#93;=hestia_big_title_button_text"]
+page	context	admin_url	["customize.php?autofocus&#91;control&#93;=hestia_blog_subtitle"]
+page	context	admin_url	["customize.php?autofocus&#91;control&#93;=hestia_contact_subtitle"]
+page	context	admin_url	["customize.php?autofocus&#91;control&#93;=hestia_subscribe_subtitle"]
+page	context	get_post_field	["guid","%id%","raw"]
+page	option	show_on_front	
+page	option	page_on_front	
+page	option	page_for_posts	
+page	option	fresh_site	
+page	option	date_format	
+page	option	require_name_email	
+page	option	show_avatars	
+page	option	hestia_load_shim	
+page	option	hestia_install	
+page	option	thread_comments	
+page	can	edit_theme_options	
+post	is	is_sticky	
+post	is	comments_open	
+post	is	post_password_required	
+post	is	has_excerpt	
+post	is	has_post_thumbnail	
+post	get	get_the_ID	
+post	get	get_post_type	
+post	get	get_permalink	
+post	get	get_the_permalink	
+post	get	get_the_title	
+post	get	get_post_class	
+post	get	get_the_category	
+post	get	get_the_author	
+post	get	get_the_excerpt	
+post	get	get_the_content	
+post	get	get_comments_number	
+post	get	the_title_attribute	
+post	get	get_the_date	["c"]
+post	get	get_the_date	["F j, Y"]
+post	get	get_the_date	["Y-m-d"]
+post	get	get_the_modified_date	["c"]
+post	get	get_the_modified_time	["U"]
+post	get	get_the_time	["U"]
+post	get	get_the_author_meta	["ID"]
+post	get	get_the_author_meta	["description"]
+post	get	get_the_author_meta	["display_name"]
+post	get	get_post_field	["post_author"]
+post	get	get_post_field	["post_content"]
+post	get	get_the_category	["%id%"]
+post	get	the_title_attribute	[{"echo":false}]
+post	get	get_author_posts_url	["%author%"]
+post	get	hes_link_pages	
+post	get	get_the_post_thumbnail_url	["%id%"]
+post	print	the_author	
+id	is	has_post_thumbnail	["%id%"]
+id	get	get_permalink	["%id%"]
+id	get	get_the_title	["%id%"]
+id	get	get_the_excerpt	["%id%"]
+id	get	get_the_post_thumbnail_url	["%id%"]
+id	get	get_the_category	["%id%"]
+id	get	the_title_attribute	[{"echo":false,"post":"%id%"}]
+id	get	get_the_post_thumbnail	["%id%","hestia-blog"]
+id	get	get_post_class	["","%id%"]

@@ -1,0 +1,8 @@
+palette-stored	<style id="kadence_blocks_palette_css">:root .has-palette1-color{color:#3182CE}:root .has-palette1-background-color{background-color:#3182CE}:root{--wp--preset--color--palette-1:#3182CE}:root .has-palette-1-color{color:#3182CE}:root .has-palette-1-background-color{background-color:#3182CE}:root .has-palette-1-border-color{border-color:#3182CE}:root .has-palette2-color{color:#2B6CB0}:root .has-palette2-background-color{background-color:#2B6CB0}:root{--wp--preset--color--palette-2:#2B6CB0}:root .has-palette-2-color{color:#2B6CB0}:root .has-palette-2-background-color{background-color:#2B6CB0}:root .has-palette-2-border-color{border-color:#2B6CB0}:root .has-palette15-color{color:#f5a524}:root .has-palette15-background-color{background-color:#f5a524}:root{--wp--preset--color--palette-15:#f5a524}:root .has-palette-15-color{color:#f5a524}:root .has-palette-15-background-color{background-color:#f5a524}:root .has-palette-15-border-color{border-color:#f5a524}</style>
+palette-custom	<style id="kadence_blocks_palette_css">:root .has-kb-palette-1-color{color:#ff0000}:root .has-kb-palette-1-background-color{background-color:#ff0000}:root .has-shade-color{color:rgba(0,0,0,.5)}:root .has-shade-background-color{background-color:rgba(0,0,0,.5)}:root .has-palette16-color{color:#0f0}:root .has-palette16-background-color{background-color:#0f0}</style>
+palette-escape	<style id="kadence_blocks_palette_css">:root .has-a&quot;b-color{color:red}&lt;/style&gt;&lt;script&gt;x&lt;/script&gt;}:root .has-a&quot;b-background-color{background-color:red}&lt;/style&gt;&lt;script&gt;x&lt;/script&gt;}</style>
+palette-empty	
+palette-none	
+palette-object	
+palette-invalid	
+palette-string	

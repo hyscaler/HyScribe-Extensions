@@ -29,7 +29,8 @@ pub(crate) fn stylesheet(disable_css: i64, modern: bool) -> (String, String) {
     )
 }
 
-/// Registers and enqueues the form's stylesheet.
+/// Registers and enqueues the form's stylesheet, which the host fails where
+/// no page prints it, as in a post's REST content.
 pub(crate) fn enqueue(disable_css: i64, modern: bool) -> Result<(), SdkError> {
     let (handle, src) = stylesheet(disable_css, modern);
     assets::register(&Asset {
@@ -40,7 +41,10 @@ pub(crate) fn enqueue(disable_css: i64, modern: bool) -> Result<(), SdkError> {
         version: Some(VERSION.into()),
         placement: "all".into(),
     })?;
-    assets::enqueue(AssetKind::Style, &handle)
+    match assets::enqueue(AssetKind::Style, &handle) {
+        Err(SdkError::Failed(_)) => Ok(()),
+        answer => answer,
+    }
 }
 
 #[cfg(test)]

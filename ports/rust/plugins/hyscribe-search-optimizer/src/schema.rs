@@ -104,8 +104,9 @@ fn trail(texts: &Texts, page: &Page) -> Vec<Link> {
                 link: author.archive.clone(),
             });
         }
+        // The crumb's `#breadcrumb_search_string`, resolved since 5.0.7.
         Page::Search(search) => crumbs.push(Link {
-            label: String::from("Search Results for ''"),
+            label: format!("Search Results for '{}'", search.label),
             link: search.link.clone(),
         }),
         Page::NotFound => {

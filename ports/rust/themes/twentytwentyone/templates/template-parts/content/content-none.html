@@ -1,4 +1,4 @@
-{% block none %}
+{% block top %}
 <section class="no-results not-found">
 	<header class="page-header alignwide">
 		{% if let Some(query) = query %}
@@ -12,14 +12,12 @@
 
 	<div class="page-content default-max-width">
 
-		{% match body %}{% when NoneBody::Ready(ready) %}
-			<p>{{ ready }}</p>
-		{% when NoneBody::Search(form) %}
-			<p>{{ sorry }}</p>
-			{{ form }}
-		{% when NoneBody::Other(form) %}
-			<p>{{ seems }}</p>
-			{{ form }}
-		{% endmatch %}	</div><!-- .page-content -->
+		{% if let Some(why) = why %}
+			<p>{{ why }}</p>
+			{% else %}
+			<p>{% endif %}{% endblock %}
+{% block ready %}</p>{% endblock %}
+{% block bottom %}
+			</div><!-- .page-content -->
 </section><!-- .no-results -->
 {% endblock %}

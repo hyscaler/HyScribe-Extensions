@@ -1,0 +1,23 @@
+Third party notices for the files of Hestia 3.3.11 this package ships unchanged in public/.
+
+public/style.css, public/style.min.css, public/style-rtl.min.css, public/editor-style.css, public/readme.txt, public/screenshot.png, public/assets/css/font-sizes.min.css, public/assets/css/mega-menu.min.css and public/assets/css/mega-menu-rtl.min.css are Hestia's own files, by Themeisle. Its style.css header states "License: GNU General Public License v2 or later" (http://www.gnu.org/licenses/gpl-2.0.html) and "Hestia is based on Underscores http://underscores.me/, (C) 2012-2015 Automattic, Inc. Underscores is distributed under the terms of the GNU GPL v2 or later."; its readme.txt states "License: GPLv2 or later" and "Hestia WordPress theme, Copyright 2018 Themeisle. Hestia is distributed under the terms of the GNU GPLv2 or later". They keep those terms here, unchanged.
+
+Hestia's readme.txt lists the third party resources it bundles. Those in this package:
+
+- public/assets/bootstrap/css/bootstrap.min.css, public/assets/bootstrap/css/bootstrap-rtl.min.css and public/assets/bootstrap/js/bootstrap.min.js: Bootstrap 3.3.7 (Copyright 2011-2017 Twitter, Inc., MIT, http://getbootstrap.com/), with its licence in public/assets/bootstrap/LICENSE.
+- public/assets/font-awesome/css/all.min.css (Font Awesome Free 6.5.1) and public/assets/font-awesome/css/v4-shims.min.css (Font Awesome Free 6.4.2), Copyright 2023 Fonticons, Inc., whose headers state "License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License)". Only these stylesheets (code, MIT) are shipped: the font files of assets/font-awesome/webfonts, under the SIL Open Font License 1.1, are not, so the stylesheets' @font-face rules find no file and the icons they draw print empty.
+- public/assets/js/script.min.js: Hestia's own scripts (GNU GPL v2 or later) with material.js, credited to Bootstrap Material Design (https://github.com/FezVrasta/bootstrap-material-design, MIT).
+- public/assets/js/parallax.min.js: Parallax.js (Matthew Wagerfield, René Roth, MIT, https://github.com/wagerfield/parallax), with object-assign ((c) Sindre Sorhus, MIT).
+- public/assets/img/slider1.jpg (CC0, https://pxhere.com/en/photo/56023), and public/assets/img/about.jpg, public/assets/img/parallax_1.jpg, public/assets/img/parallax_2.png and public/assets/img/placeholder.jpg, which readme.txt does not name one by one but covers with "All images are licensed under CC0.". They are the defaults of the front page sections and of the comment avatar.
+
+The MIT licence of those it names:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Not in this package: the Font Awesome font files (SIL OFL 1.1), the other images of assets/img, the Themeisle SDK and the rest of vendor/, the WPTT Webfont Loader, the Customizer, admin, setup wizard, dashboard and WooCommerce files, the jQuery Smart Wizard, the patterns and the Gutenberg editor styles.
+
+Hestia's own code is ported, not shipped: the port's code, in extension.wasm, is AGPL-3.0-or-later (LICENSE).

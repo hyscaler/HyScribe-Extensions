@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! WPForms Lite 2.0.5.3 ported to HyScribe (ADR 0022): the `[wpforms]`
+//! WPForms Lite 2.0.6 ported to HyScribe (ADR 0022): the `[wpforms]`
 //! shortcode's forms, from the `wpforms` post type, with the markup of
 //! WPForms's classic and modern render engines for the text, textarea,
 //! email, name, number, number slider, select, radio and checkbox fields,
@@ -36,7 +36,7 @@ use form::{Env, Form, Options, Page, Tokens};
 use json::Json;
 
 /// `WPFORMS_VERSION`.
-pub const VERSION: &str = "2.0.5.3";
+pub const VERSION: &str = "2.0.6";
 
 /// The post type of a saved form.
 const POST_TYPE: &str = "wpforms";
@@ -99,12 +99,23 @@ fn origin(url: &str) -> String {
     url.get(..end).unwrap_or(url).to_string()
 }
 
+/// `$_SERVER[ $name ]` as text, empty when the host does not give it.
+fn server(name: &str) -> String {
+    let held = superglobals::server(name).ok().flatten();
+    held.map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+        .unwrap_or_default()
+}
+
 /// What a form reads of the page it is on; a referer or a title the host
 /// does not give reads as empty.
 fn page(reads: &mut Reads, home: &str) -> Page {
-    let uri = reads.get(context::request_uri());
-    let request_uri = format!("/{}", uri.trim_start_matches('/'));
-    let singular = reads.get(context::is_singular(&[]));
+    let request_uri = format!("/{}", server("REQUEST_URI").trim_start_matches('/'));
+    // The host fails the call where no page renders, as in a post's REST
+    // content, where PHP's main query is empty and answers false.
+    let singular = match context::is_singular(&[]) {
+        Err(SdkError::Failed(_)) => false,
+        answer => reads.get(answer),
+    };
     let queried = if singular {
         reads.get(context::get_queried_object_id())
     } else {
@@ -115,11 +126,7 @@ fn page(reads: &mut Reads, home: &str) -> Page {
         Some(post) => post.title,
         None => reads.text("blogname"),
     };
-    let referer = superglobals::server("HTTP_REFERER")
-        .ok()
-        .flatten()
-        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
-        .unwrap_or_default();
+    let referer = server("HTTP_REFERER");
     let origin = origin(home);
     let referer = if referer == format!("{origin}{request_uri}") {
         String::new()

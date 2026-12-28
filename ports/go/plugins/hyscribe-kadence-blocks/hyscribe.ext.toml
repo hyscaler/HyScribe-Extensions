@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Kadence Blocks's manifest (HyScribe's ADR 0022): the options it reads, the
+# posts its blocks refer to, and the hooks its front end adds to. Its own
+# kadence_blocks_* filters are applied over other extensions' callbacks.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-kadence-blocks"
+version = "3.9.5"
+sdk = "0.8"
+replaces = "kadence-blocks/kadence-blocks.php"
+replaces_versions = "=3.9.5"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Kadence Blocks"
+description = "Drop-in port for Kadence Blocks. The front end of its blocks: their CSS, markup, icons, stylesheets and scripts, the global colour palette, Google Fonts and the FAQ schema."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+post_types = ["wp_block", "kadence_form", "kadence_header", "kadence_navigation", "kadence_custom_svg"]
+
+[options]
+read = ["kadence_blocks_colors"]
+
+[hooks]
+actions = ["wp_enqueue_scripts", "wp_head", "wp_footer"]
+filters = ["render_block"]
+
+[limits]
+call_ms = 200
+request_ms = 1000
+memory_mib = 64

@@ -1,0 +1,1020 @@
+int	[""]	false
+int	["0"]	0
+int	["1"]	1
+int	["-1"]	-1
+int	["01"]	false
+int	["1.5"]	false
+int	["1e3"]	false
+int	[" 12"]	12
+int	["12 "]	12
+int	["12px"]	false
+int	["0x1A"]	false
+int	["abc"]	false
+int	["+5"]	5
+int	["-0"]	0
+int	["9223372036854775807"]	9223372036854775807
+int	["9223372036854775808"]	false
+int	["1.0"]	false
+int	[".5"]	false
+int	["5."]	false
+int	["1_000"]	false
+int	["\\t7\\n"]	7
+int	["null"]	false
+int	["true"]	false
+string	[null]	
+intval	[null]	0
+floatval	[null]	0
+is_numeric	[null]	
+string	[true]	1
+intval	[true]	1
+floatval	[true]	1
+is_numeric	[true]	
+string	[false]	
+intval	[false]	0
+floatval	[false]	0
+is_numeric	[false]	
+string	[0]	0
+intval	[0]	0
+floatval	[0]	0
+is_numeric	[0]	1
+string	[1]	1
+intval	[1]	1
+floatval	[1]	1
+is_numeric	[1]	1
+string	[-3]	-3
+intval	[-3]	-3
+floatval	[-3]	-3
+is_numeric	[-3]	1
+string	[2.5]	2.5
+intval	[2.5]	2
+floatval	[2.5]	2.5
+is_numeric	[2.5]	1
+string	[1.0e+20]	1.0E+20
+intval	[1.0e+20]	7766279631452241920
+floatval	[1.0e+20]	1.0E+20
+is_numeric	[1.0e+20]	1
+string	[0.1]	0.1
+intval	[0.1]	0
+floatval	[0.1]	0.1
+is_numeric	[0.1]	1
+string	[0.3333333333333333]	0.33333333333333
+intval	[0.3333333333333333]	0
+floatval	[0.3333333333333333]	0.33333333333333
+is_numeric	[0.3333333333333333]	1
+string	[1.0e-7]	1.0E-7
+intval	[1.0e-7]	0
+floatval	[1.0e-7]	1.0E-7
+is_numeric	[1.0e-7]	1
+string	[1.0e+20]	1.0E+20
+intval	[1.0e+20]	7766279631452241920
+floatval	[1.0e+20]	1.0E+20
+is_numeric	[1.0e+20]	1
+string	[15]	15
+intval	[15]	15
+floatval	[15]	15
+is_numeric	[15]	1
+string	[""]	
+intval	[""]	0
+floatval	[""]	0
+is_numeric	[""]	
+string	["0"]	0
+intval	["0"]	0
+floatval	["0"]	0
+is_numeric	["0"]	1
+string	["1"]	1
+intval	["1"]	1
+floatval	["1"]	1
+is_numeric	["1"]	1
+string	["a"]	a
+intval	["a"]	0
+floatval	["a"]	0
+is_numeric	["a"]	
+string	["1.5"]	1.5
+intval	["1.5"]	1
+floatval	["1.5"]	1.5
+is_numeric	["1.5"]	1
+string	["12px"]	12px
+intval	["12px"]	12
+floatval	["12px"]	12
+is_numeric	["12px"]	
+string	["1e3"]	1e3
+intval	["1e3"]	1000
+floatval	["1e3"]	1000
+is_numeric	["1e3"]	1
+string	[" 3"]	 3
+intval	[" 3"]	3
+floatval	[" 3"]	3
+is_numeric	[" 3"]	1
+string	[[]]	Array
+intval	[[]]	0
+floatval	[[]]	0
+is_numeric	[[]]	
+string	[[1]]	Array
+intval	[[1]]	1
+floatval	[[1]]	1
+is_numeric	[[1]]	
+string	[{"a":1}]	Array
+intval	[{"a":1}]	1
+floatval	[{"a":1}]	1
+is_numeric	[{"a":1}]	
+string	[""]	
+intval	[""]	0
+floatval	[""]	0
+is_numeric	[""]	
+string	["0"]	0
+intval	["0"]	0
+floatval	["0"]	0
+is_numeric	["0"]	1
+string	["1"]	1
+intval	["1"]	1
+floatval	["1"]	1
+is_numeric	["1"]	1
+string	["-1"]	-1
+intval	["-1"]	-1
+floatval	["-1"]	-1
+is_numeric	["-1"]	1
+string	["01"]	01
+intval	["01"]	1
+floatval	["01"]	1
+is_numeric	["01"]	1
+string	["1.5"]	1.5
+intval	["1.5"]	1
+floatval	["1.5"]	1.5
+is_numeric	["1.5"]	1
+string	["1e3"]	1e3
+intval	["1e3"]	1000
+floatval	["1e3"]	1000
+is_numeric	["1e3"]	1
+string	[" 12"]	 12
+intval	[" 12"]	12
+floatval	[" 12"]	12
+is_numeric	[" 12"]	1
+string	["12 "]	12 
+intval	["12 "]	12
+floatval	["12 "]	12
+is_numeric	["12 "]	1
+string	["12px"]	12px
+intval	["12px"]	12
+floatval	["12px"]	12
+is_numeric	["12px"]	
+string	["0x1A"]	0x1A
+intval	["0x1A"]	0
+floatval	["0x1A"]	0
+is_numeric	["0x1A"]	
+string	["abc"]	abc
+intval	["abc"]	0
+floatval	["abc"]	0
+is_numeric	["abc"]	
+string	["+5"]	+5
+intval	["+5"]	5
+floatval	["+5"]	5
+is_numeric	["+5"]	1
+string	["-0"]	-0
+intval	["-0"]	0
+floatval	["-0"]	-0
+is_numeric	["-0"]	1
+string	["9223372036854775807"]	9223372036854775807
+intval	["9223372036854775807"]	9223372036854775807
+floatval	["9223372036854775807"]	9.2233720368548E+18
+is_numeric	["9223372036854775807"]	1
+string	["9223372036854775808"]	9223372036854775808
+intval	["9223372036854775808"]	9223372036854775807
+floatval	["9223372036854775808"]	9.2233720368548E+18
+is_numeric	["9223372036854775808"]	1
+string	["1.0"]	1.0
+intval	["1.0"]	1
+floatval	["1.0"]	1
+is_numeric	["1.0"]	1
+string	[".5"]	.5
+intval	[".5"]	0
+floatval	[".5"]	0.5
+is_numeric	[".5"]	1
+string	["5."]	5.
+intval	["5."]	5
+floatval	["5."]	5
+is_numeric	["5."]	1
+string	["1_000"]	1_000
+intval	["1_000"]	1
+floatval	["1_000"]	1
+is_numeric	["1_000"]	
+string	["\\t7\\n"]	\t7\n
+intval	["\\t7\\n"]	7
+floatval	["\\t7\\n"]	7
+is_numeric	["\\t7\\n"]	1
+string	["null"]	null
+intval	["null"]	0
+floatval	["null"]	0
+is_numeric	["null"]	
+string	["true"]	true
+intval	["true"]	0
+floatval	["true"]	0
+is_numeric	["true"]	
+loose	[null,null]	1
+same	[null,null]	1
+loose	[null,0]	1
+same	[null,0]	
+loose	[null,2.5]	
+same	[null,2.5]	
+loose	[null,0.3333333333333333]	
+same	[null,0.3333333333333333]	
+loose	[null,15]	
+same	[null,15]	
+loose	[null,"1"]	
+same	[null,"1"]	
+loose	[null,"12px"]	
+same	[null,"12px"]	
+loose	[null,[]]	1
+same	[null,[]]	
+loose	[null,"1"]	
+same	[null,"1"]	
+loose	[null,"0"]	
+same	[null,"0"]	
+loose	[null,""]	1
+same	[null,""]	
+loose	[true,null]	
+same	[true,null]	
+loose	[true,0]	
+same	[true,0]	
+loose	[true,2.5]	1
+same	[true,2.5]	
+loose	[true,0.3333333333333333]	1
+same	[true,0.3333333333333333]	
+loose	[true,15]	1
+same	[true,15]	
+loose	[true,"1"]	1
+same	[true,"1"]	
+loose	[true,"12px"]	1
+same	[true,"12px"]	
+loose	[true,[]]	
+same	[true,[]]	
+loose	[true,"1"]	1
+same	[true,"1"]	
+loose	[true,"0"]	
+same	[true,"0"]	
+loose	[true,""]	
+same	[true,""]	
+loose	[false,null]	1
+same	[false,null]	
+loose	[false,0]	1
+same	[false,0]	
+loose	[false,2.5]	
+same	[false,2.5]	
+loose	[false,0.3333333333333333]	
+same	[false,0.3333333333333333]	
+loose	[false,15]	
+same	[false,15]	
+loose	[false,"1"]	
+same	[false,"1"]	
+loose	[false,"12px"]	
+same	[false,"12px"]	
+loose	[false,[]]	1
+same	[false,[]]	
+loose	[false,"1"]	
+same	[false,"1"]	
+loose	[false,"0"]	1
+same	[false,"0"]	
+loose	[false,""]	1
+same	[false,""]	
+loose	[0,null]	1
+same	[0,null]	
+loose	[0,0]	1
+same	[0,0]	1
+loose	[0,2.5]	
+same	[0,2.5]	
+loose	[0,0.3333333333333333]	
+same	[0,0.3333333333333333]	
+loose	[0,15]	
+same	[0,15]	
+loose	[0,"1"]	
+same	[0,"1"]	
+loose	[0,"12px"]	
+same	[0,"12px"]	
+loose	[0,[]]	
+same	[0,[]]	
+loose	[0,"1"]	
+same	[0,"1"]	
+loose	[0,"0"]	1
+same	[0,"0"]	
+loose	[0,""]	
+same	[0,""]	
+loose	[1,null]	
+same	[1,null]	
+loose	[1,0]	
+same	[1,0]	
+loose	[1,2.5]	
+same	[1,2.5]	
+loose	[1,0.3333333333333333]	
+same	[1,0.3333333333333333]	
+loose	[1,15]	
+same	[1,15]	
+loose	[1,"1"]	1
+same	[1,"1"]	
+loose	[1,"12px"]	
+same	[1,"12px"]	
+loose	[1,[]]	
+same	[1,[]]	
+loose	[1,"1"]	1
+same	[1,"1"]	
+loose	[1,"0"]	
+same	[1,"0"]	
+loose	[1,""]	
+same	[1,""]	
+loose	[-3,null]	
+same	[-3,null]	
+loose	[-3,0]	
+same	[-3,0]	
+loose	[-3,2.5]	
+same	[-3,2.5]	
+loose	[-3,0.3333333333333333]	
+same	[-3,0.3333333333333333]	
+loose	[-3,15]	
+same	[-3,15]	
+loose	[-3,"1"]	
+same	[-3,"1"]	
+loose	[-3,"12px"]	
+same	[-3,"12px"]	
+loose	[-3,[]]	
+same	[-3,[]]	
+loose	[-3,"1"]	
+same	[-3,"1"]	
+loose	[-3,"0"]	
+same	[-3,"0"]	
+loose	[-3,""]	
+same	[-3,""]	
+loose	[2.5,null]	
+same	[2.5,null]	
+loose	[2.5,0]	
+same	[2.5,0]	
+loose	[2.5,2.5]	1
+same	[2.5,2.5]	1
+loose	[2.5,0.3333333333333333]	
+same	[2.5,0.3333333333333333]	
+loose	[2.5,15]	
+same	[2.5,15]	
+loose	[2.5,"1"]	
+same	[2.5,"1"]	
+loose	[2.5,"12px"]	
+same	[2.5,"12px"]	
+loose	[2.5,[]]	
+same	[2.5,[]]	
+loose	[2.5,"1"]	
+same	[2.5,"1"]	
+loose	[2.5,"0"]	
+same	[2.5,"0"]	
+loose	[2.5,""]	
+same	[2.5,""]	
+loose	[1.0e+20,null]	
+same	[1.0e+20,null]	
+loose	[1.0e+20,0]	
+same	[1.0e+20,0]	
+loose	[1.0e+20,2.5]	
+same	[1.0e+20,2.5]	
+loose	[1.0e+20,0.3333333333333333]	
+same	[1.0e+20,0.3333333333333333]	
+loose	[1.0e+20,15]	
+same	[1.0e+20,15]	
+loose	[1.0e+20,"1"]	
+same	[1.0e+20,"1"]	
+loose	[1.0e+20,"12px"]	
+same	[1.0e+20,"12px"]	
+loose	[1.0e+20,[]]	
+same	[1.0e+20,[]]	
+loose	[1.0e+20,"1"]	
+same	[1.0e+20,"1"]	
+loose	[1.0e+20,"0"]	
+same	[1.0e+20,"0"]	
+loose	[1.0e+20,""]	
+same	[1.0e+20,""]	
+loose	[0.1,null]	
+same	[0.1,null]	
+loose	[0.1,0]	
+same	[0.1,0]	
+loose	[0.1,2.5]	
+same	[0.1,2.5]	
+loose	[0.1,0.3333333333333333]	
+same	[0.1,0.3333333333333333]	
+loose	[0.1,15]	
+same	[0.1,15]	
+loose	[0.1,"1"]	
+same	[0.1,"1"]	
+loose	[0.1,"12px"]	
+same	[0.1,"12px"]	
+loose	[0.1,[]]	
+same	[0.1,[]]	
+loose	[0.1,"1"]	
+same	[0.1,"1"]	
+loose	[0.1,"0"]	
+same	[0.1,"0"]	
+loose	[0.1,""]	
+same	[0.1,""]	
+loose	[0.3333333333333333,null]	
+same	[0.3333333333333333,null]	
+loose	[0.3333333333333333,0]	
+same	[0.3333333333333333,0]	
+loose	[0.3333333333333333,2.5]	
+same	[0.3333333333333333,2.5]	
+loose	[0.3333333333333333,0.3333333333333333]	1
+same	[0.3333333333333333,0.3333333333333333]	1
+loose	[0.3333333333333333,15]	
+same	[0.3333333333333333,15]	
+loose	[0.3333333333333333,"1"]	
+same	[0.3333333333333333,"1"]	
+loose	[0.3333333333333333,"12px"]	
+same	[0.3333333333333333,"12px"]	
+loose	[0.3333333333333333,[]]	
+same	[0.3333333333333333,[]]	
+loose	[0.3333333333333333,"1"]	
+same	[0.3333333333333333,"1"]	
+loose	[0.3333333333333333,"0"]	
+same	[0.3333333333333333,"0"]	
+loose	[0.3333333333333333,""]	
+same	[0.3333333333333333,""]	
+loose	[1.0e-7,null]	
+same	[1.0e-7,null]	
+loose	[1.0e-7,0]	
+same	[1.0e-7,0]	
+loose	[1.0e-7,2.5]	
+same	[1.0e-7,2.5]	
+loose	[1.0e-7,0.3333333333333333]	
+same	[1.0e-7,0.3333333333333333]	
+loose	[1.0e-7,15]	
+same	[1.0e-7,15]	
+loose	[1.0e-7,"1"]	
+same	[1.0e-7,"1"]	
+loose	[1.0e-7,"12px"]	
+same	[1.0e-7,"12px"]	
+loose	[1.0e-7,[]]	
+same	[1.0e-7,[]]	
+loose	[1.0e-7,"1"]	
+same	[1.0e-7,"1"]	
+loose	[1.0e-7,"0"]	
+same	[1.0e-7,"0"]	
+loose	[1.0e-7,""]	
+same	[1.0e-7,""]	
+loose	[1.0e+20,null]	
+same	[1.0e+20,null]	
+loose	[1.0e+20,0]	
+same	[1.0e+20,0]	
+loose	[1.0e+20,2.5]	
+same	[1.0e+20,2.5]	
+loose	[1.0e+20,0.3333333333333333]	
+same	[1.0e+20,0.3333333333333333]	
+loose	[1.0e+20,15]	
+same	[1.0e+20,15]	
+loose	[1.0e+20,"1"]	
+same	[1.0e+20,"1"]	
+loose	[1.0e+20,"12px"]	
+same	[1.0e+20,"12px"]	
+loose	[1.0e+20,[]]	
+same	[1.0e+20,[]]	
+loose	[1.0e+20,"1"]	
+same	[1.0e+20,"1"]	
+loose	[1.0e+20,"0"]	
+same	[1.0e+20,"0"]	
+loose	[1.0e+20,""]	
+same	[1.0e+20,""]	
+loose	[15,null]	
+same	[15,null]	
+loose	[15,0]	
+same	[15,0]	
+loose	[15,2.5]	
+same	[15,2.5]	
+loose	[15,0.3333333333333333]	
+same	[15,0.3333333333333333]	
+loose	[15,15]	1
+same	[15,15]	1
+loose	[15,"1"]	
+same	[15,"1"]	
+loose	[15,"12px"]	
+same	[15,"12px"]	
+loose	[15,[]]	
+same	[15,[]]	
+loose	[15,"1"]	
+same	[15,"1"]	
+loose	[15,"0"]	
+same	[15,"0"]	
+loose	[15,""]	
+same	[15,""]	
+loose	["",null]	1
+same	["",null]	
+loose	["",0]	
+same	["",0]	
+loose	["",2.5]	
+same	["",2.5]	
+loose	["",0.3333333333333333]	
+same	["",0.3333333333333333]	
+loose	["",15]	
+same	["",15]	
+loose	["","1"]	
+same	["","1"]	
+loose	["","12px"]	
+same	["","12px"]	
+loose	["",[]]	
+same	["",[]]	
+loose	["","1"]	
+same	["","1"]	
+loose	["","0"]	
+same	["","0"]	
+loose	["",""]	1
+same	["",""]	1
+loose	["0",null]	
+same	["0",null]	
+loose	["0",0]	1
+same	["0",0]	
+loose	["0",2.5]	
+same	["0",2.5]	
+loose	["0",0.3333333333333333]	
+same	["0",0.3333333333333333]	
+loose	["0",15]	
+same	["0",15]	
+loose	["0","1"]	
+same	["0","1"]	
+loose	["0","12px"]	
+same	["0","12px"]	
+loose	["0",[]]	
+same	["0",[]]	
+loose	["0","1"]	
+same	["0","1"]	
+loose	["0","0"]	1
+same	["0","0"]	1
+loose	["0",""]	
+same	["0",""]	
+loose	["1",null]	
+same	["1",null]	
+loose	["1",0]	
+same	["1",0]	
+loose	["1",2.5]	
+same	["1",2.5]	
+loose	["1",0.3333333333333333]	
+same	["1",0.3333333333333333]	
+loose	["1",15]	
+same	["1",15]	
+loose	["1","1"]	1
+same	["1","1"]	1
+loose	["1","12px"]	
+same	["1","12px"]	
+loose	["1",[]]	
+same	["1",[]]	
+loose	["1","1"]	1
+same	["1","1"]	1
+loose	["1","0"]	
+same	["1","0"]	
+loose	["1",""]	
+same	["1",""]	
+loose	["a",null]	
+same	["a",null]	
+loose	["a",0]	
+same	["a",0]	
+loose	["a",2.5]	
+same	["a",2.5]	
+loose	["a",0.3333333333333333]	
+same	["a",0.3333333333333333]	
+loose	["a",15]	
+same	["a",15]	
+loose	["a","1"]	
+same	["a","1"]	
+loose	["a","12px"]	
+same	["a","12px"]	
+loose	["a",[]]	
+same	["a",[]]	
+loose	["a","1"]	
+same	["a","1"]	
+loose	["a","0"]	
+same	["a","0"]	
+loose	["a",""]	
+same	["a",""]	
+loose	["1.5",null]	
+same	["1.5",null]	
+loose	["1.5",0]	
+same	["1.5",0]	
+loose	["1.5",2.5]	
+same	["1.5",2.5]	
+loose	["1.5",0.3333333333333333]	
+same	["1.5",0.3333333333333333]	
+loose	["1.5",15]	
+same	["1.5",15]	
+loose	["1.5","1"]	
+same	["1.5","1"]	
+loose	["1.5","12px"]	
+same	["1.5","12px"]	
+loose	["1.5",[]]	
+same	["1.5",[]]	
+loose	["1.5","1"]	
+same	["1.5","1"]	
+loose	["1.5","0"]	
+same	["1.5","0"]	
+loose	["1.5",""]	
+same	["1.5",""]	
+loose	["12px",null]	
+same	["12px",null]	
+loose	["12px",0]	
+same	["12px",0]	
+loose	["12px",2.5]	
+same	["12px",2.5]	
+loose	["12px",0.3333333333333333]	
+same	["12px",0.3333333333333333]	
+loose	["12px",15]	
+same	["12px",15]	
+loose	["12px","1"]	
+same	["12px","1"]	
+loose	["12px","12px"]	1
+same	["12px","12px"]	1
+loose	["12px",[]]	
+same	["12px",[]]	
+loose	["12px","1"]	
+same	["12px","1"]	
+loose	["12px","0"]	
+same	["12px","0"]	
+loose	["12px",""]	
+same	["12px",""]	
+loose	["1e3",null]	
+same	["1e3",null]	
+loose	["1e3",0]	
+same	["1e3",0]	
+loose	["1e3",2.5]	
+same	["1e3",2.5]	
+loose	["1e3",0.3333333333333333]	
+same	["1e3",0.3333333333333333]	
+loose	["1e3",15]	
+same	["1e3",15]	
+loose	["1e3","1"]	
+same	["1e3","1"]	
+loose	["1e3","12px"]	
+same	["1e3","12px"]	
+loose	["1e3",[]]	
+same	["1e3",[]]	
+loose	["1e3","1"]	
+same	["1e3","1"]	
+loose	["1e3","0"]	
+same	["1e3","0"]	
+loose	["1e3",""]	
+same	["1e3",""]	
+loose	[" 3",null]	
+same	[" 3",null]	
+loose	[" 3",0]	
+same	[" 3",0]	
+loose	[" 3",2.5]	
+same	[" 3",2.5]	
+loose	[" 3",0.3333333333333333]	
+same	[" 3",0.3333333333333333]	
+loose	[" 3",15]	
+same	[" 3",15]	
+loose	[" 3","1"]	
+same	[" 3","1"]	
+loose	[" 3","12px"]	
+same	[" 3","12px"]	
+loose	[" 3",[]]	
+same	[" 3",[]]	
+loose	[" 3","1"]	
+same	[" 3","1"]	
+loose	[" 3","0"]	
+same	[" 3","0"]	
+loose	[" 3",""]	
+same	[" 3",""]	
+loose	[[],null]	1
+same	[[],null]	
+loose	[[],0]	
+same	[[],0]	
+loose	[[],2.5]	
+same	[[],2.5]	
+loose	[[],0.3333333333333333]	
+same	[[],0.3333333333333333]	
+loose	[[],15]	
+same	[[],15]	
+loose	[[],"1"]	
+same	[[],"1"]	
+loose	[[],"12px"]	
+same	[[],"12px"]	
+loose	[[],[]]	1
+same	[[],[]]	1
+loose	[[],"1"]	
+same	[[],"1"]	
+loose	[[],"0"]	
+same	[[],"0"]	
+loose	[[],""]	
+same	[[],""]	
+loose	[[1],null]	
+same	[[1],null]	
+loose	[[1],0]	
+same	[[1],0]	
+loose	[[1],2.5]	
+same	[[1],2.5]	
+loose	[[1],0.3333333333333333]	
+same	[[1],0.3333333333333333]	
+loose	[[1],15]	
+same	[[1],15]	
+loose	[[1],"1"]	
+same	[[1],"1"]	
+loose	[[1],"12px"]	
+same	[[1],"12px"]	
+loose	[[1],[]]	
+same	[[1],[]]	
+loose	[[1],"1"]	
+same	[[1],"1"]	
+loose	[[1],"0"]	
+same	[[1],"0"]	
+loose	[[1],""]	
+same	[[1],""]	
+loose	[{"a":1},null]	
+same	[{"a":1},null]	
+loose	[{"a":1},0]	
+same	[{"a":1},0]	
+loose	[{"a":1},2.5]	
+same	[{"a":1},2.5]	
+loose	[{"a":1},0.3333333333333333]	
+same	[{"a":1},0.3333333333333333]	
+loose	[{"a":1},15]	
+same	[{"a":1},15]	
+loose	[{"a":1},"1"]	
+same	[{"a":1},"1"]	
+loose	[{"a":1},"12px"]	
+same	[{"a":1},"12px"]	
+loose	[{"a":1},[]]	
+same	[{"a":1},[]]	
+loose	[{"a":1},"1"]	
+same	[{"a":1},"1"]	
+loose	[{"a":1},"0"]	
+same	[{"a":1},"0"]	
+loose	[{"a":1},""]	
+same	[{"a":1},""]	
+esc_url	["https:\\/\\/example.org\\/a b?x=1&y=2#f"]	https://example.org/a%20b?x=1&#038;y=2#f
+esc_url	["javascript:alert(1)"]	
+esc_url	["java&#115;cript:alert(1)"]	
+esc_url	["java&#x73;cript:x"]	
+esc_url	["\\/\\/evil.test"]	//evil.test
+esc_url	["\\/path"]	/path
+esc_url	["mailto:a@b.c"]	mailto:a@b.c
+esc_url	["data:text\\/html,x"]	
+esc_url	["http:\\/\\/ex.org\\/<script>"]	http://ex.org/script
+esc_url	["ftp:\\/\\/x"]	ftp://x
+esc_url	["&#106;avascript:"]	
+esc_url	["example.org"]	http://example.org
+esc_url	["tel:+123"]	tel:+123
+esc_url	["#frag"]	#frag
+esc_url	["?q=1"]	?q=1
+esc_url	["http:\\/\\/ex.org\\/%zz"]	http://ex.org/%zz
+esc_url	["http:\\/\\/[::1]:80\\/"]	http://[::1]:80/
+esc_url	[" http:\\/\\/ex.org "]	http://ex.org%20
+esc_url	["http:\\/\\/ex.org\\/\\"onmouseover=\\"x"]	http://ex.org/onmouseover=x
+esc_url	["https:\\/\\/ex.org\\/&amp;&#038;"]	https://ex.org/&#038;&#038;
+esc_attr	["a \\"b\\" <c> 'd' &amp; &x; &#39; &#x27; &"]	a &quot;b&quot; &lt;c&gt; &#039;d&#039; &amp; &amp;x; &#039; &#x27; &amp;
+esc_attr	["&lt;b&gt;"]	&lt;b&gt;
+esc_attr	["\\u00e9 \\u00fc \\u4e2d"]	é ü 中
+esc_attr	["&nbsp;&copy;&bogus;"]	&nbsp;&copy;&amp;bogus;
+esc_attr	["https:\\/\\/example.org\\/a b?x=1&y=2#f"]	https://example.org/a b?x=1&amp;y=2#f
+esc_attr	["javascript:alert(1)"]	javascript:alert(1)
+esc_attr	["java&#115;cript:alert(1)"]	java&#115;cript:alert(1)
+esc_attr	["java&#x73;cript:x"]	java&#x73;cript:x
+esc_attr	["\\/\\/evil.test"]	//evil.test
+esc_attr	["\\/path"]	/path
+esc_attr	["mailto:a@b.c"]	mailto:a@b.c
+esc_attr	["data:text\\/html,x"]	data:text/html,x
+esc_attr	["http:\\/\\/ex.org\\/<script>"]	http://ex.org/&lt;script&gt;
+esc_attr	["ftp:\\/\\/x"]	ftp://x
+esc_attr	["&#106;avascript:"]	&#106;avascript:
+esc_attr	["example.org"]	example.org
+esc_attr	["tel:+123"]	tel:+123
+esc_attr	["#frag"]	#frag
+esc_attr	["?q=1"]	?q=1
+esc_attr	["http:\\/\\/ex.org\\/%zz"]	http://ex.org/%zz
+esc_attr	["http:\\/\\/[::1]:80\\/"]	http://[::1]:80/
+esc_attr	[" http:\\/\\/ex.org "]	 http://ex.org 
+esc_attr	["http:\\/\\/ex.org\\/\\"onmouseover=\\"x"]	http://ex.org/&quot;onmouseover=&quot;x
+esc_attr	["https:\\/\\/ex.org\\/&amp;&#038;"]	https://ex.org/&amp;&#038;
+stripcslashes	["a\\\\nb"]	a\nb
+stripcslashes	["\\\\x41\\\\101\\\\\\\\"]	AA\\
+stripcslashes	["\\\\t\\\\r\\\\a\\\\b\\\\f\\\\v\\\\e\\\\q"]	\t\req
+stripcslashes	["end\\\\"]	end\\
+stripcslashes	["\\\\0\\\\08\\\\777"]	  8�
+strip_tags	["<p>a <b>b<\\/b> <a href=\\"x\\">c<\\/a><\\/p>"]	<p>a b <a href="x">c</a></p>
+strip_tags	["<<p>>"]	<p>
+strip_tags	["<!-- c --><p>x"]	<p>x
+strip_tags	["<a title=\\"<b>\\">x<\\/a>"]	<a title="b">x</a>
+strip_tags	["a < b > c"]	a < b > c
+strip_tags	["<script>x<\\/script>y"]	xy
+strip_tags	["<?php x ?>z"]	z
+strip_tags	["<P>up<\\/P>"]	<P>up</P>
+strip_tags	["<strong\\n>s<\\/strong>"]	<strong\n>s</strong>
+safecss_filter_attr	["color:red"]	color:red
+safecss_filter_attr	["color:red;background:url(javascript:x)"]	color:red
+safecss_filter_attr	["width: calc(100% - 10px)"]	width: calc(100% - 10px)
+safecss_filter_attr	["behavior:url(x)"]	
+safecss_filter_attr	["display:none; foo:bar"]	display:none
+safecss_filter_attr	["background-image: linear-gradient(red, blue)"]	background-image: linear-gradient(red, blue)
+safecss_filter_attr	["color: var(--x, #fff)"]	color: var(--x, #fff)
+safecss_filter_attr	["margin:0 auto;padding:1px"]	margin:0 auto;padding:1px
+safecss_filter_attr	["grid-template-columns: repeat(2, minmax(0, 1fr))"]	grid-template-columns: repeat(2, minmax(0, 1fr))
+safecss_filter_attr	["color:expression(x)"]	
+safecss_filter_attr	["transform: rotate(5deg)"]	transform: rotate(5deg)
+safecss_filter_attr	["border:1px solid rgba(0,0,0,.5)"]	
+json	["{\\"a\\":[1,2.5,\\"x\\",true,null]}"]	{"a":[1,2.5,"x",true,null]}
+json	["\\"\\\\u00e9\\\\ud83d\\\\ude00\\/\\""]	"é😀/"
+json	["[]"]	[]
+json	["{}"]	[]
+json	["{\\"1\\":{\\"2\\":3},\\"x\\":[]}"]	{"1":{"2":3},"x":[]}
+json	["1e400"]	
+json	["0.1"]	0.1
+json	["[1,{\\"a\\":\\"<>&'\\"}]"]	[1,{"a":"<>&'"}]
+json	["12345678901234567890"]	1.2345678901234567e+19
+json	["-0"]	0
+json	["1.0"]	1
+json	["\\"\\\\u2028\\""]	"\\u2028"
+strip_tags	["<?xml version='1.0'?><p>x<\\/p>"]	<p>x</p>
+strip_all	["<?xml version='1.0'?><p>x<\\/p>"]	x
+strip_tags	["<!DOCTYPE html><p>d<\\/p>"]	<p>d</p>
+strip_all	["<!DOCTYPE html><p>d<\\/p>"]	d
+strip_tags	["<!-- a > b --><p>c<\\/p>"]	<p>c</p>
+strip_all	["<!-- a > b --><p>c<\\/p>"]	c
+strip_tags	["<?php echo '>'; ?>q"]	q
+strip_all	["<?php echo '>'; ?>q"]	q
+strip_tags	["a<b c='>'>d"]	ad
+strip_all	["a<b c='>'>d"]	ad
+strip_tags	["<p\\/>x<br \\/>"]	<p/>x
+strip_all	["<p\\/>x<br \\/>"]	x
+strip_tags	["<\\/p >y"]	</p >y
+strip_all	["<\\/p >y"]	y
+strip_tags	["<a\\thref=1>z<\\/a>"]	<a\thref=1>z</a>
+strip_all	["<a\\thref=1>z<\\/a>"]	z
+strip_tags	["<em>e<\\/em><strong>s<\\/strong>"]	e<strong>s</strong>
+strip_all	["<em>e<\\/em><strong>s<\\/strong>"]	es
+strip_tags	["x\\u0000y"]	xy
+strip_all	["x\\u0000y"]	xy
+strip_tags	["<scr<b>ipt>"]	
+strip_all	["<scr<b>ipt>"]	
+strip_tags	["<a href=\\"x'y\\">q<\\/a>"]	<a href="x'y">q</a>
+strip_all	["<a href=\\"x'y\\">q<\\/a>"]	q
+strip_tags	["< p>lt"]	< p>lt
+strip_all	["< p>lt"]	< p>lt
+strip_tags	["<p>un"]	<p>un
+strip_all	["<p>un"]	un
+strip_tags	["<!x>y"]	y
+strip_all	["<!x>y"]	y
+strip_tags	["<!--x->y-->z"]	z
+strip_all	["<!--x->y-->z"]	z
+strip_all	["<script>a<\\/style>b<\\/script>c"]	c
+strip_all	["<STYLE x>s<\\/style>t"]	t
+strip_all	["<scripts>a<\\/scripts>b<\\/script>"]	
+strip_all	["<script>no end"]	no end
+esc_url	["java\\u0000script:x"]	
+esc_url	["jav&#x09;ascript:x"]	
+esc_url	["http&#58;\\/\\/x"]	
+esc_url	["http&#0058;\\/\\/x"]	
+esc_url	["javascript&colon;x"]	http://javascript&#038;colon;x
+esc_url	["https:\\/\\/ex.org\\/a&b"]	https://ex.org/a&#038;b
+esc_url	["https:\\/\\/ex.org\\/?a=1&amp;b=2"]	https://ex.org/?a=1&#038;b=2
+esc_url	["HTTPS:\\/\\/EX.ORG"]	https://EX.ORG
+esc_url	["https:x"]	https:x
+esc_url	["feed:http:\\/\\/x"]	feed:http://x
+esc_url	["http:\\/\\/ex.org\\/\\u0001"]	http://ex.org/
+esc_url	["\\\\\\\\evil"]	http://evil
+esc_url	["http:\\/\\/ex.org\\/a%0Ab"]	http://ex.org/ab
+esc_url	["&#x6A;avascript:"]	
+esc_url	["javas&#99;ript:"]	
+esc_url	["http:\\/\\/ex.org\\/`x`"]	http://ex.org/x
+esc_url	["irc:\\/\\/x"]	irc://x
+esc_url	["sms:1"]	sms:1
+esc_url	["webcal:\\/\\/x"]	webcal://x
+esc_url	["urn:x"]	urn:x
+esc_url	["http:\\/\\/ex.org\\/\\u00e4"]	http://ex.org/ä
+esc_url	["http:\\/\\\\x"]	http:/x
+esc_url	["https:\\/\\/ex.org\\/<>{}|^"]	https://ex.org/|
+json	["\\"\\\\u0001\\\\b\\\\f\\\\n\\\\r\\\\t\\\\\\"\\\\\\\\\\""]	"\\u0001\\b\\f\\n\\r\\t\\"\\\\"
+json	["\\"\\\\uD83D\\""]	null
+json	["\\"\\\\u00\\""]	null
+json	["{\\"a\\":1,\\"a\\":2}"]	{"a":2}
+json	["[1,2,]"]	null
+json	["\\"\\\\x\\""]	null
+json	["[[[[1]]]]"]	[[[[1]]]]
+json	["{\\"\\":0}"]	{"":0}
+json	["{\\"0\\":\\"a\\",\\"1\\":\\"b\\"}"]	["a","b"]
+json	["{\\"1\\":\\"a\\",\\"0\\":\\"b\\"}"]	{"1":"a","0":"b"}
+json	["\\"\\\\uDE00x\\""]	null
+json	["1.5e3"]	1500
+json	["-0.0"]	-0
+json	["true"]	true
+json	["null"]	null
+json	["\\"\\u00e9\\\\u00e9\\""]	"éé"
+int	["1e3"]	false
+int	["-12"]	-12
+int	["0"]	0
+int	["00"]	false
+int	["+0"]	0
+int	["-"]	false
+int	["1 "]	1
+int	[" 1"]	1
+int	["123abc"]	false
+intval	[1.5]	1
+string	[1.5]	1.5
+intval	[-2.5]	-2
+string	[-2.5]	-2.5
+intval	[1.0e+19]	-8446744073709551616
+string	[1.0e+19]	1.0E+19
+intval	[-1.0e+19]	8446744073709551616
+string	[-1.0e+19]	-1.0E+19
+intval	[1.0e+300]	0
+string	[1.0e+300]	1.0E+300
+intval	[1.0e-300]	0
+string	[1.0e-300]	1.0E-300
+esc_url	[""]	
+esc_url	["  "]	
+esc_url	["\\\\\\\\0evil"]	http://0evil
+esc_url	["a\\\\0b"]	http://a0b
+esc_url	["java\\u0001script:x"]	
+esc_url	["x\\u000bz"]	http://xz
+esc_url	["\\/rel"]	/rel
+esc_url	["rel\\/path"]	http://rel/path
+esc_url	["a:b"]	
+esc_url	["http&colon;\\/\\/x"]	
+esc_url	["javascript&#x3A;x"]	http://javascript&#x3A;x
+esc_url	["javascript&#00058;x"]	http://javascript&#058;x
+esc_url	["http:\\/\\/x\\/'y'"]	http://x/&#039;y&#039;
+esc_url	["http:\\/\\/x\\/%"]	http://x/%
+esc_url	["javas\\u0000cript:"]	
+esc_url	["http:\\/\\/ex.org\\/?a=b&#039;c"]	http://ex.org/?a=b&#039;c
+esc_url	["foo bar.html"]	http://foo%20bar.html
+esc_url	["1http:x"]	
+esc_url	["h+t.p-x:y"]	
+esc_url	["&#58;x"]	http://&#058;x
+esc_url	["http&#x3a\\/\\/x"]	http://http&#038;#x3a//x
+esc_url	["https:\\/\\/ex.org\\/a\\\\\\\\00b"]	https://ex.org/a00b
+esc_url	["mailto:x\\fy"]	mailto:xy
+esc_attr	["&#1234567890;"]	&amp;#1234567890;
+esc_attr	["&#x110000;"]	&amp;#x110000;
+esc_attr	["&apos;"]	&amp;apos;
+esc_attr	["&#X41;"]	&#x41;
+esc_attr	["&#0065;"]	&#065;
+esc_attr	["&#xZZ;"]	&amp;#xZZ;
+esc_attr	["&#;"]	&amp;#;
+esc_attr	["&#x;"]	&amp;#x;
+esc_attr	["&amp"]	&amp;amp
+esc_attr	["&#9;"]	&#009;
+esc_attr	["&#x0;"]	&amp;#x0;
+esc_attr	["&#65"]	&amp;#65
+esc_attr	["&#+65;"]	&amp;#+65;
+esc_attr	["&#xD800;"]	&amp;#xD800;
+esc_attr	["&lt"]	&amp;lt
+esc_attr	["&Amp;"]	&amp;Amp;
+safecss_filter_attr	[""]	
+safecss_filter_attr	[";;"]	
+safecss_filter_attr	["color"]	color
+safecss_filter_attr	["background:url('x.png')"]	background:url('x.png')
+safecss_filter_attr	["background-image:url(\\"x\\")"]	background-image:url("x")
+safecss_filter_attr	["--x:1"]	--x:1
+safecss_filter_attr	["color:red;;width:1px"]	color:red;width:1px
+safecss_filter_attr	[" color : red "]	color : red
+safecss_filter_attr	["background:url( x )"]	background:url( x )
+safecss_filter_attr	["color:red\\\\"]	
+safecss_filter_attr	["grid-area: 1 \\/ 2"]	
+safecss_filter_attr	["aspect-ratio:16\\/9"]	aspect-ratio:16/9
+safecss_filter_attr	["background:url(x) , url(y)"]	background:url(x) , url(y)
+safecss_filter_attr	["width:min(10px,5%)"]	width:min(10px,5%)
+safecss_filter_attr	["clip-path:url(#a)"]	clip-path:url(#a)
+json	["[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"]	null
+json	["{\\"a\\" 1}"]	null
+json	["{1:2}"]	null
+json	["[1"]	null
+json	["\\"\\u0001\\""]	null
+json	["\\"\\\\u"]	null
+json	["\\"\\\\ud800\\\\u0041\\""]	null
+json	["-"]	null
+json	["1."]	null
+json	["1e"]	null
+json	["01"]	null
+json	["{\\"a\\":1,}"]	null
+json	["\\"\\\\uD83D\\\\uDE00\\""]	"😀"
+json	[" [ 1 , 2 ] "]	[1,2]
+json	["{\\"a\\":}"]	null
+json	["tru"]	null
+json	["\\"abc"]	null
+strip_tags	["<?php ( ')' ) ?>x"]	x
+strip_all	["<?php ( ')' ) ?>x"]	x
+strip_tags	["<?xml ?>y"]	y
+strip_all	["<?xml ?>y"]	y
+strip_tags	["<!DOCTYPE x>z"]	z
+strip_all	["<!DOCTYPE x>z"]	z
+strip_tags	["<a b=\\"'\\">q<\\/a>"]	<a b="'">q</a>
+strip_all	["<a b=\\"'\\">q<\\/a>"]	q
+strip_tags	["x<!-'a'->y"]	xy
+strip_all	["x<!-'a'->y"]	xy
+strip_tags	["<p>>x"]	<p>>x
+strip_all	["<p>>x"]	>x
+strip_tags	["<<p>"]	
+strip_all	["<<p>"]	
+strip_tags	["<?a\\"b\\"?>c"]	c
+strip_all	["<?a\\"b\\"?>c"]	c
+strip_tags	["<?a(b)?>d"]	d
+strip_all	["<?a(b)?>d"]	d
+strip_tags	["<?a ( \\"x\\" ) ?>e"]	e
+strip_all	["<?a ( \\"x\\" ) ?>e"]	e
+strip_tags	["<!x \\"y>\\" >f"]	f
+strip_all	["<!x \\"y>\\" >f"]	f
+strip_tags	["<!--a--b-->g"]	g
+strip_all	["<!--a--b-->g"]	g
+strip_tags	["<p a='>'>h<\\/p>"]	<p a=''>h</p>
+strip_all	["<p a='>'>h<\\/p>"]	h
+strip_tags	["<p\\\\'x>i"]	
+strip_all	["<p\\\\'x>i"]	
+strip_tags	["<?xml-x?>j"]	j
+strip_all	["<?xml-x?>j"]	j
+strip_tags	["a\\u0000<b>c"]	ac
+strip_all	["a\\u0000<b>c"]	ac

@@ -1,0 +1,68 @@
+# HyScribe GenerateBlocks
+
+Drop-in port for GenerateBlocks 2.5.2 by Tom Usborne, GPLv2 or later.
+
+HyScribe GenerateBlocks is a HyScribe plugin, written in Go and built with TinyGo, that ports the front end of the WordPress plugin GenerateBlocks: a small set of layout blocks (elements, text, media, shapes and queries) that print their own CSS. HyScaler is the author of this port. The original is credited below and is not shown as the author.
+
+## Credit
+
+- Original: GenerateBlocks 2.5.2, https://wordpress.org/plugins/generateblocks/
+- Pinned archive: https://downloads.wordpress.org/plugin/generateblocks.2.5.2.zip (SHA-256 6bca458aad4289f80342a9369686e646050b30b0a18086cac16575cf31737e29)
+- Original author: Tom Usborne (plugin header and readme), copyright EDGE22 Studios LTD.
+- Original licence: GPL-2.0-or-later. readme.txt says "License: GPLv2 or later" and the plugin header "License: GPL2+"; the archive holds no other licence file.
+- This port is AGPL-3.0-or-later. A package carries one file of the original unchanged, `dist/looper.js` (the Query block's instant pagination script, the plugin's own code), with [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES).
+- Left out of the package: the icon fonts in `assets/fonts` (IcoMoon builds), the images in `assets/images` and the editor's scripts and stylesheets in `dist/`. The shape dividers' SVG markup is the plugin's own, from `generateblocks_get_svg_shapes()`.
+
+## Independence
+
+HyScribe GenerateBlocks is an independent port. It is not made, endorsed, sponsored or supported by EDGE22 Studios or Tom Usborne, and their names and marks belong to them. Compatibility identifiers (the plugin file in `replaces`, the option `generateblocks`, the block names, the CSS classes, the `generateblocks` style handle, the `generateblocks-looper` script and the `generateblocks_*` hooks) keep the original's names so that sites, themes and other plugins keep working.
+
+## What is ported
+
+GenerateBlocks 2.5.2's front end as a plugin component (SDK 0.8, `hyscribe:sdk@0.8.0`), its logic in the package `gb` and checked against PHP GenerateBlocks 2.5.2 on WordPress 7.2.
+
+- The v2 blocks: Element, Text, Media, Shape, Query, Looper, Loop Item, No Results and Page Numbers, with their render callbacks, the tag processor work they do on the saved markup, `generateblocks_with_escaped_attributes()` and the Media block's width and height from its attachment.
+- The v1 blocks: Container (with its grid item, inner container, shape dividers, background image and dynamic tag names), Grid, Buttons, Headline, Button and Image, with every CSS rule `class-*-block.php` builds from their attributes, the global styles of `useGlobalStyle` and the `generateblocks_defaults` the plugin's own filters add.
+- The generated CSS as PHP prints it: each block's CSS gathered from the post's blocks (and the block widgets) before `wp_head`, in the media queries of `generateblocks_media_query`, with the container width variable, and a block's CSS printed beside it when it renders after `wp_head`.
+- The Query block's `WP_Query` with its parameters (sticky posts, date and taxonomy queries, the current post and author, offsets and paging), standard and instant pagination with `paginate_links()`'s output, and the Looper's items rendered for each post with its post classes.
+- The free dynamic tags: `post_title`, `post_excerpt`, `post_permalink`, `post_date`, `featured_image`, `post_meta`, `author_meta`, `comments_count`, `comments_url`, `author_archives_url`, `author_avatar_url`, `term_list`, `previous_posts_page_url`, `next_posts_page_url` and `media`, with their options, in attributes and text, and the untrusted content guard.
+- The options `generateblocks` with their defaults, and the plugin's `generateblocks_*` filters and actions where PHP applies them (36 hook names).
+- Fuzz targets `FuzzParseBlocks`, `FuzzLegacyCSS`, `FuzzDynamicTags` and `FuzzTagProc`.
+
+### How the CSS is printed
+
+PHP adds its CSS to the `generateblocks` style handle on `wp_enqueue_scripts` at priority 25 (`generateblocks_dynamic_css_priority`). The port does the same: it registers `generateblocks` with no file, enqueues it and adds the CSS inline. On HyScribe 0.2.8 that prints the same `<style id="generateblocks-inline-css">`, followed by core's `sourceURL` comment, and also a `<link>` to the package's folder for the handle with no file (a host difference, listed for HyScribe).
+
+### The v1 blocks option
+
+`gb_use_v1_blocks` only decides which blocks the editor and the pattern library offer. Saved v1 blocks always render on the front end, as in PHP, so the port reads no such option.
+
+## Not yet ported
+
+- The block editor: its scripts, styles and block registration for the editor, the editor-only REST routes and settings (hyscaler/HyScribe#71).
+- The pattern library and its REST routes, the only outbound calls of the original: `wp_remote_get()` to `https://patterns.generateblocks.com` and `https://patterns.generatepress.com` for the pattern collections and their previews. The port makes no outbound call.
+- The settings and dashboard screens, the Pro hooks and upsells, and the admin notices. (2.5 prints its CSS inline only, so there is no CSS file mode to port.)
+- The legacy Query Loop block's loop and the v1 dynamic content system (`useDynamicData` and `class-dynamic-content.php`): their blocks print their static markup and CSS only.
+- A Query block that inherits the main query (`inheritQuery`): the main query is not served to extensions, so it prints as an empty query.
+- The Google Fonts stylesheet of v1 blocks: off by default since 1.x (`disable_google_fonts` is true unless a site upgraded from an older version).
+- `post_meta` and private author meta: an extension reads only the meta its manifest declares, so `post_meta` prints its fallback and `author_meta` only the safe user fields.
+- Texts are English only.
+
+## Hosts
+
+Tested end to end on HyScribe 0.2.8 (installed unsigned, activated from the Plugins screen, the options stored in each recorded state over the default install fixture): 32 of 39 recorded pages print every GenerateBlocks block as PHP's (after core's content filters on both sides), the same inline CSS and the same scripts. The other seven:
+
+- 2 pages need the breakpoints of a `generateblocks_media_query` filter of another plugin, which cannot be set from outside.
+- 3 pages hold Query blocks with sticky posts `only` or `exclude` (`post__in` and `post__not_in`), a taxonomy query or a parent filter (`post_parent__in`), which 0.2.8 refuses; those loops are empty and their looper CSS comes later.
+- 1 page shows a post's excerpt with a GenerateBlocks block in it; 0.2.8 does not apply `excerpt_allowed_blocks`, so the excerpt drops the block and its CSS.
+- 1 search page lists page 120, with the query gaps above.
+
+On 0.2.8 the blocks' render callbacks are not called, so the port runs them on `render_block` at priority 10 and its late filter at 20, as the original's `render_block` filters; the package's `public/` files answer 404 there, so instant pagination's script loads only on later hosts.
+
+## Building and testing
+
+See [../../AGENTS.md](../../AGENTS.md). In short, from this folder: `go test -cover ./gb/` and `HYSCRIBE_SRC=<HyScribe checkout> ./build.sh [out folder]`. The goldens (`tests/golden/`): `css.tsv.gz` (2,880 rows from 480 random v1 attribute sets in four option states), `functions.tsv.gz` (6,132 rows of the PHP and WordPress helpers the port reimplements) and `pages.tsv.gz` (39 pages in four states, each with its blocks, queries, CSS and scripts), recorded by `reference/golden.sh`; `reference/e2e.sh` compares a HyScribe release with the package installed against them.
+
+## Release notes
+
+See [CHANGELOG.md](CHANGELOG.md).
