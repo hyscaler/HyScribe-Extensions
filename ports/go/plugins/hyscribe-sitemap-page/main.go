@@ -6,7 +6,10 @@
 //
 // SDK 0.8 wires: activation (defaults), the settings page under
 // Settings > WP Sitemap Page, the plugin row meta links, and the
-// [wp_sitemap_page] shortcode with all content types.
+// [wp_sitemap_page] shortcode. The shortcode's data calls (wp_list_pages,
+// get_categories, get_posts, get_tags, wp_get_archives, wp_list_authors,
+// get_post_types, get_taxonomies, get_terms) are not served by the host
+// to plugins, so the sitemap renders empty until the SDK adds them.
 package main
 
 import (
