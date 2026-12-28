@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# More pages of the content area and the dynamic CSS (variants/covB.php):
+# fixture, variants (by commas) and the URL, by tabs. The default state of
+# the default fixture's pages is in base.list.
+default	covB-css-fs,covB-css-medium,covB-css-vertical,covB-css-top,covB-css-transparent,covB-tokens,covB-no-head-css	/
+default	covB-full-screen,covB-meta-4,covB-css-fs,covB-landing	/?p=1
+default	covB-css-fs	/?page_id=2
+default	covB-css-fs	/?s=hello
+default	covB-term-pages	/?cat=1
+ttd	default	/?cat=8
+ttd	covB-attachment	/?attachment_id=611
+ttd	covB-link	/?post_format=link
+ttd	covB-link	/?p=565
+ttd	covB-full-screen	/?p=582
+ttd	covB-full-screen	/?p=1148
+ttd	covB-h3-thumb,covB-h6-thumb,covB-h7-thumb	/?p=1011
+ttd	covB-meta-4	/?p=1177

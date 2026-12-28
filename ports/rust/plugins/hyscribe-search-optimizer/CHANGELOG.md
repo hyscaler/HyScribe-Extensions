@@ -2,9 +2,16 @@
 
 Every release note of this port carries the credit line below.
 
-## Unreleased
+## 5.0.7 (2026-12-23)
 
+Drop-in port for All in One SEO 5.0.7 by All in One SEO Team, GPL-3.0-or-later.
+
+- Follows All in One SEO 5.0.7: the search crumb of the BreadcrumbList schema now names the search phrase (`Search Results for 'hello'`), as the crumb's smart tag is resolved, and the generator tag and comment say 5.0.7.
+- 5.0.7 makes `auto` the default image source of posts on Facebook and X, which shows a post's first available image, an attached one among them. A post's own page with an image attachment is left to core while a source is `auto`; `default`, which earlier versions stored, is served as before. The manifest now reads core's `posts` table for the attachments, which an update asks to approve.
+- The settings `auto` reads are checked at their defaults too: the custom field images of Facebook and X, X's home page image and the custom fields of each post type's content.
+- The component builds for wasm32-wasip2: it read the `custom_logo` theme mod, which the SDK serves only to themes. A theme with custom logo support is now left to core until the `site_logo` option is stored, which core answers for the theme mod; a theme without that support shows no logo, as in the original.
 - A page or a call the port cannot serve is returned as an error for the host's log, in place of being dropped.
+- `build.sh` dates every file of the package at `SOURCE_DATE_EPOCH` (1980 by default) and makes each readable by all, so two builds give the same `.hyx`.
 
 ## 5.0.6 (2026-12-06)
 

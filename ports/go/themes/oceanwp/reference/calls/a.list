@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The header area's calls (see base.list).
+page	is	has_header_video	
+page	is	has_header_image	
+page	is	has_custom_logo	
+page	is	display_header_text	
+page	get	get_header_textcolor	
+page	get	get_the_category	["%id%"]
+page	is	is_singular	["oceanwp_library"]
+page	is	is_singular	["elementor_library"]
+page	is	has_nav_menu	["main_menu"]
+page	is	has_nav_menu	["mobile_menu"]
+page	is	has_nav_menu	["topbar_menu"]
+page	get	home_url	["/#"]
+page	is	is_active_sidebar	["sidebar"]
+page	is	is_active_sidebar	["search_sidebar"]
+page	is	is_active_sidebar	["sidebar-2"]
+page	context	do_shortcode	["Menu"]
+page	context	do_shortcode	["Close"]
+page	context	do_shortcode	["Close Menu"]
+page	context	do_shortcode	["Call us &amp; <b>visit</b>"]

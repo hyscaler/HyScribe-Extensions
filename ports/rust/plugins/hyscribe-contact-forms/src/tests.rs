@@ -151,12 +151,11 @@ fn shortcodes_look_the_form_up() {
 const SHORTCODE_GOLDEN: &str = include_str!("../tests/golden/shortcode.tsv");
 
 /// The page of the shortcode golden, its loop as `in_loop` says.
-fn page_of_the_golden(host: &Host<ContactForm7>, in_loop: bool) {
+pub(crate) fn page_of_the_golden(host: &Host<ContactForm7>, in_loop: bool) {
     host.state(|state| {
         let text = |text: &str| Value::Text(text.into());
-        state
-            .values
-            .insert("REQUEST_URI".into(), text("/?page_id=2"));
+        let uri = b"/?page_id=2".to_vec();
+        state.server.insert("REQUEST_URI".into(), Some(uri));
         state.values.insert("esc_url".into(), text("/?page_id=2"));
         state
             .values
@@ -247,7 +246,7 @@ fn shortcodes_print_forms_as_php_prints_them() {
         let given = Value::Json(format!("{{\"id\":\"{}\"}}", forms[0].0));
         ContactForm7::invoke(Cb::Shortcode as u32, vec![given]).is_err()
     };
-    for value in ["REQUEST_URI", "esc_url", "home_url"] {
+    for value in ["esc_url", "home_url"] {
         assert!(
             refused(&|state| {
                 state.values.remove(value);
@@ -280,9 +279,20 @@ fn shortcodes_print_forms_as_php_prints_them() {
         let answer = ContactForm7::invoke(Cb::Shortcode as u32, vec![given.clone()]);
         assert_eq!(answer, outside);
     }
-    assert!(refused(&|state| {
-        state.fails.insert("options.get");
-    }));
+    for call in ["options.get", "superglobals.server"] {
+        assert!(refused(&|state| {
+            state.fails.insert(call);
+        }));
+    }
+    // A post's REST content renders no page.
+    page_of_the_golden(&host, true);
+    host.state(|state| {
+        state.server.insert("REQUEST_URI".into(), None);
+        state.fails.insert("context.conditional");
+    });
+    found_items(|found| *found = 0);
+    let answer = ContactForm7::invoke(Cb::Shortcode as u32, vec![given.clone()]);
+    assert_eq!(answer, outside);
     let file = |state: &mut hyscribe_sdk::test::State| {
         let key = (
             hyscribe_sdk::ObjectKind::Post,

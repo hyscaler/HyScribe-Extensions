@@ -220,7 +220,7 @@ fn honeypot_script(forms: &[(String, u64)]) -> String {
         "{ids} {{ position: absolute !important; overflow: hidden !important; display: inline !important; height: 1px !important; width: 1px !important; z-index: -1000 !important; padding: 0 !important; }} {ids} input {{ visibility: hidden; }} #wpforms-conversational-form-page {ids} label {{ counter-increment: none; }}"
     );
     format!(
-        "<script>\n\t\t\t\t( function() {{\n\t\t\t\t\tconst style = document.createElement( 'style' );\n\t\t\t\t\tstyle.appendChild( document.createTextNode( '{}' ) );\n\t\t\t\t\tdocument.head.appendChild( style );\n\t\t\t\t\tdocument.currentScript?.remove();\n\t\t\t\t}} )();\n\t\t\t</script>",
+        "<script>\n\t\t\t\t( function() {{\n\t\t\t\t\tconst style = document.createElement( 'style' );\n\t\t\t\t\tstyle.appendChild( document.createTextNode( '{}' ) );\n\t\t\t\t\tdocument.head.appendChild( style );\n\t\t\t\t\tconst script = document.currentScript;\n\t\t\t\t\tif ( script && script.closest( 'form' ) ) {{\n\t\t\t\t\t\tscript.remove();\n\t\t\t\t\t}}\n\t\t\t\t}} )();\n\t\t\t</script>",
         esc_js(&styles)
     )
 }

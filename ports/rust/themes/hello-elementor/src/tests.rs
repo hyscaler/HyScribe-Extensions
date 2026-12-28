@@ -876,3 +876,20 @@ fn the_port_prints_no_markup_unescaped() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     assert_eq!(hyscribe_sdk::page::check_port(root), Ok(()));
 }
+
+/// HyScribe 0.2.10 describes no term and serves no comments of a post with
+/// a password: the page is printed without them.
+#[test]
+fn a_call_the_host_does_not_serve_prints_nothing() {
+    use crate::templates::optional;
+    use hyscribe_sdk::SdkError;
+    let unserved = SdkError::Failed(hyscribe_sdk::test::NOT_SERVED.into());
+    assert_eq!(optional::<u8>(Err(unserved)), Ok(None));
+    assert_eq!(optional(Ok(1)), Ok(Some(1)));
+    for error in [
+        SdkError::Failed("broken".into()),
+        SdkError::Denied("not served by this host yet".into()),
+    ] {
+        assert_eq!(optional::<u8>(Err(error.clone())), Err(why(error)));
+    }
+}

@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# All in One SEO 5.0.6.1 (`all-in-one-seo-pack`) ported to HyScribe as a plugin component.
-# The original: https://downloads.wordpress.org/plugin/all-in-one-seo-pack.5.0.6.1.zip,
-# SHA-256 a13217ceca4f0b1485d6659d6a931ae4bea2bea17666374cf807ca62b3a4778f,
+# All in One SEO 5.0.7 (`all-in-one-seo-pack`) ported to HyScribe as a plugin component.
+# The original: all-in-one-seo-pack.5.0.7.zip, as
+# https://downloads.wordpress.org/plugin/all-in-one-seo-pack.zip served it on
+# 2026-12-23 (the plugin directory had no versioned 5.0.7 archive then),
+# SHA-256 04e5c4077df466524036bfff2a652674e79375477dcb2b39826d4a5d6316e6be,
 # by the All in One SEO Team, copyright 2025 All in One SEO. Its licence
 # statements: the header of all_in_one_seo_pack.php says `License: GPL-3.0+`,
 # `@license GPL-3.0+` and, in its notice, "either version 2 of the License,
@@ -22,8 +24,8 @@
 # No part is GPL-2.0-only, unlicensed or non-free.
 [package]
 name = "hyscribe-plugin-search-optimizer"
-description = "HyScribe Search Optimizer: a drop-in port of All in One SEO 5.0.6.1's front end head and schema, as a HyScribe plugin component"
-version = "5.0.6"
+description = "HyScribe Search Optimizer: a drop-in port of All in One SEO 5.0.7's front end head and schema, as a HyScribe plugin component"
+version = "5.0.7"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

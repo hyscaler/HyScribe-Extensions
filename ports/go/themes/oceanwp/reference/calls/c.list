@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The calls of the dynamic CSS (area c), as base.list.
+page	option	oceanwp_theme_installed_version	
+page	is	has_header_video	
+page	is	has_header_image	
+page	get	get_header_image	
+page	get	get_bloginfo	["version"]
+page	is	has_post_thumbnail	
+page	get	get_the_post_thumbnail_url	
+page	get	attachment_url_to_postid	["https://example.org/bg.jpg"]
+page	get	attachment_url_to_postid	["https://example.org/i.jpg"]
+page	get	attachment_url_to_postid	[false]
+page	context	sanitize_text_field	["center <b>"]

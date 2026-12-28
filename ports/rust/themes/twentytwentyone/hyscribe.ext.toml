@@ -5,13 +5,25 @@
 [extension]
 kind = "theme"
 id = "twentytwentyone"
-version = "2.9"
-sdk = "0.8"
+version = "2.9-1"
+sdk = "0.9"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 
 [capabilities]
 options = ["thread_comments", "show_avatars"]
+
+# What the port reads itself where a host does not serve the template tag:
+# the privacy policy's page and the sticky posts, a term's description and
+# an author's avatar.
+[options]
+read = ["wp_page_for_privacy_policy", "sticky_posts"]
+
+[taxonomies]
+read = ["category", "post_tag", "post_format"]
+
+[users]
+profiles = true
 
 [hooks]
 actions = [
@@ -21,5 +33,6 @@ actions = [
 ]
 filters = [
   "body_class", "post_class", "excerpt_more", "the_content_more_link", "the_title", "get_calendar",
-  "twentytwentyone_html_classes", "rss_widget_feed_link",
+  "twentytwentyone_html_classes", "rss_widget_feed_link", "comment_form_defaults", "the_password_form",
+  "wp_get_attachment_image_attributes", "walker_nav_menu_start_el", "nav_menu_item_args",
 ]

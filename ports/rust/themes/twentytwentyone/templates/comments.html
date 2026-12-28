@@ -7,7 +7,8 @@
 		<ol class="comment-list">
 			{{ list.comments }}		</ol><!-- .comment-list -->
 
-		{{ list.pagination }}
+		{% endif %}{% endblock %}
+{% block bottom %}{% if let Some(list) = list %}
 		{% if !list.open %}			<p class="no-comments">{{ list.closed }}</p>
 		{% endif %}	{% endif %}
 	{{ form }}

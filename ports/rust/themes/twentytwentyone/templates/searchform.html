@@ -1,4 +1,4 @@
-{% block form %}<form role="search" {{ aria_label }} method="get" class="search-form" action="{{ home }}">
+{% block form %}<form role="search" {% if let Some(label) = aria_label %}aria-label="{{ label }}"{% endif %} method="get" class="search-form" action="{{ home }}">
 	<label for="{{ id }}">{{ search }}</label>
 	<input type="search" id="{{ id }}" class="search-field" value="{{ query }}" name="s" />
 	<input type="submit" class="search-submit" value="{{ submit }}" />

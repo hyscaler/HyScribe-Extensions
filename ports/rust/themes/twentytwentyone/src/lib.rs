@@ -19,13 +19,18 @@ use alloc::vec::Vec;
 
 use hyscribe_sdk::assets::{self, Asset, AssetKind};
 use hyscribe_sdk::theme::{self, TemplateFile};
-use hyscribe_sdk::{Plugin, SdkError, Theme, Value, hooks, json, template};
+use hyscribe_sdk::{Plugin, SdkError, Theme, Value, attachments, hooks, json, template, urls};
+
+use crate::members::{member, number, with_member};
 
 pub mod colors;
 mod customize;
 mod dark_mode;
 mod fonts;
 mod icons;
+mod members;
+mod menus;
+mod older;
 mod setup;
 mod tags;
 mod templates;
@@ -52,6 +57,12 @@ hyscribe_sdk::callbacks! {
         ExcerptMore => excerpt_more,
         ContentMoreLink => content_more_link,
         PostTitle => post_title,
+        CommentForm => comment_form_defaults,
+        PasswordForm => password_form,
+        ImageAttributes => image_attributes,
+        SubMenuToggle => menus::sub_menu_toggle,
+        SocialIcons => menus::social_icons,
+        MenuDescription => menus::description_args,
         CalendarArrows => calendar_arrows,
         EmptyString => empty_string,
         Customize => customize::register,
@@ -163,19 +174,54 @@ pub(crate) fn bytes_value(bytes: &[u8]) -> Value {
     Value::Text(String::from_utf8_lossy(bytes).to_string())
 }
 
+/// The host's `answer`, or `older`'s where the host does not serve the call.
+fn served<T>(
+    answer: Result<T, SdkError>,
+    older: impl FnOnce() -> Option<Result<T, String>>,
+) -> Result<T, String> {
+    answer.or_else(|error| {
+        let made = older::unserved(&error).then(older).flatten();
+        made.unwrap_or_else(|| Err(why(error)))
+    })
+}
+
 /// A tag that answers bytes.
 pub(crate) fn bytes(name: &str, args: &[Value]) -> Result<Vec<u8>, String> {
-    template::print(name, args).map_err(why)
+    served(template::print(name, args), || older::printed(name, args))
+}
+
+/// `get_the_title()` of the global post. A title is only empty where the
+/// host ran no filter of the theme's over it, so [`post_title`] answers.
+pub(crate) fn get_the_title() -> Result<Vec<u8>, String> {
+    let title = bytes("get_the_title", &[])?;
+    match title.is_empty() {
+        true => post_title(vec![text("")]).map(|title| php_string(&title).into_bytes()),
+        false => Ok(title),
+    }
+}
+
+/// `the_title( $before, $after )`, its title as [`get_the_title`]'s.
+pub(crate) fn the_title(before: &str, after: &str) -> Result<Vec<u8>, String> {
+    let printed = bytes("the_title", &[text(before), text(after)])?;
+    if !printed.is_empty() {
+        return Ok(printed);
+    }
+    let title = get_the_title()?;
+    let around = [before.as_bytes(), &title, after.as_bytes()];
+    Ok(match title.is_empty() {
+        true => title,
+        false => around.concat(),
+    })
 }
 
 /// A conditional tag.
 pub(crate) fn is(name: &str, args: &[Value]) -> Result<bool, String> {
-    template::is(name, args).map_err(why)
+    served(template::is(name, args), || older::conditional(name))
 }
 
 /// A tag that answers a value.
 pub(crate) fn get(name: &str, args: &[Value]) -> Answer {
-    template::get(name, args).map_err(why)
+    served(template::get(name, args), || older::value(name, args))
 }
 
 pub(crate) fn text(text: &str) -> Value {
@@ -298,7 +344,7 @@ fn supports_js(_: Vec<Value>) -> Answer {
 
 /// `twenty_twenty_one_continue_reading_text()`.
 pub(crate) fn continue_reading_text() -> Result<String, String> {
-    let title = bytes("get_the_title", &[])?;
+    let title = get_the_title()?;
     let title = match title.is_empty() {
         true => String::new(),
         false => format!(
@@ -327,6 +373,17 @@ fn excerpt_more(_: Vec<Value>) -> Answer {
         continue_reading_text()?
     );
     Ok(Value::Text(link))
+}
+
+/// `the_excerpt()`. One ending in WordPress's own mark was made by a host
+/// that does not run `excerpt_more`, whose link goes there.
+pub(crate) fn the_excerpt() -> Result<Vec<u8>, String> {
+    let printed = bytes("the_excerpt", &[])?;
+    let Some(cut) = printed.strip_suffix(b" [&hellip;]</p>\n".as_slice()) else {
+        return Ok(printed);
+    };
+    let more = php_string(&excerpt_more(Vec::new())?);
+    Ok([cut, more.as_bytes(), b"</p>\n"].concat())
 }
 
 /// `twenty_twenty_one_continue_reading_link()`, on `the_content_more_link`.
@@ -367,6 +424,89 @@ fn calendar_arrows(args: Vec<Value>) -> Answer {
     ))
 }
 
+/// `twenty_twenty_one_comment_form_defaults()`, on `comment_form_defaults`:
+/// a comment field of five rows.
+fn comment_form_defaults(args: Vec<Value>) -> Answer {
+    let defaults = first(args);
+    let Value::Json(json) = &defaults else {
+        return Ok(defaults);
+    };
+    let field = member(json, "comment_field");
+    let rows = field.split_once(" rows=\"").and_then(|(before, rest)| {
+        let (_, after) = rest.split_once('"')?;
+        Some(format!("{before} rows=\"5\"{after}"))
+    });
+    Ok(match rows {
+        Some(field) => Value::Json(with_member(json, "comment_field", &field)),
+        None => defaults,
+    })
+}
+
+/// `twenty_twenty_one_password_form()`, on `the_password_form`.
+fn password_form(args: Vec<Value>) -> Answer {
+    let id = match args.get(1) {
+        Some(Value::Json(post)) => number(post, "ID"),
+        _ => 0,
+    };
+    let action = urls::site_url("wp-login.php?action=postpass", Some("login_post"));
+    let action = bytes("esc_url", &[text(&action.map_err(why)?)])?;
+    let context = "Post password form";
+    Ok(Value::Text(format!(
+        "<p class=\"post-password-message\">{}</p>\n\t<form action=\"{}\" class=\"post-password-form\" method=\"post\">\n\t<label class=\"post-password-form__label\" for=\"pwbox-{id}\">{}</label><input class=\"post-password-form__input\" name=\"post_password\" id=\"pwbox-{id}\" type=\"password\" spellcheck=\"false\" size=\"20\" /><input type=\"submit\" class=\"post-password-form__submit\" name=\"{}\" value=\"{}\" /></form>\n\t",
+        esc_html__("This content is password protected. Please enter a password to view."),
+        String::from_utf8_lossy(&action),
+        esc_html_x("Password", context),
+        esc_html_x("Submit", context),
+        esc_html_x("Enter", context),
+    )))
+}
+
+/// The width and height an image of `size` is styled for: the size's own
+/// given as two numbers, else the image's, in the metadata of `id`.
+fn image_sides(id: u64, size: Option<&Value>) -> Result<(u64, u64), String> {
+    if let Some(Value::Json(sides)) = size {
+        let mut sides = sides.trim_matches(['[', ']']).split(',');
+        let mut side = || sides.next().and_then(|n| n.parse().ok()).unwrap_or(0);
+        return Ok((side(), side()));
+    }
+    let metadata = attachments::metadata(id).map_err(why)?.unwrap_or_default();
+    Ok((number(&metadata, "width"), number(&metadata, "height")))
+}
+
+/// `twenty_twenty_one_get_attachment_image_attributes()`, on
+/// `wp_get_attachment_image_attributes`: the image's proportions as style.
+fn image_attributes(args: Vec<Value>) -> Answer {
+    let id = match args.get(1) {
+        Some(Value::Json(attachment)) => number(attachment, "ID"),
+        _ => 0,
+    };
+    let sides = args.get(2).cloned();
+    let attr = first(args);
+    let Value::Json(json) = &attr else {
+        return Ok(attr);
+    };
+    if is("is_admin", &[])? || member(json, "class").contains("custom-logo") {
+        return Ok(attr);
+    }
+    let (width, height) = image_sides(id, sides.as_ref())?;
+    if width == 0 || height == 0 {
+        return Ok(attr);
+    }
+    let style = format!(
+        "width:100%;height:{}%;max-width:{width}px;{}",
+        percent(height, width),
+        member(json, "style")
+    );
+    Ok(Value::Json(with_member(json, "style", &style)))
+}
+
+/// `round( 100 * $part / $whole, 2 )` as PHP prints it.
+fn percent(part: u64, whole: u64) -> String {
+    let hundredths = (20_000 * part + whole) / (2 * whole);
+    let digits = format!("{}.{:02}", hundredths / 100, hundredths % 100);
+    digits.trim_end_matches('0').trim_end_matches('.').into()
+}
+
 /// `__return_empty_string`, which `twenty_twenty_one_setup()` adds to
 /// `rss_widget_feed_link`.
 fn empty_string(_: Vec<Value>) -> Answer {
@@ -393,6 +533,17 @@ impl Plugin for TwentyTwentyOne {
             hooks::on_filter("the_content_more_link", Cb::ContentMoreLink, 10, 1),
             hooks::on_filter("the_title", Cb::PostTitle, 10, 1),
             hooks::on_filter("get_calendar", Cb::CalendarArrows, 10, 1),
+            hooks::on_filter("comment_form_defaults", Cb::CommentForm, 10, 1),
+            hooks::on_filter("the_password_form", Cb::PasswordForm, 10, 2),
+            hooks::on_filter(
+                "wp_get_attachment_image_attributes",
+                Cb::ImageAttributes,
+                10,
+                3,
+            ),
+            hooks::on_filter("walker_nav_menu_start_el", Cb::SubMenuToggle, 10, 4),
+            hooks::on_filter("walker_nav_menu_start_el", Cb::SocialIcons, 10, 4),
+            hooks::on_filter("nav_menu_item_args", Cb::MenuDescription, 10, 3),
             hooks::on_action("customize_register", Cb::Customize, 10, 0),
             hooks::on_action("init", Cb::BlockStyles, 10, 0),
             hooks::on_action("enqueue_block_assets", Cb::DarkModeEditor, 10, 0),

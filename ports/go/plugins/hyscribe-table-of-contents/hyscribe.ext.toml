@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Easy Table of Contents' manifest (HyScribe's ADR 0022): its settings, the
+# post meta its editor box saves, the widget options it looks through for
+# its shortcodes, the client's user agent it tells mobiles by, and the hooks
+# and shortcodes it adds.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-table-of-contents"
+version = "2.0.91"
+sdk = "0.8"
+replaces = "easy-table-of-contents/easy-table-of-contents.php"
+replaces_versions = "=2.0.91"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Table of Contents"
+description = "Drop-in port for Easy Table of Contents. The table of contents in posts and pages, its shortcodes, the sticky toggle and sticky widget, the navigation schema and the settings page."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["ez-toc-settings", "ez-toc-post-meta-content", "ez_toc_do_activation_redirect"]
+
+[meta]
+read = ["_ez-toc-*", "_nectar_portfolio_extra_content"]
+
+[request]
+client = true
+
+[options]
+read = ["widget_block", "widget_text", "widget_custom_html", "sidebars_widgets"]
+
+[hooks]
+actions = ["template_redirect", "wp_enqueue_scripts", "wp_head", "wp_footer", "admin_init"]
+filters = ["the_content", "term_description"]
+shortcodes = ["ez-toc", "toc", "ez-toc-widget-sticky", "no-ez-toc", "no-toc"]

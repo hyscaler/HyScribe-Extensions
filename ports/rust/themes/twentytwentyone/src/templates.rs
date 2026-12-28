@@ -12,14 +12,18 @@ use alloc::vec::Vec;
 
 use askama::Template;
 use hyscribe_sdk::page::{self, Html, Text};
-use hyscribe_sdk::{Value, hooks, i18n, json, options, template};
+use hyscribe_sdk::{Value, attachments, hooks, i18n, json, options, template};
 
+use crate::members::{member, number};
 use crate::tags::{self, Made, filled};
 use crate::{
-    TwentyTwentyOne, bytes, bytes_value, esc_html__, get, is, mod_or, php_string, text, truthy, why,
+    TwentyTwentyOne, bytes, bytes_value, esc_html__, get, is, mod_or, php_string, text, the_title,
+    truthy, why,
 };
 
 mod parts;
+#[cfg(test)]
+pub(crate) use parts::first;
 
 /// Renders the theme's template `file`.
 pub(crate) fn render(file: &str) -> Made {
@@ -34,14 +38,30 @@ pub(crate) fn render(file: &str) -> Made {
         "404.php" => not_found(),
         "image.php" => looped(image_post),
         "comments.php" => comments(),
-        "searchform.php" => searchform(),
+        "searchform.php" => searchform(&Value::Null),
         _ => parts::render(file),
     }
 }
 
-/// A tag that prints markup.
+/// A block of a template that takes no value.
+macro_rules! fixed {
+    ($path:tt, $block:tt) => {{
+        #[derive(Template)]
+        #[template(path = $path, block = $block)]
+        struct Fixed;
+        page::render(&Fixed)
+    }};
+}
+use fixed;
+
+/// A tag that prints markup, which every host serves.
 pub(crate) fn html(name: &str, args: &[Value]) -> Result<Html, String> {
     page::print(name, args).map_err(why)
+}
+
+/// `get_search_form()`, which includes the theme's `searchform.php`.
+pub(crate) fn search_form() -> Made {
+    template::get_search_form::<TwentyTwentyOne>(&[], searchform)
 }
 
 /// `esc_url( $url )`.
@@ -82,7 +102,7 @@ pub(crate) fn the_id() -> Result<String, String> {
 }
 
 /// The `wp_link_pages()` of the theme's templates.
-pub(crate) fn link_pages() -> Result<Html, String> {
+pub(crate) fn link_pages() -> Made {
     let before = format!(
         "<nav class=\"page-links\" aria-label=\"{}\">",
         esc_html__("Page")
@@ -92,7 +112,7 @@ pub(crate) fn link_pages() -> Result<Html, String> {
         ("after", "\"</nav>\""),
         ("pagelink", &json::string(&esc_html__("Page %"))),
     ]);
-    html("wp_link_pages", &[Value::Json(args)])
+    bytes("wp_link_pages", &[Value::Json(args)])
 }
 
 /// `true === get_theme_mod( 'display_title_and_tagline', true )`.
@@ -118,10 +138,6 @@ struct HeaderTop {
     skip: String,
 }
 
-#[derive(Template)]
-#[template(path = "header.html", block = "bottom")]
-struct HeaderBottom;
-
 /// `twentytwentyone_the_html_classes()`'s classes, if any.
 fn html_classes() -> Option<String> {
     let classes = hooks::filter::<TwentyTwentyOne>("twentytwentyone_html_classes", text(""), &[]);
@@ -141,13 +157,9 @@ fn header() -> Made {
     concat([
         page::render(&top),
         template_part("template-parts/header/site-header", None),
-        page::render(&HeaderBottom),
+        fixed!("header.html", "bottom"),
     ])
 }
-
-#[derive(Template)]
-#[template(path = "footer.html", block = "top")]
-struct FooterTop;
 
 /// What the footer's site name is.
 enum SiteName {
@@ -158,12 +170,16 @@ enum SiteName {
 }
 
 #[derive(Template)]
-#[template(path = "footer.html", block = "bottom")]
-struct FooterBottom {
+#[template(path = "footer.html", block = "name")]
+struct FooterName {
     menu: Option<Html>,
     secondary: String,
     name: SiteName,
-    privacy: Html,
+}
+
+#[derive(Template)]
+#[template(path = "footer.html", block = "bottom")]
+struct FooterBottom {
     powered_before: String,
     wordpress: Text,
     powered_after: String,
@@ -189,32 +205,27 @@ fn site_name() -> Result<SiteName, String> {
 }
 
 fn footer() -> Made {
-    let top = page::render(&FooterTop);
+    let top = fixed!("footer.html", "top");
     let widgets = template_part("template-parts/footer/footer-widgets", None);
     let menu = match is("has_nav_menu", &[text("footer")])? {
         true => Some(html("wp_nav_menu", &[Value::Json(FOOTER_MENU.into())])?),
         false => None,
     };
-    let name = site_name()?;
-    let privacy = [text("<div class=\"privacy-policy\">"), text("</div>")];
-    let (powered_before, powered_after) = around(&i18n::translate("Proudly powered by %s."));
-    let bottom = FooterBottom {
+    let name = page::render(&FooterName {
         menu,
         secondary: i18n::translate("Secondary menu"),
-        name,
-        privacy: html("the_privacy_policy_link", &privacy)?,
+        name: site_name()?,
+    });
+    let privacy = [text("<div class=\"privacy-policy\">"), text("</div>")];
+    let privacy = bytes("the_privacy_policy_link", &privacy)?;
+    let (powered_before, powered_after) = around(&i18n::translate("Proudly powered by %s."));
+    let bottom = FooterBottom {
         powered_before,
         wordpress: esc_url(i18n::translate("https://wordpress.org/").as_bytes())?,
         powered_after,
         footer: html("wp_footer", &[])?,
     };
-    concat([top, widgets, page::render(&bottom)])
-}
-
-#[derive(Template)]
-#[template(path = "index.html", block = "title")]
-struct IndexTitle {
-    title: Option<Html>,
+    concat([top, widgets, name, Ok(privacy), page::render(&bottom)])
 }
 
 /// The loop's posts, each `get_template_part( $slug, $name )` with
@@ -248,15 +259,16 @@ fn index() -> Made {
     let header = header_part()?;
     let titled = is("is_home", &[])?
         && !is("is_front_page", &[])?
-        && filled(&bytes(
-            "single_post_title",
-            &[text(""), Value::Bool(false)],
-        )?);
+        && truthy(&get("single_post_title", &[text(""), Value::Bool(false)])?);
     let title = match titled {
-        true => Some(html("single_post_title", &[])?),
-        false => None,
+        true => concat([
+            fixed!("index.html", "title"),
+            bytes("single_post_title", &[]),
+            fixed!("index.html", "titled"),
+        ])?,
+        false => Vec::new(),
     };
-    let title = page::render(&IndexTitle { title });
+    let line = || Ok(b"\n".to_vec());
     let posts = match template::have_posts() {
         true => concat([
             posts(
@@ -268,7 +280,7 @@ fn index() -> Made {
         ]),
         false => template_part("template-parts/content/content-none", None),
     };
-    concat([Ok(header), title, posts, footer_part()])
+    concat([Ok(header), line(), Ok(title), line(), posts, footer_part()])
 }
 
 /// `comments_template()` where comments are open or there are some: the
@@ -276,7 +288,8 @@ fn index() -> Made {
 /// when the page shows no comments.
 fn comments_template() -> Made {
     let count = get("get_comments_number", &[])?;
-    if !(is("comments_open", &[])? || truthy(&count)) {
+    // `comments.php` prints nothing under a password not given.
+    if !(is("comments_open", &[])? || truthy(&count)) || is("post_password_required", &[])? {
         return Ok(Vec::new());
     }
     match get("comments_template", &[])? {
@@ -389,17 +402,19 @@ struct SearchHeading {
 fn search_posts() -> Made {
     let (results_before, results_after) = around(&i18n::translate("Results for \"%s\""));
     let query = bytes("get_search_query", &[Value::Bool(false)])?;
-    let found = get("found_posts", &[])?.int().unwrap_or(0);
-    let count = i18n::plural(
-        "We found %d result for your search.",
-        "We found %d results for your search.",
-        u64::try_from(found).unwrap_or(0),
-    );
+    let count = get("found_posts", &[])?.int().map(|found| {
+        let count = i18n::plural(
+            "We found %d result for your search.",
+            "We found %d results for your search.",
+            u64::try_from(found).unwrap_or(0),
+        );
+        count.replacen("%d", &format!("{found}"), 1)
+    });
     let heading = SearchHeading {
         results_before,
         query: Text(query),
         results_after,
-        count: count.replacen("%d", &format!("{found}"), 1),
+        count: count.unwrap_or_default(),
     };
     let format = || get("get_post_format", &[]);
     concat([
@@ -419,11 +434,10 @@ fn search() -> Made {
 }
 
 #[derive(Template)]
-#[template(path = "404.html", block = "page")]
+#[template(path = "404.html", block = "top")]
 struct NotFound {
     nothing: String,
     maybe: String,
-    form: Html,
 }
 
 fn not_found() -> Made {
@@ -433,9 +447,15 @@ fn not_found() -> Made {
         maybe: i18n::translate(
             "It looks like nothing was found at this location. Maybe try a search?",
         ),
-        form: html("get_search_form", &[])?,
     };
-    concat([Ok(header), page::render(&found), footer_part()])
+    let form = search_form()?;
+    concat([
+        Ok(header),
+        page::render(&found),
+        Ok(form),
+        fixed!("404.html", "bottom"),
+        footer_part(),
+    ])
 }
 
 #[derive(Template)]
@@ -443,11 +463,12 @@ fn not_found() -> Made {
 struct ImageTop {
     id: String,
     post_class: Html,
-    title: Html,
-    image: Html,
+}
+
+#[derive(Template)]
+#[template(path = "image.html", block = "caption")]
+struct ImageCaption {
     caption: Option<Html>,
-    content: Html,
-    link_pages: Html,
 }
 
 /// `Published in %s` and the attachment's parent.
@@ -475,6 +496,27 @@ fn kept_caption() -> Result<Option<Html>, String> {
     }
 }
 
+#[derive(Template)]
+#[template(path = "image.html", block = "full")]
+struct FullSize {
+    label: String,
+    url: Text,
+    width: u64,
+    height: u64,
+}
+
+/// The link to the attachment's file, of the sizes in its `metadata`.
+pub(crate) fn full_size_link(metadata: &str) -> Made {
+    let id = get("get_the_ID", &[])?.int().unwrap_or(0);
+    let url = attachments::url(u64::try_from(id).unwrap_or(0)).map_err(why)?;
+    page::render(&FullSize {
+        label: i18n::translate_with_context("Full size", "Used before full size attachment link."),
+        url: esc_url(url.unwrap_or_default().as_bytes())?,
+        width: number(metadata, "width"),
+        height: number(metadata, "height"),
+    })
+}
+
 /// The footer of an attachment's page: its parent, or its edit link.
 fn image_footer() -> Made {
     let parent = get("wp_get_post_parent_id", &[])?;
@@ -492,8 +534,8 @@ fn image_footer() -> Made {
         }
         false => tags::edit_post_link("</span>"),
     }?;
-    if truthy(&get("wp_get_attachment_metadata", &[])?) {
-        return Err("the full size link reads wp_get_attachment_metadata()'s array, which the SDK does not read yet".into());
+    if let Value::Json(metadata) = get("wp_get_attachment_metadata", &[])? {
+        page.extend(full_size_link(&metadata)?);
     }
     if truthy(&parent) {
         page.extend(tags::edit_post_link("</span><br>")?);
@@ -505,35 +547,49 @@ fn image_post() -> Made {
     let the_id = get("get_the_ID", &[])?;
     let id = php_string(&the_id);
     let post_class = html("post_class", &[])?;
-    let title = html(
-        "the_title",
-        &[text("<h1 class=\"entry-title\">"), text("</h1>")],
-    )?;
+    let title = the_title("<h1 class=\"entry-title\">", "</h1>")?;
     let size =
         hooks::filter::<TwentyTwentyOne>("twenty_twenty_one_attachment_size", text("full"), &[]);
-    let image = html("wp_get_attachment_image", &[the_id, size])?;
+    let image = bytes("wp_get_attachment_image", &[the_id, size])?;
     let top = ImageTop {
         id: id.clone(),
         post_class,
-        title,
-        image,
-        caption: kept_caption()?,
-        content: html("the_content", &[])?,
-        link_pages: link_pages()?,
     };
+    let caption = kept_caption()?;
     concat([
         page::render(&top),
+        Ok(title),
+        fixed!("image.html", "titled"),
+        Ok(image),
+        page::render(&ImageCaption { caption }),
+        bytes("the_content", &[]).map(described),
+        link_pages(),
+        fixed!("image.html", "contents"),
         image_footer(),
         page::render(&ImageBottom { id }),
         comments_template(),
     ])
 }
 
-/// The comments' title, list and pagination, where there are comments.
+/// An image's description, without the picture `prepend_attachment()` puts
+/// before it, which WordPress leaves out of an attachment's own template.
+pub(crate) fn described(content: Vec<u8>) -> Vec<u8> {
+    let whole = String::from_utf8_lossy(&content);
+    let rest = whole
+        .strip_prefix("<p class=\"attachment\">")
+        .and_then(|content| content.split_once("</p>\n"))
+        .map(|(_, rest)| rest.as_bytes().to_vec());
+    rest.unwrap_or(content)
+}
+
+/// The comments' title and list, where there are comments.
 struct CommentList {
     title: String,
     comments: Html,
-    pagination: Html,
+}
+
+/// What follows the comments' pagination.
+struct CommentsEnd {
     open: bool,
     closed: String,
 }
@@ -543,6 +599,12 @@ struct CommentList {
 struct Comments {
     avatars: bool,
     list: Option<CommentList>,
+}
+
+#[derive(Template)]
+#[template(path = "comments.html", block = "bottom")]
+struct CommentsBottom {
+    list: Option<CommentsEnd>,
     form: Html,
 }
 
@@ -570,6 +632,11 @@ fn comment_list(count: &Value) -> Result<CommentList, String> {
     };
     let list = r#"{"avatar_size":60,"style":"ol","short_ping":true}"#;
     let comments = html("wp_list_comments", &[Value::Json(list.into())])?;
+    Ok(CommentList { title, comments })
+}
+
+/// `the_comments_pagination()` of the theme's `comments.php`.
+fn comments_pagination() -> Made {
     let (previous, next) = tags::arrows()?;
     let previous = format!(
         "{previous} <span class=\"nav-prev-text\">{}</span>",
@@ -586,13 +653,7 @@ fn comment_list(count: &Value) -> Result<CommentList, String> {
         ("prev_text", &json::string(&previous)),
         ("next_text", &json::string(&next)),
     ]);
-    Ok(CommentList {
-        title,
-        comments,
-        pagination: html("the_comments_pagination", &[Value::Json(args)])?,
-        open: is("comments_open", &[])?,
-        closed: i18n::translate("Comments are closed."),
-    })
+    bytes("the_comments_pagination", &[Value::Json(args)])
 }
 
 fn comments() -> Made {
@@ -601,9 +662,16 @@ fn comments() -> Made {
     }
     let count = get("get_comments_number", &[])?;
     let avatars = option_on("show_avatars")?;
-    let list = match is("have_comments", &[])? {
-        true => Some(comment_list(&count)?),
-        false => None,
+    let (list, pagination, end) = match is("have_comments", &[])? {
+        true => {
+            let (list, pagination) = (comment_list(&count)?, comments_pagination()?);
+            let end = CommentsEnd {
+                open: is("comments_open", &[])?,
+                closed: i18n::translate("Comments are closed."),
+            };
+            (Some(list), pagination, Some(end))
+        }
+        false => (None, Vec::new(), None),
     };
     let args = json::object(&[
         ("title_reply", &json::string(&esc_html__("Leave a comment"))),
@@ -614,17 +682,17 @@ fn comments() -> Made {
         ("title_reply_after", r#""</h2>""#),
     ]);
     let form = html("comment_form", &[Value::Json(args)])?;
-    page::render(&Comments {
-        avatars,
-        list,
-        form,
-    })
+    concat([
+        page::render(&Comments { avatars, list }),
+        Ok(pagination),
+        page::render(&CommentsBottom { list: end, form }),
+    ])
 }
 
 #[derive(Template)]
 #[template(path = "searchform.html", block = "form")]
 struct SearchForm {
-    aria_label: &'static str,
+    aria_label: Option<String>,
     home: Text,
     id: Text,
     search: String,
@@ -632,12 +700,15 @@ struct SearchForm {
     submit: String,
 }
 
-/// `searchform.php` as `get_search_form()` includes it with no arguments,
-/// as the theme's templates call it: no `aria_label`.
-fn searchform() -> Made {
+/// `searchform.php` with the `$args` of `get_search_form()`.
+pub(crate) fn searchform(args: &Value) -> Made {
+    let label = match args {
+        Value::Json(args) => member(args, "aria_label"),
+        _ => String::new(),
+    };
     let id = bytes("wp_unique_id", &[text("search-form-")])?;
     let form = SearchForm {
-        aria_label: "",
+        aria_label: filled(label.as_bytes()).then_some(label),
         home: esc_url(&bytes("home_url", &[text("/")])?)?,
         id: Text(id),
         search: i18n::translate("Search&hellip;"),

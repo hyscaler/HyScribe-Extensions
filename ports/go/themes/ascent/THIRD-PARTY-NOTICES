@@ -1,0 +1,25 @@
+Third party notices for the files of Ascent 3.9.0 this package ships unchanged in public/.
+
+public/style.css, public/readme.txt, public/screenshot.png, the images of public/assets/images/, the colour schemes of public/assets/css/theme-color-scheme/, public/assets/css/editor-style.css, public/assets/css/minified/main.min.css and public/assets/css/minified/bootstrap-wp.min.css, and the scripts of public/assets/js/minified/ but those named below are Ascent's own files, Copyright 2015-2026 Pitabas Behera, based on _tk and Underscores (Automattic, Inc.), GPLv2 or later. Its style.css header states "License: GNU General Public License v2 or later" (https://www.gnu.org/licenses/gpl-2.0.html), and its readme.txt gives the images as Pitabas Behera's, GPLv2 or later. They keep those terms here, unchanged.
+
+public/assets/resources/bootstrap/css/bootstrap.min.css and public/assets/resources/bootstrap/js/bootstrap.min.js are Bootstrap 3.3.5, Copyright 2011-2015 Twitter, Inc., MIT License (https://getbootstrap.com/); the CSS includes normalize.css 3.0.3, Copyright Nicolas Gallagher and Jonathan Neal, MIT License. The font files of public/assets/resources/bootstrap/fonts/ are Glyphicons Halflings by Jan Kovarik, MIT License as distributed with Bootstrap.
+
+public/assets/fontawesome-5.10.2/css/all.min.css is the code of Font Awesome Free 5.10.2, Copyright Fonticons, Inc., MIT License (https://fontawesome.com/license/free). Font Awesome's font files (SIL Open Font License 1.1) are not in this package, so its icons show nothing; the icons' designs are CC BY 4.0 by Fonticons, Inc.
+
+public/assets/js/minified/owl.carousel.min.js, public/assets/css/minified/owl.carousel.min.css and public/assets/css/minified/owl.theme.default.min.css are Owl Carousel 2.3.4, Copyright 2013-2018 David Deutsch, MIT License (https://github.com/OwlCarousel2/OwlCarousel2).
+
+public/assets/js/minified/jquery.swipebox.min.js (1.4.4), public/assets/css/minified/swipebox.min.css (its header says 1.3.0) and public/assets/images/icons.png, icons.svg and loader.gif are Swipebox by Constantin Saguin, MIT License (https://github.com/brutaldesign/swipebox).
+
+public/assets/js/minified/jquery.meanmenu.min.js (2.0.8) and public/assets/css/minified/meanmenu.min.css (its header says 2.0.7) are jQuery meanMenu, Copyright 2012-2014 Chris Wharton, GPLv3 or later (https://github.com/meanthemes/meanMenu).
+
+public/assets/js/minified/jquery.appear.min.js is jQuery.appear 0.3.6, Copyright (c) 2012 Andrey Sidorov, MIT License (https://github.com/morr/jquery.appear/).
+
+public/assets/js/minified/jquery.velocity.min.js is Velocity 1.5.0, (C) 2014 Julian Shapiro, with its jQuery shim, (C) 2014 The jQuery Foundation, MIT License (https://github.com/julianshapiro/velocity).
+
+public/assets/css/minified/animations.min.css is Ascent's animations after Animate.css, Copyright 2013 Daniel Eden, MIT License (https://github.com/animate-css/animate.css).
+
+The hook names of Ascent's ascent_hooks support, in extension.wasm, follow the Theme Hook Alliance, GPLv2 or later (https://github.com/zamoose/themehookalliance).
+
+Left out of this package: Font Awesome's font files, the customizer's script (assets/js/minified/customizer.min.js) and its other files, owl.theme.green.min.css (which Ascent never loads), the unminified copies of the scripts and styles, and the PHP. The page's Google Fonts (Open Sans by default; SIL Open Font License 1.1 or Apache License 2.0) are linked from fonts.googleapis.com as Ascent links them, not shipped.
+
+The port's own code, in extension.wasm, is AGPL-3.0-or-later (LICENSE).

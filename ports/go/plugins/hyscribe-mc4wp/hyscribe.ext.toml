@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# MC4WP's manifest (HyScribe's ADR 0022): its settings, the forms it stores
+# as posts with their meta, its caches, Mailchimp's API hosts, the client's
+# address for spam checks and sign-ups, and the hooks it adds to.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-mc4wp"
+version = "4.15.1"
+sdk = "0.8"
+replaces = "mailchimp-for-wp/mailchimp-for-wp.php"
+replaces_versions = "=4.15.1"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe MC4WP: Mailchimp for WordPress"
+description = "Drop-in port for MC4WP: Mailchimp for WordPress. Its sign-up forms and their submission to Mailchimp, the comment form checkbox, the campaign archive and the API key settings page."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["mc4wp"]
+post_types = ["mc4wp-form"]
+
+[meta]
+read = ["_mc4wp_settings", "text_*"]
+
+[rest]
+namespaces = ["mc4wp/v1"]
+
+[transients]
+names = ["mc4wp_*"]
+
+[http]
+hosts = ["api.mailchimp.com", "us1.api.mailchimp.com", "us2.api.mailchimp.com", "us3.api.mailchimp.com", "us4.api.mailchimp.com", "us5.api.mailchimp.com", "us6.api.mailchimp.com", "us7.api.mailchimp.com", "us8.api.mailchimp.com", "us9.api.mailchimp.com", "us10.api.mailchimp.com", "us11.api.mailchimp.com", "us12.api.mailchimp.com", "us13.api.mailchimp.com", "us14.api.mailchimp.com", "us15.api.mailchimp.com", "us16.api.mailchimp.com", "us17.api.mailchimp.com", "us18.api.mailchimp.com", "us19.api.mailchimp.com", "us20.api.mailchimp.com", "us21.api.mailchimp.com", "us22.api.mailchimp.com", "us23.api.mailchimp.com", "us24.api.mailchimp.com", "us25.api.mailchimp.com"]
+
+[request]
+client = true
+
+[options]
+read = ["mc4wp_integrations", "mc4wp_form_stylesheets", "mc4wp_groupings_map", "date_format"]
+
+[hooks]
+actions = ["parse_request", "wp_enqueue_scripts", "wp_footer", "wp_head", "comment_form", "mc4wp_refresh_mailchimp_lists", "mc4wp_integration_subscribe"]
+filters = ["render_block_mailchimp-for-wp/form", "render_block_mailchimp-for-wp/campaigns", "comment_form_submit_field"]
+shortcodes = ["mc4wp_form", "mc4wp_campaigns"]

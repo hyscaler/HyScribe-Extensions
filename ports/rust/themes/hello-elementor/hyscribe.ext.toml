@@ -5,8 +5,8 @@
 [extension]
 kind = "theme"
 id = "hello-elementor"
-version = "3.5.2"
-sdk = "0.8"
+version = "3.5.2-1"
+sdk = "0.9"
 compatibility = "full"
 license = "AGPL-3.0-or-later"
 
