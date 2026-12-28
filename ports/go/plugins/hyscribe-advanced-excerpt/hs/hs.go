@@ -26,9 +26,9 @@ func Text(s string) Value   { return Value{F0: types.ValueKindText, F3: s} }
 func JSON(raw string) Value { return Value{F0: types.ValueKindJSON, F3: raw} }
 
 const (
-	KindText  = types.ValueKindText
-	KindJSON  = types.ValueKindJSON
-	KindInt   = types.ValueKindInt
+	KindText = types.ValueKindText
+	KindJSON = types.ValueKindJSON
+	KindInt  = types.ValueKindInt
 )
 
 type Callback func(args []Value) (Value, error)
@@ -40,11 +40,15 @@ type Plugin struct {
 type unit = cm.Result[string, struct{}, string]
 
 func result(err error) unit {
-	if err != nil { return cm.Err[unit](err.Error()) }
+	if err != nil {
+		return cm.Err[unit](err.Error())
+	}
 	return cm.OK[unit](struct{}{})
 }
 func run(f func() error) unit {
-	if f == nil { return result(nil) }
+	if f == nil {
+		return result(nil)
+	}
 	return result(f())
 }
 
@@ -67,18 +71,29 @@ func Export(p Plugin) {
 }
 
 func Why(e types.SdkError) error {
-	if s := e.Denied(); s != nil { return errors.New("denied: " + *s) }
-	if s := e.Invalid(); s != nil { return errors.New("invalid: " + *s) }
-	if s := e.Failed(); s != nil { return errors.New("failed: " + *s) }
+	if s := e.Denied(); s != nil {
+		return errors.New("denied: " + *s)
+	}
+	if s := e.Invalid(); s != nil {
+		return errors.New("invalid: " + *s)
+	}
+	if s := e.Failed(); s != nil {
+		return errors.New("failed: " + *s)
+	}
 	return errors.New("unknown error")
 }
 
 func check[S, T any](r cm.Result[S, T, types.SdkError]) error {
-	if e := r.Err(); e != nil { return Why(*e) }
+	if e := r.Err(); e != nil {
+		return Why(*e)
+	}
 	return nil
 }
 func answer[S, T any](r cm.Result[S, T, types.SdkError]) (T, error) {
-	if e := r.Err(); e != nil { var zero T; return zero, Why(*e) }
+	if e := r.Err(); e != nil {
+		var zero T
+		return zero, Why(*e)
+	}
 	return *r.OK(), nil
 }
 
@@ -92,8 +107,12 @@ func AddShortcode(tag string, cb uint32) error { return check(shortcodes.Add(tag
 
 func GetOption(name string) (v Value, ok bool) {
 	o, err := answer(options.Get(name))
-	if err != nil { return v, false }
-	if some := o.Some(); some != nil { return *some, true }
+	if err != nil {
+		return v, false
+	}
+	if some := o.Some(); some != nil {
+		return *some, true
+	}
 	return v, false
 }
 func AddOption(name string, v Value) error {

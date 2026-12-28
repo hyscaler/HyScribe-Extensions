@@ -15,26 +15,26 @@ const NonceName = "advanced_excerpt_update_options"
 
 // Settings holds the parsed plugin settings.
 type Settings struct {
-	Length             int
-	LengthType         string // "words" or "characters"
-	NoCustom           bool
-	NoCustomFromCustom bool
-	LinkExcerpt        bool
-	NoShortcode        bool
-	Finish             string // "exact", "exact_w_spaces", "word", "sentence"
-	Ellipsis           string
-	ReadMore           string
-	AddLink            bool
-	LinkNewTab         bool
-	LinkScreenReader   bool
-	LinkExcludeLength  bool
+	Length              int
+	LengthType          string // "words" or "characters"
+	NoCustom            bool
+	NoCustomFromCustom  bool
+	LinkExcerpt         bool
+	NoShortcode         bool
+	Finish              string // "exact", "exact_w_spaces", "word", "sentence"
+	Ellipsis            string
+	ReadMore            string
+	AddLink             bool
+	LinkNewTab          bool
+	LinkScreenReader    bool
+	LinkExcludeLength   bool
 	LinkOnCustomExcerpt bool
-	AllowedTags        []string
-	TheExcerpt         bool
-	TheContent         bool
-	TheContentNoBreak  bool
-	ExcludePages       []string
-	AllowedTagsOption  string // "dont_remove_any" or "remove_all_tags_except"
+	AllowedTags         []string
+	TheExcerpt          bool
+	TheContent          bool
+	TheContentNoBreak   bool
+	ExcludePages        []string
+	AllowedTagsOption   string // "dont_remove_any" or "remove_all_tags_except"
 }
 
 // DefaultSettings returns the settings with their default values.

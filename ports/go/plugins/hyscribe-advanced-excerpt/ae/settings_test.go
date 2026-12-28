@@ -101,16 +101,16 @@ func TestSettingsJSONRoundTrip(t *testing.T) {
 
 func TestSaveSettings(t *testing.T) {
 	post := map[string]string{
-		"ae_save":     "1",
-		"length":      "60",
-		"length_type": "characters",
-		"finish":      "word",
-		"ellipsis":    "...",
-		"read_more":   "Continue",
-		"add_link":    "on",
-		"no_custom":   "on",
-		"no_shortcode": "on",
-		"the_excerpt": "on",
+		"ae_save":             "1",
+		"length":              "60",
+		"length_type":         "characters",
+		"finish":              "word",
+		"ellipsis":            "...",
+		"read_more":           "Continue",
+		"add_link":            "on",
+		"no_custom":           "on",
+		"no_shortcode":        "on",
+		"the_excerpt":         "on",
 		"allowed_tags_option": "remove_all_tags_except",
 	}
 	s := SaveSettings(post)
