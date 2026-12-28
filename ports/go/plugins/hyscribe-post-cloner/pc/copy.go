@@ -98,7 +98,7 @@ func Duplicate(wp Wp, settings *Settings, req *DuplicateRequest) DuplicateResult
 	if req.PostDate != "" {
 		postDate = req.PostDate
 	} else if settings.Timestamp == "duplicate" {
-		postDate = "" // Use source date (handled by wp_insert_post with empty date)
+		postDate = source.PostDate
 	} else {
 		postDate = wp.CurrentTime()
 	}

@@ -304,6 +304,25 @@ func TestIsSerializedObject(t *testing.T) {
 	}
 }
 
+func TestDuplicateTimestampCopiesSourceDate(t *testing.T) {
+	wp := newFakeWp()
+	wp.posts[1] = &Post{
+		ID: 1, Author: 1, Title: "Dated Post", Name: "dated",
+		Content: "Content", Status: "publish", PostType: "post",
+		PostDate: "2025-06-15 14:30:00",
+	}
+	settings := DefaultSettings()
+	settings.Timestamp = "duplicate"
+	req := &DuplicateRequest{OriginalID: 1, FeaturedImageID: -1}
+	result := Duplicate(wp, &settings, req)
+	if result.Error != "" {
+		t.Fatalf("unexpected error: %s", result.Error)
+	}
+	if wp.inserted[0].PostDate != "2025-06-15 14:30:00" {
+		t.Errorf("PostDate = %q, want source date", wp.inserted[0].PostDate)
+	}
+}
+
 func TestDuplicateInsertError(t *testing.T) {
 	wp := newFakeWp()
 	wp.posts[1] = &Post{

@@ -68,6 +68,7 @@ type Post struct {
 	MenuOrder     int64
 	PostType      string
 	MimeType      string
+	PostDate      string
 }
 
 // NewPost is what wp_insert_post() receives.
