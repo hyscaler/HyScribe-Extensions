@@ -254,18 +254,19 @@ func SaveSettings(post map[string]string) *Settings {
 	return s
 }
 
-func parseArrayField(post map[string]string, prefix string) []string {
-	var result []string
-	for k, v := range post {
-		if strings.HasPrefix(k, prefix+"[") && strings.HasSuffix(k, "]") && v != "" {
-			result = append(result, v)
-		}
+// parseArrayField reads an array field from POST data. The host sends PHP
+// array fields as nested JSON arrays, e.g. {"allowed_tags":["p","br","a"]},
+// so the value under the key is a raw JSON array string.
+func parseArrayField(post map[string]string, key string) []string {
+	v, ok := post[key]
+	if !ok || v == "" {
+		return nil
 	}
-	// Also handle direct value
-	if v, ok := post[prefix]; ok && v != "" {
-		result = append(result, v)
+	v = strings.TrimSpace(v)
+	if len(v) >= 2 && v[0] == '[' {
+		return parseJSONStringArray(v)
 	}
-	return result
+	return []string{v}
 }
 
 // SettingsLink returns the HTML for the plugin action link.
