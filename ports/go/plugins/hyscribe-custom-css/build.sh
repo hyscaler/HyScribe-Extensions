@@ -51,7 +51,7 @@ cp hyscribe.ext.toml "$package/"
 cp "$work/extension.wasm" "$package/extension.wasm"
 cp "$root/LICENSE" "$package/LICENSE"
 
-find "$package" -exec touch -h -t "$(date -r "$SOURCE_DATE_EPOCH" '+%Y%m%d%H%M.%S')" {} +
+find "$package" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 mkdir -p "$out"
 hyx="$(cd "$out" && pwd)/$id-$version.hyx"
 rm -f "$hyx"
