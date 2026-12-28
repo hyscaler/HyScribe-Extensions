@@ -249,19 +249,37 @@ func excerptFilter(args []hs.Value) (hs.Value, error) {
 }
 
 // settingsLink appends the Settings link to the plugin's action links.
+// The host sends a JSON object keyed by action name (e.g. {"deactivate":"..."}).
 func settingsLink(args []hs.Value) (hs.Value, error) {
 	raw := ""
 	if len(args) > 0 {
-		raw = fromHost(args[0])
+		raw = trimWS(fromHost(args[0]))
 	}
-	link := rt.SettingsLink()
-	if raw == "" || raw == "[]" {
-		return hs.JSON(`["` + jsonEsc(link) + `"]`), nil
+	link := jsonEsc(rt.SettingsLink())
+	if raw == "" || raw == "{}" {
+		return hs.JSON(`{"settings":"` + link + `"}`), nil
 	}
+	// Object: insert our key before the closing brace.
+	if len(raw) > 1 && raw[len(raw)-1] == '}' {
+		return hs.JSON(raw[:len(raw)-1] + `,"settings":"` + link + `"}`), nil
+	}
+	// Array fallback: insert before the closing bracket.
 	if len(raw) > 1 && raw[len(raw)-1] == ']' {
-		return hs.JSON(raw[:len(raw)-1] + `,"` + jsonEsc(link) + `"]`), nil
+		return hs.JSON(raw[:len(raw)-1] + `,"` + link + `"]`), nil
 	}
-	return hs.JSON(`["` + jsonEsc(link) + `"]`), nil
+	return hs.JSON(`{"settings":"` + link + `"}`), nil
+}
+
+func trimWS(s string) string {
+	i := 0
+	for i < len(s) && (s[i] == ' ' || s[i] == '\t' || s[i] == '\n' || s[i] == '\r') {
+		i++
+	}
+	j := len(s)
+	for j > i && (s[j-1] == ' ' || s[j-1] == '\t' || s[j-1] == '\n' || s[j-1] == '\r') {
+		j--
+	}
+	return s[i:j]
 }
 
 func jsonEsc(s string) string {
