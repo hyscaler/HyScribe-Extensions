@@ -118,6 +118,29 @@ func TestSettingsLink(t *testing.T) {
 	}
 }
 
+func TestReadStringEscapes(t *testing.T) {
+	tests := []struct {
+		json string
+		want string
+	}{
+		// \b and \f
+		{`{"k":"a\bb"}`, "a\bb"},
+		{`{"k":"a\fb"}`, "a\fb"},
+		// \uXXXX BMP
+		{`{"k":"\u0048\u0049"}`, "HI"},
+		// surrogate pair: U+1F600 = \uD83D\uDE00
+		{`{"k":"\uD83D\uDE00"}`, "\U0001F600"},
+		// lone low surrogate kept as replacement char
+		{`{"k":"\uDC00"}`, string(rune(0xDC00))},
+	}
+	for _, tc := range tests {
+		m := ParsePostData(tc.json)
+		if m["k"] != tc.want {
+			t.Errorf("ParsePostData(%s)[k] = %q, want %q", tc.json, m["k"], tc.want)
+		}
+	}
+}
+
 func TestEscHTML(t *testing.T) {
 	got := EscHTML(`<script>"hello"</script>`)
 	if strings.Contains(got, "<") || strings.Contains(got, ">") {

@@ -185,6 +185,27 @@ func readString(s string, i int) (string, int) {
 				b.WriteByte('\r')
 			case 't':
 				b.WriteByte('\t')
+			case 'b':
+				b.WriteByte('\b')
+			case 'f':
+				b.WriteByte('\f')
+			case 'u':
+				cp, next := readHex4(s, i+1)
+				if next < 0 {
+					i++
+					continue
+				}
+				i = next
+				// Handle surrogate pairs.
+				if cp >= 0xD800 && cp <= 0xDBFF && i+1 < len(s) && s[i] == '\\' && s[i+1] == 'u' {
+					lo, next2 := readHex4(s, i+2)
+					if next2 >= 0 && lo >= 0xDC00 && lo <= 0xDFFF {
+						cp = 0x10000 + (cp-0xD800)*0x400 + (lo - 0xDC00)
+						i = next2
+					}
+				}
+				b.WriteRune(rune(cp))
+				continue
 			}
 			i++
 			continue
@@ -193,6 +214,30 @@ func readString(s string, i int) (string, int) {
 		i++
 	}
 	return "", -1
+}
+
+// readHex4 reads exactly 4 hex digits starting at position i and returns the
+// code point and the position after the last digit, or -1 on failure.
+func readHex4(s string, i int) (int, int) {
+	if i+4 > len(s) {
+		return 0, -1
+	}
+	var cp int
+	for j := 0; j < 4; j++ {
+		c := s[i+j]
+		cp <<= 4
+		switch {
+		case c >= '0' && c <= '9':
+			cp |= int(c - '0')
+		case c >= 'a' && c <= 'f':
+			cp |= int(c-'a') + 10
+		case c >= 'A' && c <= 'F':
+			cp |= int(c-'A') + 10
+		default:
+			return 0, -1
+		}
+	}
+	return cp, i + 4
 }
 
 func jsonString(s string) string {
