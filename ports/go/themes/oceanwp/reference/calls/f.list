@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The page header, breadcrumbs, footer and sidebars (area f). found_posts is
+# $wp_query->found_posts, which facts.php defines for the recorder.
+# The breadcrumbs read the terms and parent posts of the fixtures' pages by
+# their IDs: the lines with fixed IDs below are those of the recorded pages.
+page	is	is_tax	
+page	is	is_post_type_archive	
+page	is	is_day	
+page	is	is_month	
+page	is	is_year	
+page	is	is_time	
+page	is	is_singular	["attachment"]
+page	is	has_post_thumbnail	
+page	is	has_nav_menu	["footer_menu"]
+page	is	post_type_exists	["post"]
+page	can	publish_posts	
+page	option	permalink_structure	
+page	option	show_on_front	
+page	option	page_on_front	
+page	option	page_comments	
+page	get	found_posts	
+page	get	get_the_archive_title	
+page	get	get_the_archive_description	
+page	get	post_type_archive_title	["",false]
+page	get	get_the_date	
+page	get	get_the_date	["F Y"]
+page	get	get_the_date	["Y"]
+page	get	single_term_title	["",false]
+page	get	single_post_title	["",false]
+page	get	get_the_title	
+page	get	get_the_title	[""]
+page	get	get_the_title	["%id%"]
+page	get	get_search_query	
+page	get	get_search_query	[false]
+page	get	get_search_link	
+page	get	get_the_author_posts	
+page	get	term_description	
+page	get	get_queried_object	
+page	get	get_post_type	["%id%"]
+page	get	get_post_type_object	["post"]
+page	get	get_post_type_object	["page"]
+page	get	get_post_type_object	["attachment"]
+page	get	get_post_types	[[],"objects"]
+page	get	get_the_terms	["%id%","category"]
+page	get	get_term_link	["%id%","category"]
+page	get	get_term_link	["%id%","post_tag"]
+page	get	get_term_link	["%id%","post_format"]
+page	get	get_taxonomy	["category"]
+page	get	get_taxonomy	["post_tag"]
+page	get	get_taxonomy	["post_format"]
+page	get	get_page_by_path	["category"]
+page	get	get_page_by_path	["tag"]
+page	get	get_page_by_path	["type"]
+page	get	get_page_by_path	["author"]
+page	get	get_permalink	["%id%"]
+page	get	get_author_posts_url	["%id%"]
+page	get	get_the_author_meta	["display_name","%id%"]
+page	get	home_url	
+page	get	home_url	["/#"]
+page	get	admin_url	["post-new.php"]
+page	get	get_query_var	["page"]
+page	get	get_query_var	["cpage"]
+page	get	get_query_var	["paged"]
+page	get	get_query_var	["minute"]
+page	get	get_query_var	["hour"]
+page	get	get_query_var	["w"]
+page	get	get_query_var	["author"]
+page	get	get_query_var	["post_type"]
+page	get	get_the_time	["Y"]
+page	get	get_the_time	["F"]
+page	get	get_the_time	["j"]
+page	get	get_the_time	["m"]
+page	get	get_the_time	["d"]
+page	get	get_year_link	["2026"]
+page	get	get_year_link	["2018"]
+page	get	get_month_link	["2018","11"]
+page	get	number_format_i18n	[2]
+page	print	dynamic_sidebar	["sidebar"]
+page	print	dynamic_sidebar	["sidebar-2"]
+page	print	dynamic_sidebar	["search_sidebar"]
+page	print	dynamic_sidebar	["footer-one"]
+page	print	dynamic_sidebar	["footer-two"]
+page	print	dynamic_sidebar	["footer-three"]
+page	print	dynamic_sidebar	["footer-four"]
+page	get	get_post	[173]
+page	get	get_permalink	[173]
+page	get	get_the_title	[173]
+page	get	get_post_type	[173]
+page	get	get_post	[174]
+page	get	get_permalink	[174]
+page	get	get_the_title	[174]
+page	get	get_post_type	[174]
+page	get	get_post	[1725]
+page	get	get_permalink	[1725]
+page	get	get_the_title	[1725]
+page	get	get_post_type	[1725]
+page	get	get_post	[1811]
+page	get	get_post	[1809]
+page	get	get_permalink	[1809]
+page	get	get_the_title	[1809]
+page	get	get_post_type	[1809]
+page	get	get_permalink	[1811]
+page	get	get_the_title	[1811]
+page	get	get_post_type	[1811]
+page	get	get_term_link	[1,"category"]
+page	get	get_term_link	[3,"category"]
+page	get	get_term_link	[16,"category"]
+page	get	get_day_link	["2018","11","01"]

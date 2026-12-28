@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# OceanWP's manifest (HyScribe's ADR 0023): the options, meta and hooks its
+# port uses. Its name and headers are its public/style.css's. The ocean_*
+# and oceanwp_* hooks are the theme's own, fired by its templates.
+
+[extension]
+kind = "theme"
+id = "oceanwp"
+version = "4.3.0"
+sdk = "0.8"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+
+[capabilities]
+options = [
+  "theme_mods_oceanwp", "oceanwp_theme_installed_version", "thread_comments", "page_comments", "require_name_email",
+  "page_for_posts", "page_on_front", "show_on_front", "permalink_structure", "oe_disable_edit_post_active_status",
+]
+
+[meta]
+read = [
+  "ocean_post_layout", "ocean_both_sidebars_style", "ocean_link_format", "ocean_link_format_target",
+  "ocean_post_oembed", "ocean_post_self_hosted_media", "ocean_post_self_hosted_shortcode", "ocean_post_video_embed",
+  "ocean_gallery_id", "ocean_gallery_link_images", "ocean_breadcrumbs_color", "ocean_breadcrumbs_separator_color",
+  "ocean_breadcrumbs_links_color", "ocean_breadcrumbs_links_hover_color", "_wp_attachment_image_alt",
+]
+
+[hooks]
+actions = [
+  "after_setup_theme", "init", "widgets_init", "wp_enqueue_scripts", "wp_head", "wp_footer",
+  "ocean_top_bar", "ocean_before_top_bar", "ocean_header", "ocean_before_header", "ocean_before_nav",
+  "ocean_header_inner_left_content", "ocean_header_inner_middle_content", "ocean_header_inner_right_content",
+  "ocean_after_mobile_icon", "ocean_mobile_menu_icon_after", "ocean_page_header", "ocean_breadcrumbs_main",
+  "ocean_before_content_inner", "ocean_before_primary", "ocean_after_primary", "ocean_single_post_header_meta",
+  "ocean_footer", "seopress_breadcrumbs_before_html", "seopress_breadcrumbs_after_html",
+]
+filters = [
+  "body_class", "post_class", "wp_headers", "wp_list_categories", "embed_oembed_html", "the_author_posts_link",
+  "emoji_svg_url", "comment_form_default_fields", "header_video_settings", "wp_get_attachment_image_attributes",
+  "wp_get_custom_css", "wp_nav_menu_items", "rank_math/frontend/breadcrumb/args", "ocean_enqueue_generated_files",
+  "ocean_head_css", "ocean_header_style", "oceanwp_breadcrumbs_source_list",
+]

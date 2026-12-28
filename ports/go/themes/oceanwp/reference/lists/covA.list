@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pages for the header area's rarer settings and the breadcrumbs' rarer
+# archives: fixture, variants (by commas) and the URL, by tabs. The header
+# media print the_custom_header_markup(), which has no trace: the default
+# fixture's pages keep it as any text.
+ttd	default,cova-min,cova-min-a11y,cova-center,cova-center-a11y,cova-top,cova-top-replace,cova-medium,cova-medium-csv,cova-fullscreen,cova-logo,cova-vertical,cova-vertical-tpl,cova-custom,cova-templates	/?page_id=2
+ttd	default,cova-front	/?page_id=703
+ttd	default,cova-permalinks	/?cat=68
+ttd	default,cova-permalinks	/?p=1152
+ttd	default	/?hour=7
+ttd	default	/?hour=7&minute=8
+ttd	default	/?cat=8
+ttd	default	/?tag=chattels
+ttd	default	/?second=31
+ttd	default	/?s=post&paged=2
+ttd	default	/?m=2023&w=3
+default	default,cova-templates	/?p=999
+default	default,cova-media,cova-media-video,cova-media-image,cova-media-old,cova-media-home	/?page_id=2
+default	default,cova-media-home	/

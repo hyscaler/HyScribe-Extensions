@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # The default install's pages whose head golden.sh records, by state:
 # `state<TAB>path`. Date archives are left out, as their title follows the clock.
+# The attached states go to attached.tsv: a post with an attached image.
 default	/
 default	/?p=1
 default	/?page_id=2
@@ -28,3 +29,7 @@ pretty	/tag/news/
 pretty	/author/admin/
 pretty	/?s=hello
 pretty	/nothing-here/
+attached	/
+attached	/?p=1
+attached-default	/
+attached-default	/?p=1

@@ -1,0 +1,12 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "mailchimp-for-wp/form",
+	"title": "Mailchimp for WordPress Form",
+	"category": "widgets",
+	"description": "Block showing a Mailchimp for WordPress sign-up form",
+	"textdomain": "mailchimp-for-wp",
+	"supports": {
+		"html": false
+	}
+}

@@ -1,0 +1,9 @@
+Third party notices for the files of GenerateBlocks 2.5.2 this package ships unchanged in public/.
+
+GenerateBlocks is Copyright (C) Tom Usborne (EDGE22 Studios LTD), under the GNU General Public License version 2 or later. Its readme.txt states "License: GPLv2 or later" and its plugin header "License: GPL2+"; the archive holds no other licence file.
+
+public/dist/looper.js is the Query block's instant pagination script, built by GenerateBlocks's authors from their own sources and covered by the plugin's licence; it carries no third party code or notice.
+
+The port's own code, in extension.wasm, is AGPL-3.0-or-later (LICENSE), as section 13 of the GNU AGPL and section 3 of the GNU GPL version 3 allow for a work under the GPL version 2 or later; it is a translation of the plugin's PHP. Its shape dividers' SVG markup is the plugin's own, from generateblocks_get_svg_shapes().
+
+The icon fonts in assets/fonts (IcoMoon builds), the images in assets/images and the editor's scripts and stylesheets in dist/ are not shipped.

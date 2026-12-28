@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! All in One SEO 5.0.6.1 ported to HyScribe (ADR 0022): its front end
+//! All in One SEO 5.0.7 ported to HyScribe (ADR 0022): its front end
 //! head ([`head`]) and JSON-LD schema with the plugin's default settings,
 //! checked against PHP's pages, and wired to a site where the SDK lets it
 //! read what they need (`live`). A page or setting outside what is ported is

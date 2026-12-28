@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Pages for the page header, breadcrumbs, footer and sidebars (area f):
+# fixture, variants (by commas) and the URL, by tabs.
+default	f-footer,f-footer-1,f-footer-bottom,f-scroll	/
+default	f-header-tag,f-title-off,f-crumbs-text,f-crumbs-plain,f-footer	/?p=1
+default	f-header-tag,f-crumbs-text,f-crumbs-plain	/?page_id=2
+default	f-crumbs-text,f-crumbs-plain	/?cat=1
+default	f-crumbs-plain	/?author=1
+default	f-crumbs-plain	/?m=2026
+default	f-search,f-crumbs-text	/?s=hello
+default	f-404,f-404-blank,f-crumbs-plain	/?p=999
+ttd	default,f-crumbs-text,f-crumbs-plain	/?page_id=172
+ttd	default	/?m=20181101

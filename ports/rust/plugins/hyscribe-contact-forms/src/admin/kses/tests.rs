@@ -18,17 +18,32 @@ fn rows(kind: &str) -> Vec<Vec<&'static str>> {
 #[test]
 fn allowed_elements_are_wpcf7_kses_allowed_html_s() {
     let php = rows("tag");
-    for (tag, global, own) in ALLOWED {
-        let row = php.iter().find(|row| row[0] == tag).unwrap();
+    assert_eq!(php.len(), 131);
+    let form: serde_json::Value = serde_json::from_str(&form_html()).unwrap();
+    assert_eq!(form.as_object().unwrap().len(), php.len() - 1);
+    assert_eq!(form.get("form"), None);
+    let sorted = |atts: &mut Vec<&str>| atts.sort_unstable();
+    for row in php {
         let mut php: Vec<&str> = row[1].split(',').collect();
-        let mut port: Vec<&str> = own.to_vec();
+        let (global, own) = allowed(row[0]).unwrap();
+        let mut port: Vec<&str> = own.split_whitespace().collect();
         if global {
             port.extend(GLOBAL);
         }
-        php.sort_unstable();
-        port.sort_unstable();
-        assert_eq!(port, php, "{tag}");
+        sorted(&mut php);
+        sorted(&mut port);
+        assert_eq!(port, php, "{}", row[0]);
+        if !["form", "dialog"].contains(&row[0]) {
+            let kept = form[row[0]].as_object().unwrap();
+            assert!(kept.values().all(|value| value == true), "{}", row[0]);
+            let mut kept: Vec<&str> = kept.keys().map(String::as_str).collect();
+            sorted(&mut kept);
+            assert_eq!(kept, php, "{}", row[0]);
+        }
     }
+    let dialog = form["dialog"].as_object().unwrap();
+    assert_eq!(dialog.len(), GLOBAL.len() + 3);
+    assert!(dialog.contains_key("closedby"));
 }
 
 #[test]
@@ -79,7 +94,19 @@ fn attributes_are_rewritten_as_wp_kses_hair_writes_them() {
         ),
         "<form data-id=\"1\" data-z=\"4\" action=\"y\"><span data-q=\"5\"></span></form>"
     );
-    assert_eq!(kses("<script>x</script><b>y</b><p a="), "xy<p>");
+    assert_eq!(
+        kses("<dialog id=\"d\" data-id=\"1\"></dialog>"),
+        "<dialog id=\"d\"></dialog>"
+    );
+    assert_eq!(kses("<script>x</script><b>y</b><p a="), "x<b>y</b><p>");
+    for uri in ["cite", "data", "longdesc", "poster", "src", "usemap"] {
+        let tag = ALLOWED
+            .iter()
+            .find(|(_, own)| own.split(' ').any(|att| att == uri));
+        let tag = tag.unwrap().0;
+        let kept = kses(&format!("<{tag} {uri}=\"javascript:x\">"));
+        assert_eq!(kept, format!("<{tag} {uri}=\"x\">"));
+    }
     assert_eq!(kses("<p title=\"unclosed>"), "<p title=\"unclosed\">");
     assert_eq!(
         kses("<p data-a_1=\"x\" title='a\"b'class=c id=d/>"),

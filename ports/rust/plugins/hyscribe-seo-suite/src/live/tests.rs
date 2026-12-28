@@ -404,9 +404,8 @@ fn init_reports_a_failed_registration() {
 }
 
 #[test]
-fn the_plugin_has_nothing_to_upgrade_or_tear_down() {
+fn the_plugin_has_nothing_to_tear_down() {
     let host = Host::<RankMath>::new();
-    assert_eq!(host.upgrade("1.0.0"), Ok(()));
     assert_eq!(host.deactivate(), Ok(()));
 }
 
@@ -424,12 +423,7 @@ fn recorded(option: &str) -> String {
 fn activated(tweak: impl FnOnce(&mut State)) -> Host<RankMath> {
     let host = Host::<RankMath>::new();
     host.state(|state| {
-        give(
-            state,
-            "home_url",
-            &[text("")],
-            text("http://127.0.0.1:18081"),
-        );
+        set_option(state, "home", text("http://127.0.0.1:18081"));
         set_option(state, "blogname", text("HyScribe Default Install"));
         tweak(state);
     });
@@ -450,10 +444,24 @@ fn activation_stores_the_options_rank_math_stores() {
     }
 }
 
+/// 1.0.283 stored no options, so its update adds them, and only those missing.
+#[test]
+fn an_update_adds_the_options_the_site_lacks() {
+    let host = activated(|state| set_option(state, "rank-math-options-titles", text("mine")));
+    assert_eq!(host.upgrade("1.0.283"), Ok(()));
+    host.state(|state| {
+        let general = Value::Json(recorded("rank-math-options-general"));
+        let sitemap = Value::Json(recorded("rank-math-options-sitemap"));
+        assert_eq!(state.options["rank-math-options-titles"], text("mine"));
+        assert_eq!(state.options["rank-math-options-general"], general);
+        assert_eq!(state.options["rank-math-options-sitemap"], sitemap);
+    });
+}
+
 #[test]
 fn activation_writes_the_sites_name_and_address_as_json() {
     let host = activated(|state| {
-        give(state, "home_url", &[text("")], text("http://a.test/\"x\""));
+        set_option(state, "home", text("http://a.test/\"x\""));
         set_option(state, "blogname", text("Tom's \"Site\""));
     });
     assert_eq!(host.activate(), Ok(()));
@@ -486,7 +494,7 @@ fn activation_leaves_the_options_a_site_holds() {
 #[test]
 fn activation_without_a_site_name_stores_an_empty_one() {
     let host = Host::<RankMath>::new();
-    host.state(|state| give(state, "home_url", &[text("")], text("http://a.test")));
+    host.state(|state| set_option(state, "home", text("http://a.test")));
     assert_eq!(host.activate(), Ok(()));
     let titles = host.state(|state| state.options["rank-math-options-titles"].clone());
     let Value::Json(titles) = titles else {
@@ -501,8 +509,6 @@ fn activation_reports_a_failed_call() {
         let host = activated(|state| deny(state, call));
         assert!(host.activate().unwrap_err().contains(call), "{call}");
     }
-    let host = Host::<RankMath>::new();
-    assert!(host.activate().unwrap_err().contains("home_url"));
 }
 
 #[test]

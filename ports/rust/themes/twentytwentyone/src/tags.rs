@@ -11,8 +11,8 @@ use alloc::vec::Vec;
 use hyscribe_sdk::{Value, hooks, i18n, json, page};
 
 use crate::{
-    TwentyTwentyOne, bytes, bytes_value, continue_reading_text, esc_html__, esc_html_x, get, icons,
-    is, permalink, text, truthy,
+    TwentyTwentyOne, bytes, bytes_value, continue_reading_text, esc_html__, esc_html_x, get,
+    get_the_title, icons, is, permalink, text, truthy,
 };
 
 pub(crate) type Made = Result<Vec<u8>, String>;
@@ -82,7 +82,7 @@ fn posted_by(post_type: Value) -> Made {
 /// The arguments of `edit_post_link()` as the theme calls it, closed by
 /// `after`.
 pub(crate) fn edit_link_args(after: &str) -> Result<[Value; 3], String> {
-    let title = bytes("get_the_title", &[])?;
+    let title = get_the_title()?;
     let span = [
         &b"<span class=\"screen-reader-text\">"[..],
         &title,

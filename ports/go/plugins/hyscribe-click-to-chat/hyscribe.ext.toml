@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Click to Chat's manifest (HyScribe's ADR 0022): its settings groups and
+# the options its uninstall deletes, the user agent its mobile settings
+# read, the page level settings it reads from post meta, the categories its
+# display rules check and the archives whose title {title} gives, its two
+# settings routes and the hooks and shortcodes it adds.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-click-to-chat"
+version = "4.49"
+sdk = "0.8"
+replaces = "click-to-chat-for-whatsapp/click-to-chat.php"
+replaces_versions = "=4.49"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe Click to Chat"
+description = "Drop-in port for Click to Chat for WhatsApp. The floating WhatsApp button in every free style, its greetings dialog and notification badge, the group and share buttons, the shortcodes, the display rules and the settings page."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["ht_ctc_chat_options", "ht_ctc_othersettings", "ht_ctc_plugin_details", "ht_ctc_admin_settings", "ht_ctc_code_blocks",
+  "ht_ctc_cs_options", "ht_ctc_woo_options", "ht_ctc_group", "ht_ctc_share", "ht_ctc_switch", "ht_ctc_greetings_options",
+  "ht_ctc_greetings_settings", "ht_ctc_greetings_1", "ht_ctc_greetings_2", "ht_ctc_s1", "ht_ctc_s2", "ht_ctc_s3", "ht_ctc_s3_1",
+  "ht_ctc_s4", "ht_ctc_s5", "ht_ctc_s6", "ht_ctc_s7", "ht_ctc_s7_1", "ht_ctc_s8", "ht_ctc_s99", "ht_ctc_admin_pages",
+  "ht_ctc_notices", "ht_ctc_one_time", "ccw_options", "ccw_options_cs", "ht_ccw_ga", "ht_ccw_fb", "ccw_plugin_details"]
+
+[request]
+client = true
+
+[meta]
+read = ["ht_ctc_pagelevel"]
+
+[taxonomies]
+read = ["category", "post_tag", "post_format"]
+
+[users]
+profiles = true
+
+[options]
+read = ["permalink_structure", "gmt_offset"]
+
+[rest]
+namespaces = ["click-to-chat-for-whatsapp/v1"]
+
+[hooks]
+actions = ["wp_enqueue_scripts", "wp_footer", "get_footer", "wp_head", "admin_enqueue_scripts", "admin_head"]
+shortcodes = ["ht-ctc-chat", "ht-ctc-group", "ht-ctc-share", "chat"]

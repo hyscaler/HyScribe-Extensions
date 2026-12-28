@@ -1,0 +1,23 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "mailchimp-for-wp/campaigns",
+	"title": "Mailchimp Campaign Archive",
+	"category": "widgets",
+	"description": "Lists the campaigns sent from your Mailchimp account.",
+	"textdomain": "mailchimp-for-wp",
+	"attributes": {
+		"count": {
+			"type": "integer",
+			"default": 10
+		},
+		"title_type": {
+			"type": "string",
+			"default": "title"
+		},
+		"show_date": {
+			"type": "boolean",
+			"default": true
+		}
+	}
+}

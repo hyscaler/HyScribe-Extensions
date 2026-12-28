@@ -1,0 +1,376 @@
+0	30	1	0	30	1	0
+1	31	1	1	31	0	1
+-1	2d31	1	-1	2d31	0	-1
+1.5	312e35	1	1	312e35	0	1.5
+1.0	31	1	1	31	0	1
+0.1	302e31	1	0	302e31	0	0.1
+1e3	31303030	1	1000	31303030	0	1000
+1.5e-7	312e35452d37	1	0	312e35452d37	0	1.5e-7
+123456789012345678	313233343536373839303132333435363738	1	123456789012345678	312e32333435363738393031323335452b3137	0	123456789012345678
+1e100	312e30452b313030	1	0	312e30452b313030	0	1.0e+100
+-0.0	2d30	1	0	2d30	1	-0
+0.00001	312e30452d35	1	0	312e30452d35	0	1.0e-5
+0.000001	312e30452d36	1	0	312e30452d36	0	1.0e-6
+100000000000000000000	312e30452b3230	1	7766279631452241920	312e30452b3230	0	1.0e+20
+"0"	30	1	0	30	1	"0"
+""		0	0	30	1	""
+" 1"	2031	1	1	31	0	" 1"
+"1 "	3120	1	1	31	0	"1 "
+"1abc"	31616263	0	1	31	0	"1abc"
+"abc"	616263	0	0	30	0	"abc"
+"1e3"	316533	1	1000	31303030	0	"1e3"
+".5"	2e35	1	0	302e35	0	".5"
+"5."	352e	1	5	35	0	"5."
+"0x1A"	30783141	0	0	30	0	"0x1A"
+"+1"	2b31	1	1	31	0	"+1"
+"-1.5e3"	2d312e356533	1	-1500	2d31353030	0	"-1.5e3"
+" "	20	0	0	30	0	" "
+"00"	3030	1	0	30	0	"00"
+"1.0"	312e30	1	1	31	0	"1.0"
+"12px"	31327078	0	12	3132	0	"12px"
+"-"	2d	0	0	30	0	"-"
+"."	2e	0	0	30	0	"."
+"1e"	3165	0	1	31	0	"1e"
+"\n2"	0a32	1	2	32	0	"\n2"
+true	31	0	1	31	0	true
+false		0	0	30	1	false
+null		0	0	30	1	null
+[]	4172726179	0	0	30	1	[]
+{}	4172726179	0	0	30	1	[]
+[1,2]	4172726179	0	1	31	0	[1,2]
+{"a":1}	4172726179	0	1	31	0	{"a":1}
+{"0":"a","1":"b"}	4172726179	0	1	31	0	["a","b"]
+{"1":"a"}	4172726179	0	1	31	0	{"1":"a"}
+[[]]	4172726179	0	1	31	0	[[]]
+{"a":{"b":[1.5,"x"]}}	4172726179	0	1	31	0	{"a":{"b":[1.5,"x"]}}
+"palette1"	70616c6574746531	0	0	30	0	"palette1"
+"#2B6CB0"	23324236434230	0	0	30	0	"#2B6CB0"
+1.25	312e3235	1	1	312e3235	0	1.25
+33.333333333333336	33332e333333333333333333333333	1	33	33332e333333333333333333333333	0	33.333333333333336
+0.30000000000000004	302e33	1	0	302e33	0	0.30000000000000004
+2.5e+25	322e35452b3235	1	-5246127089765056512	322e35452b3235	0	2.5e+25
+-7	2d37	1	-7	2d37	0	-7
+loose	0	0	1
+loose	0	"0"	1
+loose	0	""	0
+loose	0	null	1
+loose	0	false	1
+loose	0	true	0
+loose	0	"a"	0
+loose	0	"1"	0
+loose	0	1	0
+loose	0	1.0	0
+loose	0	"1.0"	0
+loose	0	"1e0"	0
+loose	0	" 1"	0
+loose	0	[]	0
+loose	0	"abc"	0
+loose	0	"10"	0
+loose	0	"1e1"	0
+loose	0	0.0	1
+loose	"0"	0	1
+loose	"0"	"0"	1
+loose	"0"	""	0
+loose	"0"	null	0
+loose	"0"	false	1
+loose	"0"	true	0
+loose	"0"	"a"	0
+loose	"0"	"1"	0
+loose	"0"	1	0
+loose	"0"	1.0	0
+loose	"0"	"1.0"	0
+loose	"0"	"1e0"	0
+loose	"0"	" 1"	0
+loose	"0"	[]	0
+loose	"0"	"abc"	0
+loose	"0"	"10"	0
+loose	"0"	"1e1"	0
+loose	"0"	0.0	1
+loose	""	0	0
+loose	""	"0"	0
+loose	""	""	1
+loose	""	null	1
+loose	""	false	1
+loose	""	true	0
+loose	""	"a"	0
+loose	""	"1"	0
+loose	""	1	0
+loose	""	1.0	0
+loose	""	"1.0"	0
+loose	""	"1e0"	0
+loose	""	" 1"	0
+loose	""	[]	0
+loose	""	"abc"	0
+loose	""	"10"	0
+loose	""	"1e1"	0
+loose	""	0.0	0
+loose	null	0	1
+loose	null	"0"	0
+loose	null	""	1
+loose	null	null	1
+loose	null	false	1
+loose	null	true	0
+loose	null	"a"	0
+loose	null	"1"	0
+loose	null	1	0
+loose	null	1.0	0
+loose	null	"1.0"	0
+loose	null	"1e0"	0
+loose	null	" 1"	0
+loose	null	[]	1
+loose	null	"abc"	0
+loose	null	"10"	0
+loose	null	"1e1"	0
+loose	null	0.0	1
+loose	false	0	1
+loose	false	"0"	1
+loose	false	""	1
+loose	false	null	1
+loose	false	false	1
+loose	false	true	0
+loose	false	"a"	0
+loose	false	"1"	0
+loose	false	1	0
+loose	false	1.0	0
+loose	false	"1.0"	0
+loose	false	"1e0"	0
+loose	false	" 1"	0
+loose	false	[]	1
+loose	false	"abc"	0
+loose	false	"10"	0
+loose	false	"1e1"	0
+loose	false	0.0	1
+loose	true	0	0
+loose	true	"0"	0
+loose	true	""	0
+loose	true	null	0
+loose	true	false	0
+loose	true	true	1
+loose	true	"a"	1
+loose	true	"1"	1
+loose	true	1	1
+loose	true	1.0	1
+loose	true	"1.0"	1
+loose	true	"1e0"	1
+loose	true	" 1"	1
+loose	true	[]	0
+loose	true	"abc"	1
+loose	true	"10"	1
+loose	true	"1e1"	1
+loose	true	0.0	0
+loose	"a"	0	0
+loose	"a"	"0"	0
+loose	"a"	""	0
+loose	"a"	null	0
+loose	"a"	false	0
+loose	"a"	true	1
+loose	"a"	"a"	1
+loose	"a"	"1"	0
+loose	"a"	1	0
+loose	"a"	1.0	0
+loose	"a"	"1.0"	0
+loose	"a"	"1e0"	0
+loose	"a"	" 1"	0
+loose	"a"	[]	0
+loose	"a"	"abc"	0
+loose	"a"	"10"	0
+loose	"a"	"1e1"	0
+loose	"a"	0.0	0
+loose	"1"	0	0
+loose	"1"	"0"	0
+loose	"1"	""	0
+loose	"1"	null	0
+loose	"1"	false	0
+loose	"1"	true	1
+loose	"1"	"a"	0
+loose	"1"	"1"	1
+loose	"1"	1	1
+loose	"1"	1.0	1
+loose	"1"	"1.0"	1
+loose	"1"	"1e0"	1
+loose	"1"	" 1"	1
+loose	"1"	[]	0
+loose	"1"	"abc"	0
+loose	"1"	"10"	0
+loose	"1"	"1e1"	0
+loose	"1"	0.0	0
+loose	1	0	0
+loose	1	"0"	0
+loose	1	""	0
+loose	1	null	0
+loose	1	false	0
+loose	1	true	1
+loose	1	"a"	0
+loose	1	"1"	1
+loose	1	1	1
+loose	1	1.0	1
+loose	1	"1.0"	1
+loose	1	"1e0"	1
+loose	1	" 1"	1
+loose	1	[]	0
+loose	1	"abc"	0
+loose	1	"10"	0
+loose	1	"1e1"	0
+loose	1	0.0	0
+loose	1.0	0	0
+loose	1.0	"0"	0
+loose	1.0	""	0
+loose	1.0	null	0
+loose	1.0	false	0
+loose	1.0	true	1
+loose	1.0	"a"	0
+loose	1.0	"1"	1
+loose	1.0	1	1
+loose	1.0	1.0	1
+loose	1.0	"1.0"	1
+loose	1.0	"1e0"	1
+loose	1.0	" 1"	1
+loose	1.0	[]	0
+loose	1.0	"abc"	0
+loose	1.0	"10"	0
+loose	1.0	"1e1"	0
+loose	1.0	0.0	0
+loose	"1.0"	0	0
+loose	"1.0"	"0"	0
+loose	"1.0"	""	0
+loose	"1.0"	null	0
+loose	"1.0"	false	0
+loose	"1.0"	true	1
+loose	"1.0"	"a"	0
+loose	"1.0"	"1"	1
+loose	"1.0"	1	1
+loose	"1.0"	1.0	1
+loose	"1.0"	"1.0"	1
+loose	"1.0"	"1e0"	1
+loose	"1.0"	" 1"	1
+loose	"1.0"	[]	0
+loose	"1.0"	"abc"	0
+loose	"1.0"	"10"	0
+loose	"1.0"	"1e1"	0
+loose	"1.0"	0.0	0
+loose	"1e0"	0	0
+loose	"1e0"	"0"	0
+loose	"1e0"	""	0
+loose	"1e0"	null	0
+loose	"1e0"	false	0
+loose	"1e0"	true	1
+loose	"1e0"	"a"	0
+loose	"1e0"	"1"	1
+loose	"1e0"	1	1
+loose	"1e0"	1.0	1
+loose	"1e0"	"1.0"	1
+loose	"1e0"	"1e0"	1
+loose	"1e0"	" 1"	1
+loose	"1e0"	[]	0
+loose	"1e0"	"abc"	0
+loose	"1e0"	"10"	0
+loose	"1e0"	"1e1"	0
+loose	"1e0"	0.0	0
+loose	" 1"	0	0
+loose	" 1"	"0"	0
+loose	" 1"	""	0
+loose	" 1"	null	0
+loose	" 1"	false	0
+loose	" 1"	true	1
+loose	" 1"	"a"	0
+loose	" 1"	"1"	1
+loose	" 1"	1	1
+loose	" 1"	1.0	1
+loose	" 1"	"1.0"	1
+loose	" 1"	"1e0"	1
+loose	" 1"	" 1"	1
+loose	" 1"	[]	0
+loose	" 1"	"abc"	0
+loose	" 1"	"10"	0
+loose	" 1"	"1e1"	0
+loose	" 1"	0.0	0
+loose	[]	0	0
+loose	[]	"0"	0
+loose	[]	""	0
+loose	[]	null	1
+loose	[]	false	1
+loose	[]	true	0
+loose	[]	"a"	0
+loose	[]	"1"	0
+loose	[]	1	0
+loose	[]	1.0	0
+loose	[]	"1.0"	0
+loose	[]	"1e0"	0
+loose	[]	" 1"	0
+loose	[]	[]	1
+loose	[]	"abc"	0
+loose	[]	"10"	0
+loose	[]	"1e1"	0
+loose	[]	0.0	0
+loose	"abc"	0	0
+loose	"abc"	"0"	0
+loose	"abc"	""	0
+loose	"abc"	null	0
+loose	"abc"	false	0
+loose	"abc"	true	1
+loose	"abc"	"a"	0
+loose	"abc"	"1"	0
+loose	"abc"	1	0
+loose	"abc"	1.0	0
+loose	"abc"	"1.0"	0
+loose	"abc"	"1e0"	0
+loose	"abc"	" 1"	0
+loose	"abc"	[]	0
+loose	"abc"	"abc"	1
+loose	"abc"	"10"	0
+loose	"abc"	"1e1"	0
+loose	"abc"	0.0	0
+loose	"10"	0	0
+loose	"10"	"0"	0
+loose	"10"	""	0
+loose	"10"	null	0
+loose	"10"	false	0
+loose	"10"	true	1
+loose	"10"	"a"	0
+loose	"10"	"1"	0
+loose	"10"	1	0
+loose	"10"	1.0	0
+loose	"10"	"1.0"	0
+loose	"10"	"1e0"	0
+loose	"10"	" 1"	0
+loose	"10"	[]	0
+loose	"10"	"abc"	0
+loose	"10"	"10"	1
+loose	"10"	"1e1"	1
+loose	"10"	0.0	0
+loose	"1e1"	0	0
+loose	"1e1"	"0"	0
+loose	"1e1"	""	0
+loose	"1e1"	null	0
+loose	"1e1"	false	0
+loose	"1e1"	true	1
+loose	"1e1"	"a"	0
+loose	"1e1"	"1"	0
+loose	"1e1"	1	0
+loose	"1e1"	1.0	0
+loose	"1e1"	"1.0"	0
+loose	"1e1"	"1e0"	0
+loose	"1e1"	" 1"	0
+loose	"1e1"	[]	0
+loose	"1e1"	"abc"	0
+loose	"1e1"	"10"	1
+loose	"1e1"	"1e1"	1
+loose	"1e1"	0.0	0
+loose	0.0	0	1
+loose	0.0	"0"	1
+loose	0.0	""	0
+loose	0.0	null	1
+loose	0.0	false	1
+loose	0.0	true	0
+loose	0.0	"a"	0
+loose	0.0	"1"	0
+loose	0.0	1	0
+loose	0.0	1.0	0
+loose	0.0	"1.0"	0
+loose	0.0	"1e0"	0
+loose	0.0	" 1"	0
+loose	0.0	[]	0
+loose	0.0	"abc"	0
+loose	0.0	"10"	0
+loose	0.0	"1e1"	0
+loose	0.0	0.0	1

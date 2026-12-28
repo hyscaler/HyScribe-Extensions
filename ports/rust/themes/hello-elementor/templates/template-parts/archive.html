@@ -1,7 +1,7 @@
 <main id="content" class="site-main">
 
 	{% if let Some(heading) = heading %}		<div class="page-header">
-			{{ heading.title }}{{ heading.description }}		</div>
+			{{ heading.title }}{% if let Some(description) = heading.description %}{{ description }}{% endif %}		</div>
 	{% endif %}
 	<div class="page-content">
 		{% for post in posts %}			<article class="post">

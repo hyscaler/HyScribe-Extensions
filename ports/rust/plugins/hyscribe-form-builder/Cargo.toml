@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# WPForms Lite 2.0.5.3 ported to HyScribe as a plugin component (HyScribe's
-# ADR 0022). The original, wpforms-lite.2.0.5.3.zip from wordpress.org
-# (SHA-256 29714a05177d22023be82e4c15a440278c5995305742f0820722f34c6b019e61),
+# WPForms Lite 2.0.6 ported to HyScribe as a plugin component (HyScribe's
+# ADR 0022). The original, wpforms-lite.2.0.6.zip from wordpress.org
+# (SHA-256 09b7c7f69cbd46fbcd53614284e7db61e82027120f76ec308af4bfa18b6eed76),
 # is GPL-2.0-or-later (its plugin header and readme.txt), so the port may be
 # AGPL-3.0-or-later. What it bundles, each with its licence and whether the
 # port takes it:
@@ -14,8 +14,8 @@
 # Tested natively against the SDK's test host.
 [package]
 name = "hyscribe-plugin-form-builder"
-description = "HyScribe Form Builder: a drop-in port of WPForms Lite 2.0.5.3, as a HyScribe plugin component"
-version = "2.0.5"
+description = "HyScribe Form Builder: a drop-in port of WPForms Lite 2.0.6, as a HyScribe plugin component"
+version = "2.0.6"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
