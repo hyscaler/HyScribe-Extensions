@@ -144,6 +144,8 @@ MC4WP: Mailchimp for WordPress 4.15.1: GPL-3.0-or-later (its plugin header and `
 
 Easy Table of Contents 2.0.91: GPL-2.0-or-later (its `README.txt` and plugin header say "License: GPLv2 or later", while the notice in `easy-table-of-contents.php` names version 2 of the GPL); the archive's SHA-256 is in the port's `build.sh`, and each file it packages has its SHA-256 in `public.sha256`. Packaged: its front end scripts and stylesheets, with js-cookie (MIT) and Sticky-kit (WTFPL), with `THIRD-PARTY-NOTICES`. Not packaged: the PHP, the admin files, the languages and CubicleSoft's TagFilter (marked "All Rights Reserved" in the file; in 2.0.91 only a Pro filter reads what it finds).
 
+Reading Time WP 2.0.18: GPL-2.0-or-later (`readme.txt` says "License: GPLv2 or later"; `rt-reading-time.php` says "License: GPL2" and the notice names version 2; the declared "or later" makes it GPL-2.0-or-later, ADR 0004 amendment of 2026-12-04); the archive's SHA-256 is in the port's `build.sh`. Nothing is packaged: the port reimplements the plugin's logic as pure Go.
+
 Click to Chat 4.49: GPL-2.0-or-later (its `readme.txt` says "License: GPLv2 or later"; its plugin header says "License: GPL2" and holds no notice); the archive's SHA-256 is in the port's `build.sh`. Packaged: its front end stylesheet, scripts and logo images and its settings app, and International Telephone Input 29.1.2 (MIT, its `utils.js` with Apache-2.0 parts of libphonenumber and the Closure Library), with `THIRD-PARTY-NOTICES` carrying their notices; left out: two images with no licence of their own (`new_style8.jpg`, `wa_bg.png`).
 
 ## Building
