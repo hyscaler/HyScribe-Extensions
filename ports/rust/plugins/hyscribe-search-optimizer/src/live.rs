@@ -7,13 +7,12 @@ use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
-use core::cell::RefCell;
+use core::cell::{Cell, RefCell};
 
 use hyscribe_sdk::db::{self, Db};
 use hyscribe_sdk::query::Found;
 use hyscribe_sdk::{
     ObjectKind, SdkError, Value, context, format, hooks, meta, options, query, reads, rewrite,
-    theme,
 };
 
 use crate::Callback;
@@ -75,7 +74,7 @@ const ROBOTS: [(&str, Is); 10] = [
 ];
 
 /// The settings of `aioseo_options` the head follows.
-const MAIN: [(&str, Is); 49] = [
+const MAIN: [(&str, Is); 52] = [
     ("searchAppearance.global.separator", Is::Text("-")),
     (
         "searchAppearance.global.siteTitle",
@@ -170,6 +169,7 @@ const MAIN: [(&str, Is); 49] = [
     ("social.facebook.general.enable", Is::Flag(true)),
     ("social.facebook.general.showAuthor", Is::Flag(true)),
     ("social.facebook.general.defaultImagePosts", Is::Blank),
+    ("social.facebook.general.customFieldImagePosts", Is::Blank),
     ("social.facebook.homePage.image", Is::Blank),
     ("social.facebook.homePage.title", Is::Blank),
     ("social.facebook.homePage.description", Is::Blank),
@@ -181,7 +181,17 @@ const MAIN: [(&str, Is); 49] = [
         Is::Text("summary_large_image"),
     ),
     ("social.twitter.general.defaultImagePosts", Is::Blank),
+    ("social.twitter.general.customFieldImagePosts", Is::Blank),
+    ("social.twitter.homePage.image", Is::Blank),
     ("social.profiles.sameUsername.enable", Is::Flag(false)),
+];
+
+/// The image source of posts on Facebook and X: `auto`, the default since
+/// 5.0.7 (the first available image), or `default`, which earlier versions
+/// stored (the default image, which stays empty).
+const IMAGE_SOURCES: [&str; 2] = [
+    "social.facebook.general.defaultImageSourcePosts",
+    "social.twitter.general.defaultImageSourcePosts",
 ];
 
 /// The webmaster verification settings, which all stay empty.
@@ -201,6 +211,8 @@ const VERIFICATION: [&str; 8] = [
 #[derive(Default)]
 struct Live {
     failed: RefCell<Option<String>>,
+    /// Whether an image source is `auto`, which reads a post's attached images.
+    auto_image: Cell<bool>,
 }
 
 impl Live {
@@ -246,6 +258,14 @@ impl Live {
             let path = format!("searchAppearance.advanced.globalRobotsMeta.{key}");
             check(&main, "aioseo_options", &path, is)?;
         }
+        for path in IMAGE_SOURCES {
+            match main.at(path) {
+                None => self.auto_image.set(true),
+                Some(Parsed::Str(source)) if source == "auto" => self.auto_image.set(true),
+                Some(Parsed::Str(source)) if source == "default" => {}
+                Some(_) => return Err(format!("the setting aioseo_options[{path}] is not ported")),
+            }
+        }
         dynamic(&self.stored("aioseo_options_dynamic")?)?;
         let plain = |name: &str, allowed: &[&str]| match self.text_option(name)? {
             Some(value) if !allowed.contains(&value.as_str()) => {
@@ -265,10 +285,13 @@ impl Live {
         if locale != "en_US" {
             return Err(format!("the language of {locale} is not ported"));
         }
-        match self.ask(theme::get_mod("custom_logo", None), None) {
-            None | Some(Value::Null | Value::Bool(false)) => Ok(()),
-            Some(Value::Text(logo)) if logo.is_empty() || logo == "0" => Ok(()),
-            Some(_) => Err(String::from("a custom logo is not ported")),
+        // `getSiteLogoId()` reads the `custom_logo` theme mod of a theme with
+        // custom logo support, which a plugin cannot read: core answers the
+        // `site_logo` option in its place once it is stored.
+        let logo = self.ask(context::current_theme_supports("custom-logo", &[]), false);
+        match logo && self.ask(options::get("site_logo"), None).is_none() {
+            true => Err(String::from("a theme's custom logo is not ported")),
+            false => Ok(()),
         }
     }
 
@@ -308,16 +331,39 @@ impl Live {
         }
     }
 
-    /// Whether the post has a row of its own in AIOSEO's table, or it cannot be read.
-    fn has_settings(&self, id: u64) -> bool {
-        let table = self.ask(db::table("aioseo_posts"), String::new());
+    /// Whether `select` from `table` finds a row for the post, or the table cannot be read.
+    fn finds(&self, table: &str, select: &str, id: u64) -> bool {
+        let table = self.ask(db::table(table), String::new());
         let statement = db::prepare(
-            &format!("SELECT post_id FROM {table} WHERE post_id = %d"),
+            &select.replace("{table}", &table),
             &[Value::Int(i64::try_from(id).unwrap_or(0))],
         );
         let mut db = Db::default();
         let row = db.get_row(statement, 0);
         row.is_some() || !db.last_error.is_empty()
+    }
+
+    /// Whether the post has a row of its own in AIOSEO's table.
+    fn has_settings(&self, id: u64) -> bool {
+        self.finds(
+            "aioseo_posts",
+            "SELECT post_id FROM {table} WHERE post_id = %d",
+            id,
+        )
+    }
+
+    /// Whether the post has an attached image, which the `auto` image source
+    /// makes its Open Graph and X image on its own page (not on the home
+    /// page): `get_children()` of its image attachments, as
+    /// `getFirstAttachedImage()` reads them.
+    fn has_attached_image(&self, id: u64) -> bool {
+        self.auto_image.get()
+            && self.finds(
+                "posts",
+                "SELECT ID FROM {table} WHERE post_parent = %d AND post_type = 'attachment' \
+                 AND post_status = 'inherit' AND post_mime_type LIKE 'image/%%' LIMIT 1",
+                id,
+            )
     }
 
     /// Whether the post has a featured image.
@@ -462,7 +508,11 @@ impl Live {
         }
         let queried = || self.ask(context::get_queried_object_id(), 0);
         if is(context::is_singular(&[])) {
-            return Ok(Page::Single(Box::new(self.post(queried())?)));
+            let id = queried();
+            if self.has_attached_image(id) {
+                return Err(String::from("a post with an attached image is not ported"));
+            }
+            return Ok(Page::Single(Box::new(self.post(id)?)));
         }
         if is(context::is_category()) || is(context::is_tag()) {
             return self.term();
@@ -560,6 +610,8 @@ fn dynamic(held: &Parsed) -> Result<(), String> {
         check(held, name, &at("show"), &Is::Flag(true))?;
         check(held, name, &at("title"), &Is::Text(title))?;
         check(held, name, &at("metaDescription"), &Is::Text(description))?;
+        // Content from custom fields, which an image in the content could come from.
+        check(held, name, &at("customFields"), &Is::Blank)?;
         let robots = at("advanced.robotsMeta");
         check(held, name, &format!("{robots}.default"), &Is::Flag(true))?;
         for (key, is) in &ROBOTS {

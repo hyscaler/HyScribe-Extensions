@@ -1,0 +1,311 @@
+unit	decode		
+unit	decode	plain	plain
+unit	decode	a &amp; b	a & b
+unit	decode	&lt;b&gt;	<b>
+unit	decode	&quot;q&quot;	"q"
+unit	decode	&#039;	'
+unit	decode	&#39;	'
+unit	decode	&apos;	&apos;
+unit	decode	&#x41;&#X42;&#67;	ABC
+unit	decode	&#x;	&#x;
+unit	decode	&#;	&#;
+unit	decode	&#0;	&#0;
+unit	decode	&#9;	\t
+unit	decode	&#10;	\n
+unit	decode	&#13;	\r
+unit	decode	&#31;	&#31;
+unit	decode	&#127;	&#127;
+unit	decode	&#128;	&#128;
+unit	decode	&#159;	&#159;
+unit	decode	&#160;	 
+unit	decode	&#xD800;	&#xD800;
+unit	decode	&#xDFFF;	&#xDFFF;
+unit	decode	&#xE000;	
+unit	decode	&#xFDD0;	﷐
+unit	decode	&#xFDEF;	﷯
+unit	decode	&#xFDF0;	ﷰ
+unit	decode	&#xFFFE;	￾
+unit	decode	&#x1FFFF;	🿿
+unit	decode	&#x10FFFF;	􏿿
+unit	decode	&#x110000;	&#x110000;
+unit	decode	&#99999999999999999999;	&#99999999999999999999;
+unit	decode	&#-5;	&#-5;
+unit	decode	&#+5;	&#+5;
+unit	decode	&#x-5;	&#x-5;
+unit	decode	&#65	&#65
+unit	decode	&amp	&amp
+unit	decode	& amp;	& amp;
+unit	decode	&copy; &nbsp; &hellip; &rsquo; &euro; &Alpha; &thetasym;	©   … ’ € Α ϑ
+unit	decode	&COPY;	&COPY;
+unit	decode	&Copy;	&Copy;
+unit	decode	&unknown;	&unknown;
+unit	decode	&amp;lt;	&lt;
+unit	decode	&&amp;;	&&;
+unit	decode	&#8217;s	’s
+unit	decode	&#x263A;	☺
+unit	decode	caf&eacute;	café
+unit	decode	&;	&;
+unit	decode	&1;	&1;
+unit	decode	&a1;	&a1;
+unit	decode	text & more	text & more
+unit	decode	tab\there	tab\there
+unit	decode	é &eacute;	é é
+unit	decode	&lang;&rang;&sup1;&frac12;&szlig;&yuml;&OElig;&Scaron;&fnof;&loz;	〈〉¹½ßÿŒŠƒ◊
+unit	seconds	1970-01-01 00:00:00	0
+unit	seconds	1969-12-31 23:59:59	-1
+unit	seconds	2026-10-27 08:08:15	1793088495
+unit	seconds	2026-02-28 23:30:00	1772321400
+unit	seconds	2024-02-29 12:00:00	1709208000
+unit	seconds	2000-03-01 00:00:00	951868800
+unit	seconds	2100-03-01 00:00:00	4107542400
+unit	seconds	2400-02-29 06:07:08	13574585228
+unit	seconds	1900-01-01 00:00:01	-2208988799
+unit	seconds	1600-12-31 23:59:59	-11644473601
+unit	seconds	2026-03-01 00:00:00	1772323200
+unit	seconds	2026-12-31 23:59:59	1798761599
+unit	seconds	9999-12-31 23:59:59	253402300799
+unit	seconds	1601-01-01 00:00:00	-11644473600
+unit	seconds	2026-01-15 10:20:30	1768472430
+unit	year	0	1970
+unit	year	-1	1969
+unit	year	1	1970
+unit	year	951782400	2000
+unit	year	951868799	2000
+unit	year	1767225599	2025
+unit	year	1767225600	2026
+unit	year	1798761600	2027
+unit	year	4107542400	2100
+unit	year	-2208988800	1900
+unit	year	-62135596800	0001
+unit	year	253402300799	9999
+unit	year	1709251199	2024
+unit	year	1709164800	2024
+unit	year	-62198755200	-0001
+unit	year	-62167219201	-0001
+unit	year	-62167219200	0000
+unit	year	-62150000000	0000
+unit	year	-100000000000	-1199
+unit	year	-11671041600	1600
+unit	year	-11670912000	1600
+unit	year	-11644473601	1600
+unit	year	-11644473600	1601
+unit	year	-11670955200	1600
+unit	year	-8515281600	1700
+unit	year	-8515238400	1700
+unit	year	-8488800001	1700
+unit	year	-8488800000	1701
+unit	year	-2203934400	1900
+unit	year	-2203891200	1900
+unit	year	-2177452801	1900
+unit	year	-2177452800	1901
+unit	year	951739200	2000
+unit	year	951868800	2000
+unit	year	978307199	2000
+unit	year	978307200	2001
+unit	year	951825600	2000
+unit	year	4107499200	2100
+unit	year	4107542400	2100
+unit	year	4133980799	2100
+unit	year	4133980800	2101
+unit	year	13574520000	2400
+unit	year	13574649600	2400
+unit	year	13601087999	2400
+unit	year	13601088000	2401
+unit	year	13574606400	2400
+unit	bare_number		0
+unit	bare_number	Slabo 27px	0
+unit	bare_number	My 2 Font	1
+unit	bare_number	2	1
+unit	bare_number	27	1
+unit	bare_number	A2 B	0
+unit	bare_number	x 12	1
+unit	bare_number	12 x	1
+unit	bare_number	1.5 Font	0
+unit	bare_number	Font 3a	0
+unit	bare_number	Tab\t5	1
+unit	bare_number	Line\n7	1
+unit	bare_number	Open Sans	0
+unit	bare_number	  	0
+unit	bare_number	 9 	1
+unit	bare_number	-3	0
+unit	bare_number	a9	1
+unit	bare_number	8	1
+unit	bare_number	Ab 1 2	1
+unit	intval		0
+unit	floatval		0
+unit	refused		TypeError
+unit	intval	0	0
+unit	floatval	0	0
+unit	plus	0	20
+unit	minus	0	100
+unit	double	0	0
+unit	intval	12	12
+unit	floatval	12	12
+unit	plus	12	32
+unit	minus	12	88
+unit	double	12	24
+unit	intval	-12	-12
+unit	floatval	-12	-12
+unit	plus	-12	8
+unit	minus	-12	112
+unit	double	-12	-24
+unit	intval	+12	12
+unit	floatval	+12	12
+unit	plus	+12	32
+unit	minus	+12	88
+unit	double	+12	24
+unit	intval	 12	12
+unit	floatval	 12	12
+unit	plus	 12	32
+unit	minus	 12	88
+unit	double	 12	24
+unit	intval	\n12	12
+unit	floatval	\n12	12
+unit	plus	\n12	32
+unit	minus	\n12	88
+unit	double	\n12	24
+unit	intval	12	12
+unit	floatval	12	12
+unit	plus	12	32
+unit	minus	12	88
+unit	double	12	24
+unit	intval	12abc	12
+unit	floatval	12abc	12
+unit	plus	12abc	32
+unit	minus	12abc	88
+unit	double	12abc	24
+unit	intval	12.5	12
+unit	floatval	12.5	12.5
+unit	plus	12.5	32.5
+unit	minus	12.5	87.5
+unit	double	12.5	25
+unit	intval	12.	12
+unit	floatval	12.	12
+unit	plus	12.	32
+unit	minus	12.	88
+unit	double	12.	24
+unit	intval	.5	0
+unit	floatval	.5	0.5
+unit	plus	.5	20.5
+unit	minus	.5	99.5
+unit	double	.5	1
+unit	intval	.	0
+unit	floatval	.	0
+unit	refused	.	TypeError
+unit	intval	-.5	0
+unit	floatval	-.5	-0.5
+unit	plus	-.5	19.5
+unit	minus	-.5	100.5
+unit	double	-.5	-1
+unit	intval	1e3	1000
+unit	floatval	1e3	1000
+unit	plus	1e3	1020
+unit	minus	1e3	-900
+unit	double	1e3	2000
+unit	intval	1E-2	0
+unit	floatval	1E-2	0.01
+unit	plus	1E-2	20.01
+unit	minus	1E-2	99.99
+unit	double	1E-2	0.02
+unit	intval	1e	1
+unit	floatval	1e	1
+unit	plus	1e	21
+unit	minus	1e	99
+unit	double	1e	2
+unit	intval	1e+	1
+unit	floatval	1e+	1
+unit	plus	1e+	21
+unit	minus	1e+	99
+unit	double	1e+	2
+unit	intval	1.5e3abc	1500
+unit	floatval	1.5e3abc	1500
+unit	plus	1.5e3abc	1520
+unit	minus	1.5e3abc	-1400
+unit	double	1.5e3abc	3000
+unit	intval	-	0
+unit	floatval	-	0
+unit	refused	-	TypeError
+unit	intval	+	0
+unit	floatval	+	0
+unit	refused	+	TypeError
+unit	intval	abc	0
+unit	floatval	abc	0
+unit	refused	abc	TypeError
+unit	intval	0x1A	0
+unit	floatval	0x1A	0
+unit	plus	0x1A	20
+unit	minus	0x1A	100
+unit	double	0x1A	0
+unit	intval	012	12
+unit	floatval	012	12
+unit	plus	012	32
+unit	minus	012	88
+unit	double	012	24
+unit	intval	 	0
+unit	floatval	 	0
+unit	refused	 	TypeError
+unit	intval	12 	12
+unit	floatval	12 	12
+unit	plus	12 	32
+unit	minus	12 	88
+unit	double	12 	24
+unit	intval	9007199254740993	9007199254740993
+unit	floatval	9007199254740993	9.007199254741E+15
+unit	plus	9007199254740993	9007199254741013
+unit	minus	9007199254740993	-9007199254740893
+unit	double	9007199254740993	18014398509481986
+unit	intval	9223372036854775807	9223372036854775807
+unit	floatval	9223372036854775807	9.2233720368548E+18
+unit	plus	9223372036854775807	9.2233720368548E+18
+unit	minus	9223372036854775807	-9223372036854775707
+unit	double	9223372036854775807	1.844674407371E+19
+unit	intval	9223372036854775808	9223372036854775807
+unit	floatval	9223372036854775808	9.2233720368548E+18
+unit	plus	9223372036854775808	9.2233720368548E+18
+unit	minus	9223372036854775808	-9.2233720368548E+18
+unit	double	9223372036854775808	1.844674407371E+19
+unit	intval	-9223372036854775808	-9223372036854775808
+unit	floatval	-9223372036854775808	-9.2233720368548E+18
+unit	plus	-9223372036854775808	-9223372036854775788
+unit	minus	-9223372036854775808	9.2233720368548E+18
+unit	double	-9223372036854775808	-1.844674407371E+19
+unit	intval	-9223372036854775809	-9223372036854775808
+unit	floatval	-9223372036854775809	-9.2233720368548E+18
+unit	plus	-9223372036854775809	-9.2233720368548E+18
+unit	minus	-9223372036854775809	9.2233720368548E+18
+unit	double	-9223372036854775809	-1.844674407371E+19
+unit	intval	99999999999999999999	9223372036854775807
+unit	floatval	99999999999999999999	1.0E+20
+unit	plus	99999999999999999999	1.0E+20
+unit	minus	99999999999999999999	-1.0E+20
+unit	double	99999999999999999999	2.0E+20
+unit	intval	1e30	9223372036854775807
+unit	floatval	1e30	1.0E+30
+unit	plus	1e30	1.0E+30
+unit	minus	1e30	-1.0E+30
+unit	double	1e30	2.0E+30
+unit	intval	-1e30	-9223372036854775808
+unit	floatval	-1e30	-1.0E+30
+unit	plus	-1e30	-1.0E+30
+unit	minus	-1e30	1.0E+30
+unit	double	-1e30	-2.0E+30
+unit	intval	1e999	0
+unit	floatval	1e999	INF
+unit	plus	1e999	INF
+unit	minus	1e999	-INF
+unit	double	1e999	INF
+unit	intval	-0	0
+unit	floatval	-0	-0
+unit	plus	-0	20
+unit	minus	-0	100
+unit	double	-0	0
+unit	intval	0.1	0
+unit	floatval	0.1	0.1
+unit	plus	0.1	20.1
+unit	minus	0.1	99.9
+unit	double	0.1	0.2
+unit	intval	1.23456789012345678	1
+unit	floatval	1.23456789012345678	1.2345678901235
+unit	plus	1.23456789012345678	21.234567890123
+unit	minus	1.23456789012345678	98.765432109877
+unit	double	1.23456789012345678	2.4691357802469

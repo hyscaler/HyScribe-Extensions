@@ -1,0 +1,31 @@
+Third party notices for the files of OceanWP 4.3.0 this package ships unchanged in public/, and for the icons its code prints.
+
+public/style.css, public/rtl.css, public/readme.txt and the files of public/assets/ but those named below are OceanWP's own files, Copyright 2016-2025 OceanWP LLC. Its style.css header states "License: GNU General Public License v2.0 or later" and its readme.txt "License: GPLv2 or later", with the notice "either version 2 of the License, or (at your option) any later version" (https://www.gnu.org/licenses/gpl-2.0.html). They keep those terms here, unchanged.
+
+public/assets/css/style.min.css begins with a reset after normalize.css, Copyright 2012-2016 Nicolas Gallagher and Jonathan Neal, MIT License (https://necolas.github.io/normalize.css/).
+
+public/assets/js/vendors/flickity.pkgd.min.js is Flickity 2.2.2, Copyright 2015-2021 Metafizzy, and public/assets/js/vendors/isotope.pkgd.min.js is Isotope 3.0.6, Copyright 2010-2018 Metafizzy, each "Licensed GPLv3 for open source use" (https://www.gnu.org/licenses/gpl-3.0.html), with no "or later". They are shipped as separate files under GPLv3; section 13 of the GPLv3 allows them to be conveyed together with this AGPL-3.0-or-later work.
+
+OceanWP's own built scripts in public/assets/js/ carry no notices of the packages bundled into them: public/assets/js/ow-infinite-scroll.min.js holds Infinite Scroll by Metafizzy (https://infinite-scroll.com; its 4.x releases GPL-3.0, from 5.0 MIT; OceanWP does not state which), shipped as a separate file under GPLv3 as above; it, public/assets/js/equal-height-elements.min.js and public/assets/js/ow-load-more.min.js hold responsive-auto-height by steelydylan, MIT License (https://www.npmjs.com/package/responsive-auto-height); public/assets/js/drop-down-mobile-menu.min.js and public/assets/js/full-screen-mobile-menu.min.js hold delegate by Zeno Rocha, MIT License (https://github.com/zenorocha/delegate).
+
+public/assets/js/vendors/magnific-popup.min.js is Magnific Popup 1.2.0, Copyright (c) 2024 Dmitry Semenov, MIT License (https://dimsemenov.com/plugins/magnific-popup/).
+
+public/assets/js/vendors/perfect-scrollbar.min.js and public/assets/css/third/perfect-scrollbar.css are perfect-scrollbar 1.5.0, Copyright 2020 Hyunje Jun, MDBootstrap and Contributors, MIT License (https://github.com/mdbootstrap/perfect-scrollbar).
+
+public/assets/js/vendors/sidr.js is Sidr 3.0.0, Copyright (c) 2013-2021 Alberto Varela, MIT License (https://github.com/artberri/sidr).
+
+public/assets/js/vendors/support-old-oceanwp-addons/jquery.nicescroll.min.js is jquery.nicescroll 3.7.6 by InuYaksa, MIT License (https://github.com/inuyaksa/jquery.nicescroll).
+
+public/assets/css/third/hamburgers/ holds OceanWP's styles after Hamburgers, Copyright (c) 2016 Jonathan Suh, MIT License (https://github.com/jonsuh/hamburgers).
+
+public/assets/css/third/simple-line-icons.min.css and the font files of public/assets/fonts/simple-line-icons/ are Simple Line Icons 2.4.0 by Jamal Jama and Ahmad Firoz, MIT License (https://github.com/thesabbir/simple-line-icons).
+
+public/assets/fonts/fontawesome/css/all.min.css is the code of Font Awesome Free 6.7.2, Copyright 2024 Fonticons, Inc., MIT License (https://fontawesome.com/license/free). Font Awesome's font files (SIL Open Font License 1.1) are not in this package, so its icons show nothing; the icons' designs are CC BY 4.0 by Fonticons, Inc.
+
+The SVG icons the theme prints, in extension.wasm, are OceanWP's own (assets/fonts/owp-icons/owp-icons.svg and inc/oceanwp-svg.php), under its licence above.
+
+The breadcrumb trail, in extension.wasm, is ported from Breadcrumb Trail 1.0.0, Copyright (c) 2008-2015 Justin Tadlock, GNU General Public License version 2 or later, as OceanWP's inc/breadcrumbs.php ships it. The unique ID function is from the Twenty Twenty theme, Copyright 2019-2020 WordPress.org, GPLv2 or later.
+
+Left out of this package: the screenshot (a photo OceanWP's readme gives as CC0) and the other images, Font Awesome's font files, the SmoothScroll script (assets/js/vendors/smoothscroll.min.js, which carries no notice of its own; OceanWP registers it but never loads it), the Infinite Scroll library of assets/js/vendors/support-old-oceanwp-addons (Metafizzy, GPLv3), the Slick and star fonts, and every WooCommerce, Easy Digital Downloads, LifterLMS, LearnDash, bbPress, BuddyPress, Sensei, Elementor, social login, PWA, offline and The Events Calendar file. OceanWP's readme.txt also lists HTML5 Shiv, Select2 and FitVids, which are not among 4.3.0's files.
+
+The port's own code, in extension.wasm, is AGPL-3.0-or-later (LICENSE).

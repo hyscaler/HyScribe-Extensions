@@ -1,0 +1,30 @@
+Third party notices for the files of Kadence Blocks 3.9.5 this package ships unchanged in public/, and for the icons in its component.
+
+Kadence Blocks 3.9.5 is by Kadence WP. Its readme.txt states "License: GPLv2 or later" (https://www.gnu.org/licenses/gpl-2.0.html) and kadence-blocks.php "License: GPL2+" (https://www.gnu.org/licenses/gpl-2.0.txt). Its files below keep those terms here, unchanged.
+
+public/dist/style-blocks-*.css are the plugin's own block stylesheets, GPL-2.0-or-later. They carry no notice of their own.
+
+public/includes/assets/css/kb-button-deprecated-style.min.css and kb-blocks-splide.min.css are the plugin's own stylesheets, GPL-2.0-or-later, with no notice of their own. kadence-splide.min.css is Kadence's copy of Splide's stylesheet (MIT, below), simplelightbox.min.css that of simpleLightbox (MIT, below) and kb-glightbox.min.css that of GLightbox (MIT, below).
+
+public/includes/assets/js/ holds the plugin's own front end scripts, GPL-2.0-or-later, with no notice of their own (kt-accordion.min.js, kt-tabs.min.js, kt-init-parallax.min.js, kb-search.min.js, kb-show-more.min.js, kb-countup.min.js, kb-header-block.min.js, kb-navigation-block.min.js, kb-off-canvas-trigger.min.js, kb-table-of-contents.min.js, kb-advanced-heading.min.js, kb-splide-init.min.js, kb-init-html-bg-video.min.js, kb-init-video-popup.min.js and kb-glight-video-init.min.js), and these libraries:
+
+- typed.min.js: Typed.js v2.0.12, by Matt Boldt, https://github.com/mattboldt/typed.js. Its header reads "License(s): MIT".
+- kb-tippy.min.js: Tippy.js v6.3.7, (c) 2017-2021 atomiks, "MIT License" (its header), with Kadence's start up code.
+- popper.min.js: Popper (@popperjs/core), https://popper.js.org, MIT. Kadence's minified copy carries no notice; the upstream project is MIT licensed.
+- countUp.min.js: CountUp.js, by Jamie Perkins, https://github.com/inorganik/countUp.js, MIT. Kadence's minified copy carries no notice; the upstream project is MIT licensed.
+- glightbox.min.js: GLightbox, by Biati Digital, https://github.com/biati-digital/glightbox, MIT. Kadence's minified copy carries no notice; the upstream project is MIT licensed.
+- jarallax.min.js: Jarallax, Copyright 2022 nK, https://nkdev.info. Its header reads "Licensed under MIT (https://github.com/nk-o/jarallax/blob/master/LICENSE)".
+- splide.min.js: Splide, Copyright 2022 Naotoshi Fujita, https://splidejs.com. Its header reads "License : MIT".
+- plyr.min.js and ../css/plyr.min.css: Plyr, by Sam Potts, https://github.com/sampotts/plyr, MIT. Kadence's minified copies carry no notice; the upstream project is MIT licensed. The video popup script loads them when it opens.
+- simplelightbox.min.js: simpleLightbox, by Damir Brekalo, https://github.com/dbrekalo/simpleLightbox, MIT. Kadence's minified copy carries no notice; the upstream project is MIT licensed.
+
+The MIT License: Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Icons. The component (extension.wasm) holds the SVG paths of Kadence Blocks's icon sets, as its PHP prints them:
+
+- Font Awesome Free icons (names starting fa_ and fas_), by Fonticons, Inc., https://fontawesome.com, under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The font files of Font Awesome (SIL OFL 1.1) are not packaged.
+- Feather icons (names starting fe_), by Cole Bemis, https://feathericons.com, MIT.
+- Material Design icons (names starting ic_), by Google, https://github.com/google/material-design-icons, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+- Kadence's own icons (names starting kb_), GPL-2.0-or-later.
+
+The port's own code, in extension.wasm, is AGPL-3.0-or-later (LICENSE).

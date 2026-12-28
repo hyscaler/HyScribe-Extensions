@@ -1,9 +1,11 @@
 {% block top %}	<div class="author-bio {% if avatars %}show-avatars{% endif %}">
-		{{ avatar }}		<div class="author-bio-content">
+		{% endblock %}
+{% block name %}		<div class="author-bio-content">
 			<h2 class="author-title">
 			{{ by_before }}{% endblock %}
 {% block middle %}{{ by_after }}			</h2><!-- .author-title -->
-			<p class="author-description"> {{ description }}</p><!-- .author-description -->
+			<p class="author-description"> {% endblock %}
+{% block link %}</p><!-- .author-description -->
 			<a class="author-link" href="{{ link }}" rel="author">{{ view_before }}{% endblock %}
 {% block bottom %}{{ view_after }}</a>		</div><!-- .author-bio-content -->
 	</div><!-- .author-bio -->

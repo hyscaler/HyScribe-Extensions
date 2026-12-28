@@ -10,11 +10,11 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use hyscribe_sdk::assets::{self, AssetKind};
-use hyscribe_sdk::{Value, hooks, json, options, theme};
+use hyscribe_sdk::{SdkError, Value, hooks, json, options, theme};
 
 use crate::{
     Answer, TwentyTwentyOne, all, asset, background_luminance, bytes, colors, enqueue, esc_html__,
-    esc_html_x, fonts, is, mod_or, php_string, text, truthy, why,
+    esc_html_x, fonts, is, mod_or, older, php_string, text, truthy, why,
 };
 
 /// `twenty_twenty_one_content_width()`, on `after_setup_theme` at 0.
@@ -125,6 +125,21 @@ fn gradients() -> String {
     list(&gradients)
 }
 
+/// `set_post_thumbnail_size( 1568, 9999 )`. A host that takes no side past
+/// 4096 pixels gets a height of 0, which bounds an uncropped size no more.
+fn thumbnail_size() -> Result<(), SdkError> {
+    let crop = Value::Bool(false);
+    theme::set_post_thumbnail_size(1568, 9999, &crop)
+        .or_else(|_| theme::set_post_thumbnail_size(1568, 0, &crop))
+}
+
+/// `add_editor_style( './assets/css/style-editor.css' )`, without the `./`
+/// for a host that takes none.
+fn editor_style() -> Result<(), SdkError> {
+    theme::add_editor_style(&["./assets/css/style-editor.css"])
+        .or_else(|_| theme::add_editor_style(&["assets/css/style-editor.css"]))
+}
+
 /// `twenty_twenty_one_setup()`, on `after_setup_theme`; its starter content
 /// for the Customizer's preview is not ported.
 pub(crate) fn setup(_: Vec<Value>) -> Answer {
@@ -138,11 +153,7 @@ pub(crate) fn setup(_: Vec<Value>) -> Answer {
     }
     done.push(theme::add_support("post-formats", &json(formats)));
     done.push(theme::add_support("post-thumbnails", &[]));
-    done.push(theme::set_post_thumbnail_size(
-        1568,
-        9999,
-        &Value::Bool(false),
-    ));
+    done.push(thumbnail_size());
     let primary = esc_html__("Primary menu");
     let footer = esc_html__("Secondary menu");
     done.push(theme::register_nav_menus(&[
@@ -162,7 +173,7 @@ pub(crate) fn setup(_: Vec<Value>) -> Answer {
     if 127 > background_luminance()? {
         done.push(theme::add_support("dark-editor-style", &[]));
     }
-    done.push(theme::add_editor_style(&["./assets/css/style-editor.css"]));
+    done.push(editor_style());
     done.push(theme::add_support(
         "editor-font-sizes",
         &json(&font_sizes()),
@@ -211,7 +222,8 @@ pub(crate) fn widgets_init(_: Vec<Value>) -> Answer {
         .map_err(why)
 }
 
-/// `twenty_twenty_one_register_block_styles()`, on `init`.
+/// `twenty_twenty_one_register_block_styles()`, on `init`: none on a host
+/// that does not serve block styles yet, whose editor lacks them.
 pub(crate) fn block_styles(_: Vec<Value>) -> Answer {
     let styles = [
         ("core/columns", "twentytwentyone-columns-overlap", "Overlap"),
@@ -242,13 +254,12 @@ pub(crate) fn block_styles(_: Vec<Value>) -> Answer {
             block,
             &strings(&[("name", name), ("label", &esc_html__(label))]),
         )
+        .or_else(|error| older::unserved(&error).then_some(()).ok_or(error))
     }))
     .map(|()| Value::Null)
 }
 
-/// `twenty_twenty_one_scripts()`, on `wp_enqueue_scripts`; the primary
-/// navigation's `defer` strategy and the stylesheet's `rtl` data wait for
-/// the SDK.
+/// `twenty_twenty_one_scripts()`, on `wp_enqueue_scripts`.
 pub(crate) fn scripts(_: Vec<Value>) -> Answer {
     let style = asset(
         AssetKind::Style,
@@ -264,7 +275,8 @@ pub(crate) fn scripts(_: Vec<Value>) -> Answer {
         &[],
         "print",
     );
-    let mut done = vec![enqueue(&style), enqueue(&print)];
+    let rtl = assets::add_data(AssetKind::Style, &style.handle, "rtl", "replace");
+    let mut done = vec![enqueue(&style), rtl.map(drop), enqueue(&print)];
     if is("is_singular", &[])? && is("comments_open", &[])? {
         let threaded = options::get("thread_comments").map_err(why)?;
         if threaded.as_ref().is_some_and(truthy) {
@@ -293,6 +305,8 @@ pub(crate) fn scripts(_: Vec<Value>) -> Answer {
             &[],
             "false",
         )));
+        let deferred = assets::add_data(AssetKind::Script, handle, "strategy", "defer");
+        done.push(deferred.map(drop));
     }
     let src = "assets/js/responsive-embeds.js";
     let handle = "twenty-twenty-one-responsive-embeds-script";

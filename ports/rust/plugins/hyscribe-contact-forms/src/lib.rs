@@ -3,10 +3,11 @@
 //! Contact Form 7 6.2.6 ported to HyScribe (ADR 0022): the
 //! `wpcf7_contact_form` post type, the form-tag scanner, the
 //! `[contact-form-7]` shortcode's forms, its styles and scripts, the
-//! feedback route's submissions with their validation, spam checks and
-//! mail, the first form its activation saves, and its admin screens. Its
-//! dashboard and the modules for files, quizzes, CAPTCHAs and the services
-//! it talks to are not ported.
+//! feedback route's submissions and those posted without JavaScript, with
+//! their validation, spam checks and mail, the first form its activation
+//! saves, and its admin screens with their saves. Its dashboard,
+//! configuration validator and the modules for files, quizzes, CAPTCHAs and
+//! the services it talks to are not ported.
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
@@ -32,6 +33,7 @@ mod formatter;
 mod install;
 mod json;
 mod mail;
+mod posted;
 mod rest;
 mod sha256;
 mod submission;
@@ -48,12 +50,16 @@ hyscribe_sdk::callbacks! {
     enum Cb {
         Shortcode => shortcode,
         Enqueue => assets::enqueue,
+        Html5Fallback => assets::html5_fallback,
+        Control => posted::control,
         Feedback => rest::create_feedback,
+        Schema => rest::get_schema,
+        Refill => rest::get_refill,
         Anyone => rest::anyone,
         Dashboard => admin::host::dashboard,
         Forms => admin::host::forms,
         AddNew => admin::host::add_new,
-        MapMetaCap => admin::host::map_meta_cap,
+        LoadAdmin => admin::host::load,
     }
 }
 
@@ -120,16 +126,43 @@ pub(crate) fn post_id(text: &str) -> u64 {
 /// `WPCF7_ContactForm::$found_items`: an instance serves one request.
 fn found_items<R>(update: impl FnOnce(&mut u32) -> R) -> R {
     use core::sync::atomic::{AtomicU32, Ordering};
+    #[cfg(not(test))]
     static FOUND: AtomicU32 = AtomicU32::new(0);
-    let mut found = FOUND.load(Ordering::Relaxed);
-    let answer = update(&mut found);
-    FOUND.store(found, Ordering::Relaxed);
-    answer
+    // Tests run in threads of one process: each keeps its own.
+    #[cfg(test)]
+    std::thread_local! {
+        static FOUND: AtomicU32 = const { AtomicU32::new(0) };
+    }
+    let counted = |found: &AtomicU32| {
+        let mut count = found.load(Ordering::Relaxed);
+        let answer = update(&mut count);
+        found.store(count, Ordering::Relaxed);
+        answer
+    };
+    #[cfg(not(test))]
+    return counted(&FOUND);
+    #[cfg(test)]
+    FOUND.with(counted)
+}
+
+/// `$_SERVER['REQUEST_URI']`, empty when it is not set.
+pub(crate) fn request_uri() -> Result<String, SdkError> {
+    let uri = hyscribe_sdk::superglobals::server("REQUEST_URI")?.unwrap_or_default();
+    Ok(String::from_utf8_lossy(&uri).into_owned())
+}
+
+/// A conditional tag; the host fails one where no page renders, as in a
+/// post's REST content, where PHP's main query is empty and answers false.
+fn is(tag: Result<bool, SdkError>) -> Result<bool, SdkError> {
+    match tag {
+        Err(SdkError::Failed(_)) => Ok(false),
+        answer => answer,
+    }
 }
 
 /// What `form_html()` reads of the page being rendered.
 fn page() -> Result<Page, SdkError> {
-    let uri = context::request_uri()?;
+    let uri = request_uri()?;
     let uri = format!("/{}", uri.trim_start_matches('/'));
     let html_type = match options::get("html_type")? {
         Some(Value::Text(text)) => text,
@@ -146,14 +179,14 @@ fn page() -> Result<Page, SdkError> {
         home: context::home_url("")?,
         html_type,
         in_loop,
-        rtl: context::is_rtl()?,
+        rtl: is(context::is_rtl())?,
     })
 }
 
 /// `wpcf7_contact_form_tag_func()`, for `[contact-form-7]`: the form by
 /// hash, id or title, or the shortcode itself in a feed.
 fn shortcode(args: Vec<Value>) -> Answer {
-    if context::is_feed().map_err(why)? {
+    if is(context::is_feed()).map_err(why)? {
         return Ok(Value::Text("[contact-form-7]".into()));
     }
     let atts = shortcode_atts(args.first().unwrap_or(&Value::Null));
@@ -189,6 +222,8 @@ impl Plugin for ContactForm7 {
             content::register_post_type("wpcf7_contact_form", &post_type_args()),
             shortcodes::register("contact-form-7", Cb::Shortcode),
             hooks::on_action("wp_enqueue_scripts", Cb::Enqueue, 10, 0),
+            hooks::on_action("wp_enqueue_scripts", Cb::Html5Fallback, 20, 0),
+            hooks::on_action("parse_request", Cb::Control, 20, 0),
             routes::route(
                 rest::NAMESPACE,
                 rest::FEEDBACK,
@@ -197,8 +232,26 @@ impl Plugin for ContactForm7 {
                 Cb::Anyone,
                 "{}",
             ),
-            hooks::on_filter("map_meta_cap", Cb::MapMetaCap, 10, 4),
+            routes::route(
+                rest::NAMESPACE,
+                rest::SCHEMA,
+                &["GET"],
+                Cb::Schema,
+                Cb::Anyone,
+                "{}",
+            ),
+            routes::route(
+                rest::NAMESPACE,
+                rest::REFILL,
+                &["GET"],
+                Cb::Refill,
+                Cb::Anyone,
+                "{}",
+            ),
+            admin::host::capabilities(),
             admin::host::menu(),
+            hooks::on_action("load-contact_page_wpcf7", Cb::LoadAdmin, 10, 0),
+            hooks::on_action("load-contact_page_wpcf7-new", Cb::LoadAdmin, 10, 0),
         ];
         done.into_iter()
             .collect::<Result<Vec<()>, SdkError>>()
@@ -227,4 +280,4 @@ mod component {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

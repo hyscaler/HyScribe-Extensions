@@ -16,9 +16,9 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../../.." && pwd)
 slug=wpforms-lite
 id=hyscribe-form-builder
-version=2.0.5.3
-package_version=2.0.5
-sha=29714a05177d22023be82e4c15a440278c5995305742f0820722f34c6b019e61
+version=2.0.6
+package_version=2.0.6
+sha=09b7c7f69cbd46fbcd53614284e7db61e82027120f76ec308af4bfa18b6eed76
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -30,7 +30,7 @@ env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" \
   ${RUSTUP_TOOLCHAIN:+RUSTUP_TOOLCHAIN="$RUSTUP_TOOLCHAIN"} \
   ${SOURCE_DATE_EPOCH:+SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH"} \
   ${CARGO_TARGET_DIR:+CARGO_TARGET_DIR="$CARGO_TARGET_DIR"} \
-  RUSTFLAGS="--remap-path-prefix=$root=/hyscribe-extensions --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo" \
+  RUSTFLAGS="--remap-path-prefix=$(dirname "$root")/HyScribe=/hyscribe --remap-path-prefix=$root=/hyscribe-extensions --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo" \
   cargo build --quiet --release --locked --target wasm32-wasip2 \
   --manifest-path "$root/Cargo.toml" -p hyscribe-plugin-form-builder >&2
 target=${CARGO_TARGET_DIR:-$root/target}
@@ -68,6 +68,8 @@ cp "$root/LICENSE" "$package/LICENSE"
 mkdir -p "$out"
 hyx="$(cd "$out" && pwd)/$id-$package_version.hyx"
 rm -f "$hyx"
+# Every file dated SOURCE_DATE_EPOCH, 1980 by default, so two builds match.
+find "$package" -exec touch -d "@${SOURCE_DATE_EPOCH:-315532800}" {} +
 # No folder entries and no extra attributes: only the files.
-(cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
+(cd "$package" && TZ=UTC zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
 echo "$hyx"

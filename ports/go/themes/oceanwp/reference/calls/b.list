@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The content area's calls (blog entries, single posts, pages, search, comments).
+# "%permalink%" is get_permalink() of the post and "%category_ids%" its
+# category ids, tokens facts.php expands for the related posts and comment form;
+# a "%related%" line is recorded for each id the get_posts line before it answered.
+# "%content%", "%content_raw%" and "%the_content%" are the post's content as
+# get_post_field() gives it for display and raw, and as get_the_content();
+# "%icon:<name>%" is oceanwp_icon( <name>, false ), whose markup kses reorders.
+post	is	post_password_required	
+post	is	has_post_thumbnail	
+post	is	has_excerpt	
+post	is	has_tag	
+post	is	has_category	
+post	is	comments_open	
+post	is	have_comments	
+post	is	post_password_required	["%id%"]
+post	get	get_the_ID	
+post	get	get_post_type	
+post	get	get_post_format	
+post	get	get_the_title	
+post	get	get_permalink	
+post	get	get_the_date	
+post	get	get_the_modified_date	
+post	get	get_the_author	
+post	get	get_the_post_thumbnail_caption	
+post	get	get_comments_number	
+post	get	get_the_excerpt	
+post	get	get_the_content	
+post	get	get_permalink	["%id%"]
+post	get	get_post_field	["post_content","%id%","raw"]
+post	get	get_post_field	["post_excerpt","%id%","raw"]
+post	get	get_post_field	["post_author","%id%","raw"]
+post	get	get_post_field	["post_content","%id%"]
+post	get	get_the_date	["Y-m-d\\TH:i:sP"]
+post	get	get_the_date	["F j, Y"]
+post	get	get_the_modified_date	["Y-m-d\\TH:i:sP"]
+post	get	get_the_modified_date	["F j, Y"]
+post	get	get_the_author_meta	["ID"]
+post	get	get_the_author_meta	["description"]
+post	get	get_the_author_meta	["user_email"]
+post	get	get_the_author_meta	["display_name","%author%"]
+post	get	get_the_author_meta	["description","%author%"]
+post	get	get_author_posts_url	["%author%"]
+post	get	get_the_category_list	[" / "]
+post	get	get_the_tag_list	["",", "]
+post	get	get_post_thumbnail_id	["%id%"]
+post	get	get_the_post_thumbnail_url	[null,"full"]
+post	get	wp_get_post_terms	["%id%","category"]
+post	get	wp_login_url	["%permalink%"]
+post	get	wp_logout_url	["%permalink%"]
+post	get	get_posts	[{"posts_per_page":3,"orderby":"rand","post__not_in":["%id%"],"no_found_rows":true,"tax_query":{"relation":"AND","0":{"taxonomy":"post_format","field":"slug","terms":["post-format-quote","post-format-link"],"operator":"NOT IN"}},"category__in":"%category_ids%","fields":"ids","suppress_filters":false}]
+post	get	get_post_format	["%related%"]
+post	get	owp_core_post_class	["%related%"]
+post	is	has_post_thumbnail	["%related%"]
+post	get	get_permalink	["%related%"]
+post	get	get_the_title	["%related%"]
+post	get	get_post_thumbnail_id	["%related%"]
+post	get	get_the_date	["c","%related%"]
+post	get	get_the_date	["","%related%"]
+post	print	the_permalink	
+post	print	the_title_attribute	
+post	print	the_author_posts_link	
+post	print	the_excerpt	
+post	print	the_category	["<span class=\"owp-sep\" aria-hidden=\"true\">/</span>","%id%"]
+post	print	the_category	[" / ","%id%"]
+post	print	the_category	[" <span class=\"owp-sep\">/</span> ","%id%"]
+post	print	comments_popup_link	["0 Comments","1 Comment","% Comments","comments-link"]
+post	print	the_tags	["<span class=\"owp-tag-texts\">Tags</span>: ","<span class=\"owp-sep\">,</span> ",""]
+page	get	max_num_pages	
+page	get	shortcode_tags	
+page	get	get_query_var	["paged"]
+page	get	get_query_var	["page"]
+page	get	get_query_var	["cat"]
+page	option	permalink_structure	
+page	option	date_format	
+page	option	oe_disable_edit_post_active_status	
+page	option	require_name_email	
+page	option	category_1	
+page	option	category_7	
+page	get	get_pagenum_link	[999999999]
+page	get	get_previous_posts_link	["<span aria-hidden=\"true\">&larr;</span> Newer Posts"]
+page	get	get_next_posts_link	["Older Posts <span aria-hidden=\"true\">&rarr;</span>"]
+page	get	wp_get_current_commenter	
+page	get	wp_get_current_user	
+page	get	admin_url	["profile.php"]
+page	is	is_customize_preview	
+page	get	wp_kses_allowed_html	["post"]
+page	get	map_meta_cap	["unfiltered_html",0]
+post	context	strip_shortcodes	["%content%"]
+post	context	strip_shortcodes	["%content_raw%"]
+post	context	strip_shortcodes	["%the_content%"]
+page	context	wp_kses_post	["%icon:angle_right%"]
+post	get	owp_core_post_class	["%id%"]
+post	is	has_post_thumbnail	["%id%"]

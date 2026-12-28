@@ -23,7 +23,7 @@ Rank Math SEO 1.0.283's front end head with default settings and its XML sitemap
 - The head: the document title, the robots tag, the description, the canonical link, Open Graph, Twitter cards, the Slack labels and the JSON-LD graph (`rank-math-schema`), as pure functions of the page, the site and Rank Math's stored options and `rank_math_*` post meta. Over the default install in three states (plain permalinks, a site with content, `/%postname%/`), 32 of 38 recorded pages match PHP byte for byte, title and block; the other 6 are refused (below).
 - The sitemaps: the index and the post, page and category sitemaps, as pure functions of the rows the host reads (the home page entry, the credit line, the date format), matching PHP's four answers over a site with content.
 - Refused, not guessed: a company as the publisher, a locale other than `en_US`, paged archives and archives of several pages, posts with page breaks or images, content other than plain paragraphs, custom robots, snippet settings, term meta, an author with a biography or social profile, a static front page, and sitemaps of several pages or with images and URLs to encode.
-- On a site (SDK 0.7), when Rank Math's registration is skipped or connected: the head through `wp_head`, `pre_get_document_title` and `wp_robots`, with core's canonical link taken off. A page the port does not follow is left to core.
+- On a site (SDK 0.7), when Rank Math's registration is skipped or connected: the head through `wp_head`, `pre_get_document_title` and `wp_robots`, with core's canonical link taken off. A page the port does not follow is left to core, with the reason in the log: search results, date archives, embeds and feeds, where Rank Math prints its own title or tags, and the pages refused above.
 - Not ported: the sitemaps' routes and stylesheet (the host does not yet serve a request with rewrite rules for an extension's XML with the headers Rank Math sends), the redirects and 404 log modules (their tables and the write on a 404 need a request hook with a grant for the database), the admin's React screens, the analytics, content AI, local SEO, WooCommerce and other modules, and the HTML sitemap.
 
 ## Bundled third-party parts
@@ -37,5 +37,10 @@ What the original's archive bundles, each with its licence and whether this port
 No part taken is GPL-2.0-only, unlicensed or non-free.
 
 ## Release notes
+
+Version 1.0.283-2, 2026-12-27.
+
+- **Repaired:** A site updated from 1.0.283 gets the default options it lacked, so its pages have the plugin's head without activating it again.
+- **New permissions:** None since 1.0.283-1. An update from 1.0.283 asks to read the post meta `_thumbnail_id`, for a post's image in the head, and the author's user meta `rank_math_*` and `additional_profile_urls`, for the author's titles and profiles, and to approve `rank_math_registration_skip` and `rank_math_connect_data` again, as read only.
 
 See [CHANGELOG.md](CHANGELOG.md).

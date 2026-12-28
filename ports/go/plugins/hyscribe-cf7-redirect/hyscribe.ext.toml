@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Redirection for Contact Form 7's manifest (HyScribe's ADR 0022): the
+# actions it stores as private posts with their meta, the hooks of the
+# Contact Form 7 port it adds to, its shortcodes and its front end script.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-cf7-redirect"
+version = "3.2.20"
+sdk = "0.8"
+replaces = "wpcf7-redirect/wpcf7-redirect.php"
+replaces_versions = "=3.2.20"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe CF7 Redirect"
+description = "Drop-in port for Redirection for Contact Form 7. The redirect action of each form, to a page or a URL, with the submitted fields, a delay or a new tab, its query argument and date shortcodes and a page of the stored actions."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+post_types = ["wpcf7r_action"]
+
+[meta]
+read = ["action_type", "action_status", "wpcf7_id", "wpcf7_rule_id", "page_id", "external_url", "use_external_url", "url_encode", "delay_redirect_seconds", "redirect_as_x_form_encoded_url", "http_build_query", "http_build_query_selectively", "http_build_query_selectively_fields", "after_sent_script", "open_in_new_tab"]
+
+[hooks]
+actions = ["wpcf7_before_send_mail", "wp_enqueue_scripts"]
+filters = ["wpcf7_feedback_response"]
+shortcodes = ["get_param", "wpcf7r_posted_param", "qs_date"]

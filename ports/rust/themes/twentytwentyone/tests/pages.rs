@@ -7,7 +7,7 @@
     clippy::panic
 )]
 
-//! The pages PHP WordPress 7.1.3 printed with Twenty Twenty-One 2.9 active
+//! The pages PHP WordPress 7.2 printed with Twenty Twenty-One 2.9 active
 //! (tests/golden/pages.tsv, recorded by reference/golden.sh) against the
 //! port. The test host answers each template tag as PHP answered it on
 //! that page where reference/facts.php recorded it; every other tag the
@@ -23,7 +23,7 @@ use hyscribe_sdk::test::Host;
 use hyscribe_theme_twentytwentyone::TwentyTwentyOne;
 
 /// The tags the port prints with or reads bytes from.
-const PRINTED: [&str; 55] = [
+const PRINTED: [&str; 54] = [
     "admin_url",
     "bloginfo",
     "body_class",
@@ -37,7 +37,6 @@ const PRINTED: [&str; 55] = [
     "get_bloginfo",
     "get_edit_post_link",
     "get_permalink",
-    "get_search_form",
     "get_search_query",
     "get_template_directory_uri",
     "get_the_archive_description",
@@ -82,7 +81,7 @@ const PRINTED: [&str; 55] = [
 ];
 
 /// The tags the port reads a value of.
-const VALUES: [&str; 11] = [
+const VALUES: [&str; 12] = [
     "comments_template",
     "found_posts",
     "get_comments_number",
@@ -92,6 +91,7 @@ const VALUES: [&str; 11] = [
     "get_query_var",
     "get_the_author_meta",
     "get_the_ID",
+    "single_post_title",
     "wp_get_attachment_metadata",
     "wp_get_post_parent_id",
 ];
@@ -242,6 +242,10 @@ fn host(page: &Page) -> (Host<TwentyTwentyOne>, String) {
         for name in VALUES {
             state.values.insert(name.into(), Value::Text(mark(name)));
         }
+        // The theme has a `searchform.php`, which the host has it render.
+        state
+            .values
+            .insert("get_search_form".into(), Value::Json("{}".into()));
         state.posts = vec![Post::default(); usize::try_from(count).unwrap()];
         for [kind, name, args, token] in &page.facts {
             match kind.as_str() {
@@ -250,6 +254,9 @@ fn host(page: &Page) -> (Host<TwentyTwentyOne>, String) {
                 }
                 "print" => {
                     state.printed.insert(key(name, args), printed(token));
+                    if name == "single_post_title" {
+                        state.values.insert(key(name, args), value(token));
+                    }
                 }
                 "get" => {
                     state.values.insert(key(name, args), value(token));

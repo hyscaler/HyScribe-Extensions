@@ -12,8 +12,12 @@ use hyscribe_sdk::test::{Host, State};
 use super::*;
 use crate::tags::Made;
 
+mod filters;
+mod roots;
+mod unserved;
+
 /// The tags the port prints, each answering its own name in brackets.
-const PRINTED: [&str; 55] = [
+const PRINTED: [&str; 54] = [
     "admin_url",
     "bloginfo",
     "body_class",
@@ -27,7 +31,6 @@ const PRINTED: [&str; 55] = [
     "get_bloginfo",
     "get_edit_post_link",
     "get_permalink",
-    "get_search_form",
     "get_search_query",
     "get_template_directory_uri",
     "get_the_archive_description",
@@ -72,7 +75,7 @@ const PRINTED: [&str; 55] = [
 ];
 
 /// The tags the port reads a value of.
-const VALUES: [&str; 11] = [
+const VALUES: [&str; 13] = [
     "comments_template",
     "found_posts",
     "get_comments_number",
@@ -80,17 +83,18 @@ const VALUES: [&str; 11] = [
     "get_post_thumbnail_id",
     "get_post_type",
     "get_query_var",
+    "get_search_form",
     "get_the_author_meta",
     "get_the_ID",
+    "single_post_title",
     "wp_get_attachment_metadata",
     "wp_get_post_parent_id",
 ];
 
 /// The conditional tags the port asks.
-const CONDITIONALS: [&str; 24] = [
+const CONDITIONALS: [&str; 23] = [
     "$is_IE",
     "comments_open",
-    "has_block",
     "has_category",
     "has_custom_logo",
     "has_nav_menu",
@@ -129,6 +133,8 @@ fn fresh() -> Host<TwentyTwentyOne> {
     let host = Host::<TwentyTwentyOne>::new();
     host.init().unwrap();
     host.state(|state| {
+        // Block styles, which a later host serves.
+        state.unserved.clear();
         for name in PRINTED {
             state
                 .printed
@@ -172,7 +178,7 @@ fn init_registers_its_hooks_and_files() {
     let host = Host::<TwentyTwentyOne>::new();
     host.init().unwrap();
     let hooks = host.state(|state| state.hooks());
-    assert_eq!(hooks.len(), 28);
+    assert_eq!(hooks.len(), 34);
     assert_eq!(
         (hooks[0].hook.as_str(), hooks[2].priority),
         ("after_setup_theme", 0)
@@ -269,6 +275,8 @@ fn setup_fails_with_its_calls() {
         "theme-setup.get-mod",
         "theme-setup.set-content-width",
         "theme-setup.register-sidebar",
+        "theme-setup.add-editor-style",
+        "theme-setup.set-post-thumbnail-size",
         "theme-setup.register-block-style",
     ] {
         let _host = fresh();
@@ -527,7 +535,8 @@ fn the_more_links_continue_reading() {
     set(&host, |state| {
         state.printed.insert("get_the_title".into(), Vec::new());
     });
-    let more = "&hellip; <a class=\"more-link\" href=\"[esc_url]\">Continue reading </a>";
+    // An empty title takes the theme's own filter's.
+    let more = "&hellip; <a class=\"more-link\" href=\"[esc_url]\">Continue reading <span class=\"screen-reader-text\">Untitled</span></a>";
     assert_eq!(invoke(Cb::ExcerptMore, Vec::new()), Ok(text(more)));
     on(&host, &["is_admin"]);
     assert_eq!(invoke(Cb::ExcerptMore, Vec::new()), Ok(Value::Null));
@@ -573,6 +582,40 @@ fn an_empty_title_shows_untitled_on_the_front_end() {
         state.refused.insert("is_admin".into());
     });
     assert!(invoke(Cb::PostTitle, vec![text("")]).is_err());
+}
+
+#[test]
+fn a_title_the_host_did_not_filter_shows_untitled() {
+    let host = fresh();
+    let asked = || {
+        let shown = [
+            get_the_title(),
+            the_title("<h1>", "</h1>"),
+            continue_reading_text().map(String::into_bytes),
+        ];
+        shown.map(|title| title.map(|title| String::from_utf8(title).unwrap()))
+    };
+    let reading =
+        |title: &str| format!("Continue reading <span class=\"screen-reader-text\">{title}</span>");
+    let titles = |[one, two, three]: [&str; 3]| [one, two, three].map(|t| Ok(t.to_string()));
+    let shown = reading("[get_the_title]");
+    assert_eq!(asked(), titles(["[get_the_title]", "[the_title]", &shown]));
+    set(&host, |state| {
+        state.printed.insert("get_the_title".into(), Vec::new());
+        state.printed.insert("the_title".into(), Vec::new());
+    });
+    let shown = reading("Untitled");
+    assert_eq!(asked(), titles(["Untitled", "<h1>Untitled</h1>", &shown]));
+    on(&host, &["is_admin"]);
+    assert_eq!(asked(), titles(["", "", "Continue reading "]));
+    set(&host, |state| {
+        state.refused.insert("is_admin".into());
+    });
+    assert!(asked().iter().all(Result::is_err));
+    set(&host, |state| {
+        state.printed.remove("the_title");
+    });
+    assert!(the_title("", "").is_err());
 }
 
 #[test]
@@ -987,12 +1030,6 @@ fn the_templates_print_the_theme_s_markup() {
             "is_front_page",
         ],
     );
-    set(&host, |state| {
-        state.printed.insert(
-            key("single_post_title", &[text(""), Value::Bool(false)]),
-            b"Blog".to_vec(),
-        );
-    });
     let index = page(&host, "index.php");
     assert!(index.contains(
         "<div class=\"site-logo\">[the_custom_logo]</div>\n\n<div class=\"site-branding\">"
@@ -1196,6 +1233,9 @@ fn the_parts_print_their_markup() {
         "\n\t<aside class=\"widget-area\">\n\t\t[dynamic_sidebar]\t</aside><!-- .widget-area -->\n\n\t"
     );
     let form = page(&host, "searchform.php");
+    let labelled = templates::searchform(&Value::Json(r#"{"aria_label":"Site & shop"}"#.into()));
+    let labelled = String::from_utf8(labelled.unwrap()).unwrap();
+    assert!(labelled.starts_with("<form role=\"search\" aria-label=\"Site &amp; shop\" method="));
     assert!(form.starts_with("<form role=\"search\"  method=\"get\" class=\"search-form\" action=\"[esc_url]\">\n\t<label for=\"[wp_unique_id]\">Search&hellip;</label>"));
     assert_eq!(
         page(&host, "template-parts/header/entry-header.php"),
@@ -1327,6 +1367,12 @@ fn the_archive_and_search_templates_print_their_headings() {
     });
     let search = page(&host, "search.php");
     assert!(search.contains("\t\tWe found 2 results for your search.\t</div>"));
+    set(&host, |state| {
+        state.values.insert("found_posts".into(), Value::Null);
+        state.looped = 0;
+    });
+    let uncounted = page(&host, "search.php");
+    assert!(uncounted.contains("default-max-width\">\n\t\t\t</div><!-- .search-result-count -->"));
     let archive = page(&host, "archive.php");
     assert!(archive.contains("<div class=\"archive-description\">[wp_kses_post]</div>"));
     assert!(archive.contains("\t\t\t\t\n<article"));
@@ -1377,14 +1423,44 @@ fn the_attachment_page_shows_its_parent() {
     let image = page(&host, "image.php");
     assert!(image.contains("<figcaption class=\"wp-caption-text\">[wp_kses_post]</figcaption>"));
     assert!(image.contains("<span class=\"posted-on\">Published in <a href=\"[esc_url]\">[get_the_title]</a></span>[edit_post_link]\t\t</footer>"));
+    // An image's sizes link to its file, before the edit link of one with a
+    // parent.
     set(&host, |state| {
+        state.values.insert("get_the_ID".into(), Value::Int(9));
         state.values.insert(
             "wp_get_attachment_metadata".into(),
-            Value::Json("{\"width\":1}".into()),
+            Value::Json(r#"{"width":640,"height":480}"#.into()),
         );
+    });
+    let image = page(&host, "image.php");
+    let full = "<span class=\"full-size-link\"><span class=\"screen-reader-text\">Full size</span><a href=\"[esc_url]\">640 &times; 480</a></span>";
+    assert!(
+        image.contains(&format!(
+            "[get_the_title]</a></span>{full}[edit_post_link]\t\t</footer>"
+        )),
+        "{image}"
+    );
+    set(&host, |state| {
+        state.fails.insert("attachments.url");
         state.looped = 0;
     });
     assert!(host.render("image.php").is_err());
+    let own = b"<p class=\"attachment\"><img></p>\n<p>Described</p>".to_vec();
+    assert_eq!(templates::described(own), b"<p>Described</p>");
+    let text = b"<p class=\"attachment\">".to_vec();
+    assert_eq!(templates::described(text.clone()), text);
+    for failure in ["attachments.url", "esc_url", "get_the_ID"] {
+        let host = fresh();
+        set(&host, |state| {
+            state
+                .fails
+                .extend(["attachments.url"].iter().filter(|f| **f == failure));
+            state.printed.remove(failure);
+            state.values.remove(failure);
+        });
+        let made = templates::full_size_link("{}");
+        assert!(made.is_err(), "{failure}");
+    }
 }
 
 #[test]
@@ -1405,18 +1481,110 @@ fn the_excerpt_parts_print_or_need_the_first_block() {
             printed
         );
     }
-    on(&host, &["has_block"]);
-    for file in [
-        "link", "chat", "gallery", "image", "quote", "audio", "video",
-    ] {
-        let rendered = host.render(&format!("template-parts/excerpt/excerpt-{file}.php"));
-        assert!(rendered.unwrap_err().contains("parse_blocks()"), "{file}");
-    }
+    // A cut excerpt gets the theme's link where the host adds none.
+    set(&host, |state| {
+        let cut = b"<p>a [&hellip;]</p>\n".to_vec();
+        state.printed.insert("the_excerpt".into(), cut);
+    });
+    let chat = page(&host, "template-parts/excerpt/excerpt-chat.php");
+    assert!(chat.contains("class=\"more-link\""), "{chat}");
+    set(&host, |state| {
+        let whole = b"[the_excerpt]".to_vec();
+        state.printed.insert("the_excerpt".into(), whole);
+    });
+    // With its block in the content, a part prints the first ones.
+    let paragraph = |n: u32| format!("<p class=\"wp-block-paragraph\">{n}</p>");
+    let block = |name: &str| format!("<figure class=\"wp-block-{name} x\"><p>in</p></figure>");
+    let content = |blocks: &[&str]| {
+        let stored: String = blocks.iter().map(|b| format!("<!-- wp:{b} -->")).collect();
+        let shown = blocks.iter().zip(1..).map(|(name, n)| match *name {
+            "paragraph" => paragraph(n),
+            name => block(name),
+        });
+        let shown: String = shown.collect();
+        set(&host, |state| {
+            state
+                .printed
+                .insert("get_the_content".into(), stored.into_bytes());
+            state
+                .printed
+                .insert("the_content".into(), shown.into_bytes());
+        });
+    };
+    let printed = |file: &str, blocks: &str, tag: &str| {
+        set(&host, |state| {
+            state
+                .printed
+                .insert(key("wpautop", &[text(blocks)]), b"[first]".to_vec());
+        });
+        let made = page(&host, &format!("template-parts/excerpt/excerpt-{file}.php"));
+        assert_eq!(made, format!("[first]{tag}"), "{file}");
+    };
+    content(&["paragraph", "image", "paragraph", "paragraph"]);
+    printed("link", &paragraph(1), "");
+    printed("chat", &format!("{}\n\n{}", paragraph(1), paragraph(3)), "");
+    printed("image", &block("image"), "[the_excerpt]");
+    content(&[
+        "paragraph",
+        "core/gallery",
+        "quote",
+        "pullquote",
+        "audio",
+        "video",
+        "embed-x",
+    ]);
+    set(&host, |state| {
+        let shown = ["gallery", "quote", "pullquote", "audio", "video", "embed-x"].map(block);
+        state
+            .printed
+            .insert("the_content".into(), shown.concat().into_bytes());
+    });
+    printed("gallery", &block("gallery"), "[the_excerpt]");
+    printed("quote", &block("quote"), "");
+    printed("audio", &block("audio"), "[the_excerpt]");
+    printed("video", &block("video"), "[the_excerpt]");
+    set(&host, |state| {
+        let stored = b"<!-- wp:pullquote --><!-- wp:embed {} -->".to_vec();
+        state.printed.insert("get_the_content".into(), stored);
+    });
+    printed("quote", &block("pullquote"), "");
+    printed("audio", &block("embed-x"), "[the_excerpt]");
+    printed("video", &block("embed-x"), "[the_excerpt]");
+    // A block inside another is not found, and prints nothing.
+    content(&["image"]);
+    set(&host, |state| {
+        let nested = format!("<div class=\"wp-block-group\">{}</div>", block("image"));
+        state
+            .printed
+            .insert("the_content".into(), nested.into_bytes());
+    });
+    let image = page(&host, "template-parts/excerpt/excerpt-image.php");
+    assert_eq!(image, "[the_excerpt]");
     on(&host, &["has_post_thumbnail"]);
+    content(&["image"]);
     assert_eq!(
         page(&host, "template-parts/excerpt/excerpt-image.php"),
         "[the_excerpt]"
     );
+    set(&host, |state| {
+        state.printed.remove("the_content");
+        state.conditionals.clear();
+    });
+    for file in ["image", "gallery", "link", "chat", "quote", "audio"] {
+        content(&["image", "gallery", "paragraph", "quote"]);
+        set(&host, |state| {
+            state.printed.remove("the_content");
+        });
+        let made = host.render(&format!("template-parts/excerpt/excerpt-{file}.php"));
+        assert!(made.is_err(), "{file}");
+    }
+    set(&host, |state| {
+        state.printed.remove("get_the_content");
+    });
+    for file in ["image", "gallery", "link", "quote", "video"] {
+        let made = host.render(&format!("template-parts/excerpt/excerpt-{file}.php"));
+        assert!(made.is_err(), "{file}");
+    }
     assert!(host.render("nothing.php").is_err());
     assert!(host.render("template-parts/nothing.php").is_err());
 }
@@ -1512,7 +1680,7 @@ fn failures() -> Vec<Failure> {
 }
 
 /// The callbacks' numbers.
-const CALLBACKS: u32 = 35;
+const CALLBACKS: u32 = 41;
 
 #[test]
 fn a_failing_call_fails_the_callback_that_made_it() {
@@ -1695,14 +1863,12 @@ fn the_templates_fail_with_each_tag_they_ask() {
         state.printed.remove("single_post_title");
     };
     assert!(rendered("index.php", &titled).is_err());
-    let blog = |state: &mut State| {
-        titled(state);
-        let args = [text(""), Value::Bool(false)];
-        state
-            .printed
-            .insert(key("single_post_title", &args), b"Blog".to_vec());
+    let untitled = |state: &mut State| {
+        unnamed(state);
+        state.conditionals.insert("is_home".into());
+        state.values.remove("single_post_title");
     };
-    assert!(rendered("index.php", &blog).is_err());
+    assert!(rendered("index.php", &untitled).is_err());
     let attachment = |state: &mut State| {
         without(state, &["template-parts/content/content-single.php"]);
         state.refused.insert("is_attachment".into());
@@ -1753,7 +1919,7 @@ fn the_templates_fail_with_each_tag_they_ask() {
     fails_each(&comments, &failures, &|| templates::render("comments.php"));
     let search = |state: &mut State| {
         state.conditionals.insert("is_search".into());
-        state.printed.remove("get_search_form");
+        state.values.remove("get_search_form");
     };
     assert!(rendered("template-parts/content/content-none.php", &search).is_err());
     let tagline = |state: &mut State| {

@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The calls the port makes whose answers facts.php records: scope (page,
+# or post for each post of the main query), kind (is, get, context, print,
+# option, can or queued), the function and its arguments as a JSON list,
+# by tabs. "%id%" is the post's ID, or the queried object's on the page;
+# "%author%" the post's author's. Each area of the port keeps its own list.
+page	is	is_singular	
+page	is	is_archive	
+page	is	is_home	
+page	is	is_front_page	
+page	is	is_search	
+page	is	is_404	
+page	is	is_page	
+page	is	is_single	
+page	is	is_paged	
+page	is	is_author	
+page	is	is_category	
+page	is	is_tag	
+page	is	is_date	
+page	is	is_attachment	
+page	is	is_rtl	
+page	is	is_singular	["post"]
+page	is	is_singular	["page"]
+page	is	is_page_template	["templates/landing.php"]
+page	get	get_the_ID	
+page	get	get_post_type	
+page	get	get_queried_object_id	
+page	get	get_template_directory_uri	
+page	get	get_bloginfo	["name"]
+page	get	get_bloginfo	["description"]
+page	get	get_bloginfo	["pingback_url"]
+page	get	home_url	["/"]
+page	is	pings_open	
+page	is	comments_open	
+page	option	thread_comments	
+page	option	page_for_posts	
+page	option	oceanwp_theme_installed_version	
+page	print	language_attributes	
+page	print	bloginfo	["charset"]

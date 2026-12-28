@@ -14,7 +14,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../../../.." && pwd)
 DOCKER="${DOCKER:-docker}"
 NAME="${HYSCRIBE_PHP_CONTAINER:-hyscribe-default-install-php}"
-sha=29714a05177d22023be82e4c15a440278c5995305742f0820722f34c6b019e61
+sha=09b7c7f69cbd46fbcd53614284e7db61e82027120f76ec308af4bfa18b6eed76
 zip="${WPFORMS_ZIP:-$root/target/original/wpforms-lite.zip}"
 echo "$sha  $zip" | sha256sum --check --status \
   || { echo "$zip: SHA-256 differs from the pinned one" >&2; exit 1; }

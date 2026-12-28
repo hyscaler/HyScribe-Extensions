@@ -21,11 +21,13 @@ use crate::text::strip_ws;
 use crate::why;
 
 /// The base types whose submissions are ported.
-const PORTED: [&str; 12] = [
+const PORTED: [&str; 14] = [
     "text",
     "email",
     "url",
     "tel",
+    "number",
+    "range",
     "textarea",
     "select",
     "checkbox",
@@ -106,6 +108,13 @@ fn server(name: &str) -> Result<String, String> {
     let value = superglobals::server(name).map_err(why)?.unwrap_or_default();
     let text = String::from_utf8_lossy(&value);
     Ok(sanitize(&Json::Text(text.into())).string())
+}
+
+/// The `idref` `invalidate()` gives a form-tag's field: its `id` option,
+/// unless that is no name or starts with `wpcf7`.
+pub(crate) fn idref(tag: &FormTag) -> Option<String> {
+    let id = tag.get_option("id", Pattern::Id);
+    id.filter(|id| crate::form_tag::is_name(id) && !id.starts_with("wpcf7"))
 }
 
 /// `wpcf7_sanitize_unit_tag( $tag )`.
@@ -223,6 +232,28 @@ fn is_tel(value: &str) -> bool {
         && (6..16).contains(&value.len())
 }
 
+/// `NumberRule::isNumber()`: an optional `-`, digits, or a point and
+/// digits after them, then an optional exponent.
+fn is_number(value: &str) -> bool {
+    let digits = |text: &str| !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit());
+    let (base, exponent) = match value.split_once(['e', 'E']) {
+        Some((base, exponent)) => (base, Some(exponent)),
+        None => (value, None),
+    };
+    let base = base.strip_prefix('-').unwrap_or(base);
+    let base_ok = match base.split_once('.') {
+        Some((whole, part)) => (whole.is_empty() || digits(whole)) && digits(part),
+        None => digits(base),
+    };
+    let signed = |text: &str| digits(text.strip_prefix(['+', '-']).unwrap_or(text));
+    base_ok && exponent.is_none_or(signed)
+}
+
+/// PHP's `(float)` of a number's text.
+fn float(value: &str) -> f64 {
+    value.parse().unwrap_or_default()
+}
+
 /// A schema rule: its field, its check and its error.
 struct Rule {
     field: String,
@@ -244,6 +275,9 @@ enum Check {
     Email,
     Url,
     Tel,
+    Number,
+    MinNumber(String),
+    MaxNumber(String),
     MinLength(usize),
     MaxLength(usize),
     MaxItems(usize),
@@ -255,11 +289,15 @@ impl Check {
     fn passes(&self, values: &[String]) -> bool {
         let total = || values.iter().map(|v| code_units(v)).sum::<usize>();
         let newline = |text: &str| text.replace("\r\n", "\n").replace('\r', "\n");
+        let numbers = || values.iter().filter(|v| is_number(v)).map(|v| float(v));
         match self {
             Check::Required => !values.is_empty(),
             Check::Email => values.iter().all(|v| is_email(v)),
             Check::Url => values.iter().all(|v| is_url(v)),
             Check::Tel => values.iter().all(|v| is_tel(v)),
+            Check::Number => values.iter().all(|v| is_number(v)),
+            Check::MinNumber(min) => numbers().all(|n| float(min) <= n),
+            Check::MaxNumber(max) => numbers().all(|n| n <= float(max)),
             Check::MinLength(min) => values.is_empty() || *min <= total(),
             Check::MaxLength(max) => total() <= *max,
             Check::MaxItems(max) => values.len() <= *max,
@@ -271,6 +309,83 @@ impl Check {
     }
 }
 
+impl Rule {
+    /// The rule as its `toArray()` gives it, with its error.
+    fn into_json(self, error: String) -> Json {
+        // SWV keeps a threshold as a string.
+        let bound = |name, bound: String| (name, Some(("threshold", Json::Text(bound))));
+        let threshold = |name, n: usize| bound(name, n.to_string());
+        let (name, extra) = match self.check {
+            Check::Required => ("required", None),
+            Check::Email => ("email", None),
+            Check::Url => ("url", None),
+            Check::Tel => ("tel", None),
+            Check::Number => ("number", None),
+            Check::MinNumber(min) => bound("minnumber", min),
+            Check::MaxNumber(max) => bound("maxnumber", max),
+            Check::MinLength(n) => threshold("minlength", n),
+            Check::MaxLength(n) => threshold("maxlength", n),
+            Check::MaxItems(n) => threshold("maxitems", n),
+            Check::Enum(values) => {
+                // `array_values( array_filter( array_unique( $values ) ) )`.
+                let mut accept: Vec<Json> = Vec::new();
+                for value in values.into_iter().filter(|value| !value.is_empty()) {
+                    let value = Json::Text(value);
+                    if !accept.contains(&value) {
+                        accept.push(value);
+                    }
+                }
+                ("enum", Some(("accept", Json::List(accept))))
+            }
+        };
+        let mut entries = Vec::from([
+            ("rule", Json::text(name)),
+            ("field", Json::Text(self.field)),
+            ("error", Json::Text(error)),
+        ]);
+        entries.extend(extra);
+        Json::map(entries)
+    }
+}
+
+/// `scan_form_tags()` of a form whose form-tags are all ported.
+fn ported_tags(form: &ContactForm) -> Result<Vec<FormTag>, String> {
+    let tags = scan(&form.form);
+    match tags
+        .iter()
+        .find(|tag| !PORTED.contains(&tag.basetype.as_str()))
+    {
+        Some(tag) => Err(format!("submissions of [{}] are not ported", tag.basetype)),
+        None => Ok(tags),
+    }
+}
+
+/// `get_schema()->toArray()`, which the front end script checks a field
+/// against as it is filled in: the rules a submission checks, their
+/// errors filtered with no posted data, as PHP makes the schema with no
+/// submission, so a field's mail-tag stays as it is written.
+pub(crate) fn schema(form: &ContactForm) -> Result<Json, String> {
+    let submission = Submission {
+        form,
+        tags: ported_tags(form)?,
+        post: Json::Map(Vec::new()),
+        posted: Vec::new(),
+        meta: Meta::default(),
+        invalid: Vec::new(),
+        posted_data_hash: String::new(),
+    };
+    let mut rules = Vec::new();
+    for rule in submission.rules()? {
+        let error = submission.error(rule.error)?;
+        rules.push(rule.into_json(error));
+    }
+    Ok(Json::map(Vec::from([
+        ("version", Json::text("SWV Core 2026-09-20")),
+        ("locale", Json::text(&form.locale)),
+        ("rules", Json::List(rules)),
+    ])))
+}
+
 /// A length option's threshold, as `absint()` takes it.
 fn threshold(option: Option<String>) -> Option<usize> {
     let option = option.filter(|text| crate::text::truthy(text))?;
@@ -280,13 +395,7 @@ fn threshold(option: Option<String>) -> Option<usize> {
 impl<'a> Submission<'a> {
     /// The submission of `form` with the request's `$_POST` and client.
     pub(crate) fn new(form: &'a ContactForm) -> Result<Submission<'a>, String> {
-        let tags = scan(&form.form);
-        if let Some(tag) = tags
-            .iter()
-            .find(|tag| !PORTED.contains(&tag.basetype.as_str()))
-        {
-            return Err(format!("submissions of [{}] are not ported", tag.basetype));
-        }
+        let tags = ported_tags(form)?;
         if form.is_true("acceptance_as_validation") {
             return Err("acceptance_as_validation is not ported".into());
         }
@@ -422,8 +531,8 @@ impl<'a> Submission<'a> {
         Ok(crate::text::trim(&replaced).into())
     }
 
-    /// The schema's rules, as the modules add them: the checkbox, select,
-    /// text and textarea rules, then the checkbox and select values.
+    /// The schema's rules, as the modules add them: the checkbox, number,
+    /// select, text and textarea rules, then the checkbox and select values.
     fn rules(&self) -> Result<Vec<Rule>, String> {
         let required = Error::Message("invalid_required");
         let mut rules = Vec::new();
@@ -439,6 +548,25 @@ impl<'a> Submission<'a> {
             }
             if tag.kind == "radio" || tag.has_option("exclusive") {
                 rules.push(rule(&tag.name, Check::MaxItems(1), too_many));
+            }
+        }
+        for tag in self.of(&["number", "range"]) {
+            if tag.is_required() {
+                rules.push(rule(&tag.name, Check::Required, required));
+            }
+            let message = Error::Message;
+            rules.push(rule(&tag.name, Check::Number, message("invalid_number")));
+            let bound = |name: &str, range: &str| {
+                let given = tag.get_option(name, Pattern::SignedNum);
+                given.or_else(|| (tag.basetype == "range").then(|| range.into()))
+            };
+            if let Some(min) = bound("min", "0") {
+                let error = message("number_too_small");
+                rules.push(rule(&tag.name, Check::MinNumber(min), error));
+            }
+            if let Some(max) = bound("max", "100") {
+                let error = message("number_too_large");
+                rules.push(rule(&tag.name, Check::MaxNumber(max), error));
             }
         }
         for tag in self.tags.iter().filter(|tag| tag.kind == "select*") {
@@ -532,20 +660,17 @@ impl<'a> Submission<'a> {
 
     /// `validate()`: each rule over the raw `$_POST`, the first error of a
     /// field kept.
-    pub(crate) fn validate(&mut self) -> Result<bool, String> {
+    pub(crate) fn validate(&mut self) -> Result<(), String> {
         for rule in self.rules()? {
             let known = self.invalid.iter().any(|(name, ..)| *name == rule.field);
             if known || rule.check.passes(&get_all(&self.post, &rule.field)) {
                 continue;
             }
-            let id = self
-                .tag(&rule.field)
-                .and_then(|tag| tag.get_option("id", Pattern::Id));
-            let id = id.filter(|id| crate::form_tag::is_name(id) && !id.starts_with("wpcf7"));
+            let id = self.tag(&rule.field).and_then(idref);
             let reason = self.error(rule.error)?;
             self.invalid.push((rule.field, reason, id));
         }
-        Ok(self.invalid.is_empty())
+        Ok(())
     }
 
     /// `wpcf7_acceptance_filter()`: every acceptance not optional checked,

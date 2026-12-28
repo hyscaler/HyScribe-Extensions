@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# GeneratePress 3.6.1 ported to HyScribe (HyScribe's ADR 0023): its
+# templates, its structure functions and its dynamic CSS as a classic theme
+# component. Built for wasm32-wasip2 into its package by build.sh; tested
+# natively against the SDK's test host.
+#
+# The original: https://downloads.wordpress.org/theme/generatepress.3.6.1.zip,
+# SHA-256 5c3b4ab2e7c37a665fec001a049edf9977b073cb77f1bfd25c0fc7373b7deec7.
+# Its PHP, CSS and JavaScript are GPL-2.0-or-later (readme.txt, style.css),
+# taken as version 3 or later, so the port may be AGPL-3.0-or-later. What
+# it bundles, each part's licence, and whether the port or its package
+# takes it:
+# - its SVG icons (inc/theme-functions.php): the theme's own,
+#   GPL-2.0-or-later; ported (src/icons.rs)
+# - the Unsemantic grid CSS (assets/css/unsemantic-grid*.css, all*.css):
+#   MIT or GPL; packaged, with readme.txt's notices
+# - Font Awesome's fonts (OFL-1.1) and CSS (MIT): packaged, with
+#   readme.txt's notices
+# - screenshot.png: the theme's own, GPL-2.0-or-later; packaged
+# - the Customizer's and the dashboard's controls and scripts (inc/,
+#   assets/dist/customizer.js, dashboard.js and their styles), which bundle
+#   selectWoo, TinyColor and React Select (MIT): not ported and not
+#   packaged, as HyScribe does not serve the Customizer or the theme's
+#   admin page
+[package]
+name = "hyscribe-theme-generatepress"
+description = "GeneratePress 3.6.1 ported as a HyScribe classic theme component"
+version = "3.6.1"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# `config` reads askama.toml, where the SDK's escaper is named (ADR 0023).
+askama = { version = "=0.16.1", default-features = false, features = ["alloc", "derive", "config"] }
+# Until the SDK is published, a checkout of HyScribe beside this repository.
+hyscribe-sdk = { path = "../../../../../HyScribe/crates/hyscribe-sdk", features = ["theme"] }
+
+# The workspace's lints, with `unsafe_code` denied rather than forbidden:
+# the component's exports, which the SDK's `theme!` writes for wasm32 only,
+# are allowed it in that one module.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

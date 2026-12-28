@@ -121,7 +121,7 @@ pub struct Head {
     pub block: String,
 }
 
-const VERSION: &str = "5.0.6.1";
+const VERSION: &str = "5.0.7";
 const SEPARATOR: &str = "-";
 const TITLE: &str = "#post_title #separator_sa #site_title";
 const SITE_NAME: &str = "#site_title #separator_sa #tagline";

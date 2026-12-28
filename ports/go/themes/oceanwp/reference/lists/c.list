@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The dynamic CSS states (area c), on the default fixture.
+default	default,c-colors,c-typo,c-typo-json-subsets,c-typo-legacy-off,c-typo-off,c-old-a11y,c-old-a11y-links,c-focus,c-links-off,c-old-links-off,c-title-bg,c-title-bg-plain,c-file-mode,c-buttons,c-header-extra,c-rand-1,c-rand-2,c-rand-3,c-rand-4,c-rand-5,c-rand-6,c-rand-7,c-rand-8,c-rand-9,c-rand-10,c-rand-11,c-rand-12	/
+default	default,c-colors,c-title-bg,c-old-a11y,c-rand-1,c-rand-2,c-rand-3,c-rand-4,c-rand-5,c-rand-6	/?p=1
+default	default,c-title-bg,c-links-off,c-rand-7,c-rand-8	/?page_id=2
