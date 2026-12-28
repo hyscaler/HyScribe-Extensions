@@ -126,3 +126,8 @@ func NonceField(action string) string {
 func Can(capability string) bool {
 	return auth.UserCan(capability, cm.ToList([]Value{}))
 }
+
+// WPDie is wp_die() in a load- action of one of the plugin's pages.
+func WPDie(message, title string, status uint16) error {
+	return check(admin.WpDie(message, title, status))
+}

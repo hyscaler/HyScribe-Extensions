@@ -271,6 +271,12 @@ func load([]hs.Value) (hs.Value, error) {
 		return hs.Null(), nil
 	}
 	post := ae.ParsePostData(raw)
+	if post["ae_save"] != "1" {
+		return hs.Null(), nil
+	}
+	if ok, _ := hs.Get("check_admin_referer", hs.Text(ae.NonceName), hs.Text("_wpnonce")); fromHost(ok) == "" {
+		return hs.Null(), hs.WPDie("The link you followed has expired.", "Something went wrong.", 403)
+	}
 	s := ae.SaveSettings(post)
 	if s == nil {
 		return hs.Null(), nil
