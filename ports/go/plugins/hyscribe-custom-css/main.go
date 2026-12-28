@@ -133,6 +133,9 @@ func load([]hs.Value) (hs.Value, error) {
 	if post["sccss_save"] != "1" {
 		return hs.Null(), nil
 	}
+	if ok, _ := hs.Get("check_admin_referer", hs.Text(cc.NonceName), hs.Text("_wpnonce")); fromHost(ok) == "" {
+		return hs.Null(), hs.WPDie("The link you followed has expired.", "Something went wrong.", 403)
+	}
 	css := post["sccss_content"]
 	json := cc.SettingsJSON(css)
 	if err := hs.UpdateOption(cc.OptionName, hs.JSON(json)); err != nil {
