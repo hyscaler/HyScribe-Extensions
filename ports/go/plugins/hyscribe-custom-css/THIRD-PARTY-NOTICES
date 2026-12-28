@@ -1,0 +1,11 @@
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+This HyScribe package does not ship any files from the Simple Custom CSS 4.0.7
+WordPress plugin archive. The port's own code, in extension.wasm, is
+AGPL-3.0-or-later (LICENSE).
+
+Simple Custom CSS 4.0.7
+  Source:  https://downloads.wordpress.org/plugin/simple-custom-css.zip
+  Licence: GPL-2.0-or-later (readme.txt: "License: GPLv2 or later";
+           plugin header: "License: GPL-2.0+")
+  Author:  John Regan
