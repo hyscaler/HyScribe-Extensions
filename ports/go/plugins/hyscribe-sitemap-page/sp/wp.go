@@ -70,8 +70,9 @@ type Category struct {
 
 // Post represents a WordPress post.
 type Post struct {
-	ID    int
-	Title string
+	ID       int
+	Title    string
+	Password string
 }
 
 // Tag represents a WordPress tag.

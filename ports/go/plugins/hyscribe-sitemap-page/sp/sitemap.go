@@ -131,7 +131,8 @@ func renderPosts(wp Wp, s *Settings, showTitle, nofollow, displayPostOnce, showC
 	if showTitle {
 		b.WriteString("<h2 class=\"wsp-posts-title\">Posts by category</h2>\n")
 	}
-	b.WriteString(renderCategoryTree(wp, s, tree, true, displayPostOnce, showCategoryWording, nofollow, exclude, sort, order))
+	seen := map[int]bool{}
+	b.WriteString(renderCategoryTree(wp, s, tree, true, displayPostOnce, showCategoryWording, nofollow, exclude, sort, order, seen))
 	return b.String()
 }
 
@@ -322,7 +323,7 @@ func buildCategoryTree(cats []Category, parent int) []categoryNode {
 	return nodes
 }
 
-func renderCategoryTree(wp Wp, s *Settings, nodes []categoryNode, useUL, displayPostOnce, showCategoryWording, nofollow bool, exclude, sort, order string) string {
+func renderCategoryTree(wp Wp, s *Settings, nodes []categoryNode, useUL, displayPostOnce, showCategoryWording, nofollow bool, exclude, sort, order string, seen map[int]bool) string {
 	if len(nodes) == 0 {
 		return ""
 	}
@@ -341,8 +342,8 @@ func renderCategoryTree(wp Wp, s *Settings, nodes []categoryNode, useUL, display
 		b.WriteString(catDisplay)
 		b.WriteString("</strong>\n")
 
-		postHTML := renderPostsByCategory(wp, s, node.CatID, displayPostOnce, nofollow, exclude, sort, order)
-		childHTML := renderCategoryTree(wp, s, node.Children, false, displayPostOnce, showCategoryWording, nofollow, exclude, sort, order)
+		postHTML := renderPostsByCategory(wp, s, node.CatID, displayPostOnce, nofollow, exclude, sort, order, seen)
+		childHTML := renderCategoryTree(wp, s, node.Children, false, displayPostOnce, showCategoryWording, nofollow, exclude, sort, order, seen)
 
 		if postHTML != "" || childHTML != "" {
 			b.WriteString("<ul class=\"wsp-posts-list\">")
@@ -358,7 +359,7 @@ func renderCategoryTree(wp Wp, s *Settings, nodes []categoryNode, useUL, display
 	return b.String()
 }
 
-func renderPostsByCategory(wp Wp, s *Settings, catID int, displayPostOnce, nofollow bool, exclude, sort, order string) string {
+func renderPostsByCategory(wp Wp, s *Settings, catID int, displayPostOnce, nofollow bool, exclude, sort, order string, seen map[int]bool) string {
 	posts := wp.GetPostsByCategory(catID, exclude, sort, order)
 	if len(posts) == 0 {
 		return ""
@@ -366,6 +367,15 @@ func renderPostsByCategory(wp Wp, s *Settings, catID int, displayPostOnce, nofol
 	template := s.PostsByCategory
 	var b strings.Builder
 	for _, p := range posts {
+		if s.ExcludePasswordProtected && p.Password != "" {
+			continue
+		}
+		if displayPostOnce && seen[p.ID] {
+			continue
+		}
+		if seen != nil {
+			seen[p.ID] = true
+		}
 		expanded := ExpandTemplate(template, wp, p.ID)
 		b.WriteString("\t\t<li class=\"wsp-post\">")
 		b.WriteString(expanded)
