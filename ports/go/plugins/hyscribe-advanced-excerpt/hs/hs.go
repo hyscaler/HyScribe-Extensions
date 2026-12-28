@@ -127,6 +127,12 @@ func Can(capability string) bool {
 	return auth.UserCan(capability, cm.ToList([]Value{}))
 }
 
+// Is answers a conditional tag such as is_singular.
+func Is(name string) bool {
+	ok, err := answer(context.Conditional(name, cm.ToList([]Value{})))
+	return err == nil && ok
+}
+
 // WPDie is wp_die() in a load- action of one of the plugin's pages.
 func WPDie(message, title string, status uint16) error {
 	return check(admin.WpDie(message, title, status))

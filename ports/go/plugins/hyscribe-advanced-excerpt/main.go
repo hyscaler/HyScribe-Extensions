@@ -123,8 +123,7 @@ func contentFilter(args []hs.Value) (hs.Value, error) {
 	}
 
 	// Skip on singular pages
-	isSingular := hostText("is_singular")
-	if isSingular == "1" || isSingular == "true" {
+	if hs.Is("is_singular") {
 		return hs.Text(content), nil
 	}
 
@@ -140,9 +139,12 @@ func contentFilter(args []hs.Value) (hs.Value, error) {
 }
 
 func filterExcerpt(content string, s *ae.Settings) string {
-	// Get raw post content
+	// Get raw post content via get_post_field (get_the_content is not served).
 	postID := hostInt("get_the_ID")
-	text := hostText("get_the_content", hs.Text(""))
+	text := hostText("get_post_field", hs.Text("post_content"), hs.Int(postID))
+	if text == "" {
+		return content
+	}
 
 	// Use custom excerpt if no_custom_from_custom is set
 	if s.NoCustom && s.NoCustomFromCustom {
