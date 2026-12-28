@@ -1,0 +1,4 @@
+link	input	{"deactivate":"<a href=\"plugins.php?action=deactivate&amp;plugin=post-duplicator%2Fm4c-postduplicator.php\">Deactivate</a>"}
+link	output	{"0":"<a href=\"https://wordpress.test/wp-admin/options-general.php?page=mtphr_post_duplicator\">Settings</a>","deactivate":"<a href=\"plugins.php?action=deactivate&amp;plugin=post-duplicator%2Fm4c-postduplicator.php\">Deactivate</a>"}
+link	output_keys	[0,"deactivate"]
+link	settings_html	"<a href=\"https://wordpress.test/wp-admin/options-general.php?page=mtphr_post_duplicator\">Settings</a>"
