@@ -173,8 +173,9 @@ func shortcode(args []hs.Value) (hs.Value, error) {
 	}
 
 	// If post_id was specified and exists, use it; otherwise use current post.
+	// get_post_status is not served; use get_post_field("post_status") instead.
 	if postID > 0 {
-		status := hostText("get_post_status", hs.Int(postID))
+		status := hostText("get_post_field", hs.Text("post_status"), hs.Int(postID))
 		if status == "" {
 			postID = hostInt("get_the_ID")
 		}
@@ -203,12 +204,13 @@ func contentFilter(args []hs.Value) (hs.Value, error) {
 		return hs.Text(content), nil
 	}
 
-	postType := hostText("get_post_type")
+	// get_post_type is not served; use get_post_field("post_type") instead.
+	postID := hostInt("get_the_ID")
+	postType := hostText("get_post_field", hs.Text("post_type"), hs.Int(postID))
 	if !settings.PostTypes[postType] {
 		return hs.Text(content), nil
 	}
 
-	postID := hostInt("get_the_ID")
 	rawContent := hostText("get_post_field", hs.Text("post_content"), hs.Int(postID))
 	readingTime := rt.CalculateReadingTime(rawContent, settings.WPM, settings.ExcludeImages, settings.IncludeShortcodes)
 
@@ -230,12 +232,13 @@ func excerptFilter(args []hs.Value) (hs.Value, error) {
 		return hs.Text(content), nil
 	}
 
-	postType := hostText("get_post_type")
+	// get_post_type is not served; use get_post_field("post_type") instead.
+	postID := hostInt("get_the_ID")
+	postType := hostText("get_post_field", hs.Text("post_type"), hs.Int(postID))
 	if !settings.PostTypes[postType] {
 		return hs.Text(content), nil
 	}
 
-	postID := hostInt("get_the_ID")
 	rawContent := hostText("get_post_field", hs.Text("post_content"), hs.Int(postID))
 	readingTime := rt.CalculateReadingTime(rawContent, settings.WPM, settings.ExcludeImages, settings.IncludeShortcodes)
 
