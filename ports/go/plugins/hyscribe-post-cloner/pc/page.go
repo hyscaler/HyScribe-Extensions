@@ -34,39 +34,45 @@ var defaultPostTypes = []string{
 	"custom_css", "customize_changeset", "oembed_cache", "user_request",
 }
 
-// SaveSettings reads the posted form fields and returns the updated settings
-// as JSON for update_option, or "" when the form was not submitted.
-func SaveSettings(post map[string]string) string {
+// SaveSettings merges the posted form fields into the stored option JSON and
+// returns the updated JSON for update_option, or "" when the form was not
+// submitted. Keys in storedJSON that the form does not set (such as
+// post_types_config) are preserved.
+func SaveSettings(post map[string]string, storedJSON string) string {
 	if _, ok := post["mtphr_pd_save"]; !ok {
 		return ""
 	}
-	b := &jb{}
-	b.open()
-	b.str("mode", stringOr(post, "mode", "advanced"))
-	b.str("single_after_duplication_action", stringOr(post, "single_after_duplication_action", "notice"))
-	b.str("list_single_after_duplication_action", stringOr(post, "list_single_after_duplication_action", "notice"))
-	b.str("list_multiple_after_duplication_action", stringOr(post, "list_multiple_after_duplication_action", "notice"))
-	b.str("status", stringOr(post, "status", "draft"))
-	b.str("type", stringOr(post, "type", "same"))
-	b.str("post_author", stringOr(post, "post_author", "current_user"))
-	b.str("timestamp", stringOr(post, "timestamp", "current"))
-	b.str("title", stringOr(post, "title", "Copy"))
-	b.str("slug", stringOr(post, "slug", "copy"))
-	b.boolean("time_offset", post["time_offset"] == "1")
-	b.num("time_offset_days", atoi(post["time_offset_days"]))
-	b.num("time_offset_hours", atoi(post["time_offset_hours"]))
-	b.num("time_offset_minutes", atoi(post["time_offset_minutes"]))
-	b.num("time_offset_seconds", atoi(post["time_offset_seconds"]))
-	b.str("time_offset_direction", stringOr(post, "time_offset_direction", "newer"))
-	b.str("duplicate_other_draft", stringOr(post, "duplicate_other_draft", "enabled"))
-	b.str("duplicate_other_pending", stringOr(post, "duplicate_other_pending", "enabled"))
-	b.str("duplicate_other_private", stringOr(post, "duplicate_other_private", "enabled"))
-	b.str("duplicate_other_password", stringOr(post, "duplicate_other_password", "enabled"))
-	b.str("duplicate_other_future", stringOr(post, "duplicate_other_future", "enabled"))
-	b.str("excluded_meta_keys", stringOr(post, "excluded_meta_keys", ""))
-	b.str("additional_screens", stringOr(post, "additional_screens", ""))
-	b.close()
-	return b.out()
+	// Build the overlay of form fields to merge into the stored option.
+	overlay := map[string]string{
+		"mode":                                   stringOr(post, "mode", "advanced"),
+		"single_after_duplication_action":        stringOr(post, "single_after_duplication_action", "notice"),
+		"list_single_after_duplication_action":   stringOr(post, "list_single_after_duplication_action", "notice"),
+		"list_multiple_after_duplication_action": stringOr(post, "list_multiple_after_duplication_action", "notice"),
+		"status":                                 stringOr(post, "status", "draft"),
+		"type":                                   stringOr(post, "type", "same"),
+		"post_author":                            stringOr(post, "post_author", "current_user"),
+		"timestamp":                              stringOr(post, "timestamp", "current"),
+		"title":                                  stringOr(post, "title", "Copy"),
+		"slug":                                   stringOr(post, "slug", "copy"),
+		"time_offset_days":                       intToStr(atoi(post["time_offset_days"])),
+		"time_offset_hours":                      intToStr(atoi(post["time_offset_hours"])),
+		"time_offset_minutes":                    intToStr(atoi(post["time_offset_minutes"])),
+		"time_offset_seconds":                    intToStr(atoi(post["time_offset_seconds"])),
+		"time_offset_direction":                  stringOr(post, "time_offset_direction", "newer"),
+		"duplicate_other_draft":                  stringOr(post, "duplicate_other_draft", "enabled"),
+		"duplicate_other_pending":                stringOr(post, "duplicate_other_pending", "enabled"),
+		"duplicate_other_private":                stringOr(post, "duplicate_other_private", "enabled"),
+		"duplicate_other_password":               stringOr(post, "duplicate_other_password", "enabled"),
+		"duplicate_other_future":                 stringOr(post, "duplicate_other_future", "enabled"),
+		"excluded_meta_keys":                     stringOr(post, "excluded_meta_keys", ""),
+		"additional_screens":                     stringOr(post, "additional_screens", ""),
+	}
+	if post["time_offset"] == "1" {
+		overlay["time_offset"] = "true"
+	} else {
+		overlay["time_offset"] = "false"
+	}
+	return mergeJSONObject(storedJSON, overlay)
 }
 
 // RenderPage returns the HTML for the full 5-tab settings page. The active

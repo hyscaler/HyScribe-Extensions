@@ -131,7 +131,7 @@ func TestSaveSettingsAllFields(t *testing.T) {
 		"excluded_meta_keys":                     "_some_key",
 		"additional_screens":                     "nestedpages",
 	}
-	json := SaveSettings(post)
+	json := SaveSettings(post, DefaultsJSON)
 	if json == "" {
 		t.Fatal("expected JSON")
 	}
@@ -157,7 +157,30 @@ func TestSaveSettingsAllFields(t *testing.T) {
 }
 
 func TestSaveSettingsNotSubmitted(t *testing.T) {
-	if SaveSettings(map[string]string{"status": "publish"}) != "" {
+	if SaveSettings(map[string]string{"status": "publish"}, "") != "" {
 		t.Error("should return empty")
+	}
+}
+
+func TestSaveSettingsPreservesUnknownKeys(t *testing.T) {
+	stored := `{"status":"draft","post_types_config":{"post":true,"page":true},"mode":"advanced"}`
+	post := map[string]string{
+		"mtphr_pd_save": "1",
+		"mode":          "basic",
+		"status":        "publish",
+	}
+	json := SaveSettings(post, stored)
+	if json == "" {
+		t.Fatal("expected JSON")
+	}
+	if !strings.Contains(json, "post_types_config") {
+		t.Error("post_types_config was lost on save")
+	}
+	s := ParseSettings(json)
+	if s.Mode != "basic" {
+		t.Errorf("mode = %q, want basic", s.Mode)
+	}
+	if s.Status != "publish" {
+		t.Errorf("status = %q, want publish", s.Status)
 	}
 }

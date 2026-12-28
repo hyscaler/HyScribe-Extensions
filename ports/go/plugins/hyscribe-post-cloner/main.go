@@ -135,7 +135,12 @@ func load([]hs.Value) (hs.Value, error) {
 	if ok, _ := hs.Get("check_admin_referer", hs.Text(pc.NonceName), hs.Text("_wpnonce")); fromHost(ok) == "" {
 		return hs.Null(), hs.WPDie("The link you followed has expired.", "Something went wrong.", 403)
 	}
-	json := pc.SaveSettings(post)
+	// Read the stored option so SaveSettings can merge into it.
+	storedJSON := ""
+	if v, ok := hs.GetOption(pc.OptionName); ok {
+		storedJSON = fromHost(v)
+	}
+	json := pc.SaveSettings(post, storedJSON)
 	if json != "" {
 		if err := hs.UpdateOption(pc.OptionName, hs.JSON(json)); err != nil {
 			return hs.Null(), err
