@@ -159,7 +159,7 @@ func filterExcerpt(content string, s *ae.Settings) string {
 		if !s.NoCustomFromCustom {
 			if s.LinkOnCustomExcerpt && s.AddLink {
 				permalink := hostText("get_permalink")
-				title := hostText("get_the_title")
+				title := hostText("get_post_field", hs.Text("post_title"), hs.Int(postID))
 				return ae.TextAddMore(content, "", s.ReadMore, permalink, title, s.LinkNewTab, s.LinkScreenReader)
 			}
 			return content
@@ -190,7 +190,7 @@ func filterExcerpt(content string, s *ae.Settings) string {
 
 	if !s.LinkExcludeLength || lenAfter < lenBefore {
 		permalink := hostText("get_permalink")
-		title := hostText("get_the_title")
+		title := hostText("get_post_field", hs.Text("post_title"), hs.Int(postID))
 		readMore := ""
 		if s.AddLink {
 			readMore = s.ReadMore
