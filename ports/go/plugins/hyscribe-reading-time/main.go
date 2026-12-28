@@ -288,10 +288,9 @@ func load([]hs.Value) (hs.Value, error) {
 	if post["rt_reading_time_hidden"] != "Y" {
 		return hs.Null(), nil
 	}
-	// Verify nonce.
-	nonce := post["_wpnonce"]
+	// Verify nonce: abort the save when the check fails.
 	if ok, _ := hs.Get("check_admin_referer", hs.Text(rt.NonceName), hs.Text("_wpnonce")); fromHost(ok) == "" {
-		_ = nonce
+		return hs.Null(), hs.WPDie("The link you followed has expired.", "Something went wrong.", 403)
 	}
 	s := rt.SaveSettings(post)
 	if s != nil {
