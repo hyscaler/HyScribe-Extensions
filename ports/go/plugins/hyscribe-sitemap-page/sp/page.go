@@ -129,14 +129,14 @@ func renderMainTab(b *strings.Builder, s *Settings, cpts []PostTypeInfo, taxes [
 	renderCheckbox(b, "wsp_exclude_cpt_archive", "Archive", s.ExcludeCPTArchive)
 	renderCheckbox(b, "wsp_exclude_cpt_author", "Author", s.ExcludeCPTAuthor)
 	for _, cpt := range cpts {
-		renderCheckbox(b, "wsp_exclude_cpt_"+cpt.Name, cpt.Label, false)
+		renderCheckbox(b, "wsp_exclude_cpt_"+cpt.Name, cpt.Label, s.ExcludedCPTs[cpt.Name])
 	}
 	b.WriteString(`</td></tr>`)
 	// Exclude taxonomies
 	if len(taxes) > 0 {
 		b.WriteString(`<tr><th scope="row">Exclude taxonomies</th><td>`)
 		for _, tax := range taxes {
-			renderCheckbox(b, "wsp_exclude_taxonomy_"+tax.Name, tax.Label, false)
+			renderCheckbox(b, "wsp_exclude_taxonomy_"+tax.Name, tax.Label, s.ExcludedTaxonomies[tax.Name])
 		}
 		b.WriteString(`</td></tr>`)
 	}

@@ -2,6 +2,8 @@
 
 package sp
 
+import "strings"
+
 // PageSlug is the settings page slug.
 const PageSlug = "wp_sitemap_page"
 
@@ -37,14 +39,18 @@ type Settings struct {
 	DisplayCopyright        bool
 	DisplayPostMultipleTime bool
 	ExcludePasswordProtected bool
+	ExcludedCPTs            map[string]bool // custom post type name -> excluded
+	ExcludedTaxonomies      map[string]bool // taxonomy name -> excluded
 }
 
 // DefaultSettings returns the default settings.
 func DefaultSettings() Settings {
 	return Settings{
-		PostsByCategory:   `<a href="{permalink}">{title}</a>`,
-		ExcludeCPTArchive: true,
-		ExcludeCPTAuthor:  true,
+		PostsByCategory:    `<a href="{permalink}">{title}</a>`,
+		ExcludeCPTArchive:  true,
+		ExcludeCPTAuthor:   true,
+		ExcludedCPTs:       map[string]bool{},
+		ExcludedTaxonomies: map[string]bool{},
 	}
 }
 
@@ -64,6 +70,8 @@ func ReadSettings(wp Wp) Settings {
 	s.DisplayCopyright = wp.GetOption(OptDisplayCopyright) == "1"
 	s.DisplayPostMultipleTime = wp.GetOption(OptDisplayPostMultipleTime) == "1"
 	s.ExcludePasswordProtected = wp.GetOption(OptExcludePasswordProtected) == "1"
+	s.ExcludedCPTs = map[string]bool{}
+	s.ExcludedTaxonomies = map[string]bool{}
 	return s
 }
 
@@ -84,6 +92,25 @@ func SaveSettings(post map[string]string) map[string]string {
 	opts[OptExcludeCPTPost] = checkbox(post, "wsp_exclude_cpt_post")
 	opts[OptExcludeCPTArchive] = checkbox(post, "wsp_exclude_cpt_archive")
 	opts[OptExcludeCPTAuthor] = checkbox(post, "wsp_exclude_cpt_author")
+	// Dynamic CPT and taxonomy excludes from the form.
+	for k, v := range post {
+		if strings.HasPrefix(k, "wsp_exclude_cpt_") && k != "wsp_exclude_cpt_page" &&
+			k != "wsp_exclude_cpt_post" && k != "wsp_exclude_cpt_archive" &&
+			k != "wsp_exclude_cpt_author" {
+			if v == "1" || v == "on" {
+				opts[k] = "1"
+			} else {
+				opts[k] = ""
+			}
+		}
+		if strings.HasPrefix(k, "wsp_exclude_taxonomy_") {
+			if v == "1" || v == "on" {
+				opts[k] = "1"
+			} else {
+				opts[k] = ""
+			}
+		}
+	}
 	return opts
 }
 
