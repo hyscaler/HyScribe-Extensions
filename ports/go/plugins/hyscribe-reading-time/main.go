@@ -123,6 +123,25 @@ func wpKses(s string) string {
 	return hostText("wp_kses", hs.Text(s), hs.JSON(rt.KsesAllowed))
 }
 
+// hostStripShortcodes calls the host's strip_shortcodes().
+func hostStripShortcodes(s string) string {
+	return hostText("strip_shortcodes", hs.Text(s))
+}
+
+// stripShortcodesFunc returns the strip function when shortcodes should be
+// stripped (includeShortcodes is false), or nil to keep them.
+func stripShortcodesFunc(includeShortcodes bool) func(string) string {
+	if includeShortcodes {
+		return nil
+	}
+	return hostStripShortcodes
+}
+
+// hostStripTags calls the host's wp_strip_all_tags().
+func hostStripTags(s string) string {
+	return hostText("wp_strip_all_tags", hs.Text(s))
+}
+
 func hostInt(name string, args ...hs.Value) int64 {
 	v, err := hs.Get(name, args...)
 	if err != nil {
@@ -184,7 +203,7 @@ func shortcode(args []hs.Value) (hs.Value, error) {
 	}
 
 	content := hostText("get_post_field", hs.Text("post_content"), hs.Int(postID))
-	readingTime := rt.CalculateReadingTime(content, settings.WPM, settings.ExcludeImages, settings.IncludeShortcodes)
+	readingTime := rt.CalculateReadingTime(content, settings.WPM, settings.ExcludeImages, stripShortcodesFunc(settings.IncludeShortcodes), hostStripTags)
 
 	calculatedPostfix := rt.AddPostfix(readingTime, postfixSingular, postfix)
 	output := rt.GenerateOutput(wpKses(label), readingTime, wpKses(calculatedPostfix), "")
@@ -212,7 +231,7 @@ func contentFilter(args []hs.Value) (hs.Value, error) {
 	}
 
 	rawContent := hostText("get_post_field", hs.Text("post_content"), hs.Int(postID))
-	readingTime := rt.CalculateReadingTime(rawContent, settings.WPM, settings.ExcludeImages, settings.IncludeShortcodes)
+	readingTime := rt.CalculateReadingTime(rawContent, settings.WPM, settings.ExcludeImages, stripShortcodesFunc(settings.IncludeShortcodes), hostStripTags)
 
 	calculatedPostfix := rt.AddPostfix(readingTime, settings.PostfixSingular, settings.Postfix)
 	output := rt.GenerateOutput(wpKses(settings.Label), readingTime, wpKses(calculatedPostfix), "block")
@@ -240,7 +259,7 @@ func excerptFilter(args []hs.Value) (hs.Value, error) {
 	}
 
 	rawContent := hostText("get_post_field", hs.Text("post_content"), hs.Int(postID))
-	readingTime := rt.CalculateReadingTime(rawContent, settings.WPM, settings.ExcludeImages, settings.IncludeShortcodes)
+	readingTime := rt.CalculateReadingTime(rawContent, settings.WPM, settings.ExcludeImages, stripShortcodesFunc(settings.IncludeShortcodes), hostStripTags)
 
 	calculatedPostfix := rt.AddPostfix(readingTime, settings.PostfixSingular, settings.Postfix)
 	output := rt.GenerateOutput(wpKses(settings.Label), readingTime, wpKses(calculatedPostfix), "block")

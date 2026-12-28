@@ -7,7 +7,7 @@ import "testing"
 func TestCalculateReadingTimeBasic(t *testing.T) {
 	// 300 words at 300 WPM = 1 minute
 	content := words(300)
-	got := CalculateReadingTime(content, 300, false, false)
+	got := CalculateReadingTime(content, 300, false, StripShortcodes, StripTags)
 	if got != "1" {
 		t.Errorf("300 words at 300 WPM = %q, want 1", got)
 	}
@@ -16,7 +16,7 @@ func TestCalculateReadingTimeBasic(t *testing.T) {
 func TestCalculateReadingTimeCeil(t *testing.T) {
 	// 350 words at 300 WPM = 1.167, ceil = 2
 	content := words(350)
-	got := CalculateReadingTime(content, 300, false, false)
+	got := CalculateReadingTime(content, 300, false, StripShortcodes, StripTags)
 	if got != "2" {
 		t.Errorf("350 words at 300 WPM = %q, want 2", got)
 	}
@@ -24,14 +24,14 @@ func TestCalculateReadingTimeCeil(t *testing.T) {
 
 func TestCalculateReadingTimeLessThanOne(t *testing.T) {
 	content := words(10)
-	got := CalculateReadingTime(content, 300, false, false)
+	got := CalculateReadingTime(content, 300, false, StripShortcodes, StripTags)
 	if got != "< 1" {
 		t.Errorf("10 words at 300 WPM = %q, want < 1", got)
 	}
 }
 
 func TestCalculateReadingTimeEmpty(t *testing.T) {
-	got := CalculateReadingTime("", 300, false, false)
+	got := CalculateReadingTime("", 300, false, StripShortcodes, StripTags)
 	if got != "< 1" {
 		t.Errorf("empty content = %q, want < 1", got)
 	}
@@ -40,7 +40,7 @@ func TestCalculateReadingTimeEmpty(t *testing.T) {
 func TestCalculateReadingTimeWithImages(t *testing.T) {
 	// Content with images: 300 words + 1 image (12 seconds = 12*300/60 = 60 words)
 	content := words(300) + ` <img src="test.jpg" /> `
-	got := CalculateReadingTime(content, 300, false, false)
+	got := CalculateReadingTime(content, 300, false, StripShortcodes, StripTags)
 	// 300 + 60 = 360 words at 300 WPM = 1.2, ceil = 2
 	if got != "2" {
 		t.Errorf("300 words + 1 image = %q, want 2", got)
@@ -49,7 +49,7 @@ func TestCalculateReadingTimeWithImages(t *testing.T) {
 
 func TestCalculateReadingTimeExcludeImages(t *testing.T) {
 	content := words(300) + ` <img src="test.jpg" /> `
-	got := CalculateReadingTime(content, 300, true, false)
+	got := CalculateReadingTime(content, 300, true, StripShortcodes, StripTags)
 	// Images excluded, 300 words at 300 WPM = 1
 	if got != "1" {
 		t.Errorf("300 words, images excluded = %q, want 1", got)
@@ -59,7 +59,7 @@ func TestCalculateReadingTimeExcludeImages(t *testing.T) {
 func TestCalculateReadingTimeWithShortcodes(t *testing.T) {
 	// Without includeShortcodes, shortcodes are stripped
 	content := words(280) + " [gallery ids='1,2,3'] " + words(20)
-	got := CalculateReadingTime(content, 300, true, false)
+	got := CalculateReadingTime(content, 300, true, StripShortcodes, StripTags)
 	// Shortcodes stripped, ~300 words remain
 	if got != "1" {
 		t.Errorf("with shortcodes stripped = %q, want 1", got)
@@ -68,7 +68,7 @@ func TestCalculateReadingTimeWithShortcodes(t *testing.T) {
 
 func TestCalculateReadingTimeIncludeShortcodes(t *testing.T) {
 	content := words(280) + " [gallery ids='1,2,3'] " + words(20)
-	got := CalculateReadingTime(content, 300, true, true)
+	got := CalculateReadingTime(content, 300, true, nil, StripTags)
 	// Shortcodes included: 280 + shortcode words + 20 > 300, so ceil > 1
 	if got != "2" {
 		t.Errorf("with shortcodes included = %q, want 2", got)
@@ -77,7 +77,7 @@ func TestCalculateReadingTimeIncludeShortcodes(t *testing.T) {
 
 func TestCalculateReadingTimeCustomWPM(t *testing.T) {
 	content := words(600)
-	got := CalculateReadingTime(content, 200, true, false)
+	got := CalculateReadingTime(content, 200, true, StripShortcodes, StripTags)
 	// 600 / 200 = 3
 	if got != "3" {
 		t.Errorf("600 words at 200 WPM = %q, want 3", got)
@@ -86,7 +86,7 @@ func TestCalculateReadingTimeCustomWPM(t *testing.T) {
 
 func TestCalculateReadingTimeZeroWPM(t *testing.T) {
 	content := words(300)
-	got := CalculateReadingTime(content, 0, true, false)
+	got := CalculateReadingTime(content, 0, true, StripShortcodes, StripTags)
 	// Should default to 300 WPM
 	if got != "1" {
 		t.Errorf("300 words at 0 WPM (default 300) = %q, want 1", got)
@@ -243,7 +243,7 @@ func TestCountImages(t *testing.T) {
 func TestHTMLContentReadingTime(t *testing.T) {
 	// Content with HTML tags should be stripped before counting
 	content := "<p>" + words(300) + "</p>"
-	got := CalculateReadingTime(content, 300, true, false)
+	got := CalculateReadingTime(content, 300, true, StripShortcodes, StripTags)
 	if got != "1" {
 		t.Errorf("HTML content = %q, want 1", got)
 	}

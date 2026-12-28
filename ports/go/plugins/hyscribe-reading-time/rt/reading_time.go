@@ -12,21 +12,25 @@ import (
 //
 // content is the raw post_content HTML. wpm is words per minute.
 // excludeImages controls whether images add to the reading time.
-// includeShortcodes controls whether shortcode content is counted.
+// stripShortcodes strips shortcodes from content (pass nil to keep them).
+// stripTags strips HTML tags from content.
 //
 // Returns a display string: "< 1" for under a minute, or the ceiling integer.
-func CalculateReadingTime(content string, wpm float64, excludeImages, includeShortcodes bool) string {
+func CalculateReadingTime(content string, wpm float64, excludeImages bool, stripShortcodes, stripTags func(string) string) string {
 	if wpm <= 0 {
 		wpm = 300
 	}
 
 	numberOfImages := countImages(content)
 
-	if !includeShortcodes {
-		content = StripShortcodes(content)
+	if stripShortcodes != nil {
+		content = stripShortcodes(content)
 	}
 
-	content = StripTags(content)
+	if stripTags != nil {
+		content = stripTags(content)
+	}
+
 	wordCount := CountWords(content)
 
 	if !excludeImages {

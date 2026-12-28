@@ -57,6 +57,10 @@ func FuzzCalculateReadingTime(f *testing.F) {
 	f.Add("", 0.0, true, true)
 	f.Add("<p>word word</p>", 100.0, false, true)
 	f.Fuzz(func(t *testing.T, content string, wpm float64, excludeImages, includeShortcodes bool) {
-		CalculateReadingTime(content, wpm, excludeImages, includeShortcodes) // Must not panic.
+		var sc func(string) string
+		if !includeShortcodes {
+			sc = StripShortcodes
+		}
+		CalculateReadingTime(content, wpm, excludeImages, sc, StripTags) // Must not panic.
 	})
 }
