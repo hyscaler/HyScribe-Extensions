@@ -16,7 +16,7 @@ func FuzzTextExcerpt(f *testing.F) {
 		if length > 10000 {
 			length = 10000
 		}
-		TextExcerpt(text, length, lengthType, finish) // Must not panic.
+		TextExcerpt(text, length, lengthType, finish, BalanceTags) // Must not panic.
 	})
 }
 

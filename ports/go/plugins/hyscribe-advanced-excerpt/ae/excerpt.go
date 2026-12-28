@@ -10,7 +10,7 @@ import (
 // TextExcerpt trims text to the given length by words or characters,
 // optionally finishing at a word or sentence boundary. Matches PHP's
 // Advanced_Excerpt::text_excerpt().
-func TextExcerpt(text string, length int, lengthType, finish string) string {
+func TextExcerpt(text string, length int, lengthType, finish string, balanceTags func(string) string) string {
 	tokens := tokenize(text)
 	var out strings.Builder
 	w := 0
@@ -58,7 +58,7 @@ func TextExcerpt(text string, length int, lengthType, finish string) string {
 	}
 
 	result := strings.TrimSpace(out.String())
-	return strings.TrimSpace(BalanceTags(result))
+	return strings.TrimSpace(balanceTags(result))
 }
 
 // tokenize splits text into HTML tags and text tokens (with trailing whitespace),

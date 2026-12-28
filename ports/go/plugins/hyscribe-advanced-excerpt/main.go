@@ -98,6 +98,10 @@ func getSettings() ae.Settings {
 	return ae.DefaultSettings()
 }
 
+func hostBalanceTags(s string) string {
+	return hostText("force_balance_tags", hs.Text(s))
+}
+
 // isExcluded checks if the current post is in the exclude_pages list.
 func isExcluded(s *ae.Settings) bool {
 	if len(s.ExcludePages) == 0 {
@@ -180,9 +184,9 @@ func filterExcerpt(content string, s *ae.Settings) string {
 		}
 	}
 
-	// Strip shortcodes
+	// Strip shortcodes via the host's strip_shortcodes.
 	if s.NoShortcode {
-		text = ae.StripShortcodes(text)
+		text = hostText("strip_shortcodes", hs.Text(text))
 	}
 
 	// Replace CDATA end sequence
@@ -195,8 +199,8 @@ func filterExcerpt(content string, s *ae.Settings) string {
 
 	textBeforeTrimming := text
 
-	// Create the excerpt
-	text = ae.TextExcerpt(text, s.Length, s.LengthType, s.Finish)
+	// Create the excerpt, using the host's force_balance_tags.
+	text = ae.TextExcerpt(text, s.Length, s.LengthType, s.Finish, hostBalanceTags)
 
 	// Add ellipsis and read-more link
 	lenBefore := len(strings.TrimSpace(textBeforeTrimming))

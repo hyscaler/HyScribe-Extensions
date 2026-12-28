@@ -9,7 +9,7 @@ import (
 
 func TestTextExcerptWords(t *testing.T) {
 	text := "one two three four five six seven eight nine ten"
-	got := TextExcerpt(text, 5, "words", "exact")
+	got := TextExcerpt(text, 5, "words", "exact", BalanceTags)
 	words := strings.Fields(got)
 	if len(words) != 5 {
 		t.Errorf("expected 5 words, got %d: %q", len(words), got)
@@ -18,7 +18,7 @@ func TestTextExcerptWords(t *testing.T) {
 
 func TestTextExcerptCharacters(t *testing.T) {
 	text := "Hello World this is a test"
-	got := TextExcerpt(text, 10, "characters", "exact")
+	got := TextExcerpt(text, 10, "characters", "exact", BalanceTags)
 	// Should trim to approximately 10 characters of text
 	if len(got) > 15 {
 		t.Errorf("too long for 10 chars: %q", got)
@@ -27,7 +27,7 @@ func TestTextExcerptCharacters(t *testing.T) {
 
 func TestTextExcerptFinishWord(t *testing.T) {
 	text := "Hello World this is testing"
-	got := TextExcerpt(text, 7, "characters", "word")
+	got := TextExcerpt(text, 7, "characters", "word", BalanceTags)
 	// Should finish the word "World" rather than cutting at 7 chars
 	if !strings.Contains(got, "World") {
 		t.Errorf("should finish word: %q", got)
@@ -36,7 +36,7 @@ func TestTextExcerptFinishWord(t *testing.T) {
 
 func TestTextExcerptFinishSentence(t *testing.T) {
 	text := "First sentence. Second sentence. Third sentence."
-	got := TextExcerpt(text, 2, "words", "sentence")
+	got := TextExcerpt(text, 2, "words", "sentence", BalanceTags)
 	if !strings.Contains(got, "sentence.") {
 		t.Errorf("should finish at sentence: %q", got)
 	}
@@ -44,7 +44,7 @@ func TestTextExcerptFinishSentence(t *testing.T) {
 
 func TestTextExcerptWithHTML(t *testing.T) {
 	text := "<p>Hello <strong>World</strong> this is a test</p>"
-	got := TextExcerpt(text, 3, "words", "exact")
+	got := TextExcerpt(text, 3, "words", "exact", BalanceTags)
 	// Should keep HTML tags and count only text words
 	if !strings.Contains(got, "<p>") {
 		t.Errorf("should preserve HTML tags: %q", got)
@@ -56,7 +56,7 @@ func TestTextExcerptWithHTML(t *testing.T) {
 
 func TestTextExcerptBalancesTags(t *testing.T) {
 	text := "<p>Hello <strong>World this is</strong> a test</p>"
-	got := TextExcerpt(text, 2, "words", "exact")
+	got := TextExcerpt(text, 2, "words", "exact", BalanceTags)
 	// Tags should be balanced
 	if strings.Count(got, "<strong>") != strings.Count(got, "</strong>") {
 		t.Errorf("unbalanced strong tags: %q", got)
@@ -67,7 +67,7 @@ func TestTextExcerptBalancesTags(t *testing.T) {
 }
 
 func TestTextExcerptEmpty(t *testing.T) {
-	got := TextExcerpt("", 10, "words", "exact")
+	got := TextExcerpt("", 10, "words", "exact", BalanceTags)
 	if got != "" {
 		t.Errorf("empty input should return empty, got %q", got)
 	}
