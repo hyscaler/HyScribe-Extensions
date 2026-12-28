@@ -62,11 +62,38 @@ func StripTags(s string) string {
 }
 
 // CleanCSS processes the raw CSS for output, matching PHP's sccss_the_css().
-// It strips tags and restores > selectors that wp_kses escapes.
+// It strips tags and restores > selectors that wp_kses escapes, then strips
+// again to catch tags that entity replacement revealed (e.g. </style&gt;
+// becoming </style>), and removes any remaining </style that could close
+// the element the CSS is printed inside.
 func CleanCSS(raw string) string {
 	css := StripTags(raw)
-	// wp_kses escapes > to &gt; - restore it for CSS selectors
-	return strings.ReplaceAll(css, "&gt;", ">")
+	css = strings.ReplaceAll(css, "&gt;", ">")
+	css = StripTags(css)
+	css = removeStyleClose(css)
+	return css
+}
+
+// removeStyleClose removes every occurrence of </style (case-insensitive)
+// so the CSS cannot close its own <style> element.
+func removeStyleClose(s string) string {
+	lower := strings.ToLower(s)
+	if !strings.Contains(lower, "</style") {
+		return s
+	}
+	var b strings.Builder
+	i := 0
+	for i < len(s) {
+		rest := strings.ToLower(s[i:])
+		idx := strings.Index(rest, "</style")
+		if idx < 0 {
+			b.WriteString(s[i:])
+			break
+		}
+		b.WriteString(s[i : i+idx])
+		i += idx + 7 // skip "</style" (7 chars)
+	}
+	return b.String()
 }
 
 // RenderStyle returns the <style> element for wp_head output.

@@ -65,6 +65,10 @@ func TestCleanCSS(t *testing.T) {
 		{"h1 &gt; h2 { margin: 0; }", "h1 > h2 { margin: 0; }"},
 		{"<style>body{}</style>", "body{}"},
 		{"", ""},
+		// XSS: entity-encoded close + script must not survive.
+		{"</style&gt;<script&gt;alert(1)</script&gt;", "alert(1)"},
+		// XSS: nested tag hides </style>.
+		{"<<b>/style><script>alert(1)</script>", "alert(1)"},
 	}
 	for _, tc := range tests {
 		got := CleanCSS(tc.input)
