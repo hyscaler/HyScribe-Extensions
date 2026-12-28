@@ -127,8 +127,11 @@ func TestBalanceTags(t *testing.T) {
 func TestTextAddMore(t *testing.T) {
 	text := "<p>Hello World</p>"
 	got := TextAddMore(text, "&hellip;", "Read more", "/post/", "My Post", false, false)
-	if !strings.Contains(got, "&amp;hellip;") {
+	if !strings.Contains(got, "&hellip;") {
 		t.Errorf("missing ellipsis: %q", got)
+	}
+	if strings.Contains(got, "&amp;hellip;") {
+		t.Errorf("ellipsis should not be double-escaped: %q", got)
 	}
 	if !strings.Contains(got, "Read more") {
 		t.Errorf("missing read more: %q", got)

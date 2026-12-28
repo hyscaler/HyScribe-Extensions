@@ -325,8 +325,6 @@ func extractTagName(tag string) string {
 // matching PHP's text_add_more(). The link is inserted before the last
 // closing tag if it's p, article, or section; otherwise appended.
 func TextAddMore(text, ellipsis, readMore, permalink, title string, linkNewTab, linkScreenReader bool) string {
-	ellipsis = EscHTML(ellipsis)
-
 	suffix := ellipsis
 	if readMore != "" {
 		screenReaderHTML := ""
