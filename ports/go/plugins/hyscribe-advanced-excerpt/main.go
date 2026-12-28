@@ -98,6 +98,20 @@ func getSettings() ae.Settings {
 	return ae.DefaultSettings()
 }
 
+// isExcluded checks if the current post is in the exclude_pages list.
+func isExcluded(s *ae.Settings) bool {
+	if len(s.ExcludePages) == 0 {
+		return false
+	}
+	id := intStr64(hostInt("get_the_ID"))
+	for _, p := range s.ExcludePages {
+		if p == id {
+			return true
+		}
+	}
+	return false
+}
+
 // excerptFilter handles get_the_excerpt.
 func excerptFilter(args []hs.Value) (hs.Value, error) {
 	content := ""
@@ -105,7 +119,7 @@ func excerptFilter(args []hs.Value) (hs.Value, error) {
 		content = fromHost(args[0])
 	}
 	s := getSettings()
-	if !s.TheExcerpt {
+	if !s.TheExcerpt || isExcluded(&s) {
 		return hs.Text(content), nil
 	}
 	return hs.Text(filterExcerpt(content, &s)), nil
@@ -118,7 +132,7 @@ func contentFilter(args []hs.Value) (hs.Value, error) {
 		content = fromHost(args[0])
 	}
 	s := getSettings()
-	if !s.TheContent {
+	if !s.TheContent || isExcluded(&s) {
 		return hs.Text(content), nil
 	}
 
