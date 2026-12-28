@@ -66,7 +66,7 @@ cp "$root/LICENSE" "$package/LICENSE"
 
 # 6. A reproducible zip: every file dated SOURCE_DATE_EPOCH, in a fixed order,
 #    no folder entries and no extra attributes.
-find "$package" -exec touch -h -t "$(date -r "$SOURCE_DATE_EPOCH" '+%Y%m%d%H%M.%S')" {} +
+find "$package" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 mkdir -p "$out"
 hyx="$(cd "$out" && pwd)/$id-$version.hyx"
 rm -f "$hyx"
