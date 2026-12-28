@@ -244,19 +244,35 @@ func shortcode(args []hs.Value) (hs.Value, error) {
 	return hs.Text(""), nil
 }
 
+// settingsLink appends the Settings link to plugin action links.
+// The host sends a JSON object ({"deactivate":"..."}), not an array.
 func settingsLink(args []hs.Value) (hs.Value, error) {
 	raw := ""
 	if len(args) > 0 {
-		raw = fromHost(args[0])
+		raw = trimJSON(fromHost(args[0]))
 	}
-	link := ae.SettingsLink()
-	if raw == "" || raw == "[]" {
-		return hs.JSON(`["` + jsonEsc(link) + `"]`), nil
+	link := jsonEsc(ae.SettingsLink())
+	if raw == "" || raw == "{}" {
+		return hs.JSON(`{"settings":"` + link + `"}`), nil
+	}
+	if len(raw) > 1 && raw[len(raw)-1] == '}' {
+		return hs.JSON(raw[:len(raw)-1] + `,"settings":"` + link + `"}`), nil
 	}
 	if len(raw) > 1 && raw[len(raw)-1] == ']' {
-		return hs.JSON(raw[:len(raw)-1] + `,"` + jsonEsc(link) + `"]`), nil
+		return hs.JSON(raw[:len(raw)-1] + `,"` + link + `"]`), nil
 	}
-	return hs.JSON(`["` + jsonEsc(link) + `"]`), nil
+	return hs.JSON(`{"settings":"` + link + `"}`), nil
+}
+
+func trimJSON(s string) string {
+	i, j := 0, len(s)
+	for i < j && (s[i] == ' ' || s[i] == '\t' || s[i] == '\n' || s[i] == '\r') {
+		i++
+	}
+	for j > i && (s[j-1] == ' ' || s[j-1] == '\t' || s[j-1] == '\n' || s[j-1] == '\r') {
+		j--
+	}
+	return s[i:j]
 }
 
 func jsonEsc(s string) string {
