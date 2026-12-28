@@ -117,6 +117,12 @@ func hostText(name string, args ...hs.Value) string {
 	return fromHost(v)
 }
 
+// wpKses filters HTML through the host's wp_kses with the plugin's allowed
+// tags (br, em, b, strong with no attributes).
+func wpKses(s string) string {
+	return hostText("wp_kses", hs.Text(s), hs.JSON(rt.KsesAllowed))
+}
+
 func hostInt(name string, args ...hs.Value) int64 {
 	v, err := hs.Get(name, args...)
 	if err != nil {
@@ -180,7 +186,7 @@ func shortcode(args []hs.Value) (hs.Value, error) {
 	readingTime := rt.CalculateReadingTime(content, settings.WPM, settings.ExcludeImages, settings.IncludeShortcodes)
 
 	calculatedPostfix := rt.AddPostfix(readingTime, postfixSingular, postfix)
-	output := rt.GenerateOutput(label, readingTime, calculatedPostfix, "")
+	output := rt.GenerateOutput(wpKses(label), readingTime, wpKses(calculatedPostfix), "")
 
 	return hs.Text(output), nil
 }
@@ -207,7 +213,7 @@ func contentFilter(args []hs.Value) (hs.Value, error) {
 	readingTime := rt.CalculateReadingTime(rawContent, settings.WPM, settings.ExcludeImages, settings.IncludeShortcodes)
 
 	calculatedPostfix := rt.AddPostfix(readingTime, settings.PostfixSingular, settings.Postfix)
-	output := rt.GenerateOutput(settings.Label, readingTime, calculatedPostfix, "block")
+	output := rt.GenerateOutput(wpKses(settings.Label), readingTime, wpKses(calculatedPostfix), "block")
 
 	return hs.Text(output + content), nil
 }
@@ -234,7 +240,7 @@ func excerptFilter(args []hs.Value) (hs.Value, error) {
 	readingTime := rt.CalculateReadingTime(rawContent, settings.WPM, settings.ExcludeImages, settings.IncludeShortcodes)
 
 	calculatedPostfix := rt.AddPostfix(readingTime, settings.PostfixSingular, settings.Postfix)
-	output := rt.GenerateOutput(settings.Label, readingTime, calculatedPostfix, "block")
+	output := rt.GenerateOutput(wpKses(settings.Label), readingTime, wpKses(calculatedPostfix), "block")
 
 	return hs.Text(output + content), nil
 }

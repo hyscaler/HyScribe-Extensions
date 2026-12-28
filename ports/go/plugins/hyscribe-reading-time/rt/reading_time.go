@@ -184,7 +184,8 @@ func AddPostfix(readingTime, singular, multiple string) string {
 }
 
 // GenerateOutput generates the reading time HTML output, matching PHP's
-// rt_generate_reading_time_output().
+// rt_generate_reading_time_output(). The label and postfix must already be
+// sanitized by the caller (the host's wp_kses with the plugin's allowed tags).
 func GenerateOutput(label, readingTime, postfix, style string) string {
 	var b strings.Builder
 	b.WriteString(`<span class="span-reading-time rt-reading-time"`)
@@ -194,14 +195,18 @@ func GenerateOutput(label, readingTime, postfix, style string) string {
 		b.WriteString(`;"`)
 	}
 	b.WriteString(`><span class="rt-label rt-prefix">`)
-	b.WriteString(WPKses(label))
+	b.WriteString(label)
 	b.WriteString(`</span> <span class="rt-time"> `)
 	b.WriteString(EscHTML(readingTime))
 	b.WriteString(`</span> <span class="rt-label rt-postfix">`)
-	b.WriteString(WPKses(postfix))
+	b.WriteString(postfix)
 	b.WriteString(`</span></span>`)
 	return b.String()
 }
+
+// KsesAllowed is the JSON allowed-tags list the PHP plugin passes to wp_kses:
+// br, em, b, strong with no attributes.
+const KsesAllowed = `{"br":[],"em":[],"b":[],"strong":[]}`
 
 // SettingsLink returns the HTML for the Settings link on the Plugins screen.
 func SettingsLink() string {
