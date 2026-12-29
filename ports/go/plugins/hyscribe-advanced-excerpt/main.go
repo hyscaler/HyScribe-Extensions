@@ -99,18 +99,43 @@ func getSettings() ae.Settings {
 }
 
 func hostBalanceTags(s string) string {
-	return hostText("force_balance_tags", hs.Text(s))
+	v, err := hs.Get("force_balance_tags", hs.Text(s))
+	if err != nil {
+		return s
+	}
+	return fromHost(v)
 }
 
-// isExcluded checks if the current post is in the exclude_pages list.
+// hostKses passes a saved value through wp_kses_post so a stored script
+// cannot run on every listing page.
+func hostKses(s string) string {
+	r := hostText("wp_kses_post", hs.Text(s))
+	if r == "" {
+		return s
+	}
+	return r
+}
+
+// isExcluded checks if the current page type is in the exclude_pages list.
+// The saved values are page kinds like "home", "feed", "search", "author",
+// "category", "tag", matched against WordPress conditionals.
 func isExcluded(s *ae.Settings) bool {
 	if len(s.ExcludePages) == 0 {
 		return false
 	}
-	id := intStr64(hostInt("get_the_ID"))
+	conditionals := map[string]string{
+		"home":     "is_home",
+		"feed":     "is_feed",
+		"search":   "is_search",
+		"author":   "is_author",
+		"category": "is_category",
+		"tag":      "is_tag",
+	}
 	for _, p := range s.ExcludePages {
-		if p == id {
-			return true
+		if cond, ok := conditionals[p]; ok {
+			if hs.Is(cond) {
+				return true
+			}
 		}
 	}
 	return false
@@ -140,8 +165,13 @@ func contentFilter(args []hs.Value) (hs.Value, error) {
 		return hs.Text(content), nil
 	}
 
-	// Skip on singular pages
-	if hs.Is("is_singular") {
+	// Skip on singular pages; if the host refuses the conditional, leave
+	// the content alone rather than cutting it on a single post.
+	singular, singularErr := hs.IsErr("is_singular")
+	if singularErr != nil {
+		return hs.Text(content), nil
+	}
+	if singular {
 		return hs.Text(content), nil
 	}
 
@@ -157,9 +187,11 @@ func contentFilter(args []hs.Value) (hs.Value, error) {
 }
 
 func filterExcerpt(content string, s *ae.Settings) string {
-	// Get raw post content via get_post_field (get_the_content is not served).
+	// Build the excerpt from the content the filter receives: it already has
+	// rendered blocks, respects the "more" tag, and for password-protected
+	// posts it holds the password form instead of the stored text.
 	postID := hostInt("get_the_ID")
-	text := hostText("get_post_field", hs.Text("post_content"), hs.Int(postID))
+	text := content
 	if text == "" {
 		return content
 	}
@@ -176,9 +208,9 @@ func filterExcerpt(content string, s *ae.Settings) string {
 	if content != "" && !s.NoCustom {
 		if !s.NoCustomFromCustom {
 			if s.LinkOnCustomExcerpt && s.AddLink {
-				permalink := hostText("get_permalink")
+				permalink := hostText("get_permalink", hs.Int(postID))
 				title := hostText("get_post_field", hs.Text("post_title"), hs.Int(postID))
-				return ae.TextAddMore(content, "", s.ReadMore, permalink, title, s.LinkNewTab, s.LinkScreenReader)
+				return ae.TextAddMore(content, "", hostKses(s.ReadMore), permalink, title, s.LinkNewTab, s.LinkScreenReader)
 			}
 			return content
 		}
@@ -186,7 +218,9 @@ func filterExcerpt(content string, s *ae.Settings) string {
 
 	// Strip shortcodes via the host's strip_shortcodes.
 	if s.NoShortcode {
-		text = hostText("strip_shortcodes", hs.Text(text))
+		if stripped, err := hs.Get("strip_shortcodes", hs.Text(text)); err == nil {
+			text = fromHost(stripped)
+		}
 	}
 
 	// Replace CDATA end sequence
@@ -207,18 +241,18 @@ func filterExcerpt(content string, s *ae.Settings) string {
 	lenAfter := len(strings.TrimSpace(text))
 
 	if !s.LinkExcludeLength || lenAfter < lenBefore {
-		permalink := hostText("get_permalink")
+		permalink := hostText("get_permalink", hs.Int(postID))
 		title := hostText("get_post_field", hs.Text("post_title"), hs.Int(postID))
 		readMore := ""
 		if s.AddLink {
-			readMore = s.ReadMore
+			readMore = hostKses(s.ReadMore)
 		}
-		text = ae.TextAddMore(text, s.Ellipsis, readMore, permalink, title, s.LinkNewTab, s.LinkScreenReader)
+		text = ae.TextAddMore(text, hostKses(s.Ellipsis), readMore, permalink, title, s.LinkNewTab, s.LinkScreenReader)
 	}
 
 	// Link whole excerpt
 	if s.LinkExcerpt {
-		permalink := hostText("get_permalink")
+		permalink := hostText("get_permalink", hs.Int(postID))
 		text = `<a href="` + permalink + `">` + text + `</a>`
 	}
 
@@ -259,11 +293,12 @@ func settingsLink(args []hs.Value) (hs.Value, error) {
 	if raw == "" || raw == "{}" {
 		return hs.JSON(`{"settings":"` + link + `"}`), nil
 	}
+	// Prepend: the original uses array_unshift, so Settings comes first.
 	if len(raw) > 1 && raw[len(raw)-1] == '}' {
-		return hs.JSON(raw[:len(raw)-1] + `,"settings":"` + link + `"}`), nil
+		return hs.JSON(`{"settings":"` + link + `",` + raw[1:]), nil
 	}
 	if len(raw) > 1 && raw[len(raw)-1] == ']' {
-		return hs.JSON(raw[:len(raw)-1] + `,"` + link + `"]`), nil
+		return hs.JSON(`["` + link + `",` + raw[1:]), nil
 	}
 	return hs.JSON(`{"settings":"` + link + `"}`), nil
 }
