@@ -7,7 +7,7 @@
 kind = "plugin"
 id = "hyscribe-post-cloner"
 version = "3.0.20"
-sdk = "0.8"
+sdk = "0.9"
 replaces = "post-duplicator/m4c-postduplicator.php"
 replaces_versions = "=3.0.20"
 compatibility = "partial"
