@@ -22,7 +22,8 @@ HyScribe Advanced Excerpt is an independent port. It is not made, endorsed, spon
 
 All logic is implemented as pure Go in the `ae` package, testable natively with `go test`:
 
-- The `get_the_excerpt` and `the_content` filters for advanced excerpt generation
+- The `the_content` filter for advanced excerpt generation (the `get_the_excerpt`
+  filter is registered but waits on the host, which does not run it in v0.2.11)
 - HTML tag preservation with per-tag control (allow list)
 - Word or character count trimming with exact, word and sentence boundary finishing
 - Customizable ellipsis and read-more link (new tab, screen reader, title replacement)

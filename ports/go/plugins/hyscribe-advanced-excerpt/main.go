@@ -123,16 +123,8 @@ func isExcluded(s *ae.Settings) bool {
 	if len(s.ExcludePages) == 0 {
 		return false
 	}
-	conditionals := map[string]string{
-		"home":     "is_home",
-		"feed":     "is_feed",
-		"search":   "is_search",
-		"author":   "is_author",
-		"category": "is_category",
-		"tag":      "is_tag",
-	}
 	for _, p := range s.ExcludePages {
-		if cond, ok := conditionals[p]; ok {
+		if cond, ok := ae.ExcludeConditionals[p]; ok {
 			if hs.Is(cond) {
 				return true
 			}

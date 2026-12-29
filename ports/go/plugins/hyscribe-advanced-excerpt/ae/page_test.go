@@ -54,6 +54,59 @@ func TestRenderPageExcludePages(t *testing.T) {
 	}
 }
 
+func TestExcludeConditionals(t *testing.T) {
+	// Every key in ExcludePagesList must have a matching conditional.
+	for _, ep := range ExcludePagesList {
+		if ep.Key == "woocommerce" {
+			continue // WooCommerce is a third-party conditional, not mapped.
+		}
+		cond, ok := ExcludeConditionals[ep.Key]
+		if !ok {
+			t.Errorf("ExcludePagesList key %q has no conditional mapping", ep.Key)
+			continue
+		}
+		if cond == "" {
+			t.Errorf("ExcludeConditionals[%q] is empty", ep.Key)
+		}
+	}
+	// Verify the expected mappings.
+	tests := map[string]string{
+		"home":     "is_home",
+		"feed":     "is_feed",
+		"search":   "is_search",
+		"author":   "is_author",
+		"category": "is_category",
+		"tag":      "is_tag",
+	}
+	for key, want := range tests {
+		got, ok := ExcludeConditionals[key]
+		if !ok {
+			t.Errorf("missing conditional for %q", key)
+		} else if got != want {
+			t.Errorf("ExcludeConditionals[%q] = %q, want %q", key, got, want)
+		}
+	}
+}
+
+// TestTextExcerptPasswordProtected verifies that the excerpt function works
+// on the content the filter receives (which for password-protected posts is
+// the password form, not the stored text). The actual protection is in
+// main.go which passes the filter's content parameter to filterExcerpt.
+func TestTextExcerptPasswordProtected(t *testing.T) {
+	// Simulate what the host gives for a password-protected post: the
+	// password form HTML, not the stored content.
+	passwordForm := `<form action="https://example.com/wp-login.php?action=postpass" method="post"><p>This content is password protected.</p><p><label>Password: <input name="post_password" type="password" size="20" /></label><input type="submit" name="Submit" value="Enter" /></p></form>`
+	got := TextExcerpt(passwordForm, 5, "words", "exact", BalanceTags)
+	// The excerpt should contain words from the password form, not from
+	// any stored content. It should not panic or return empty.
+	if got == "" {
+		t.Error("excerpt of password form should not be empty")
+	}
+	if !strings.Contains(got, "password") {
+		t.Errorf("excerpt should contain password form text: %q", got)
+	}
+}
+
 func TestRenderPageFinishOptions(t *testing.T) {
 	s := DefaultSettings()
 	html := RenderPage(&s, "", "")

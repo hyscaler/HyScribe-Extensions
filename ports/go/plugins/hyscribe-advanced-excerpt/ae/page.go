@@ -24,6 +24,17 @@ var ExcludePagesList = []struct{ Key, Label string }{
 	{"woocommerce", "WooCommerce Products"},
 }
 
+// ExcludeConditionals maps the saved exclude_pages values to the WordPress
+// conditional tag that checks for each page kind.
+var ExcludeConditionals = map[string]string{
+	"home":     "is_home",
+	"feed":     "is_feed",
+	"search":   "is_search",
+	"author":   "is_author",
+	"category": "is_category",
+	"tag":      "is_tag",
+}
+
 // RenderPage renders the settings page HTML.
 func RenderPage(s *Settings, saved, nonceField string) string {
 	var b strings.Builder
