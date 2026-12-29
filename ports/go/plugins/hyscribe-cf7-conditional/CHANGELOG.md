@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## 2.8.10-2 (Unreleased)
+
+Drop-in port for Conditional Fields for Contact Form 7 2.8.10 by Jules Colle, GPLv2 or later.
+
+- The browser check compares the Conditional fields tab as each side prints it: with HyScribe Contact Forms 6.2.6-4 the host's `wp_kses()` sanitizes the editor as WordPress 7.2 does, so the tab's attributes and quotes no longer need reading alike first.
+
 ## 2.8.10-1 (Unreleased)
 
 Drop-in port for Conditional Fields for Contact Form 7 2.8.10 by Jules Colle, GPLv2 or later.

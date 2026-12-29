@@ -245,21 +245,10 @@ def form_fields(page, ident):
     return [(name, value or '') for name, value in parser.fields]
 
 
-def sorted_tag(match):
-    attrs = re.findall(r'\s+([^\s=>]+)(?:="([^"]*)")?', match.group(2))
-    return f'<{match.group(1)}' + ''.join(f' {name}' if value is None or value == '' and f'{name}=""' not in match.group(2)
-                                           else f' {name}="{value}"' for name, value in sorted(attrs)) + '>'
-
-
 def panel(page):
-    """The Conditional fields tab as Contact Form 7's formatter prints it,
-    each tag's attributes sorted and `&#039;` as `&#39;`: WordPress 7.2's
-    wp_kses() rewrites both so, the Contact Forms port's formatter as
-    WordPress 7.1.5 does, which keeps them as printed."""
+    """The Conditional fields tab as each side prints it."""
     found = re.search(r'<section [^>]*id="wpcf7cf-conditional-panel".*?</section>', page, re.S)
-    if not found:
-        return None
-    return re.sub(r'<([a-z0-9]+)((?:\s+[^>]*)?)>', sorted_tag, found.group(0).replace('&#039;', '&#39;'))
+    return found.group(0) if found else None
 
 
 def editor_screen(side, ident):

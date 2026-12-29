@@ -8,7 +8,7 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-cf7-conditional"
-version = "2.8.10-1"
+version = "2.8.10-2"
 sdk = "0.9"
 replaces = "cf7-conditional-fields/conditional-fields.php"
 replaces_versions = "=2.8.10"
