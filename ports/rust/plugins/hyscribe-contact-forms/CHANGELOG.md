@@ -2,6 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
+## 6.2.6-3 (Unreleased)
+
+Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.
+
+- Other extensions add to the form screens through the hooks Contact Form 7 fires there for other plugins: `wpcf7_editor_panels` of the editor's panels with the form as JSON (a panel as `{title, callback}` naming one of Contact Form 7's four, or `{title, content}` with the markup its callback prints, which goes through the formatter as PHP's output does), `wpcf7_admin_footer` after the tag generator dialogs, fired as a filter of the markup printed so far, `wpcf7_copy` of a form's copy with the original, and `wpcf7_after_create` or `wpcf7_after_update`, then `wpcf7_after_save`, after each save and copy. Add Contact Form's template is titled "Untitled", as PHP titles it. Matched against PHP Contact Form 7 6.2.6 with the test add-on on the six hooks (`reference/admin-addon-golden.php`, 4 editor pages and 4 saves and copies).
+- The formatter's `wp_kses()` takes out control characters and keeps a `style` attribute as `safecss_filter_attr()` keeps it, as PHP does for the markup another extension's panel prints (30 PHP cases).
+
 ## 6.2.6-2 (Unreleased)
 
 Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.

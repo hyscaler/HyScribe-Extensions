@@ -77,6 +77,7 @@ fn find_args_are_prepare_items_s() {
         posted: "[]".into(),
         filtered: false,
         answer: String::new(),
+        hooks: None,
     };
     let args = |query: &str, per| find_args(&Golden::new(&case(query)), per);
     let expected = |values: [&str; 5]| -> Vec<(&'static str, String)> {
@@ -121,6 +122,7 @@ fn unknown_orders_and_bracketed_urls() {
         posted: "[]".into(),
         filtered: false,
         answer: String::new(),
+        hooks: None,
     };
     let form = forms().remove(0);
     let listed = || Listed {

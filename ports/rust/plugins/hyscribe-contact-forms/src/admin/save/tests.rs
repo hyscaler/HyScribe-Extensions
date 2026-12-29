@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use super::*;
-use crate::admin::golden::{Golden, forms, saves};
+use crate::admin::golden::{Case, Golden, addon_saves, forms, saves};
 use crate::admin::request;
 
 /// The ID a test gives a new form, which the golden masks.
@@ -72,24 +72,106 @@ fn compare(plan: &Plan, php: &Json, (name, filtered): (&str, bool)) {
     }
 }
 
-#[test]
-fn saves_are_php_s() {
+/// The hooks a written form fires once it is, as the test add-on logs
+/// them, the new form's ID masked.
+fn fired(plan: &Plan) -> Vec<String> {
+    let Plan::Write(write, then) = plan else {
+        return Vec::new();
+    };
+    let mut form = write.form.clone();
+    form.id = write.id.unwrap_or(NEW);
+    let json = crate::form::admin_json(&form).encode();
+    let hooks = after(then).map(|hook| format!("[\"{hook}\",{json}]"));
+    hooks
+        .map(|hook| hook.replace(&NEW.to_string(), "%new%"))
+        .into()
+}
+
+/// The saves of `cases`, each checked against PHP's rows and, with the
+/// test add-on, the hooks it logged: how many there were.
+fn checked(cases: Vec<Case>) -> usize {
     let all = forms();
     let find = |id: u64| {
         let form = all.iter().find(|form| form.form.id == id);
         form.map(|form| form.form.clone())
     };
     let mut seen = 0;
-    for case in saves() {
+    for case in cases {
         let site = Golden::new(&case);
         let action = request(&site, "action");
         let planned = plan(&site, &action, &find);
         let php = Json::parse(&case.answer).unwrap();
         let planned = planned.unwrap().unwrap();
         compare(&planned, &php, (&case.name, case.filtered));
+        if let Some(hooks) = &case.hooks {
+            let mut logged = site.log.borrow().clone();
+            logged.extend(fired(&planned));
+            assert_eq!(logged.join("\n"), *hooks, "{}", case.name);
+        }
         seen += 1;
     }
-    assert_eq!(seen, 27);
+    seen
+}
+
+#[test]
+fn saves_are_php_s() {
+    assert_eq!(checked(saves()), 27);
+}
+
+#[test]
+fn other_extensions_see_saves_and_change_copies_as_php_lets_them() {
+    assert_eq!(checked(addon_saves()), 4);
+}
+
+#[test]
+fn a_copy_takes_what_wpcf7_copy_answers() {
+    let copying = |answer: &str| {
+        let mut site = site(1, "", "[]");
+        site.copy_answer = Some(answer.into());
+        site
+    };
+    let original = forms().remove(1).form;
+    for answer in ["null", "[]", r#"{"title":7,"properties":[]}"#] {
+        let copy = copied(&copying(answer), &original);
+        assert_eq!(copy.title, format!("{}_copy", original.title), "{answer}");
+        assert_eq!((copy.id, &copy.messages), (0, &original.messages));
+    }
+    let answer = r#"{"title":"Mine","locale":"fr_FR","properties":{"form":"[text b]","mail":[],"mail_2":{"active":true},"additional_settings":"x: y"}}"#;
+    let copy = copied(&copying(answer), &original);
+    assert_eq!(
+        (copy.title.as_str(), copy.locale.as_str()),
+        ("Mine", "fr_FR")
+    );
+    assert_eq!(
+        (copy.form.as_str(), copy.additional_settings.as_str()),
+        ("[text b]", "x: y")
+    );
+    assert_eq!(
+        (copy.mail.encode(), copy.mail_2.encode()),
+        ("[]".into(), "{\"active\":true}".into())
+    );
+    assert_eq!(copy.messages, original.messages);
+}
+
+#[test]
+fn a_save_fires_create_or_update_then_save() {
+    let list = Url::parse("http://x/a?page=wpcf7").unwrap();
+    let saved = |created| Then::Saved {
+        list: list.clone(),
+        tab: String::new(),
+        created,
+    };
+    assert_eq!(
+        after(&saved(true)),
+        ["wpcf7_after_create", "wpcf7_after_save"]
+    );
+    assert_eq!(
+        after(&saved(false)),
+        ["wpcf7_after_update", "wpcf7_after_save"]
+    );
+    let copied = Then::Copied(list.clone());
+    assert_eq!(after(&copied), ["wpcf7_after_create", "wpcf7_after_save"]);
+    assert!(fired(&Plan::Redirect(String::new())).is_empty());
 }
 
 #[test]
@@ -114,6 +196,7 @@ fn site(user: u64, query: &str, posted: &str) -> Golden {
         posted: posted.into(),
         filtered: false,
         answer: String::new(),
+        hooks: None,
     })
 }
 

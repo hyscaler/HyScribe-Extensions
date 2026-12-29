@@ -117,3 +117,23 @@ fn attributes_are_rewritten_as_wp_kses_hair_writes_them() {
         "<dialog id=\"d\"></dialog>"
     );
 }
+
+#[test]
+fn styles_are_kept_as_safecss_filter_attr_keeps_them() {
+    let php = rows("style");
+    assert_eq!(php.len(), 30);
+    for row in php {
+        let style = unhex(row[0]);
+        let html = format!(
+            "<span style=\"{}\">x</span>",
+            hyscribe_sdk::format::esc_attr(&style)
+        );
+        assert_eq!(kses(&html), unhex(row[1]), "{style:?}");
+    }
+}
+
+#[test]
+fn control_characters_go_before_the_markup_is_read() {
+    assert_eq!(kses("a\0b\x01<b\x1f>c\tz\n</b>"), "ab<b>c\tz\n</b>");
+    assert_eq!(without_calls("calc(1px", &CSS_FUNCTIONS), "calc(1px");
+}

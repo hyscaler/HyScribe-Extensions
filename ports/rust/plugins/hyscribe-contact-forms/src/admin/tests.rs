@@ -12,6 +12,7 @@ fn site(user: u64, query: &str) -> Golden {
         posted: "[]".into(),
         filtered: false,
         answer: String::new(),
+        hooks: None,
     })
 }
 

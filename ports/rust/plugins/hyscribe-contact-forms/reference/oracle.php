@@ -45,7 +45,9 @@ function wp_hash( $data, $scheme = 'auth', $algo = 'md5' ) {
 // A test add-on: it logs the arguments of the hooks Contact Form 7 fires for
 // other plugins to /tmp/cf7-golden/hooks.log, objects as the port passes
 // them, changes the submission when `your-subject` asks it to, and changes
-// the properties and hidden fields of the form titled "Golden addon".
+// the properties and hidden fields of the form titled "Golden addon". In the
+// admin it adds panels to the form editor, prints at its foot, marks a copy
+// and logs the saves.
 if ( is_dir( '/tmp/cf7-golden' ) && ( 'cli' !== PHP_SAPI || defined( 'CF7_GOLDEN_ADDON' ) ) ) {
 	$cf7_log = static function ( ...$entry ) {
 		file_put_contents( '/tmp/cf7-golden/hooks.log', wp_json_encode( $entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n", FILE_APPEND );
@@ -58,6 +60,12 @@ if ( is_dir( '/tmp/cf7-golden' ) && ( 'cli' !== PHP_SAPI || defined( 'CF7_GOLDEN
 	};
 	$cf7_form = static function ( $form ) use ( $cf7_tags ) {
 		return array( 'id' => $form->id(), 'title' => $form->title(), 'locale' => $form->locale(), 'form_tags' => $cf7_tags( $form->scan_form_tags() ) );
+	};
+	// A form as the port hands it to the admin's hooks: as above, its tags
+	// scanned from its template as it stands, with its properties.
+	$cf7_admin = static function ( $form ) use ( $cf7_tags ) {
+		$tags = WPCF7_FormTagsManager::get_instance()->scan( $form->prop( 'form' ) );
+		return array( 'id' => $form->id(), 'title' => $form->title(), 'locale' => $form->locale(), 'form_tags' => $cf7_tags( $tags ), 'properties' => $form->get_properties() );
 	};
 	$cf7_asked = static function () {
 		$submission = WPCF7_Submission::get_instance();
@@ -161,6 +169,47 @@ if ( is_dir( '/tmp/cf7-golden' ) && ( 'cli' !== PHP_SAPI || defined( 'CF7_GOLDEN
 		10,
 		4
 	);
+	$cf7_panel = static function ( $form ) {
+		echo '<div class="addon-panel" data-form=\'' . esc_attr( (string) $form->id() ) . "'>\n<h2>Add-on &amp; " . esc_html( $form->title() ) . "</h2>\n<input type=checkbox name=\"addon-field\" value=\"1\" checked>\n<textarea name=\"addon-text\">" . esc_textarea( "a'b \"q\"\r\n<b> & \x00\x01" ) . "</textarea><br>\n<span style=\"color: red;\" onclick=\"x()\">x</span></div>";
+	};
+	add_filter(
+		'wpcf7_editor_panels',
+		function ( $panels ) use ( $cf7_log, $cf7_panel ) {
+			$cf7_log( 'wpcf7_editor_panels', array_map( static fn ( $panel ) => array( 'title' => $panel['title'], 'callback' => $panel['callback'] ), $panels ) );
+			$panels['addon-panel'] = array( 'title' => 'Add-on <b>&</b>', 'callback' => $cf7_panel );
+			$panels['9 not a name'] = array( 'title' => 'Dropped', 'callback' => $cf7_panel );
+			$panels['addon-missing'] = array( 'title' => 'No callback', 'callback' => 'cf7_golden_no_such_function' );
+			return $panels;
+		}
+	);
+	add_action(
+		'wpcf7_admin_footer',
+		function ( $post ) use ( $cf7_log, $cf7_admin ) {
+			$cf7_log( 'wpcf7_admin_footer', $cf7_admin( $post ) );
+			echo '<div id="addon-footer" data-title="' . esc_attr( $post->title() ) . '"></div>';
+		}
+	);
+	add_filter(
+		'wpcf7_copy',
+		function ( $new, $original ) use ( $cf7_log, $cf7_admin ) {
+			$cf7_log( 'wpcf7_copy', $cf7_admin( $new ), $cf7_admin( $original ) );
+			$props = $new->get_properties();
+			$props['messages']['addon_copied'] = $original->id();
+			$props['addon_unknown'] = 'kept out';
+			$new->set_properties( $props );
+			return $new;
+		},
+		10,
+		2
+	);
+	foreach ( array( 'wpcf7_after_create', 'wpcf7_after_update', 'wpcf7_after_save' ) as $cf7_hook ) {
+		add_action(
+			$cf7_hook,
+			function ( $form ) use ( $cf7_log, $cf7_admin, $cf7_hook ) {
+				$cf7_log( $cf7_hook, $cf7_admin( $form ) );
+			}
+		);
+	}
 	add_filter(
 		'wpcf7_mail_components',
 		function ( $components, $form, $mail ) use ( $cf7_log, $cf7_form, $cf7_asked ) {

@@ -422,3 +422,136 @@ fn the_list_is_read_without_a_search() {
     host.state(|state| state.values.insert("admin_url".into(), Value::Null));
     assert!(forms(Vec::new()).is_ok());
 }
+
+/// What another extension is handed on `hook`, each call's arguments.
+fn seen_on(
+    host: &TestHost<ContactForm7>,
+    hook: &str,
+    answer: impl Fn(&[Value]) -> Value + 'static,
+) -> std::rc::Rc<std::cell::RefCell<Vec<Vec<Value>>>> {
+    let seen = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let held = seen.clone();
+    host.add(hook, 10, move |args| {
+        let answered = answer(&args);
+        held.borrow_mut().push(args);
+        answered
+    });
+    seen
+}
+
+fn json_arg(value: &Value) -> Json {
+    match value {
+        Value::Json(json) => Json::parse(json).unwrap(),
+        other => panic!("not JSON: {other:?}"),
+    }
+}
+
+#[test]
+fn a_save_fires_its_actions_to_other_extensions() {
+    let host = site(&EDITOR, &save_of("7001"));
+    ask(&host, "{}", &save_of("7001"));
+    let hooks = [
+        "wpcf7_after_create",
+        "wpcf7_after_update",
+        "wpcf7_after_save",
+    ];
+    let seen = hooks.map(|hook| seen_on(&host, hook, |args| args[0].clone()));
+    assert_eq!(load(Vec::new()), Ok(Value::Null));
+    assert!(seen[0].borrow().is_empty());
+    for seen in &seen[1..] {
+        // The form's ID is the one the update answers, 1 on the test host.
+        let form = json_arg(&seen.borrow()[0][0]);
+        assert_eq!(form.get("id"), Some(&Json::Number("1".into())));
+        let properties = form.get("properties").unwrap();
+        assert_eq!(properties.get("form"), Some(&Json::text("[text \"a\"]")));
+    }
+    let host = site(&EDITOR, &save_of("-1"));
+    ask(&host, "{}", &save_of("-1"));
+    let seen = hooks.map(|hook| seen_on(&host, hook, |args| args[0].clone()));
+    assert_eq!(load(Vec::new()), Ok(Value::Null));
+    assert!(seen[1].borrow().is_empty());
+    let created = json_arg(&seen[0].borrow()[0][0]);
+    assert_eq!(created.get("id"), Some(&Json::Number("1".into())));
+    assert_eq!(seen[2].borrow().len(), 1);
+}
+
+#[test]
+fn a_copy_is_what_wpcf7_copy_answers() {
+    let copy = "{\"action\":\"copy\",\"post\":\"7001\",\"_wpnonce\":\"nonce-wpcf7-copy-contact-form_7001\"}";
+    let host = site(&EDITOR, copy);
+    ask(&host, "{}", copy);
+    let seen = seen_on(&host, "wpcf7_copy", |args| {
+        let mut new = json_arg(&args[0]);
+        let Json::Map(entries) = &mut new else {
+            panic!("no form")
+        };
+        entries.retain(|(key, _)| key != "title");
+        entries.push(("title".into(), Json::text("Theirs")));
+        Value::Json(new.encode())
+    });
+    let saved = seen_on(&host, "wpcf7_after_save", |args| args[0].clone());
+    assert_eq!(load(Vec::new()), Ok(Value::Null));
+    let args = seen.borrow()[0].clone();
+    let (new, original) = (json_arg(&args[0]), json_arg(&args[1]));
+    assert_eq!(new.get("id"), Some(&Json::Null));
+    assert_eq!(new.get("title"), Some(&Json::text("Contact form 1_copy")));
+    assert_eq!(original.get("id"), Some(&Json::Number("7001".into())));
+    let inserted = host.state(|state| Json::parse(&state.inserted[0]).unwrap());
+    assert_eq!(inserted.get("post_title"), Some(&Json::text("Theirs")));
+    let after = json_arg(&saved.borrow()[0][0]);
+    assert_eq!(after.get("title"), Some(&Json::text("Theirs")));
+    let site = Host::read().unwrap();
+    host.add("wpcf7_copy", 20, |_| Value::Text("no form".into()));
+    assert_eq!(site.copy("{}".into(), "{}".into()), "null");
+}
+
+#[test]
+fn other_extensions_add_panels_and_print_at_the_foot() {
+    let host = site(&EDITOR, "{}");
+    let panels = seen_on(&host, "wpcf7_editor_panels", |args| {
+        let mut panels = json_arg(&args[0]);
+        let Json::Map(entries) = &mut panels else {
+            panic!("no panels")
+        };
+        let theirs = Json::parse("{\"title\":\"Theirs\",\"content\":\"<p>their panel</p>\"}");
+        entries.push(("their-panel".into(), theirs.unwrap()));
+        Value::Json(panels.encode())
+    });
+    let footer = seen_on(&host, "wpcf7_admin_footer", |args| match &args[0] {
+        Value::Text(text) => Value::Text(format!("{text}<div id=\"their-footer\"></div>")),
+        other => panic!("not text: {other:?}"),
+    });
+    let editor = shown(
+        &host,
+        "{\"post\":\"7001\",\"active-tab\":\"their-panel\"}",
+        forms,
+    );
+    assert!(
+        editor.contains("data-active-tab=\"4\"") && editor.contains("<p>their panel</p>"),
+        "{editor}"
+    );
+    assert!(
+        editor.ends_with("<div id=\"their-footer\"></div>"),
+        "{editor}"
+    );
+    let given = json_arg(&panels.borrow()[0][0]);
+    let form = given.get("form-panel").unwrap().get("callback").unwrap();
+    assert_eq!(form, &Json::text("wpcf7_editor_panel_form"));
+    let form = json_arg(&panels.borrow()[0][1]);
+    assert_eq!(form.get("id"), Some(&Json::Number("7001".into())));
+    assert_eq!(json_arg(&footer.borrow()[0][1]), form);
+    let new = shown(&host, "{}", add_new);
+    assert!(new.contains("<p>their panel</p>"), "{new}");
+    let form = json_arg(&footer.borrow()[1][1]);
+    assert_eq!(
+        (form.get("id"), form.get("title")),
+        (Some(&Json::Null), Some(&Json::text("Untitled")))
+    );
+    let host = site(&EDITOR, "{}");
+    host.add("wpcf7_editor_panels", 10, |_| {
+        Value::Text("no panels".into())
+    });
+    host.add("wpcf7_admin_footer", 10, |_| Value::Null);
+    let editor = shown(&host, "{\"post\":\"7001\"}", forms);
+    assert!(!editor.contains("contact-form-editor-tabs"), "{editor}");
+}

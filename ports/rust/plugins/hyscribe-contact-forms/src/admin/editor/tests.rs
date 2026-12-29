@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use super::*;
-use crate::admin::golden::{Golden, forms, pages, same};
+use crate::admin::golden::{Case, Form, Golden, addon_forms, addon_pages, forms, pages, same};
 
-#[test]
-fn editors_are_php_s() {
-    let all = forms();
-    let template = crate::install::get_template(
+/// The editors of `cases`, each checked against PHP's page and, with the
+/// test add-on, the hooks it logged: how many there were.
+fn editors(cases: Vec<Case>, all: &[Form]) -> usize {
+    let mut template = crate::install::get_template(
         "admin@default-install.test",
         "http://127.0.0.1:8081",
         "en_US",
     );
-    let editors = pages()
+    template.title = "Untitled".into();
+    let editors = cases
         .into_iter()
         .filter(|case| case.answer.contains("id=\"wpcf7-contact-form-editor\""));
     let mut seen = 0;
@@ -37,9 +38,40 @@ fn editors_are_php_s() {
         };
         let printed = page(&site, &editing).unwrap();
         same(&site.masked(&printed), &case.answer, &case.name);
+        let logged = site.log.borrow().join("\n");
+        assert_eq!(logged, case.hooks.unwrap_or_default(), "{}", case.name);
         seen += 1;
     }
-    assert_eq!(seen, 15);
+    seen
+}
+
+#[test]
+fn editors_are_php_s() {
+    assert_eq!(editors(pages(), &forms()), 15);
+}
+
+#[test]
+fn other_extensions_add_panels_and_print_at_the_foot_as_php_lets_them() {
+    assert_eq!(editors(addon_pages(), &addon_forms()), 4);
+}
+
+#[test]
+fn panels_are_added_as_wpcf7_editor_does() {
+    assert!(is_name("a") && is_name("Z-_:.9"));
+    assert!(!is_name("") && !is_name("9a") && !is_name("-a") && !is_name("a b"));
+    let form = forms().remove(0).form;
+    let panels = Json::parse(
+        r#"{"a":{"title":"One","content":"<p>1</p>"},"b":{"title":2,"callback":"wpcf7_editor_panel_none"},"a":{"title":"Again","content":"<p>2</p>"}}"#,
+    )
+    .unwrap();
+    let added = added(&form, &panels);
+    let expected = [("a", "Again", "<p>2</p>"), ("b", "2", "")];
+    let added: Vec<(&str, &str, &str)> = added
+        .iter()
+        .map(|(id, title, body)| (id.as_str(), title.as_str(), body.as_str()))
+        .collect();
+    assert_eq!(added, expected);
+    assert!(super::added(&form, &Json::List(Vec::new())).is_empty());
 }
 
 #[test]

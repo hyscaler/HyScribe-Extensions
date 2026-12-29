@@ -318,3 +318,29 @@ fn other_extensions_answers_are_read_as_php_reads_them() {
     let html = form_html(&form, &BTreeMap::new(), &page, &mut 0).unwrap();
     assert!(html.contains(&plain));
 }
+
+#[test]
+fn set_properties_takes_only_the_properties_it_is_given() {
+    let mut held = ContactForm {
+        form: "[text a]".into(),
+        additional_settings: "x: y".into(),
+        mail: Json::text("mail"),
+        ..ContactForm::default()
+    };
+    let before = held.clone();
+    held.set_properties(&Json::map(Vec::new()));
+    assert_eq!(held, before);
+    held.set_properties(&Json::map(Vec::from([
+        ("form", Json::text("[email b]")),
+        ("mail", Json::List(Vec::new())),
+        ("mail_2", Json::text("second")),
+        ("messages", Json::text("third")),
+        ("additional_settings", Json::text("")),
+        ("other", Json::text("left out")),
+    ])));
+    assert_eq!(held.form, "[email b]");
+    assert_eq!(
+        held.properties().encode(),
+        "{\"form\":\"[email b]\",\"mail\":[],\"mail_2\":\"second\",\"messages\":\"third\",\"additional_settings\":\"\"}"
+    );
+}

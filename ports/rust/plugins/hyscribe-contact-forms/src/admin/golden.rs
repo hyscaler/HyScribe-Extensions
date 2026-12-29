@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! `tests/golden/admin.tsv` (`reference/admin-golden.php`): its forms, and
-//! a [`Site`] answering each recorded case as PHP saw it.
+//! a [`Site`] answering each recorded case as PHP saw it; `admin-addon.tsv`
+//! (`reference/admin-addon-golden.php`), the same screens with the test
+//! add-on of `reference/oracle.php` on the admin's hooks.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -14,6 +16,7 @@ use crate::json::Json;
 use crate::tests::unhex;
 
 const GOLDEN: &str = include_str!("../../tests/golden/admin.tsv");
+const ADDON: &str = include_str!("../../tests/golden/admin-addon.tsv");
 
 /// A form of the run: the form, its author's display name, its date, its
 /// stored `_config_validation` and its `_hash`.
@@ -26,7 +29,17 @@ pub(crate) struct Form {
 }
 
 pub(crate) fn forms() -> Vec<Form> {
-    let rows = GOLDEN.lines().filter(|line| line.starts_with("form\t"));
+    forms_of(GOLDEN)
+}
+
+/// The forms of the run with the test add-on, the same but for their
+/// hashes, which a save dates.
+pub(crate) fn addon_forms() -> Vec<Form> {
+    forms_of(ADDON)
+}
+
+fn forms_of(golden: &str) -> Vec<Form> {
+    let rows = golden.lines().filter(|line| line.starts_with("form\t"));
     rows.map(|line| {
         let f: Vec<&str> = line.split('\t').collect();
         let props = Json::parse(&unhex(f[6])).unwrap();
@@ -62,10 +75,22 @@ pub(crate) struct Case {
     /// The site has `DISALLOW_UNFILTERED_HTML`.
     pub(crate) filtered: bool,
     pub(crate) answer: String,
+    /// The hooks the test add-on logged, one JSON entry a line, for a case
+    /// with the add-on.
+    pub(crate) hooks: Option<String>,
 }
 
 pub(crate) fn pages() -> Vec<Case> {
-    let rows = GOLDEN.lines().filter(|line| line.starts_with("page\t"));
+    pages_of(GOLDEN)
+}
+
+/// The screens with the test add-on.
+pub(crate) fn addon_pages() -> Vec<Case> {
+    pages_of(ADDON)
+}
+
+fn pages_of(golden: &str) -> Vec<Case> {
+    let rows = golden.lines().filter(|line| line.starts_with("page\t"));
     rows.map(|line| {
         let f: Vec<&str> = line.split('\t').collect();
         Case {
@@ -76,6 +101,7 @@ pub(crate) fn pages() -> Vec<Case> {
             posted: "[]".into(),
             filtered: f[5] == "1",
             answer: unhex(f[6]),
+            hooks: f.get(7).map(|hooks| unhex(hooks)),
         }
     })
     .collect()
@@ -83,7 +109,16 @@ pub(crate) fn pages() -> Vec<Case> {
 
 /// The recorded saves, copies and deletes.
 pub(crate) fn saves() -> Vec<Case> {
-    let rows = GOLDEN.lines().filter(|line| line.starts_with("save\t"));
+    saves_of(GOLDEN)
+}
+
+/// The saves and copies with the test add-on.
+pub(crate) fn addon_saves() -> Vec<Case> {
+    saves_of(ADDON)
+}
+
+fn saves_of(golden: &str) -> Vec<Case> {
+    let rows = golden.lines().filter(|line| line.starts_with("save\t"));
     rows.map(|line| {
         let f: Vec<&str> = line.split('\t').collect();
         Case {
@@ -94,6 +129,7 @@ pub(crate) fn saves() -> Vec<Case> {
             posted: unhex(f[4]),
             filtered: f[5] == "1",
             answer: unhex(f[6]),
+            hooks: f.get(7).map(|hooks| unhex(hooks)),
         }
     })
     .collect()
@@ -121,6 +157,12 @@ pub(crate) struct Golden {
     pub(crate) admin: String,
     /// The nonces handed out, each a token of a nonce's length.
     nonces: core::cell::RefCell<Vec<String>>,
+    /// Whether the test add-on is on the admin's hooks.
+    pub(crate) addon: bool,
+    /// What the add-on logged, each entry as `wp_json_encode()` writes it.
+    pub(crate) log: core::cell::RefCell<Vec<String>>,
+    /// What another extension answers `wpcf7_copy`, in place of the add-on.
+    pub(crate) copy_answer: Option<String>,
 }
 
 impl Golden {
@@ -155,6 +197,9 @@ impl Golden {
             validated,
             nonces: Default::default(),
             admin: "http://127.0.0.1:8081/wp-admin/admin.php".into(),
+            addon: case.hooks.is_some(),
+            log: Default::default(),
+            copy_answer: None,
         }
     }
 }
@@ -245,6 +290,98 @@ impl Site for Golden {
     fn bulk_validate(&self) -> (String, u64) {
         self.validated.clone()
     }
+    /// The test add-on's `wpcf7_editor_panels`: two panels of its own and
+    /// one whose ID is no name.
+    fn editor_panels(&self, panels: String, form: String) -> String {
+        if !self.addon {
+            return panels;
+        }
+        self.logged("wpcf7_editor_panels", &[&panels]);
+        let (form, panels) = (Json::parse(&form).unwrap(), Json::parse(&panels).unwrap());
+        let mut entries = match panels {
+            Json::Map(entries) => entries,
+            _ => Vec::new(),
+        };
+        let panel = |title: &str, key: &str, value: Json| {
+            Json::map(Vec::from([("title", Json::text(title)), (key, value)]))
+        };
+        let content = Json::Text(addon_panel(&form));
+        entries.extend([
+            (
+                "addon-panel".into(),
+                panel("Add-on <b>&</b>", "content", content.clone()),
+            ),
+            ("9 not a name".into(), panel("Dropped", "content", content)),
+            (
+                "addon-missing".into(),
+                panel(
+                    "No callback",
+                    "callback",
+                    Json::text("cf7_golden_no_such_function"),
+                ),
+            ),
+        ]);
+        Json::Map(entries).encode()
+    }
+    /// The test add-on's `wpcf7_admin_footer`.
+    fn admin_footer(&self, form: String) -> String {
+        if !self.addon {
+            return String::new();
+        }
+        self.logged("wpcf7_admin_footer", &[&form]);
+        let title = Json::parse(&form).unwrap().get("title").unwrap().string();
+        format!(
+            "<div id=\"addon-footer\" data-title=\"{}\"></div>",
+            hyscribe_sdk::format::esc_attr(&title)
+        )
+    }
+    /// The test add-on's `wpcf7_copy`: a message naming the original and a
+    /// property `set_properties()` leaves out.
+    fn copy(&self, new: String, original: String) -> String {
+        if let Some(answer) = &self.copy_answer {
+            return answer.clone();
+        }
+        if !self.addon {
+            return new;
+        }
+        self.logged("wpcf7_copy", &[&new, &original]);
+        // The add-on's messages with its own after them, and a property
+        // set_properties() leaves out; the rest of the copy as it was.
+        let id = Json::parse(&original).unwrap().get("id").unwrap().encode();
+        let copy = Json::parse(&new).unwrap();
+        let messages = copy.get("properties").unwrap().get("messages").unwrap();
+        let held = messages.encode();
+        let held = held.strip_suffix('}').unwrap();
+        let messages = Json::parse(&format!("{held},\"addon_copied\":{id}}}")).unwrap();
+        let properties = Json::map(Vec::from([
+            ("messages", messages),
+            ("addon_unknown", Json::text("kept out")),
+        ]));
+        Json::map(Vec::from([("properties", properties)])).encode()
+    }
+}
+
+impl Golden {
+    /// The add-on's log entry of `hook` with its arguments, each JSON.
+    pub(crate) fn logged(&self, hook: &str, args: &[&str]) {
+        let args = args.iter().map(|arg| Json::parse(arg).unwrap());
+        let entry = core::iter::once(Json::text(hook)).chain(args);
+        self.log
+            .borrow_mut()
+            .push(Json::List(entry.collect()).encode());
+    }
+}
+
+/// What the test add-on's panel prints for `form`.
+fn addon_panel(form: &Json) -> String {
+    use hyscribe_sdk::format::{esc_attr, esc_html};
+    let field = |key: &str| form.get(key).map(Json::string).unwrap_or_default();
+    format!(
+        "<div class=\"addon-panel\" data-form='{}'>\n<h2>Add-on &amp; {}</h2>\n<input type=checkbox name=\"addon-field\" value=\"1\" checked>\n<textarea name=\"addon-text\">{}</textarea><br>\n<span style=\"color: red;\" onclick=\"x()\">x</span></div>",
+        esc_attr(&field("id")),
+        esc_html(&field("title")),
+        crate::escape::esc_textarea("a'b \"q\"\r\n<b> & \u{0}\u{1}"),
+    )
 }
 
 /// `port` is `php`, or the test fails showing where they part.

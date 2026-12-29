@@ -104,19 +104,8 @@ impl ContactForm {
     /// order, with the form as JSON; the answer read as `(array)` reads it,
     /// a property it lacks left empty.
     fn filter_properties(&mut self) {
-        let array = |json: &Json| match json {
-            Json::Null => Json::List(Vec::new()),
-            json => json.clone(),
-        };
-        let properties = Json::map(Vec::from([
-            ("form", Json::text(&self.form)),
-            ("mail", array(&self.mail)),
-            ("mail_2", array(&self.mail_2)),
-            ("messages", array(&self.messages)),
-            ("additional_settings", Json::text(&self.additional_settings)),
-        ]));
         let args = [Value::Json(form_json(self, &scan(&self.form)).encode())];
-        let given = Value::Json(properties.encode());
+        let given = Value::Json(self.properties().encode());
         let answer = hooks::filter::<ContactForm7>("wpcf7_contact_form_properties", given, &args);
         let Value::Json(json) = answer else {
             return;
@@ -128,6 +117,43 @@ impl ContactForm {
         self.mail_2 = property("mail_2");
         self.messages = property("messages");
         self.additional_settings = property("additional_settings").string();
+    }
+
+    /// `get_properties()`, in PHP's order, a property never set an empty
+    /// array.
+    pub(crate) fn properties(&self) -> Json {
+        let array = |json: &Json| match json {
+            Json::Null => Json::List(Vec::new()),
+            json => json.clone(),
+        };
+        Json::map(Vec::from([
+            ("form", Json::text(&self.form)),
+            ("mail", array(&self.mail)),
+            ("mail_2", array(&self.mail_2)),
+            ("messages", array(&self.messages)),
+            ("additional_settings", Json::text(&self.additional_settings)),
+        ]))
+    }
+
+    /// `set_properties( $properties )` of an answer: each of the five
+    /// properties it holds replaces the form's, any other key is left out.
+    pub(crate) fn set_properties(&mut self, properties: &Json) {
+        let given = |name: &str| properties.get(name).cloned();
+        if let Some(form) = given("form") {
+            self.form = form.string();
+        }
+        if let Some(mail) = given("mail") {
+            self.mail = mail;
+        }
+        if let Some(mail_2) = given("mail_2") {
+            self.mail_2 = mail_2;
+        }
+        if let Some(messages) = given("messages") {
+            self.messages = messages;
+        }
+        if let Some(settings) = given("additional_settings") {
+            self.additional_settings = settings.string();
+        }
     }
 
     /// The first form `query` finds, as `WPCF7_ContactForm::find()` with
@@ -198,14 +224,31 @@ impl ContactForm {
 }
 
 /// The form as other extensions get it in place of PHP's object: its
-/// `id`, `title`, `locale` and `form_tags`.
+/// `id` (`null` for one not saved yet, as `id()` answers), `title`,
+/// `locale` and `form_tags`.
 pub(crate) fn form_json(form: &ContactForm, tags: &[FormTag]) -> Json {
-    Json::map(Vec::from([
-        ("id", Json::Number(form.id.to_string())),
+    Json::map(form_entries(form, tags))
+}
+
+fn form_entries(form: &ContactForm, tags: &[FormTag]) -> Vec<(&'static str, Json)> {
+    let id = match form.id {
+        0 => Json::Null,
+        id => Json::Number(id.to_string()),
+    };
+    Vec::from([
+        ("id", id),
         ("title", Json::text(&form.title)),
-        ("locale", Json::text(&form.locale)),
+        ("locale", Json::text(form.locale())),
         ("form_tags", tags_json(tags)),
-    ]))
+    ])
+}
+
+/// The form as the admin's hooks hand it to other extensions: as
+/// [`form_json`], with its `properties` as `get_properties()` answers them.
+pub(crate) fn admin_json(form: &ContactForm) -> Json {
+    let mut entries = form_entries(form, &scan(&form.form));
+    entries.push(("properties", form.properties()));
+    Json::map(entries)
 }
 
 /// Form-tags as other extensions get them: each one's `type`, `basetype`

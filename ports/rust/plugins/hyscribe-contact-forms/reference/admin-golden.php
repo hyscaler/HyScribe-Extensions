@@ -16,6 +16,10 @@
 // page, query, filtered (DISALLOW_UNFILTERED_HTML), output; `save`, a write:
 // case, user, query, posted form as JSON, filtered, its answer as JSON. Text
 // fields are hex.
+//
+// Run by admin-addon-golden.php, which defines CF7_GOLDEN_ADDON, it runs
+// its own cases with the test add-on of oracle.php on, each row ending in
+// the entries the add-on logged on the admin's hooks.
 
 const USERS = array(
 	1 => 'administrator',
@@ -125,7 +129,32 @@ function cf7_golden_cases() {
 	$cases[] = array( 'delete-bulk-author', 802, 'wpcf7', 'action=delete&post[]=%form:1%&_wpnonce=%nonce:bulk-posts%', array() );
 	$cases[] = array( 'delete-bulk-none', 1, 'wpcf7', 'action=delete&post[]=999999&_wpnonce=%nonce:bulk-posts%', array() );
 	$cases[] = array( 'delete-bad-nonce', 1, 'wpcf7', 'action=delete', array( 'post_ID' => '%form:1%', '_wpnonce' => 'bad' ) );
+	if ( defined( 'CF7_GOLDEN_ADDON' ) ) {
+		return array(
+			array( 'addon-edit', 1, 'wpcf7', $edit( 0 ) ),
+			array( 'addon-edit-tab', 1, 'wpcf7', $edit( 1, '&active-tab=addon-panel' ) ),
+			array( 'addon-edit-author', 802, 'wpcf7', $edit( 0 ) ),
+			array( 'addon-new', 1, 'wpcf7-new', '' ),
+			array( 'addon-save', 1, 'wpcf7', 'action=save', $post + array( 'post_ID' => '%form:0%', '_wpnonce' => '%nonce:wpcf7-save-contact-form_%form:0%%', 'addon-field' => '1' ) ),
+			array( 'addon-save-new', 801, 'wpcf7', 'action=save', $post + array( 'post_ID' => '-1', '_wpnonce' => '%nonce:wpcf7-save-contact-form_-1%' ) ),
+			array( 'addon-copy', 1, 'wpcf7', 'action=copy&post=%form:2%&_wpnonce=%nonce:wpcf7-copy-contact-form_%form:2%%', array() ),
+			array( 'addon-copy-post-id', 801, 'wpcf7', 'action=copy', array( 'post_ID' => '%form:1%', '_wpnonce' => '%nonce:wpcf7-copy-contact-form_%form:1%%' ) ),
+		);
+	}
 	return $cases;
+}
+
+const CF7_GOLDEN_ADMIN_HOOKS = array( 'wpcf7_editor_panels', 'wpcf7_admin_footer', 'wpcf7_copy', 'wpcf7_after_create', 'wpcf7_after_update', 'wpcf7_after_save' );
+
+// With the add-on, a tab and the entries it logged on the admin's hooks, hex.
+function cf7_golden_hooks() {
+	if ( ! defined( 'CF7_GOLDEN_ADDON' ) ) {
+		return '';
+	}
+	$log = '/tmp/cf7-golden/hooks.log';
+	$lines = file_exists( $log ) ? explode( "\n", rtrim( file_get_contents( $log ), "\n" ) ) : array();
+	$kept = array_filter( $lines, static fn ( $line ) => in_array( json_decode( $line, true )[0] ?? null, CF7_GOLDEN_ADMIN_HOOKS, true ) );
+	return "\t" . bin2hex( cf7_golden_mask( implode( "\n", $kept ) ) );
 }
 
 // %form:<n>% to the run's IDs and %nonce:<action>% to the user's nonces.
@@ -206,6 +235,7 @@ function cf7_golden_case( $case ) {
 	$hook = get_plugin_page_hook( $plugin_page, 'wpcf7-dashboard' );
 	$before = (int) $wpdb->get_var( "SELECT MAX(ID) FROM $wpdb->posts" );
 	$answer = null;
+	@unlink( '/tmp/cf7-golden/hooks.log' );
 	ob_start();
 	try {
 		set_current_screen( $hook );
@@ -217,7 +247,7 @@ function cf7_golden_case( $case ) {
 	$printed = ob_get_clean();
 	if ( null === $posted ) {
 		$out = null === $answer ? $printed : cf7_golden_json( $answer );
-		echo "page\t$name\t$user\t$page\t", bin2hex( $query ), "\t", $filtered ? 1 : 0, "\t", bin2hex( cf7_golden_mask( $out ) ), "\n";
+		echo "page\t$name\t$user\t$page\t", bin2hex( $query ), "\t", $filtered ? 1 : 0, "\t", bin2hex( cf7_golden_mask( $out ) ), cf7_golden_hooks(), "\n";
 	} else {
 		$new = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(ID) FROM $wpdb->posts WHERE ID > %d AND post_type = 'wpcf7_contact_form'", $before ) );
 		if ( $new ) {
@@ -245,7 +275,7 @@ function cf7_golden_case( $case ) {
 		}
 		$json = cf7_golden_mask( cf7_golden_json( $answer ) );
 		$json = preg_replace( '/"timestamp":[0-9]+/', '"timestamp":"%now%"', $json );
-		echo "save\t$name\t$user\t", bin2hex( $query ), "\t", bin2hex( cf7_golden_mask( cf7_golden_json( $posted ) ) ), "\t", $filtered ? 1 : 0, "\t", bin2hex( $json ), "\n";
+		echo "save\t$name\t$user\t", bin2hex( $query ), "\t", bin2hex( cf7_golden_mask( cf7_golden_json( $posted ) ) ), "\t", $filtered ? 1 : 0, "\t", bin2hex( $json ), cf7_golden_hooks(), "\n";
 	}
 	$wpdb->query( 'ROLLBACK' );
 }
@@ -339,6 +369,6 @@ if ( isset( $argv[1] ) ) {
 require '/var/www/html/wp-load.php';
 cf7_golden_setup();
 foreach ( array_keys( cf7_golden_cases() ) as $index ) {
-	passthru( 'php ' . escapeshellarg( __FILE__ ) . ' ' . $index );
+	passthru( 'php ' . escapeshellarg( $argv[0] ) . ' ' . $index );
 }
 cf7_golden_teardown();

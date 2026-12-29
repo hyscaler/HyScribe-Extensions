@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! `WPCF7_HTMLFormatter::print()`'s `wp_kses()` of the screens' own markup, attributes
-//! rewritten as `wp_kses_hair()` rewrites them; text was escaped already.
+//! rewritten as `wp_kses_hair()` rewrites them, `style` through
+//! `safecss_filter_attr()`; text was escaped already.
 
 use alloc::format;
 use alloc::string::String;
@@ -803,6 +804,12 @@ fn start_tag(tag: &str) -> String {
                 if URI.contains(&attr.as_str()) {
                     value = bad_protocol(&value);
                 }
+                if attr == "style" {
+                    value = safecss(&value);
+                    if value.is_empty() {
+                        continue;
+                    }
+                }
                 out.push_str(&format!(" {attr}=\"{}\"", recode(&value)));
             }
         }
@@ -812,10 +819,412 @@ fn start_tag(tag: &str) -> String {
     out
 }
 
-/// The markup `print()` echoes.
+/// `safe_style_css`'s properties, `--*` aside.
+const SAFE_CSS: [&str; 185] = [
+    "background",
+    "background-color",
+    "background-image",
+    "background-position",
+    "background-repeat",
+    "background-size",
+    "background-attachment",
+    "background-blend-mode",
+    "border",
+    "border-radius",
+    "border-width",
+    "border-color",
+    "border-style",
+    "border-right",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-bottom",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-top",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "border-spacing",
+    "border-collapse",
+    "caption-side",
+    "columns",
+    "column-count",
+    "column-fill",
+    "column-gap",
+    "column-rule",
+    "column-span",
+    "column-width",
+    "display",
+    "color",
+    "filter",
+    "font",
+    "font-family",
+    "font-size",
+    "font-style",
+    "font-variant",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "text-align",
+    "text-decoration",
+    "text-indent",
+    "text-transform",
+    "white-space",
+    "height",
+    "min-height",
+    "max-height",
+    "width",
+    "min-width",
+    "max-width",
+    "margin",
+    "margin-right",
+    "margin-bottom",
+    "margin-left",
+    "margin-top",
+    "margin-block-start",
+    "margin-block-end",
+    "margin-inline-start",
+    "margin-inline-end",
+    "padding",
+    "padding-right",
+    "padding-bottom",
+    "padding-left",
+    "padding-top",
+    "padding-block-start",
+    "padding-block-end",
+    "padding-inline-start",
+    "padding-inline-end",
+    "flex",
+    "flex-basis",
+    "flex-direction",
+    "flex-flow",
+    "flex-grow",
+    "flex-shrink",
+    "flex-wrap",
+    "gap",
+    "row-gap",
+    "grid-template-columns",
+    "grid-auto-columns",
+    "grid-column-start",
+    "grid-column-end",
+    "grid-column",
+    "grid-column-gap",
+    "grid-template-rows",
+    "grid-auto-rows",
+    "grid-row-start",
+    "grid-row-end",
+    "grid-row",
+    "grid-row-gap",
+    "grid-gap",
+    "justify-content",
+    "justify-items",
+    "justify-self",
+    "align-content",
+    "align-items",
+    "align-self",
+    "clear",
+    "cursor",
+    "direction",
+    "float",
+    "list-style-type",
+    "object-fit",
+    "object-position",
+    "opacity",
+    "overflow",
+    "vertical-align",
+    "writing-mode",
+    "position",
+    "top",
+    "right",
+    "bottom",
+    "left",
+    "z-index",
+    "box-shadow",
+    "aspect-ratio",
+    "container-type",
+    "fill",
+    "fill-opacity",
+    "fill-rule",
+    "stroke",
+    "stroke-dasharray",
+    "stroke-dashoffset",
+    "stroke-linecap",
+    "stroke-linejoin",
+    "stroke-miterlimit",
+    "stroke-opacity",
+    "stroke-width",
+    "color-interpolation",
+    "color-interpolation-filters",
+    "paint-order",
+    "stop-color",
+    "stop-opacity",
+    "flood-color",
+    "flood-opacity",
+    "lighting-color",
+    "marker",
+    "marker-end",
+    "marker-mid",
+    "marker-start",
+    "clip-path",
+    "clip-rule",
+    "mask",
+    "mask-type",
+    "cx",
+    "cy",
+    "r",
+    "rx",
+    "ry",
+    "x",
+    "y",
+    "d",
+    "alignment-baseline",
+    "baseline-shift",
+    "dominant-baseline",
+    "glyph-orientation-horizontal",
+    "glyph-orientation-vertical",
+    "text-anchor",
+    "unicode-bidi",
+    "word-spacing",
+    "font-size-adjust",
+    "font-stretch",
+    "color-rendering",
+    "image-rendering",
+    "shape-rendering",
+    "text-rendering",
+    "vector-effect",
+    "transform",
+    "transform-origin",
+    "pointer-events",
+    "visibility",
+];
+
+/// `$css_url_data_types`.
+const URL_CSS: [&str; 14] = [
+    "background",
+    "background-image",
+    "cursor",
+    "filter",
+    "list-style",
+    "list-style-image",
+    "clip-path",
+    "fill",
+    "marker",
+    "marker-end",
+    "marker-mid",
+    "marker-start",
+    "mask",
+    "stroke",
+];
+
+/// The functions `safecss_filter_attr()` takes out before it tests a value.
+const CSS_FUNCTIONS: [&str; 36] = [
+    "var",
+    "calc",
+    "min",
+    "max",
+    "minmax",
+    "clamp",
+    "repeat",
+    "matrix",
+    "matrix3d",
+    "perspective",
+    "rotate",
+    "rotate3d",
+    "rotateX",
+    "rotateY",
+    "rotateZ",
+    "scale",
+    "scale3d",
+    "scaleX",
+    "scaleY",
+    "scaleZ",
+    "skew",
+    "skewX",
+    "skewY",
+    "translate",
+    "translate3d",
+    "translateX",
+    "translateY",
+    "translateZ",
+    "circle",
+    "ellipse",
+    "inset",
+    "path",
+    "polygon",
+    "rect",
+    "shape",
+    "xywh",
+];
+
+/// The end of the balanced parentheses opening at `text[0]`, past the `)`.
+fn balanced(text: &str) -> Option<usize> {
+    let mut depth = 0usize;
+    for (at, c) in text.char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(at + 1);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+fn word_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || c == '_'
+}
+
+/// `preg_replace( '/\b(?:<names>)(\((?:[^()]|(?1))*\))/', '', $text )`, the
+/// names those of `functions`, or a gradient's with `gradient`.
+fn without_calls(text: &str, functions: &[&str]) -> String {
+    let mut out = String::new();
+    let mut at = 0;
+    'scan: while at < text.len() {
+        let before = text.get(..at).and_then(|b| b.chars().next_back());
+        if !before.is_some_and(word_char) {
+            let rest = text.get(at..).unwrap_or_default();
+            for name in functions {
+                let Some(call) = rest.strip_prefix(name) else {
+                    continue;
+                };
+                if !call.starts_with('(') {
+                    continue;
+                }
+                if let Some(end) = balanced(call) {
+                    at += name.len() + end;
+                    continue 'scan;
+                }
+            }
+        }
+        let c = text
+            .get(at..)
+            .and_then(|r| r.chars().next())
+            .unwrap_or_default();
+        out.push(c);
+        at += c.len_utf8();
+    }
+    out
+}
+
+/// The gradients `safecss_filter_attr()` takes out, longest first.
+const GRADIENTS: [&str; 6] = [
+    "repeating-linear-gradient",
+    "repeating-radial-gradient",
+    "repeating-conic-gradient",
+    "linear-gradient",
+    "radial-gradient",
+    "conic-gradient",
+];
+
+/// `/url\([^)]+\)/`'s matches, each with whether its URL is kept.
+fn urls(value: &str) -> Option<Vec<&str>> {
+    let mut found = Vec::new();
+    let mut rest = value;
+    while let Some(at) = rest.find("url(") {
+        let tail = rest.get(at + 4..).unwrap_or_default();
+        let Some(close) = tail.find(')').filter(|close| *close > 0) else {
+            rest = tail;
+            continue;
+        };
+        let whole = rest.get(at..at + 5 + close).unwrap_or_default();
+        let inner = tail.get(..close).unwrap_or_default();
+        let inner =
+            inner.trim_matches(|c: char| c.is_ascii() && (is_space(c as u8) || c == '\x0b'));
+        let unquoted = ['"', '\'']
+            .iter()
+            .find_map(|q| inner.strip_prefix(*q).and_then(|i| i.strip_suffix(*q)))
+            .unwrap_or(inner);
+        let url = unquoted.trim_matches([' ', '\0', '\x0b']);
+        if unquoted.is_empty() || unquoted == "0" || url.is_empty() || bad_protocol(url) != url {
+            return None;
+        }
+        found.push(whole);
+        rest = tail.get(close + 1..).unwrap_or_default();
+    }
+    Some(found)
+}
+
+/// `safecss_filter_attr()` of a decoded `style` value.
+fn safecss(css: &str) -> String {
+    let css: String = super::no_null(css)
+        .chars()
+        .filter(|c| !matches!(c, '\n' | '\r' | '\t'))
+        .collect();
+    let mut out = String::new();
+    for item in css.trim_matches([' ', '\0', '\x0b']).split(';') {
+        if item.is_empty() {
+            continue;
+        }
+        let item = item.trim_matches([' ', '\0', '\x0b']);
+        let mut test = String::from(item);
+        let mut found = true;
+        if let Some((selector, value)) = item.split_once(':') {
+            let selector = selector.trim_matches([' ', '\0', '\x0b']);
+            let custom = selector.len() > 2
+                && selector.strip_prefix("--").is_some_and(|name| {
+                    name.bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+                });
+            found = custom || SAFE_CSS.contains(&selector);
+            let trimmed = value.trim_matches([' ', '\0', '\x0b']);
+            let (url, gradient) = match custom {
+                true => (trimmed.starts_with("url("), trimmed.contains("-gradient(")),
+                false => (
+                    URL_CSS.contains(&selector),
+                    matches!(selector, "background" | "background-image"),
+                ),
+            };
+            if found && url {
+                match urls(value) {
+                    Some(matches) => {
+                        for whole in matches {
+                            test = test.replace(whole, "");
+                        }
+                    }
+                    None => found = false,
+                }
+            }
+            if found && gradient {
+                test = without_calls(&test, &GRADIENTS);
+            }
+        }
+        if !found {
+            continue;
+        }
+        let test = without_calls(&test, &CSS_FUNCTIONS);
+        let refused = test.contains(['\\', '(', '&', '=', '}']) || test.contains("/*");
+        if !refused {
+            if !out.is_empty() {
+                out.push(';');
+            }
+            out.push_str(item);
+        }
+    }
+    out
+}
+
+/// The markup `print()` echoes, `wp_kses_no_null()` of it first.
 pub fn kses(html: &str) -> String {
+    let html: String = html
+        .chars()
+        .filter(|c| !matches!(c, '\0'..='\x08' | '\x0b' | '\x0c' | '\x0e'..='\x1f'))
+        .collect();
     let mut out = String::with_capacity(html.len());
-    let mut rest = html;
+    let mut rest = html.as_str();
     while let Some(at) = rest.find('<') {
         out.push_str(rest.get(..at).unwrap_or_default());
         let tag = rest.get(at + 1..).unwrap_or_default();

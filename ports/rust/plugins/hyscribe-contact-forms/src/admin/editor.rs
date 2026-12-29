@@ -12,7 +12,7 @@ use hyscribe_sdk::i18n::translate;
 
 use super::{Here, Site, link, nonce_field, notices, request, taggen};
 use crate::escape::esc_textarea;
-use crate::form::ContactForm;
+use crate::form::{ContactForm, admin_json};
 use crate::form_tag::scan;
 use crate::formatter::Formatter;
 use crate::json::Json;
@@ -418,10 +418,22 @@ fn settings_panel(form: &ContactForm) -> String {
     f.print()
 }
 
-/// `WPCF7_Editor::display()` of the panels the user may edit with.
-fn tabs(site: &dyn Site, form: &ContactForm, editable: bool) -> String {
+/// What one of the port's own panels prints of a form.
+type Panel = fn(&ContactForm) -> String;
+
+/// The port's own panels: each panel's callback in PHP, and what it prints.
+const PANELS: [(&str, Panel); 4] = [
+    ("wpcf7_editor_panel_form", form_panel),
+    ("wpcf7_editor_panel_mail", mail_panel),
+    ("wpcf7_editor_panel_messages", messages_panel),
+    ("wpcf7_editor_panel_additional_settings", settings_panel),
+];
+
+/// The panels of `edit-contact-form.php` for a user who may edit the form,
+/// none for one who may not, as JSON: each panel's title and callback.
+fn own_panels(form: &ContactForm, editable: bool) -> Json {
     if !editable {
-        return String::new();
+        return Json::List(Vec::new());
     }
     let settings = trim(&form.additional_settings)
         .split('\n')
@@ -431,14 +443,73 @@ fn tabs(site: &dyn Site, form: &ContactForm, editable: bool) -> String {
         0 => translate("Additional Settings"),
         n => translate("Additional Settings (%d)").replace("%d", &n.to_string()),
     };
-    let panels = [
+    let titles = [
         ("form-panel", translate("Form")),
         ("mail-panel", translate("Mail")),
         ("messages-panel", translate("Messages")),
         ("additional-settings-panel", settings_title),
     ];
+    let panels = titles
+        .into_iter()
+        .zip(PANELS)
+        .map(|((id, title), (callback, _))| {
+            let panel = Json::map(Vec::from([
+                ("title", Json::Text(title)),
+                ("callback", Json::text(callback)),
+            ]));
+            (id, panel)
+        });
+    Json::map(panels.collect())
+}
+
+/// `wpcf7_is_name( $text )`.
+fn is_name(text: &str) -> bool {
+    let mut bytes = text.bytes();
+    let first = bytes.next().is_some_and(|b| b.is_ascii_alphabetic());
+    first && bytes.all(|b| b.is_ascii_alphanumeric() || b"-_:.".contains(&b))
+}
+
+/// What a panel prints: the markup another extension's panel answers as
+/// its `content`, or the port's own panel its `callback` names, or nothing,
+/// as PHP prints nothing for a callback that is not callable.
+fn panel_body(form: &ContactForm, panel: &Json) -> String {
+    if let Some(Json::Text(content)) = panel.get("content") {
+        return content.clone();
+    }
+    let callback = panel.get("callback").map(Json::string).unwrap_or_default();
+    let own = PANELS.iter().find(|(name, _)| *name == callback);
+    own.map(|(_, print)| print(form)).unwrap_or_default()
+}
+
+/// `WPCF7_Editor::add_panel()` of each of `panels` with a valid ID, in
+/// order, one added again keeping its place: its ID, title and markup.
+fn added(form: &ContactForm, panels: &Json) -> Vec<(String, String, String)> {
+    let mut added: Vec<(String, String, String)> = Vec::new();
+    let Json::Map(entries) = panels else {
+        return added;
+    };
+    for (id, panel) in entries.iter().filter(|(id, _)| is_name(id)) {
+        let title = panel.get("title").map(Json::string).unwrap_or_default();
+        let body = panel_body(form, panel);
+        match added.iter_mut().find(|(held, ..)| held == id) {
+            Some(entry) => (entry.1, entry.2) = (title, body),
+            None => added.push((id.clone(), title, body)),
+        }
+    }
+    added
+}
+
+/// `WPCF7_Editor::display()` of the panels `wpcf7_editor_panels` leaves of
+/// those the user may edit with.
+fn tabs(site: &dyn Site, form: &ContactForm, editable: bool) -> String {
+    let given = own_panels(form, editable).encode();
+    let answer = site.editor_panels(given, admin_json(form).encode());
+    let panels = added(form, &Json::parse(&answer).unwrap_or(Json::Null));
+    if panels.is_empty() {
+        return String::new();
+    }
     let asked = request(site, "active-tab");
-    let active = panels.iter().position(|(id, _)| *id == asked).unwrap_or(0);
+    let active = panels.iter().position(|(id, ..)| *id == asked).unwrap_or(0);
     let mut f = Formatter::new();
     let atts = [
         ("id", Att::text("contact-form-editor-tabs")),
@@ -450,7 +521,7 @@ fn tabs(site: &dyn Site, form: &ContactForm, editable: bool) -> String {
         ("data-active-tab", Att::Text(active.to_string())),
     ];
     f.start("nav", &atts);
-    for (at, (id, title)) in panels.iter().enumerate() {
+    for (at, (id, title, _)) in panels.iter().enumerate() {
         let selected = at == active;
         let atts = [
             ("type", Att::text("button")),
@@ -468,7 +539,7 @@ fn tabs(site: &dyn Site, form: &ContactForm, editable: bool) -> String {
         f.append_preformatted(&esc_html(title));
     }
     f.end_tag("nav");
-    for (at, (id, _)) in panels.iter().enumerate() {
+    for (at, (id, _, body)) in panels.iter().enumerate() {
         let atts = [
             ("role", Att::text("tabpanel")),
             ("aria-labelledby", Att::Text(format!("{id}-tab"))),
@@ -478,13 +549,7 @@ fn tabs(site: &dyn Site, form: &ContactForm, editable: bool) -> String {
             ("hidden", Att::flag(at != active)),
         ];
         f.start("section", &atts);
-        let printed = match at {
-            0 => form_panel(form),
-            1 => mail_panel(form),
-            2 => messages_panel(form),
-            _ => settings_panel(form),
-        };
-        f.call(&printed);
+        f.call(body);
         f.end_tag("section");
     }
     f.print()
@@ -732,6 +797,7 @@ pub fn page(site: &dyn Site, editing: &Editing) -> Result<String, String> {
     f.end_tag("div");
     let mut out = f.print();
     out.push_str(&taggen::panels());
+    out.push_str(&site.admin_footer(admin_json(form).encode()));
     Ok(out)
 }
 

@@ -9,17 +9,17 @@ use alloc::vec::Vec;
 
 use hyscribe_sdk::i18n::translate;
 use hyscribe_sdk::{
-    ObjectKind, SdkError, Value, admin, auth, context, format as wp, meta, options, posts, query,
-    reads, superglobals,
+    ObjectKind, SdkError, Value, admin, auth, context, format as wp, hooks, meta, options, posts,
+    query, reads, superglobals,
 };
 
 use super::editor::{self, Editing};
 use super::list::{self, Listed, Row};
 use super::save::{self, Plan};
 use super::{Kses, Site, request};
-use crate::form::{ContactForm, POST_TYPE};
+use crate::form::{ContactForm, POST_TYPE, admin_json};
 use crate::json::Json;
-use crate::{Answer, Cb, why};
+use crate::{Answer, Cb, ContactForm7, why};
 
 /// What the SDK answers for a request to an admin page, read once.
 pub(crate) struct Host {
@@ -145,6 +145,33 @@ impl Site for Host {
     fn bulk_validate(&self) -> (String, u64) {
         self.validated.clone()
     }
+    fn editor_panels(&self, panels: String, form: String) -> String {
+        let answer = hooks::filter::<ContactForm7>(
+            "wpcf7_editor_panels",
+            Value::Json(panels),
+            &[Value::Json(form)],
+        );
+        json_of(answer)
+    }
+    fn admin_footer(&self, form: String) -> String {
+        let printed = Value::Text(String::new());
+        let answer =
+            hooks::filter::<ContactForm7>("wpcf7_admin_footer", printed, &[Value::Json(form)]);
+        text(answer)
+    }
+    fn copy(&self, new: String, original: String) -> String {
+        let answer =
+            hooks::filter::<ContactForm7>("wpcf7_copy", Value::Json(new), &[Value::Json(original)]);
+        json_of(answer)
+    }
+}
+
+/// A filter's answer as JSON, `null` for one that is not.
+fn json_of(answer: Value) -> String {
+    match answer {
+        Value::Json(json) => json,
+        _ => String::from("null"),
+    }
 }
 
 /// `wpcf7_admin_menu()`: Contact and its pages; the Integration page waits
@@ -220,6 +247,12 @@ fn run(site: &Host, plan: Plan) -> Result<(), String> {
         Plan::Write(write, then) => {
             let [_, home] = &site.site;
             let id = store(&write, home)?;
+            let mut form = write.form;
+            form.id = id;
+            let args = [Value::Json(admin_json(&form).encode())];
+            for hook in save::after(&then) {
+                hooks::fire::<ContactForm7>(hook, &args);
+            }
             run(site, Plan::Redirect(save::redirect(&then, id)))
         }
         Plan::Delete(ids, then) => {
@@ -352,7 +385,8 @@ pub(crate) fn forms(_: Vec<Value>) -> Answer {
 pub(crate) fn add_new(_: Vec<Value>) -> Answer {
     let site = Host::read().map_err(why)?;
     let [email, home] = &site.site;
-    let template = crate::install::get_template(email, home, &site.locale);
+    let mut template = crate::install::get_template(email, home, &site.locale);
+    template.title = translate("Untitled");
     let editing = Editing {
         form: &template,
         hash: "",

@@ -64,6 +64,16 @@ pub trait Site {
     /// `WPCF7::get_option( 'bulk_validate' )`'s `version`, empty when
     /// unset, and its `count_invalid`.
     fn bulk_validate(&self) -> (String, u64);
+    /// `apply_filters( 'wpcf7_editor_panels', $panels )` of the panels as
+    /// JSON, handed the form as [`crate::form::admin_json`] gives it too:
+    /// the panels other extensions leave, as JSON.
+    fn editor_panels(&self, panels: String, form: String) -> String;
+    /// `do_action( 'wpcf7_admin_footer', $post )`, the form as JSON: what
+    /// other extensions print there, each answering the markup so far.
+    fn admin_footer(&self, form: String) -> String;
+    /// `apply_filters( 'wpcf7_copy', $new, $this )` of the copy and the
+    /// original as JSON: the copy other extensions answer, as JSON.
+    fn copy(&self, new: String, original: String) -> String;
 }
 
 /// `wp_kses_no_null( $text )`: control characters but tabs and line
