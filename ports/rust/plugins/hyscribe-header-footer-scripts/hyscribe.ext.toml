@@ -6,8 +6,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-header-footer-scripts"
-version = "2.4.2"
-sdk = "0.8"
+version = "2.4.2-1"
+sdk = "0.9"
 replaces = "header-and-footer-scripts/shfs.php"
 replaces_versions = "=2.4.2"
 compatibility = "partial"
@@ -19,7 +19,11 @@ author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
 
 [capabilities]
-options = ["jamify_hfs_insert_header", "jamify_hfs_insert_body", "jamify_hfs_insert_footer", "jamify_hfs_insert_header_priority", "jamify_hfs_insert_body_priority", "jamify_hfs_insert_footer_priority", "jamify_hfs_allow_author", "jamify_hfs_allow_contributor", "jamify_hfs_clean_on_uninstall", "shfs_insert_header", "shfs_insert_body", "shfs_insert_footer", "shfs_insert_header_priority", "shfs_insert_body_priority", "shfs_insert_footer_priority", "shfs_allow_author", "shfs_allow_contributor", "shfs_script_access_level"]
+options = ["jamify_hfs_insert_header", "jamify_hfs_insert_body", "jamify_hfs_insert_footer", "jamify_hfs_insert_header_priority", "jamify_hfs_insert_body_priority", "jamify_hfs_insert_footer_priority", "jamify_hfs_allow_author", "jamify_hfs_allow_contributor", "jamify_hfs_clean_on_uninstall", "shfs_insert_header", "shfs_insert_footer", "shfs_insert_header_priority", "shfs_insert_footer_priority", "shfs_script_access_level"]
+
+[options]
+# Legacy options the migration copies from and the uninstall leaves: only read, never written.
+read = ["shfs_insert_body", "shfs_insert_body_priority", "shfs_allow_author", "shfs_allow_contributor"]
 
 [meta]
 read = ["_inpost_head_script"]

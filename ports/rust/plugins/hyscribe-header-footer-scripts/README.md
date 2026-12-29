@@ -31,6 +31,6 @@ The port keeps the original's identifiers so a site moves between this port and 
 - CodeMirror on the settings page, the admin stylesheet and the translations
 - PHP's fatal error where a post's `_inpost_head_script` is a string: the head callback fails and prints nothing, where PHP stops the page
 
-HyScribe fires `wp_body_open` and `wp_footer` for extensions on block themes from v0.2.10 on. On v0.2.8 and v0.2.9 it fires them on classic themes only, so there the body and footer boxes print on classic themes only.
+Built for SDK 0.9 (`hyscribe:sdk@0.9.0`), so it needs HyScribe 0.2.9 or later. HyScribe fires `wp_body_open` and `wp_footer` for extensions on block themes from v0.2.10 on. On v0.2.9 it fires them on classic themes only, so there the body and footer boxes print on classic themes only.
 
 Build the package with `build.sh [out folder]` (`HFS_ZIP=<file>` reads the pinned archive from a file).
