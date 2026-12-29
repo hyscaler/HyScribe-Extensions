@@ -36,20 +36,21 @@ tinygo build -o "$work/core.wasm" -target=wasm-unknown -gc=leaking -scheduler=no
 wasm-tools component embed wit "$work/core.wasm" --world hyscribe:sdk/plugin -o "$work/embedded.wasm"
 wasm-tools component new "$work/embedded.wasm" -o "$work/extension.wasm"
 
-zip="${SIMPLE_CUSTOM_CSS_ZIP:-$work/$slug.zip}"
+zip="${SIMPLE_CUSTOM_CSS_ZIP:-$work/$slug.$version.zip}"
 if [ -z "${SIMPLE_CUSTOM_CSS_ZIP:-}" ]; then
   curl -fsSL --proto =https --tlsv1.2 -o "$zip" \
-    "https://downloads.wordpress.org/plugin/$slug.zip"
+    "https://downloads.wordpress.org/plugin/$slug.$version.zip"
 fi
 actual_zip=$(shasum -a 256 "$zip" | cut -d' ' -f1)
 [ "$actual_zip" = "$sha" ] \
   || { echo "$zip: SHA-256 differs from the pinned one" >&2; exit 1; }
 
 package="$work/package"
-mkdir -p "$package"
+mkdir -p "$package/public"
 cp hyscribe.ext.toml "$package/"
 cp "$work/extension.wasm" "$package/extension.wasm"
 cp "$root/LICENSE" "$package/LICENSE"
+cp THIRD-PARTY-NOTICES "$package/public/"
 
 find "$package" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 mkdir -p "$out"
