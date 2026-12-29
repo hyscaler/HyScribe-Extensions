@@ -21,7 +21,7 @@ const (
 
 // Callback numbers, the same in every instance.
 const (
-	cbShortcode    uint32 = iota
+	cbShortcode uint32 = iota
 	cbContent
 	cbExcerpt
 	cbSettingsLink
@@ -278,13 +278,12 @@ func settingsLink(args []hs.Value) (hs.Value, error) {
 	if raw == "" || raw == "{}" {
 		return hs.JSON(`{"settings":"` + link + `"}`), nil
 	}
-	// Object: insert our key before the closing brace.
+	// Prepend: the original uses array_unshift, so Settings comes first.
 	if len(raw) > 1 && raw[len(raw)-1] == '}' {
-		return hs.JSON(raw[:len(raw)-1] + `,"settings":"` + link + `"}`), nil
+		return hs.JSON(`{"settings":"` + link + `",` + raw[1:]), nil
 	}
-	// Array fallback: insert before the closing bracket.
 	if len(raw) > 1 && raw[len(raw)-1] == ']' {
-		return hs.JSON(raw[:len(raw)-1] + `,"` + link + `"]`), nil
+		return hs.JSON(`["` + link + `",` + raw[1:]), nil
 	}
 	return hs.JSON(`{"settings":"` + link + `"}`), nil
 }
@@ -340,8 +339,14 @@ func load([]hs.Value) (hs.Value, error) {
 	}
 	s := rt.SaveSettings(post)
 	if s != nil {
-		json := rt.SettingsJSON(s)
-		if err := hs.UpdateOption(rt.OptionName, hs.JSON(json)); err != nil {
+		newJSON := rt.SettingsJSON(s)
+		// Merge into stored option to preserve unknown keys.
+		storedJSON := ""
+		if v, ok := hs.GetOption(rt.OptionName); ok {
+			storedJSON = fromHost(v)
+		}
+		merged := rt.MergeJSON(storedJSON, newJSON)
+		if err := hs.UpdateOption(rt.OptionName, hs.JSON(merged)); err != nil {
 			return hs.Null(), err
 		}
 		saved = "saved"

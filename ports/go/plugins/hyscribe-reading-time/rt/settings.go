@@ -15,27 +15,27 @@ const NonceName = "reading_time_settings"
 
 // Settings holds the parsed plugin settings from the option.
 type Settings struct {
-	Label            string
-	Postfix          string
-	PostfixSingular  string
-	WPM              float64
-	BeforeContent    bool
-	BeforeExcerpt    bool
-	ExcludeImages    bool
+	Label             string
+	Postfix           string
+	PostfixSingular   string
+	WPM               float64
+	BeforeContent     bool
+	BeforeExcerpt     bool
+	ExcludeImages     bool
 	IncludeShortcodes bool
-	PostTypes        map[string]bool
+	PostTypes         map[string]bool
 }
 
 // DefaultSettings returns the settings with their default values.
 func DefaultSettings() Settings {
 	return Settings{
-		Label:            "Reading Time: ",
-		Postfix:          "minutes",
-		PostfixSingular:  "minute",
-		WPM:              300,
-		BeforeContent:    true,
-		BeforeExcerpt:    true,
-		ExcludeImages:    false,
+		Label:             "Reading Time: ",
+		Postfix:           "minutes",
+		PostfixSingular:   "minute",
+		WPM:               300,
+		BeforeContent:     true,
+		BeforeExcerpt:     true,
+		ExcludeImages:     false,
 		IncludeShortcodes: false,
 		PostTypes: map[string]bool{
 			"post": true,
@@ -132,6 +132,42 @@ func boolJSON(v bool) string {
 	return "false"
 }
 
+// MergeJSON overlays newJSON keys onto storedJSON, preserving keys in
+// storedJSON that newJSON does not set.
+func MergeJSON(storedJSON, newJSON string) string {
+	stored := parseJSONObject(storedJSON)
+	overlay := parseJSONObject(newJSON)
+	if stored == nil {
+		return newJSON
+	}
+	if overlay == nil {
+		return storedJSON
+	}
+	for k, v := range overlay {
+		stored[k] = v
+	}
+	var b strings.Builder
+	b.WriteByte('{')
+	first := true
+	for k, v := range stored {
+		if !first {
+			b.WriteByte(',')
+		}
+		b.WriteString(JSONString(k))
+		b.WriteByte(':')
+		// If value looks like JSON (starts with { [ " or is a number/bool), write raw.
+		v = strings.TrimSpace(v)
+		if len(v) > 0 && (v[0] == '{' || v[0] == '[' || v[0] == '"' || v == "true" || v == "false" || v == "null" || (v[0] >= '0' && v[0] <= '9') || v[0] == '-') {
+			b.WriteString(v)
+		} else {
+			b.WriteString(JSONString(v))
+		}
+		first = false
+	}
+	b.WriteByte('}')
+	return b.String()
+}
+
 func formatFloat(f float64) string {
 	if f == float64(int(f)) {
 		return intStr(int(f))
@@ -190,15 +226,15 @@ func SaveSettings(post map[string]string) *Settings {
 		return nil
 	}
 	s := &Settings{
-		Label:            post["rt_reading_time_label"],
-		Postfix:          post["rt_reading_time_postfix"],
-		PostfixSingular:  post["rt_reading_time_postfix_singular"],
-		WPM:              atof(post["rt_reading_time_wpm"]),
-		BeforeContent:    post["rt_reading_time_check"] != "",
-		BeforeExcerpt:    post["rt_reading_time_check_excerpt"] != "",
-		ExcludeImages:    post["rt_reading_time_images"] != "",
+		Label:             post["rt_reading_time_label"],
+		Postfix:           post["rt_reading_time_postfix"],
+		PostfixSingular:   post["rt_reading_time_postfix_singular"],
+		WPM:               atof(post["rt_reading_time_wpm"]),
+		BeforeContent:     post["rt_reading_time_check"] != "",
+		BeforeExcerpt:     post["rt_reading_time_check_excerpt"] != "",
+		ExcludeImages:     post["rt_reading_time_images"] != "",
 		IncludeShortcodes: post["rt_reading_time_shortcodes"] != "",
-		PostTypes:        map[string]bool{},
+		PostTypes:         map[string]bool{},
 	}
 	if s.WPM <= 0 {
 		s.WPM = 300

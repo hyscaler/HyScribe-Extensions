@@ -102,15 +102,15 @@ func TestParseSettingsDefaultsJSON(t *testing.T) {
 
 func TestSettingsJSONRoundTrip(t *testing.T) {
 	original := Settings{
-		Label:            "Time:",
-		Postfix:          "mins",
-		PostfixSingular:  "min",
-		WPM:              200,
-		BeforeContent:    true,
-		BeforeExcerpt:    false,
-		ExcludeImages:    true,
+		Label:             "Time:",
+		Postfix:           "mins",
+		PostfixSingular:   "min",
+		WPM:               200,
+		BeforeContent:     true,
+		BeforeExcerpt:     false,
+		ExcludeImages:     true,
 		IncludeShortcodes: true,
-		PostTypes:        map[string]bool{"post": true, "page": false},
+		PostTypes:         map[string]bool{"post": true, "page": false},
 	}
 	json := SettingsJSON(&original)
 	parsed := ParseSettings(json)
@@ -145,7 +145,7 @@ func TestSaveSettings(t *testing.T) {
 		"rt_reading_time_check_excerpt":    "on",
 		"rt_reading_time_images":           "on",
 		"rt_reading_time_shortcodes":       "on",
-		"rt_reading_time_post_types": `{"post":"on","page":"on"}`,
+		"rt_reading_time_post_types":       `{"post":"on","page":"on"}`,
 	}
 	s := SaveSettings(post)
 	if s == nil {
