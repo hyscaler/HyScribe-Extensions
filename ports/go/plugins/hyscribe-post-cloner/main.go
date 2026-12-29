@@ -76,8 +76,30 @@ func fromHost(v hs.Value) string {
 		return v.F3
 	case hs.KindJSON:
 		return v.F3
+	case hs.KindInt:
+		return intStr64(v.F1)
 	}
 	return ""
+}
+
+func intStr64(n int64) string {
+	if n == 0 {
+		return "0"
+	}
+	s := ""
+	neg := false
+	if n < 0 {
+		neg = true
+		n = -n
+	}
+	for n > 0 {
+		s = string(rune('0'+n%10)) + s
+		n /= 10
+	}
+	if neg {
+		s = "-" + s
+	}
+	return s
 }
 
 // settingsLink appends the Settings link to the plugin's action links.

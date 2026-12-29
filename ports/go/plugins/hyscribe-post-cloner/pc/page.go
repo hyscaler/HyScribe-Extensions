@@ -42,35 +42,45 @@ func SaveSettings(post map[string]string, storedJSON string) string {
 	if _, ok := post["mtphr_pd_save"]; !ok {
 		return ""
 	}
-	// Build the overlay of form fields to merge into the stored option.
-	overlay := map[string]string{
-		"mode":                                   stringOr(post, "mode", "advanced"),
-		"single_after_duplication_action":        stringOr(post, "single_after_duplication_action", "notice"),
-		"list_single_after_duplication_action":   stringOr(post, "list_single_after_duplication_action", "notice"),
-		"list_multiple_after_duplication_action": stringOr(post, "list_multiple_after_duplication_action", "notice"),
-		"status":                                 stringOr(post, "status", "draft"),
-		"type":                                   stringOr(post, "type", "same"),
-		"post_author":                            stringOr(post, "post_author", "current_user"),
-		"timestamp":                              stringOr(post, "timestamp", "current"),
-		"title":                                  stringOr(post, "title", "Copy"),
-		"slug":                                   stringOr(post, "slug", "copy"),
-		"time_offset_days":                       intToStr(atoi(post["time_offset_days"])),
-		"time_offset_hours":                      intToStr(atoi(post["time_offset_hours"])),
-		"time_offset_minutes":                    intToStr(atoi(post["time_offset_minutes"])),
-		"time_offset_seconds":                    intToStr(atoi(post["time_offset_seconds"])),
-		"time_offset_direction":                  stringOr(post, "time_offset_direction", "newer"),
-		"duplicate_other_draft":                  stringOr(post, "duplicate_other_draft", "enabled"),
-		"duplicate_other_pending":                stringOr(post, "duplicate_other_pending", "enabled"),
-		"duplicate_other_private":                stringOr(post, "duplicate_other_private", "enabled"),
-		"duplicate_other_password":               stringOr(post, "duplicate_other_password", "enabled"),
-		"duplicate_other_future":                 stringOr(post, "duplicate_other_future", "enabled"),
-		"excluded_meta_keys":                     stringOr(post, "excluded_meta_keys", ""),
-		"additional_screens":                     stringOr(post, "additional_screens", ""),
-	}
-	if post["time_offset"] == "1" {
-		overlay["time_offset"] = "true"
-	} else {
-		overlay["time_offset"] = "false"
+	tab := post["mtphr_pd_tab"]
+	// Only save the fields belonging to the submitted tab so that saving
+	// one tab does not reset another tab's values.
+	overlay := map[string]string{}
+	switch tab {
+	case "general", "":
+		overlay["mode"] = stringOr(post, "mode", "advanced")
+		overlay["single_after_duplication_action"] = stringOr(post, "single_after_duplication_action", "notice")
+		overlay["list_single_after_duplication_action"] = stringOr(post, "list_single_after_duplication_action", "notice")
+		overlay["list_multiple_after_duplication_action"] = stringOr(post, "list_multiple_after_duplication_action", "notice")
+	case "defaults":
+		overlay["status"] = stringOr(post, "status", "draft")
+		overlay["type"] = stringOr(post, "type", "same")
+		overlay["post_author"] = stringOr(post, "post_author", "current_user")
+		overlay["timestamp"] = stringOr(post, "timestamp", "current")
+		overlay["title"] = stringOr(post, "title", "Copy")
+		overlay["slug"] = stringOr(post, "slug", "copy")
+		overlay["time_offset_days"] = intToStr(atoi(post["time_offset_days"]))
+		overlay["time_offset_hours"] = intToStr(atoi(post["time_offset_hours"]))
+		overlay["time_offset_minutes"] = intToStr(atoi(post["time_offset_minutes"]))
+		overlay["time_offset_seconds"] = intToStr(atoi(post["time_offset_seconds"]))
+		overlay["time_offset_direction"] = stringOr(post, "time_offset_direction", "newer")
+		if post["time_offset"] == "1" {
+			overlay["time_offset"] = "true"
+		} else {
+			overlay["time_offset"] = "false"
+		}
+	case "advanced":
+		overlay["duplicate_other_draft"] = stringOr(post, "duplicate_other_draft", "enabled")
+		overlay["duplicate_other_pending"] = stringOr(post, "duplicate_other_pending", "enabled")
+		overlay["duplicate_other_private"] = stringOr(post, "duplicate_other_private", "enabled")
+		overlay["duplicate_other_password"] = stringOr(post, "duplicate_other_password", "enabled")
+		overlay["duplicate_other_future"] = stringOr(post, "duplicate_other_future", "enabled")
+		overlay["excluded_meta_keys"] = stringOr(post, "excluded_meta_keys", "")
+		overlay["additional_screens"] = stringOr(post, "additional_screens", "")
+	case "posttypes", "permissions":
+		// These tabs are not saved yet (they need SDK support for
+		// per-post-type configuration and role capabilities).
+		return ""
 	}
 	return mergeJSONObject(storedJSON, overlay)
 }
@@ -97,11 +107,11 @@ func RenderPage(s *Settings, saved string, nonceField string, activeTab string) 
 
 	// Tab navigation with links (no JS needed).
 	p.s(`<nav class="nav-tab-wrapper">`)
+	// Post Types and Permissions tabs are left out until the SDK supports
+	// per-post-type configuration and role capability management.
 	for _, t := range []struct{ id, label string }{
 		{"general", "General"},
 		{"defaults", "Defaults"},
-		{"posttypes", "Post Types"},
-		{"permissions", "Permissions"},
 		{"advanced", "Advanced"},
 	} {
 		cls := "nav-tab"
@@ -117,6 +127,7 @@ func RenderPage(s *Settings, saved string, nonceField string, activeTab string) 
 	p.s(`<form method="post" action="">`)
 	p.s(nonceField)
 	p.s(`<input type="hidden" name="mtphr_pd_save" value="1">`)
+	p.s(`<input type="hidden" name="mtphr_pd_tab" value="` + EscAttr(activeTab) + `">`)
 
 	switch activeTab {
 	case "general":

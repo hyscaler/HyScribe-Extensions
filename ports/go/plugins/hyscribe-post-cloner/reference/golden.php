@@ -55,7 +55,7 @@ if ( 'activate' === $mode ) {
 
 		// Activate the plugin (this triggers register_activation_hook and
 		// loads the plugin's init hooks).
-		activate_plugin( $plugin_file, '', false, true );
+		activate_plugin( $plugin_file );
 
 		// The plugin's defaults are set via admin_init / init hooks, so fire them.
 		do_action( 'admin_init' );
@@ -89,7 +89,7 @@ if ( 'activate' === $mode ) {
 // === defaults: the default settings values the plugin uses ===
 if ( 'defaults' === $mode ) {
 	// Load the plugin so its defaults are registered.
-	activate_plugin( 'post-duplicator/m4c-postduplicator.php', '', false, true );
+	activate_plugin( 'post-duplicator/m4c-postduplicator.php' );
 	do_action( 'admin_init' );
 
 	$option = get_option( 'mtphr_post_duplicator_settings' );
@@ -135,7 +135,7 @@ if ( 'link' === $mode ) {
 
 // === caps: capabilities the plugin grants ===
 if ( 'caps' === $mode ) {
-	activate_plugin( 'post-duplicator/m4c-postduplicator.php', '', false, true );
+	activate_plugin( 'post-duplicator/m4c-postduplicator.php' );
 	do_action( 'admin_init' );
 
 	foreach ( array( 'administrator', 'editor', 'author', 'contributor', 'subscriber' ) as $r ) {
@@ -152,7 +152,7 @@ if ( 'caps' === $mode ) {
 
 // === settings: record settings read/write behavior ===
 if ( 'settings' === $mode ) {
-	activate_plugin( 'post-duplicator/m4c-postduplicator.php', '', false, true );
+	activate_plugin( 'post-duplicator/m4c-postduplicator.php' );
 	do_action( 'admin_init' );
 
 	// Record defaults.

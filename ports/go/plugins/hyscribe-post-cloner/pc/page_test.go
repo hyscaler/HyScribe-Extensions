@@ -10,7 +10,7 @@ import (
 func TestRenderPageTabs(t *testing.T) {
 	s := DefaultSettings()
 	html := RenderPage(&s, "", "", "general")
-	for _, tab := range []string{"General", "Defaults", "Post Types", "Permissions", "Advanced"} {
+	for _, tab := range []string{"General", "Defaults", "Advanced"} {
 		if !strings.Contains(html, tab) {
 			t.Errorf("missing tab %q", tab)
 		}
@@ -112,24 +112,14 @@ func TestActiveTabHighlighted(t *testing.T) {
 	}
 }
 
-func TestSaveSettingsAllFields(t *testing.T) {
+func TestSaveSettingsGeneralTab(t *testing.T) {
 	post := map[string]string{
 		"mtphr_pd_save":                          "1",
+		"mtphr_pd_tab":                           "general",
 		"mode":                                   "basic",
 		"single_after_duplication_action":        "new_tab",
 		"list_single_after_duplication_action":   "refresh",
 		"list_multiple_after_duplication_action": "refresh",
-		"status":                                 "publish",
-		"type":                                   "page",
-		"post_author":                            "original_user",
-		"timestamp":                              "duplicate",
-		"title":                                  "Clone",
-		"slug":                                   "clone",
-		"time_offset":                            "1",
-		"time_offset_days":                       "7",
-		"duplicate_other_draft":                  "disabled",
-		"excluded_meta_keys":                     "_some_key",
-		"additional_screens":                     "nestedpages",
 	}
 	json := SaveSettings(post, DefaultsJSON)
 	if json == "" {
@@ -139,12 +129,38 @@ func TestSaveSettingsAllFields(t *testing.T) {
 	if s.Mode != "basic" {
 		t.Errorf("mode = %q", s.Mode)
 	}
+}
+
+func TestSaveSettingsDefaultsTab(t *testing.T) {
+	post := map[string]string{
+		"mtphr_pd_save":    "1",
+		"mtphr_pd_tab":     "defaults",
+		"status":           "publish",
+		"title":            "Clone",
+		"slug":             "clone",
+		"time_offset":      "1",
+		"time_offset_days": "7",
+	}
+	json := SaveSettings(post, DefaultsJSON)
+	s := ParseSettings(json)
 	if s.Status != "publish" {
 		t.Errorf("status = %q", s.Status)
 	}
 	if s.TitleSuffix != "Clone" {
 		t.Errorf("title = %q", s.TitleSuffix)
 	}
+}
+
+func TestSaveSettingsAdvancedTab(t *testing.T) {
+	post := map[string]string{
+		"mtphr_pd_save":         "1",
+		"mtphr_pd_tab":          "advanced",
+		"duplicate_other_draft": "disabled",
+		"excluded_meta_keys":    "_some_key",
+		"additional_screens":    "nestedpages",
+	}
+	json := SaveSettings(post, DefaultsJSON)
+	s := ParseSettings(json)
 	if s.DuplicateOtherDraft != "disabled" {
 		t.Errorf("dup_other_draft = %q", s.DuplicateOtherDraft)
 	}
@@ -153,6 +169,24 @@ func TestSaveSettingsAllFields(t *testing.T) {
 	}
 	if s.AdditionalScreens != "nestedpages" {
 		t.Errorf("screens = %q", s.AdditionalScreens)
+	}
+}
+
+func TestSaveSettingsTabDoesNotResetOther(t *testing.T) {
+	// Save defaults tab with status=publish into stored option that has mode=basic.
+	stored := `{"mode":"basic","status":"draft"}`
+	post := map[string]string{
+		"mtphr_pd_save": "1",
+		"mtphr_pd_tab":  "defaults",
+		"status":        "publish",
+	}
+	json := SaveSettings(post, stored)
+	s := ParseSettings(json)
+	if s.Mode != "basic" {
+		t.Errorf("saving defaults tab reset mode: %q", s.Mode)
+	}
+	if s.Status != "publish" {
+		t.Errorf("status not saved: %q", s.Status)
 	}
 }
 
@@ -166,8 +200,8 @@ func TestSaveSettingsPreservesUnknownKeys(t *testing.T) {
 	stored := `{"status":"draft","post_types_config":{"post":true,"page":true},"mode":"advanced"}`
 	post := map[string]string{
 		"mtphr_pd_save": "1",
+		"mtphr_pd_tab":  "general",
 		"mode":          "basic",
-		"status":        "publish",
 	}
 	json := SaveSettings(post, stored)
 	if json == "" {
@@ -180,7 +214,18 @@ func TestSaveSettingsPreservesUnknownKeys(t *testing.T) {
 	if s.Mode != "basic" {
 		t.Errorf("mode = %q, want basic", s.Mode)
 	}
-	if s.Status != "publish" {
-		t.Errorf("status = %q, want publish", s.Status)
+	// Status should be preserved from stored since we only saved the general tab.
+	if s.Status != "draft" {
+		t.Errorf("status = %q, want draft (preserved from stored)", s.Status)
+	}
+}
+
+func TestSaveSettingsPostTypesTabReturnsEmpty(t *testing.T) {
+	post := map[string]string{
+		"mtphr_pd_save": "1",
+		"mtphr_pd_tab":  "posttypes",
+	}
+	if SaveSettings(post, DefaultsJSON) != "" {
+		t.Error("posttypes tab should return empty (not yet supported)")
 	}
 }
