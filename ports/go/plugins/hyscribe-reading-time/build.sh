@@ -22,7 +22,7 @@ out=${1:-$root/target/packages}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export TZ=UTC SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1767225600}"
-export PATH="$HOME/.local/tinygo/bin:$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/tinygo/bin:$HOME/.local/bin:$(brew --prefix coreutils 2>/dev/null)/libexec/gnubin:$PATH"
 cd "$here"
 
 # 1. The SDK's WIT at its tag, with one name changed: wasm-tools refuse
@@ -30,8 +30,7 @@ cd "$here"
 : "${HYSCRIBE_SRC:?set HYSCRIBE_SRC to a HyScribe checkout}"
 mkdir -p wit
 git -C "$HYSCRIBE_SRC" show "$wit_tag:crates/hyscribe-ext/wit/sdk.wit" > "$work/sdk.wit"
-actual_wit=$(shasum -a 256 "$work/sdk.wit" | cut -d' ' -f1)
-[ "$actual_wit" = "$wit_sha" ] \
+echo "$wit_sha  $work/sdk.wit" | sha256sum --check --status \
   || { echo "sdk.wit of $wit_tag: SHA-256 differs from the pinned one" >&2; exit 1; }
 sed 's/set-404/set-not-found/' "$work/sdk.wit" > wit/sdk.wit
 
@@ -55,8 +54,7 @@ if [ -z "${READING_TIME_WP_ZIP:-}" ]; then
   curl -fsSL --proto =https --tlsv1.2 -o "$zip" \
     "https://downloads.wordpress.org/plugin/$slug.$version.zip"
 fi
-actual_zip=$(shasum -a 256 "$zip" | cut -d' ' -f1)
-[ "$actual_zip" = "$sha" ] \
+echo "$sha  $zip" | sha256sum --check --status \
   || { echo "$zip: SHA-256 differs from the pinned one" >&2; exit 1; }
 
 package="$work/package"
