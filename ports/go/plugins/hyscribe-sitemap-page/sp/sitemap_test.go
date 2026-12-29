@@ -47,21 +47,21 @@ func (f *fakeWp) GetCategories(orderby string) []Category                 { retu
 func (f *fakeWp) GetPostsByCategory(catID int, exclude, sort, order string) []Post {
 	return f.posts[catID]
 }
-func (f *fakeWp) GetPermalink(postID int) string        { return f.links[postID] }
-func (f *fakeWp) GetTitle(postID int) string             { return f.titles[postID] }
+func (f *fakeWp) GetPermalink(postID int) string { return f.links[postID] }
+func (f *fakeWp) GetTitle(postID int) string     { return f.titles[postID] }
 func (f *fakeWp) GetTime(format string, postID int) string {
 	if m, ok := f.times[postID]; ok {
 		return m[format]
 	}
 	return ""
 }
-func (f *fakeWp) GetPostCategory(postID int) string      { return f.postCats[postID] }
-func (f *fakeWp) GetCategoryLink(catID int) string        { return f.catLinks[catID] }
-func (f *fakeWp) GetArchives() string                     { return f.archives }
-func (f *fakeWp) GetAuthors(sort string) string           { return f.authors }
-func (f *fakeWp) GetTags() []Tag                          { return f.tags }
-func (f *fakeWp) GetTagLink(tagID int) string             { return f.tagLinks[tagID] }
-func (f *fakeWp) GetCustomPostTypes() []PostTypeInfo      { return f.cpts }
+func (f *fakeWp) GetPostCategory(postID int) string  { return f.postCats[postID] }
+func (f *fakeWp) GetCategoryLink(catID int) string   { return f.catLinks[catID] }
+func (f *fakeWp) GetArchives() string                { return f.archives }
+func (f *fakeWp) GetAuthors(sort string) string      { return f.authors }
+func (f *fakeWp) GetTags() []Tag                     { return f.tags }
+func (f *fakeWp) GetTagLink(tagID int) string        { return f.tagLinks[tagID] }
+func (f *fakeWp) GetCustomPostTypes() []PostTypeInfo { return f.cpts }
 func (f *fakeWp) GetPostsByType(postType, exclude, sort string) []Post {
 	return f.posts[-1]
 }

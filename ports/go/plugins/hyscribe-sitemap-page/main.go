@@ -23,7 +23,7 @@ const (
 )
 
 const (
-	cbShortcode    uint32 = iota
+	cbShortcode uint32 = iota
 	cbPluginMeta
 	cbPage
 	cbLoad
@@ -36,10 +36,10 @@ func init() {
 		Init:     register,
 		Activate: activate,
 		Callbacks: []hs.Callback{
-			cbShortcode:   shortcode,
-			cbPluginMeta:  pluginMeta,
-			cbPage:        page,
-			cbLoad:        load,
+			cbShortcode:  shortcode,
+			cbPluginMeta: pluginMeta,
+			cbPage:       page,
+			cbLoad:       load,
 		},
 	})
 }
@@ -244,14 +244,18 @@ func pluginMeta(args []hs.Value) (hs.Value, error) {
 		}
 		return hs.JSON(raw), nil
 	}
-	link := sp.SettingsLink()
-	if raw == "" || raw == "[]" {
-		return hs.JSON(`["` + jsonEsc(link) + `"]`), nil
+	link := jsonEsc(sp.SettingsLink())
+	if raw == "" || raw == "{}" || raw == "[]" {
+		return hs.JSON(`{"settings":"` + link + `"}`), nil
+	}
+	// Prepend: the original uses array_unshift, so Settings comes first.
+	if len(raw) > 1 && raw[len(raw)-1] == '}' {
+		return hs.JSON(`{"settings":"` + link + `",` + raw[1:]), nil
 	}
 	if len(raw) > 1 && raw[len(raw)-1] == ']' {
-		return hs.JSON(raw[:len(raw)-1] + `,"` + jsonEsc(link) + `"]`), nil
+		return hs.JSON(`["` + link + `",` + raw[1:]), nil
 	}
-	return hs.JSON(`["` + jsonEsc(link) + `"]`), nil
+	return hs.JSON(`{"settings":"` + link + `"}`), nil
 }
 
 func jsonEsc(s string) string {
@@ -282,7 +286,9 @@ func load([]hs.Value) (hs.Value, error) {
 		return hs.Null(), nil
 	}
 	// Verify nonce: abort the save when the check fails.
-	if ok, _ := hs.Get("check_admin_referer", hs.Text(sp.NonceName), hs.Text("_wpnonce")); fromHost(ok) == "" {
+	wp := hostWp{}
+	nonceVal, _ := hs.Get("check_admin_referer", hs.Text(sp.NonceName), hs.Text("_wpnonce"))
+	if wp.fromHost(nonceVal) == "" {
 		return hs.Null(), hs.WPDie("The link you followed has expired.", "Something went wrong.", 403)
 	}
 	post := sp.ParsePostData(raw)

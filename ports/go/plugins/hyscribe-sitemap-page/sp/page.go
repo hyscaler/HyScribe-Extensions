@@ -44,7 +44,7 @@ func RenderPage(s *Settings, saved, nonceField string, tab string, cpts []PostTy
 		b.WriteString(`<div><input type="submit" name="submit" class="button button-primary" value="Save Changes" /></div>`)
 	}
 
-	b.WriteString(`</div>`) // poststuff
+	b.WriteString(`</div>`)        // poststuff
 	b.WriteString(`</form></div>`) // wrap
 
 	return b.String()

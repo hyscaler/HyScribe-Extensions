@@ -14,33 +14,33 @@ const NonceName = "wsp_settings_save"
 
 // Option names matching the PHP plugin.
 const (
-	OptPostsByCategory         = "wsp_posts_by_category"
-	OptExcludePages            = "wsp_exclude_pages"
-	OptExcludeCPTPage          = "wsp_exclude_cpt_page"
-	OptExcludeCPTPost          = "wsp_exclude_cpt_post"
-	OptExcludeCPTArchive       = "wsp_exclude_cpt_archive"
-	OptExcludeCPTAuthor        = "wsp_exclude_cpt_author"
-	OptAddNofollow             = "wsp_add_nofollow"
-	OptDisplayCopyright        = "wsp_is_display_copyright"
-	OptDisplayPostMultipleTime = "wsp_is_display_post_multiple_time"
+	OptPostsByCategory          = "wsp_posts_by_category"
+	OptExcludePages             = "wsp_exclude_pages"
+	OptExcludeCPTPage           = "wsp_exclude_cpt_page"
+	OptExcludeCPTPost           = "wsp_exclude_cpt_post"
+	OptExcludeCPTArchive        = "wsp_exclude_cpt_archive"
+	OptExcludeCPTAuthor         = "wsp_exclude_cpt_author"
+	OptAddNofollow              = "wsp_add_nofollow"
+	OptDisplayCopyright         = "wsp_is_display_copyright"
+	OptDisplayPostMultipleTime  = "wsp_is_display_post_multiple_time"
 	OptExcludePasswordProtected = "wsp_is_exclude_password_protected"
-	OptVersionKey              = "wsp_version_key"
+	OptVersionKey               = "wsp_version_key"
 )
 
 // Settings holds the parsed settings for the sitemap plugin.
 type Settings struct {
-	PostsByCategory         string
-	ExcludePages            string
-	ExcludeCPTPage          bool
-	ExcludeCPTPost          bool
-	ExcludeCPTArchive       bool
-	ExcludeCPTAuthor        bool
-	AddNofollow             bool
-	DisplayCopyright        bool
-	DisplayPostMultipleTime bool
+	PostsByCategory          string
+	ExcludePages             string
+	ExcludeCPTPage           bool
+	ExcludeCPTPost           bool
+	ExcludeCPTArchive        bool
+	ExcludeCPTAuthor         bool
+	AddNofollow              bool
+	DisplayCopyright         bool
+	DisplayPostMultipleTime  bool
 	ExcludePasswordProtected bool
-	ExcludedCPTs            map[string]bool // custom post type name -> excluded
-	ExcludedTaxonomies      map[string]bool // taxonomy name -> excluded
+	ExcludedCPTs             map[string]bool // custom post type name -> excluded
+	ExcludedTaxonomies       map[string]bool // taxonomy name -> excluded
 }
 
 // DefaultSettings returns the default settings.

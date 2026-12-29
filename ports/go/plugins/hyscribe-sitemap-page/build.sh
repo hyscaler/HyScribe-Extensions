@@ -50,20 +50,21 @@ wasm-tools component embed wit "$work/core.wasm" --world hyscribe:sdk/plugin -o 
 wasm-tools component new "$work/embedded.wasm" -o "$work/extension.wasm"
 
 # 5. The upstream archive, pinned, for verification.
-zip="${WP_SITEMAP_PAGE_ZIP:-$work/$slug.zip}"
+zip="${WP_SITEMAP_PAGE_ZIP:-$work/$slug.$version.zip}"
 if [ -z "${WP_SITEMAP_PAGE_ZIP:-}" ]; then
   curl -fsSL --proto =https --tlsv1.2 -o "$zip" \
-    "https://downloads.wordpress.org/plugin/$slug.zip"
+    "https://downloads.wordpress.org/plugin/$slug.$version.zip"
 fi
 actual_zip=$(shasum -a 256 "$zip" | cut -d' ' -f1)
 [ "$actual_zip" = "$sha" ] \
   || { echo "$zip: SHA-256 differs from the pinned one" >&2; exit 1; }
 
 package="$work/package"
-mkdir -p "$package"
+mkdir -p "$package/public"
 cp hyscribe.ext.toml "$package/"
 cp "$work/extension.wasm" "$package/extension.wasm"
 cp "$root/LICENSE" "$package/LICENSE"
+cp THIRD-PARTY-NOTICES "$package/public/"
 
 # 6. A reproducible zip: every file dated SOURCE_DATE_EPOCH, in a fixed order,
 #    no folder entries and no extra attributes.
