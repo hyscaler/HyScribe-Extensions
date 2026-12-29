@@ -10,8 +10,10 @@ use alloc::vec::Vec;
 use hyscribe_sdk::format::esc_html;
 use hyscribe_sdk::i18n::translate;
 
+use super::kses;
 use super::{Here, Site, link, nonce_field, notices, request, taggen};
 use crate::escape::esc_textarea;
+use crate::escape::esc_url;
 use crate::form::{ContactForm, admin_json};
 use crate::form_tag::scan;
 use crate::formatter::Formatter;
@@ -677,7 +679,7 @@ pub fn page(site: &dyn Site, editing: &Editing) -> Result<String, String> {
         false => form.id.to_string(),
     };
     let editable = site.can("wpcf7_edit_contact_form", Some(form.id));
-    let mut f = Formatter::new();
+    let mut f = Formatter::with(kses::EDITOR);
     let atts = [
         ("class", Att::text("wrap")),
         ("id", Att::text("wpcf7-contact-form-editor")),
@@ -707,7 +709,10 @@ pub fn page(site: &dyn Site, editing: &Editing) -> Result<String, String> {
     f.call(&notices(site, &here, page, &action, Some(form.id)));
     let atts = [
         ("method", Att::text("post")),
-        ("action", Att::Text(here.list.with(&[("post", &id)]).text())),
+        (
+            "action",
+            Att::Text(esc_url(&here.list.with(&[("post", &id)]).text())),
+        ),
         ("id", Att::text("wpcf7-admin-form-element")),
         ("disabled", Att::flag(!editable)),
     ];

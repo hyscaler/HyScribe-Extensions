@@ -5,9 +5,9 @@
 // Without arguments it adds the users and forms of the run (deleted after),
 // then runs each case of $cases in a PHP process of its own as admin.php
 // runs a plugin page: the menu, `admin_init`, the page's `load-` hook, then
-// the page's hook, whose output it keeps. A save, copy or delete keeps the
-// redirect or wp_die() message and the form's rows after, each case rolled
-// back. The run's forms are posts 7001 to 7004; nonces print as
+// the page's hook, whose output it keeps as it was made, before wp_kses().
+// A save, copy or delete keeps the redirect or wp_die() message and the
+// form's rows after, each case rolled back. The run's forms are posts 7001 to 7004; nonces print as
 // %nonce:<action>%, a new form's ID as %new%, the time and hashes masked.
 //
 // Rows: `form`, a form of the run: its number, ID, title, author's display
@@ -225,6 +225,24 @@ function cf7_golden_request( $index ) {
 	return $case;
 }
 
+// A page prints its markup as it was made, before wp_kses(): the `pre_kses`
+// filter keeps what each call hands it (the formatters' and the notices'
+// wp_kses_post()) and lets a token through in its place, which
+// cf7_golden_raw() puts back. wp_kses() took out the C0 controls before.
+function cf7_golden_unsanitized( &$raw ) {
+	return static function ( $content ) use ( &$raw ) {
+		$raw[] = $content;
+		return 'cf7raw-' . ( count( $raw ) - 1 ) . '-end';
+	};
+}
+
+function cf7_golden_raw( $printed, $raw ) {
+	for ( $at = count( $raw ) - 1; $at >= 0; $at-- ) {
+		$printed = str_replace( "cf7raw-$at-end", $raw[ $at ], $printed );
+	}
+	return $printed;
+}
+
 // The case's page after the menu: prints its row.
 function cf7_golden_case( $case ) {
 	global $wpdb, $plugin_page;
@@ -236,6 +254,10 @@ function cf7_golden_case( $case ) {
 	$before = (int) $wpdb->get_var( "SELECT MAX(ID) FROM $wpdb->posts" );
 	$answer = null;
 	@unlink( '/tmp/cf7-golden/hooks.log' );
+	$raw = array();
+	if ( null === $posted ) {
+		add_filter( 'pre_kses', cf7_golden_unsanitized( $raw ), PHP_INT_MAX );
+	}
 	ob_start();
 	try {
 		set_current_screen( $hook );
@@ -244,7 +266,7 @@ function cf7_golden_case( $case ) {
 	} catch ( CF7_Golden_Stop $stop ) {
 		$answer = json_decode( $stop->getMessage(), true );
 	}
-	$printed = ob_get_clean();
+	$printed = cf7_golden_raw( ob_get_clean(), $raw );
 	if ( null === $posted ) {
 		$out = null === $answer ? $printed : cf7_golden_json( $answer );
 		echo "page\t$name\t$user\t$page\t", bin2hex( $query ), "\t", $filtered ? 1 : 0, "\t", bin2hex( cf7_golden_mask( $out ) ), cf7_golden_hooks(), "\n";

@@ -12,6 +12,7 @@ use hyscribe_sdk::format::{esc_attr, esc_html};
 use hyscribe_sdk::i18n::translate;
 use hyscribe_sdk::{ObjectKind, Value, auth, hooks, meta, options, query};
 
+use crate::escape::esc_url;
 use crate::form_tag::{Feature, FormTag, Piece, pieces, scan, supports};
 use crate::formatter::{
     Formatter, PLACEHOLDER_BLOCK, PLACEHOLDER_INLINE, autop, normalize_start_tag,
@@ -453,13 +454,6 @@ fn short_lang(lang: &str) -> Option<&str> {
     let letters = |part: &str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_alphabetic());
     let kept = lang.get(..first.len() + 1 + second.len());
     kept.filter(|_| letters(first) && letters(second))
-}
-
-/// `esc_url( $url )` of the action URL, whose request URI is already
-/// `sanitize_url()`'s: entities normalized, `&` as `&#038;` and `'` as
-/// `&#039;`.
-fn esc_url(url: &str) -> String {
-    hyscribe_sdk::format::esc_attr(url).replace("&amp;", "&#038;")
 }
 
 /// `form_hidden_fields()`: with `subscribers_only` the nonce is active.

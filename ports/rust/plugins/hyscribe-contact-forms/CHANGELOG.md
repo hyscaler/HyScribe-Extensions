@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## 6.2.6-4 (Unreleased)
+
+Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.
+
+- The admin screens' markup goes through the host's `wp_kses()`, which sanitizes as WordPress 7.2 does (attributes in order, `&#39;`, the 7.2 `style` properties), with the list each formatter hands `wp_kses()` in PHP: `wpcf7_kses_allowed_html()` and what the screen adds. The port's own `wp_kses()` is gone. An editor page asks the host 81 times, once for each formatter as PHP prints them, so the manifest raises `[limits] call_ms` to 300 and `request_ms` to 1000. The admin goldens are recorded on WordPress 7.2, each page as PHP makes it before `wp_kses()`, and the five lists are matched against PHP; to match them the screens print their links and form actions as `esc_url()` prints them (`&#038;`) and the list table as `WP_List_Table` prints it (its quotes, spacing and `aria-sort`).
+
 ## 6.2.6-3 (Unreleased)
 
 Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.

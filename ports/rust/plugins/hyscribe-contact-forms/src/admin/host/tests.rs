@@ -388,12 +388,14 @@ fn the_site_answers_through_the_sdk() {
 fn the_list_links_and_nonces_come_from_the_site() {
     let host = site(&EDITOR, "{}");
     let list = shown(&host, "{}", forms);
-    let copy = "href=\"http://127.0.0.1:8081/wp-admin/admin.php?page=wpcf7&amp;post=7001&amp;action=copy&amp;_wpnonce=nonce-wpcf7-copy-contact-form_7001\"";
+    let copy = "href=\"http://127.0.0.1:8081/wp-admin/admin.php?page=wpcf7&#038;post=7001&#038;action=copy&#038;_wpnonce=nonce-wpcf7-copy-contact-form_7001\"";
     assert!(list.contains(copy), "{list}");
     assert!(list.contains("value=\"nonce-bulk-posts\""));
-    assert!(list.contains(
-        "<td class=\"date column-date\" data-colname=\"Date\">2026/11/02 at 9:30 am</td>"
-    ));
+    assert!(
+        list.contains(
+            "<td class='date column-date' data-colname=\"Date\">2026/11/02 at 9:30 am</td>"
+        )
+    );
     let host = site(&[], "{}");
     let list = shown(&host, "{}", forms);
     assert!(

@@ -10,7 +10,9 @@ use alloc::vec::Vec;
 use hyscribe_sdk::format::{esc_attr, esc_html};
 use hyscribe_sdk::i18n::translate;
 
+use super::kses;
 use super::{Here, Site, link, nonce_field, notices, number, request};
+use crate::escape::esc_url;
 use crate::form::ContactForm;
 use crate::formatter::Formatter;
 use crate::text::Att;
@@ -131,11 +133,11 @@ fn headers(site: &dyn Site, here: &Here, counter: u32, with_id: bool) -> String 
     let current = here.uri.at(&site.origin()).without(&["paged"]);
     let (orderby, direction) = sorted(site);
     let id = |key: &str| match with_id {
-        true => format!(" id=\"{key}\""),
+        true => format!("id='{key}'"),
         false => String::new(),
     };
     let mut out = format!(
-        "<td{} class=\"manage-column column-cb check-column\"><input id=\"cb-select-all-{counter}\" type=\"checkbox\" />\n\t\t\t<label for=\"cb-select-all-{counter}\"><span class=\"screen-reader-text\">{}</span></label></td>",
+        "<td  {} class='manage-column column-cb check-column'  ><input id=\"cb-select-all-{counter}\" type=\"checkbox\" />\n\t\t\t<label for=\"cb-select-all-{counter}\"><span class=\"screen-reader-text\">{}</span></label></td>",
         id("cb"),
         translate("Select All")
     );
@@ -146,14 +148,19 @@ fn headers(site: &dyn Site, here: &Here, counter: u32, with_id: bool) -> String 
         } else {
             ""
         };
-        let (state, next, text) = if orderby == key {
-            let next = if direction == "asc" { "desc" } else { "asc" };
-            (format!("sorted {direction}"), next, String::new())
+        let (state, next, text, aria) = if orderby == key {
+            let (next, aria) = match direction {
+                "asc" => ("desc", "ascending"),
+                _ => ("asc", "descending"),
+            };
+            let aria = format!(" aria-sort=\"{aria}\"");
+            (format!("sorted {direction}"), next, String::new(), aria)
         } else if column.desc_first {
             let text = translate("Sort descending.");
-            ("sortable asc".into(), "desc", text)
+            ("sortable asc".into(), "desc", text, String::new())
         } else {
-            ("sortable desc".into(), "asc", translate("Sort ascending."))
+            let text = translate("Sort ascending.");
+            ("sortable desc".into(), "asc", text, String::new())
         };
         let text = match text.is_empty() {
             true => text,
@@ -162,10 +169,10 @@ fn headers(site: &dyn Site, here: &Here, counter: u32, with_id: bool) -> String 
         let href = current.with(&[("orderby", key), ("order", next)]).text();
         let label = translate(column.label);
         out.push_str(&format!(
-            "<th scope=\"col\"{} class=\"manage-column column-{key}{primary} {state}\" abbr=\"{}\"><a href=\"{}\"><span>{label}</span><span class=\"sorting-indicators\"><span class=\"sorting-indicator asc\" aria-hidden=\"true\"></span><span class=\"sorting-indicator desc\" aria-hidden=\"true\"></span></span>{text}</a></th>",
+            "<th scope=\"col\" {} class='manage-column column-{key}{primary} {state}' {aria}  abbr=\"{}\"><a href=\"{}\"><span>{label}</span><span class=\"sorting-indicators\"><span class=\"sorting-indicator asc\" aria-hidden=\"true\"></span><span class=\"sorting-indicator desc\" aria-hidden=\"true\"></span></span>{text}</a></th>",
             id(key),
             esc_attr(&label),
-            esc_attr(&href)
+            esc_url(&href)
         ));
     }
     out
@@ -189,8 +196,8 @@ fn pagination(site: &dyn Site, here: &Here, which: &str, total: u64, per_page: u
     };
     let to = |class: &str, label: &str, glyph: &str, href: String| {
         format!(
-            "<a class=\"{class} button\" href=\"{}\"><span class=\"screen-reader-text\">{}</span><span aria-hidden=\"true\">{glyph}</span></a>",
-            esc_attr(&href),
+            "<a class='{class} button' href='{}'><span class='screen-reader-text'>{}</span><span aria-hidden='true'>{glyph}</span></a>",
+            esc_url(&href),
             translate(label)
         )
     };
@@ -209,12 +216,12 @@ fn pagination(site: &dyn Site, here: &Here, which: &str, total: u64, per_page: u
     };
     let here = match which {
         "bottom" => format!(
-            "<span class=\"screen-reader-text\">{}</span><span id=\"table-paging\" class=\"paging-input\"><span class=\"tablenav-paging-text\">{current} of <span class=\"total-pages\">{}</span></span></span>",
+            "<span class=\"screen-reader-text\">{}</span><span id=\"table-paging\" class=\"paging-input\"><span class=\"tablenav-paging-text\">{current} of <span class='total-pages'>{}</span></span></span>",
             translate("Current Page"),
             number(pages)
         ),
         _ => format!(
-            "<span class=\"paging-input\"><label for=\"current-page-selector\" class=\"screen-reader-text\">{}</label><input class=\"current-page\" id=\"current-page-selector\" type=\"text\" name=\"paged\" value=\"{current}\" size=\"{}\" aria-describedby=\"table-paging\" /><span class=\"tablenav-paging-text\"> of <span class=\"total-pages\">{}</span></span></span>",
+            "<span class=\"paging-input\"><label for=\"current-page-selector\" class=\"screen-reader-text\">{}</label><input class='current-page' id='current-page-selector' type='text'\n\t\t\t\t\tname='paged' value='{current}' size='{}' aria-describedby='table-paging' /><span class='tablenav-paging-text'> of <span class='total-pages'>{}</span></span></span>",
             translate("Current Page"),
             pages.to_string().len(),
             number(pages)
@@ -229,7 +236,7 @@ fn pagination(site: &dyn Site, here: &Here, which: &str, total: u64, per_page: u
     let last = to("last-page", "Last page", "&raquo;", paged(pages));
     let class = if pages > 1 { "" } else { " one-page" };
     format!(
-        "<div class=\"tablenav-pages{class}\"><span class=\"displaying-num\">{}</span>\n<span class=\"pagination-links\">{first}\n{previous}\n{here}\n{next}\n{last}</span></div>",
+        "<div class='tablenav-pages{class}'><span class=\"displaying-num\">{}</span>\n<span class='pagination-links'>{first}\n{previous}\n{here}\n{next}\n{last}</span></div>",
         items(total)
     )
 }
@@ -288,7 +295,7 @@ fn tablenav(site: &dyn Site, here: &Here, which: &str, listed: &Listed, per_page
     if site.can("wpcf7_edit_contact_forms", None) {
         let two = if which == "bottom" { "2" } else { "" };
         out.push_str(&format!(
-            "<label for=\"bulk-action-selector-{which}\" class=\"screen-reader-text\">{}</label><select name=\"action{two}\" id=\"bulk-action-selector-{which}\">\n<option value=\"-1\">{}</option>\n\t<option value=\"delete\">{}</option>\n</select>\n<input type=\"submit\" name=\"bulk_action\" id=\"doaction{two}\" class=\"button action button-compact\" value=\"{}\" />\n",
+            "<label for=\"bulk-action-selector-{which}\" class=\"screen-reader-text\">{}</label><select name=\"action{two}\" id=\"bulk-action-selector-{which}\">\n<option value=\"-1\">{}</option>\n\t<option value=\"delete\">{}</option>\n</select>\n<input type=\"submit\" name=\"bulk_action\" id=\"doaction{two}\" class=\"button action button-compact\" value=\"{}\"  />\n",
             translate("Select bulk action"),
             translate("Bulk actions"),
             translate("Delete"),
@@ -340,7 +347,7 @@ fn title(site: &dyn Site, here: &Here, row: &Row) -> String {
         "a",
         &[
             ("class", Att::text("row-title")),
-            ("href", Att::text(&edit)),
+            ("href", Att::Text(esc_url(&edit))),
             ("aria-label", Att::text(&label)),
         ],
     );
@@ -380,7 +387,7 @@ fn title(site: &dyn Site, here: &Here, row: &Row) -> String {
         .enumerate()
         .map(|(at, (class, link))| {
             let bar = if at + 1 < count { " | " } else { "" };
-            format!("<span class=\"{class}\">{link}{bar}</span>")
+            format!("<span class='{class}'>{link}{bar}</span>")
         })
         .collect();
     out.push_str(&format!(
@@ -412,7 +419,7 @@ fn single_row(site: &dyn Site, here: &Here, row: &Row) -> String {
     }
     let author = row.author.as_deref().map(esc_html).unwrap_or_default();
     format!(
-        "<tr><td class=\"check-column\">{}</td><th class=\"title column-title has-row-actions column-primary\" data-colname=\"{}\" scope=\"row\">{}</th><td class=\"author column-author\" data-colname=\"{}\">{author}</td><td class=\"date column-date\" data-colname=\"{}\">{}</td></tr>",
+        "<tr><td class=\"check-column\">{}</td><th class='title column-title has-row-actions column-primary' data-colname=\"{}\" scope=\"row\">{}</th><td class='author column-author' data-colname=\"{}\">{author}</td><td class='date column-date' data-colname=\"{}\">{}</td></tr>",
         checkbox.print(),
         esc_attr(&translate("Title")),
         title(site, here, row),
@@ -426,7 +433,7 @@ fn single_row(site: &dyn Site, here: &Here, row: &Row) -> String {
 fn display(site: &dyn Site, here: &Here, listed: &Listed, per_page: u64) -> String {
     let mut out = tablenav(site, here, "top", listed, per_page);
     out.push_str(&format!(
-        "<table class=\"wp-list-table widefat fixed striped table-view-list posts\">\n\t\t{}\t<thead>\n\t<tr>\n\t\t{}\t</tr>\n\t</thead>\n\n\t<tbody id=\"the-list\" data-wp-lists=\"list:post\">\n\t\t",
+        "<table class=\"wp-list-table widefat fixed striped table-view-list posts\">\n\t\t{}\t<thead>\n\t<tr>\n\t\t{}\t</tr>\n\t</thead>\n\n\t<tbody id=\"the-list\"\n\t\t data-wp-lists='list:post'\t\t>\n\t\t",
         caption(site),
         headers(site, here, 1, true)
     ));
@@ -467,7 +474,7 @@ fn search_box(site: &dyn Site, listed: &Listed) -> String {
     }
     let text = translate("Search Contact Forms");
     out.push_str(&format!(
-        "<p class=\"search-box\">\n\t<label class=\"screen-reader-text\" for=\"wpcf7-contact-search-input\">{text}:</label>\n\t<input type=\"search\" id=\"wpcf7-contact-search-input\" name=\"s\" value=\"{}\" />\n\t\t<input type=\"submit\" id=\"search-submit\" class=\"button button-compact\" value=\"{}\" /></p>\n\t\t",
+        "<p class=\"search-box\">\n\t<label class=\"screen-reader-text\" for=\"wpcf7-contact-search-input\">{text}:</label>\n\t<input type=\"search\" id=\"wpcf7-contact-search-input\" name=\"s\" value=\"{}\" />\n\t\t<input type=\"submit\" id=\"search-submit\" class=\"button button-compact\" value=\"{}\"  /></p>\n\t\t",
         esc_attr(&search),
         esc_attr(&text)
     ));
@@ -478,7 +485,7 @@ fn search_box(site: &dyn Site, listed: &Listed) -> String {
 /// request whose URL has an argument with brackets is refused.
 pub fn page(site: &dyn Site, listed: &Listed, per_page: u64) -> Result<String, String> {
     let here = Here::new(site)?;
-    let mut f = Formatter::new();
+    let mut f = Formatter::with(kses::LIST);
     f.start(
         "div",
         &[
@@ -528,7 +535,7 @@ pub fn validate_page(site: &dyn Site, count: u64) -> Result<String, String> {
         count,
     )
     .replace("%s", &number(count));
-    let mut f = Formatter::new();
+    let mut f = Formatter::with(kses::ACTION_FORM);
     f.start("div", &[("class", Att::text("wrap"))]);
     f.start("h1", &[]);
     f.append_preformatted(&esc_html(&translate("Validate Configuration")));

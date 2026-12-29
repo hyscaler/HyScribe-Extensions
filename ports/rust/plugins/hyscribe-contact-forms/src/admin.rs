@@ -9,6 +9,7 @@ use alloc::string::{String, ToString};
 use hyscribe_sdk::format::{esc_attr, esc_html};
 use hyscribe_sdk::i18n::translate;
 
+use crate::escape::esc_url;
 use crate::text::{Att, format_atts};
 
 pub mod editor;
@@ -131,7 +132,7 @@ pub(crate) fn link(url: &str, text: &str, class: Option<&str>) -> String {
     let atts = [
         ("id", Att::Off),
         ("class", Att::of(class.map(String::from))),
-        ("href", Att::text(url)),
+        ("href", Att::Text(esc_url(url))),
     ];
     format!("<a {}>{}</a>", format_atts(&atts), esc_html(text))
 }
@@ -164,7 +165,7 @@ pub(crate) fn nonce_field(site: &dyn Site, here: &Here, action: &str) -> String 
     format!(
         "<input type=\"hidden\" id=\"_wpnonce\" name=\"_wpnonce\" value=\"{}\" /><input type=\"hidden\" name=\"_wp_http_referer\" value=\"{}\" />",
         esc_attr(&site.nonce(action)),
-        esc_attr(&referer)
+        esc_url(&referer)
     )
 }
 

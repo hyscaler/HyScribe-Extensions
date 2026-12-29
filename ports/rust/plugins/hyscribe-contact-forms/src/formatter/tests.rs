@@ -2,6 +2,44 @@
 
 use super::*;
 use crate::tests::unhex;
+use core::cell::Cell;
+use hyscribe_sdk::Value;
+use hyscribe_sdk::test::Host;
+
+std::thread_local! {
+    /// Whether `print()` asks the host; the screens' tests read the
+    /// formatter's markup before it, as the goldens keep PHP's.
+    static HOSTED: Cell<bool> = const { Cell::new(false) };
+}
+
+/// `print()`'s markup as the formatter made it, while the host is not asked.
+pub(super) fn unsanitized(html: &str) -> Option<String> {
+    (!HOSTED.with(Cell::get)).then(|| html.into())
+}
+
+#[test]
+fn print_hands_the_host_s_wp_kses_the_screen_s_list() {
+    let host = Host::<crate::ContactForm7>::new();
+    let mut f = Formatter::with(crate::admin::kses::PANELS);
+    f.start("dialog", &[("id", Att::text("a"))]);
+    let html = f.output();
+    let list = allowed_html(crate::admin::kses::PANELS);
+    let asked = format!(
+        "wp_kses[{:?}, {:?}]",
+        Value::from(html.as_str()),
+        Value::from(list.as_str())
+    );
+    host.state(|state| state.values.insert(asked, Value::from("sanitized")));
+    HOSTED.with(|hosted| hosted.set(true));
+    let mut again = Formatter::with(crate::admin::kses::PANELS);
+    again.start("dialog", &[("id", Att::text("a"))]);
+    let printed = again.print();
+    let mut refused = Formatter::new();
+    refused.start("b", &[]);
+    let none = refused.print();
+    HOSTED.with(|hosted| hosted.set(false));
+    assert_eq!((printed.as_str(), none.as_str()), ("sanitized", ""));
+}
 
 /// PHP's `wpcf7_autop()`, `reference/autop-golden.php`: input and output
 /// in hex.

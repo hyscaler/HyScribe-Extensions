@@ -166,9 +166,13 @@ pub(crate) struct Golden {
 }
 
 impl Golden {
-    /// `printed` with each nonce handed out shown as the golden masks it.
+    /// `printed` with each nonce handed out shown as the golden masks it,
+    /// and without the C0 controls `wp_kses()` takes out before the golden
+    /// reads the markup.
     pub(crate) fn masked(&self, printed: &str) -> String {
-        let mut out = String::from(printed);
+        let control =
+            |c: char| matches!(c, '\u{1}'..='\u{8}' | '\u{b}' | '\u{c}' | '\u{e}'..='\u{1f}');
+        let mut out = printed.replace(control, "");
         for (at, action) in self.nonces.borrow().iter().enumerate() {
             out = out.replace(&format!("n{at:09}"), &format!("%nonce:{action}%"));
         }
@@ -277,12 +281,13 @@ impl Site for Golden {
         out.push_str(rest);
         Ok(out.trim().into())
     }
-    /// The host's `wp_kses()` of the recorded forms: only their scripts go.
+    /// The host's `wp_kses()` of the recorded forms, as WordPress 7.2's: only
+    /// their script goes, with what it holds, and CRLF reads as LF.
     fn kses(&self, html: &str, context: Kses) -> Result<String, String> {
         if html == "%fail%" {
             return Err(format!("{context:?} failed"));
         }
-        Ok(html.replace("<script>", "").replace("</script>", ""))
+        Ok(html.replace("<script>x</script>", "").replace("\r\n", "\n"))
     }
     fn locale(&self) -> String {
         "en_US".into()

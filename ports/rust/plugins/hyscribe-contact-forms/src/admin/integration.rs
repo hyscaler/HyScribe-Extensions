@@ -8,6 +8,7 @@ use alloc::string::String;
 use hyscribe_sdk::format::esc_html;
 use hyscribe_sdk::i18n::translate;
 
+use super::kses;
 use super::{Here, Site, notices, request};
 use crate::formatter::Formatter;
 use crate::text::Att;
@@ -15,7 +16,7 @@ use crate::text::Att;
 /// The page; a request whose URL has an argument with brackets is refused.
 pub fn page(site: &dyn Site) -> Result<String, String> {
     let here = Here::new(site)?;
-    let mut f = Formatter::new();
+    let mut f = Formatter::with(kses::ACTION_FORM);
     let atts = [
         ("class", Att::text("wrap")),
         ("id", Att::text("wpcf7-integration")),

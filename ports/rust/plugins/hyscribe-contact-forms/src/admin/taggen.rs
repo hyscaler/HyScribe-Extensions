@@ -10,6 +10,7 @@ use alloc::vec::Vec;
 use hyscribe_sdk::format::{esc_attr, esc_html};
 use hyscribe_sdk::i18n::translate;
 
+use super::kses;
 use crate::formatter::Formatter;
 use crate::text::Att;
 
@@ -663,7 +664,7 @@ pub(crate) fn buttons() -> String {
 
 /// `print_panels()`.
 pub(crate) fn panels() -> String {
-    let mut f = Formatter::new();
+    let mut f = Formatter::with(kses::PANELS);
     for g in &generators() {
         let key = format!("tag-generator-panel-{}", g.id);
         let atts = [
