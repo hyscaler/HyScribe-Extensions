@@ -18,7 +18,7 @@ HyScribe Click to Chat is an independent port. It is not made, endorsed, sponsor
 
 ## What is ported
 
-The plugin's free features as a Go plugin component built with TinyGo (SDK 0.8), matched against PHP Click to Chat 4.49 on WordPress 7.2 over 73 recorded cases (65 pages, 46 shortcodes, 10 settings route calls, two activations), the settings screen in 4 states, and its own copies of PHP and WordPress functions (`wpautop()`, `strip_tags()`, `wp_strip_all_tags()`, `sanitize_textarea_field()`, `html_entity_decode()`, `htmlentities()`, `json_decode()`, `json_encode()`, `intval()`, `is_numeric()`, `wp_is_mobile()` and others) against 1417 more:
+The plugin's free features as a Go plugin component built with TinyGo (SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later), matched against PHP Click to Chat 4.49 on WordPress 7.2 over 73 recorded cases (65 pages, 46 shortcodes, 10 settings route calls, two activations), the settings screen in 4 states, and its own copies of PHP and WordPress functions (`wpautop()`, `strip_tags()`, `wp_strip_all_tags()`, `sanitize_textarea_field()`, `html_entity_decode()`, `htmlentities()`, `json_decode()`, `json_encode()`, `intval()`, `is_numeric()`, `wp_is_mobile()` and others) against 1417 more:
 
 - The floating button on `wp_footer`, `get_footer` or `wp_head` as `chat_load_hook` sets it, in every free style (1, 2, 3, 3_1, 4, 5, 6, 7, 7_1, 8 and 99), fixed or absolute, with its sides and offsets, separate mobile settings, desktop and mobile display, call to action and its hover, show or hide kinds, z-index, wrapper tag, aria setting, notification badge, entry effects and animations.
 - The number, pre-filled message and call to action with the `{url}`, `{title}` and `{site}` placeholders, the URL target and structure (web, `wa_colon` and custom URLs), the webhook and the Google Analytics, Tag Manager, Meta Pixel and Ads settings, printed for `app.js` in `ht_ctc_chat_var` and the button's data attributes.
@@ -45,7 +45,7 @@ The plugin's free features as a Go plugin component built with TinyGo (SDK 0.8),
 
 - `{title}` on a date or post type archive is "Archives", where PHP gives `get_the_archive_title()`, which the host does not serve; on a custom taxonomy's archive it is empty, as the manifest cannot name every taxonomy. A post's title is `the_title_attribute()`, so markup in a title is stripped where PHP escapes it.
 - `[ht-ctc-group]` and `[ht-ctc-share]` print nothing while the group or share feature is off, where PHP leaves the shortcode as written; `[chat]` works under that name only.
-- The settings app is loaded as a classic footer script, as SDK 0.8 has no script modules; the media picker and the rich text editor for the greetings are not available, and the greetings content is edited as plain text.
+- The settings app is loaded as a classic footer script, where the plugin loads it as a script module; the media picker and the rich text editor for the greetings are not available, and the greetings content is edited as plain text. SDK 0.9 serves script modules and `wp_enqueue_media()` on an extension's admin page, which the port does not use yet.
 - The settings routes' nonce is the host's: it checks the `wp_rest` nonce of a cookie's request before any route, so the plugin's own `X-WP-Nonce` check is not repeated. The filters `ht_ctc_fh_settings_data_groups` and `ht_ctc_fh_settings_schema_tree` are not applied, and the routes' messages are in English.
 - The admin menu's icon is the dashicon `dashicons-whatsapp`, where the plugin gives its own WhatsApp mark as an SVG data URI, which the host does not take.
 - The admin locale is the site's (`get_locale()`), as the host does not serve `get_user_locale()`.
@@ -58,13 +58,12 @@ The plugin's free features as a Go plugin component built with TinyGo (SDK 0.8),
 - `get_the_archive_title()` and `get_user_locale()` through `context.get`.
 - A menu icon given as an SVG data URI, as `add_menu_page()` takes it.
 - `sanitize_textarea_field()` through `context.get`, which the port does itself meanwhile.
-- Script modules and `wp_enqueue_media()` (SDK 0.9): the settings app's own module loading, the media picker and the editor.
 
 ## Testing
 
 - `go test -cover ./ctc/` runs every golden row against the port's code natively, with the host's answers PHP recorded; `go vet ./...` and `gofmt -l .` are clean.
 - `reference/golden.sh` records the goldens in HyScribe's PHP oracle (see its header): `tests/golden/cases.jsonl.gz` from `reference/cases.php` through `reference/case.php`, `tests/golden/helpers.jsonl.gz` from `reference/helpers.php`, and `tests/golden/admin.jsonl.gz` with the settings page's data in `ctc/data/` from `reference/admin-data.php`.
-- `reference/e2e.sh` installs the package into a HyScribe release over a fresh fixture database and compares the stored options, the pages of the cases, the settings routes and the settings screen with the goldens. On the v0.2.8 release over the Twenty Twenty-Five fixture, the activation's options, 64 pages, 10 settings route calls and the settings screen in 4 states match PHP. The chat is moved to `wp_head` there, as a block theme's pages do not fire `wp_footer` to extensions (hyscaler/HyScribe#81), so the group and share buttons, which print on `wp_footer` only, are not compared.
+- `reference/e2e.sh` installs the package into a HyScribe release over a fresh fixture database and compares the stored options, the pages of the cases, the settings routes and the settings screen with the goldens. On the v0.2.8 release over the Twenty Twenty-Five fixture, the activation's options, 64 pages, 10 settings route calls and the settings screen in 4 states match PHP. The chat is moved to `wp_head` there, as a block theme's pages do not fire `wp_footer` to extensions (hyscaler/HyScribe#81), so the group and share buttons, which print on `wp_footer` only, are not compared. HyScribe fires `wp_footer` for extensions on block themes from v0.2.10 on.
 
 ## Release notes
 
