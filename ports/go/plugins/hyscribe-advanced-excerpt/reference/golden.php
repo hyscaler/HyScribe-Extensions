@@ -33,7 +33,7 @@ $plugin_file = 'advanced-excerpt/advanced-excerpt.php';
 if ( 'activate' === $mode ) {
 	// Fresh install.
 	delete_option( 'advanced_excerpt' );
-	activate_plugin( $plugin_file, '', false, true );
+	activate_plugin( $plugin_file );
 	out( 'fresh', 'option', get_option( 'advanced_excerpt' ) );
 	deactivate_plugins( $plugin_file, true );
 
@@ -45,7 +45,7 @@ if ( 'activate' === $mode ) {
 		'ellipsis'    => '...',
 	);
 	update_option( 'advanced_excerpt', $existing );
-	activate_plugin( $plugin_file, '', false, true );
+	activate_plugin( $plugin_file );
 	out( 'kept', 'option', get_option( 'advanced_excerpt' ) );
 	deactivate_plugins( $plugin_file, true );
 
