@@ -6,7 +6,7 @@
 kind = "plugin"
 id = "hyscribe-sitemap-page"
 version = "1.9.6"
-sdk = "0.8"
+sdk = "0.9"
 replaces = "wp-sitemap-page/wp-sitemap-page.php"
 replaces_versions = "=1.9.6"
 compatibility = "partial"
