@@ -12,7 +12,7 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 port=$(cd "$here/.." && pwd)
 golden=$port/tests/golden
-wp_path=${1:-${WP_PATH:-/Users/kahnucharanswain/Sites/wordpress}}
+wp_path=${1:-${WP_PATH:?set WP_PATH or pass the WordPress path as an argument}}
 plugin_dir=$wp_path/wp-content/plugins/post-duplicator
 
 if [ ! -f "$plugin_dir/m4c-postduplicator.php" ]; then

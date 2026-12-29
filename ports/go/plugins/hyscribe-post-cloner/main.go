@@ -91,13 +91,12 @@ func settingsLink(args []hs.Value) (hs.Value, error) {
 	if raw == "" || raw == "{}" {
 		return hs.JSON(`{"settings":"` + link + `"}`), nil
 	}
-	// Object: insert our key before the closing brace.
+	// Prepend: the original uses array_unshift, so Settings comes first.
 	if len(raw) > 1 && raw[len(raw)-1] == '}' {
-		return hs.JSON(raw[:len(raw)-1] + `,"settings":"` + link + `"}`), nil
+		return hs.JSON(`{"settings":"` + link + `",` + raw[1:]), nil
 	}
-	// Array fallback: insert before the closing bracket.
 	if len(raw) > 1 && raw[len(raw)-1] == ']' {
-		return hs.JSON(raw[:len(raw)-1] + `,"` + link + `"]`), nil
+		return hs.JSON(`["` + link + `",` + raw[1:]), nil
 	}
 	return hs.JSON(`{"settings":"` + link + `"}`), nil
 }
