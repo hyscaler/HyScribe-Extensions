@@ -35,7 +35,7 @@ Inside a port's folder:
 - Id `hyscribe-<function>`, display name `HyScribe <function>`, author HyScaler. Description starts with `Drop-in port for <original>.`
 - Keep what sites depend on under the original's names: `replaces`, option names, hook names, shortcodes, block names.
 - Port only code that is GPL-2.0-or-later (a readme or header that says "GPLv2 or later" counts), a later GPL, or compatible with AGPL-3.0-or-later. Record each licence statement and what is packaged or left out in the port's README and `THIRD-PARTY-NOTICES`.
-- Every source file starts with `// SPDX-License-Identifier: AGPL-3.0-or-later` (`#` in scripts and TOML).
+- Every source file starts with `// SPDX-License-Identifier: AGPL-3.0-or-later` (`#` in scripts and TOML). The one exception is a port of a GPL-3.0-only original, which is GPL-3.0-only throughout, as GPL-3.0-only code cannot become AGPL. Helpers copied into such a port from the AGPL ports are also licensed GPL-3.0-only there by their copyright holder, and stay AGPL-3.0-or-later in the other ports; the port's README says so.
 - Build for `-target=wasm-unknown`: no WASI imports, no `os`, files, clocks or sockets; the host's interfaces give what a plugin needs. `fmt`, `encoding/json` and `reflect` are avoided for size.
 - Register every hook in `init` and decide per request inside the callback: `init` runs once at load, and a fresh instance serves each request.
 - Every parser of untrusted input gets a fuzz target.

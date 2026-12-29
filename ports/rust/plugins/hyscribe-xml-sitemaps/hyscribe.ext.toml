@@ -8,8 +8,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-xml-sitemaps"
-version = "4.1.26"
-sdk = "0.8"
+version = "4.1.26-1"
+sdk = "0.9"
 replaces = "google-sitemap-generator/sitemap.php"
 replaces_versions = "=4.1.26"
 compatibility = "partial"
@@ -20,8 +20,9 @@ author = "HyScaler"
 author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
 
-[capabilities]
-options = ["sm_options", "sm_cpages", "permalink_structure", "show_on_front", "page_on_front", "gsg_indexnow-admin_api_key"]
+[options]
+# Only read, never written.
+read = ["sm_options", "sm_cpages", "gsg_indexnow-admin_api_key"]
 
 [taxonomies]
 read = ["category", "post_tag"]

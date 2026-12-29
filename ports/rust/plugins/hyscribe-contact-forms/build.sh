@@ -17,6 +17,7 @@ root=$(cd "$here/../../../.." && pwd)
 slug=contact-form-7
 id=hyscribe-contact-forms
 version=6.2.6
+package_version=6.2.6-2
 sha=888061ac9498860ea6576ef1f82548e2ecbf55bb8dfaa0631f16149605d1247a
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
@@ -29,7 +30,7 @@ env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" \
   ${RUSTUP_TOOLCHAIN:+RUSTUP_TOOLCHAIN="$RUSTUP_TOOLCHAIN"} \
   ${SOURCE_DATE_EPOCH:+SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH"} \
   ${CARGO_TARGET_DIR:+CARGO_TARGET_DIR="$CARGO_TARGET_DIR"} \
-  RUSTFLAGS="--remap-path-prefix=$root=/hyscribe-extensions --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo" \
+  RUSTFLAGS="--remap-path-prefix=$(dirname "$root")/HyScribe=/hyscribe --remap-path-prefix=$root=/hyscribe-extensions --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo" \
   cargo build --quiet --release --locked --target wasm32-wasip2 \
   --manifest-path "$root/Cargo.toml" -p hyscribe-plugin-contact-forms >&2
 target=${CARGO_TARGET_DIR:-$root/target}
@@ -64,8 +65,10 @@ cp "$root/LICENSE" "$package/LICENSE"
 )
 
 mkdir -p "$out"
-hyx="$(cd "$out" && pwd)/$id-$version.hyx"
+hyx="$(cd "$out" && pwd)/$id-$package_version.hyx"
 rm -f "$hyx"
+# Every file dated SOURCE_DATE_EPOCH, 1980 by default, so two builds match.
+find "$package" -exec touch -d "@${SOURCE_DATE_EPOCH:-315532800}" {} +
 # No folder entries and no extra attributes: only the files.
-(cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
+(cd "$package" && TZ=UTC zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
 echo "$hyx"

@@ -1135,18 +1135,16 @@ fn meta_item(site: &Site, item: &str) -> Made {
                 out = filter_text(hook, &html);
             }
         }
-        "comments-link" => {
-            // In PHP's order: the password, then whether comments are open.
-            if !password_required()? {
-                let open = is("comments_open", &[])?;
-                let count = Php::from_value(&get("get_comments_number", &[])?).intval();
-                if open || count != 0 {
-                    out = format!(
-                        "<span class=\"comments-link\">{}{}</span> ",
-                        prefix(site, item),
-                        comments_popup_link(count)?
-                    );
-                }
+        // In PHP's order: the password, then whether comments are open.
+        "comments-link" if !password_required()? => {
+            let open = is("comments_open", &[])?;
+            let count = Php::from_value(&get("get_comments_number", &[])?).intval();
+            if open || count != 0 {
+                out = format!(
+                    "<span class=\"comments-link\">{}{}</span> ",
+                    prefix(site, item),
+                    comments_popup_link(count)?
+                );
             }
         }
         _ => {}
@@ -1163,7 +1161,12 @@ pub(crate) fn password_required() -> Result<bool, String> {
     let Some(id) = served(context::get_the_id(), None)? else {
         return Ok(false);
     };
-    Ok(!served(reads::get_post_field("post_password", id), String::new())?.is_empty())
+    if !served(reads::get_post_field("post_password", id), String::new())?.is_empty() {
+        return Ok(true);
+    }
+    // A host keeps the password from a visitor, and marks the post.
+    let class = bytes("post_class", &[])?;
+    Ok(String::from_utf8_lossy(&class).contains("post-password-required"))
 }
 
 /// `comments_popup_link( 'Leave a comment', '1 Comment', '% Comments' )`.

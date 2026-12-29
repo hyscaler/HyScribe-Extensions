@@ -5,8 +5,8 @@
 [extension]
 kind = "theme"
 id = "generatepress"
-version = "3.6.1"
-sdk = "0.8"
+version = "3.6.1-1"
+sdk = "0.9"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 
@@ -21,6 +21,10 @@ read = [
   "_generate-sidebar-layout-meta", "_generate-footer-widget-meta", "_generate-full-width-content",
   "_generate-disable-headline",
 ]
+
+# An author's avatar and name on their archive.
+[users]
+profiles = true
 
 [hooks]
 actions = ["after_setup_theme", "widgets_init", "wp_enqueue_scripts", "wp_head", "wp_footer"]

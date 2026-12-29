@@ -24,6 +24,6 @@ Agents should read [AGENTS.md](AGENTS.md). The repository overview is [../../REA
 ## Rules in short
 
 - Name: id `hyscribe-<function>`, display name "HyScribe <function>", author HyScaler.
-- Licence: only code that is GPL-2.0-or-later, a later GPL or compatible is ported. Every source file carries `SPDX-License-Identifier: AGPL-3.0-or-later`.
+- Licence: only code that is GPL-2.0-or-later, a later GPL or compatible is ported. Every source file carries `SPDX-License-Identifier: AGPL-3.0-or-later`, except in a port of a GPL-3.0-only original, which is GPL-3.0-only throughout, its helpers from the AGPL ports included (see `AGENTS.md`).
 - The upstream archive and the SDK's WIT are pinned by SHA-256 in `build.sh`.
 - No WASI: the component imports only `hyscribe:sdk` interfaces. Every parser of untrusted input has a fuzz target. Behaviour is checked against PHP with goldens.

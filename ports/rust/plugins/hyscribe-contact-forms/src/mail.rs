@@ -2,25 +2,28 @@
 
 //! Mail-tags and mail (`includes/mail.php`, `includes/mail-tag.php`,
 //! `includes/special-mail-tags.php`): a template's components with their
-//! tags replaced, composed for `wp_mail()`.
+//! tags replaced, composed for `wp_mail()`, through the filters other
+//! extensions change them with.
 
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use hyscribe_sdk::mail::Message;
-use hyscribe_sdk::{Value, options};
+use hyscribe_sdk::{Value, hooks, options};
 
 use crate::json::Json;
 use crate::submission::{Submission, flat_join};
 use crate::text::strip_ws;
-use crate::why;
+use crate::{ContactForm7, why};
 
 /// How tags are replaced: whether a line whose tags all came out blank
-/// is dropped, as `exclude_blank` drops it from a body.
+/// is dropped, as `exclude_blank` drops it from a body, and whether the
+/// filters stay unfired, for a check that the mail can be composed.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Mail {
     pub(crate) exclude_blank: bool,
+    pub(crate) dry: bool,
 }
 
 /// A match of `WPCF7_MailTaggedText::replace_tags()`'s regex: where it
@@ -212,9 +215,33 @@ fn is_user_tag(name: &str) -> bool {
         .is_some_and(|rest| names.contains(&rest))
 }
 
+/// A value of the filters as PHP's `trim()` reads it: none for `null`,
+/// an error for an array.
+fn scalar(value: Value) -> Result<Option<String>, String> {
+    match value {
+        Value::Null => Ok(None),
+        Value::Bool(b) => Ok(Some(if b { "1" } else { "" }.into())),
+        Value::Int(n) => Ok(Some(n.to_string())),
+        Value::Float(f) => Ok(Some(format!("{f}"))),
+        Value::Text(text) => Ok(Some(text)),
+        Value::Json(_) => Err("a mail-tag replaced by an array".into()),
+    }
+}
+
+/// A posted value as it crosses to other extensions.
+fn crossing(value: Option<&Json>) -> Value {
+    match value {
+        None => Value::Null,
+        Some(Json::Text(text)) => Value::Text(text.clone()),
+        Some(other) => Value::Json(other.encode()),
+    }
+}
+
 /// `replace_tags_callback()` for the tag named `name`: its text, and
-/// whether it was replaced.
-fn replaced(submission: &Submission<'_>, name: &str) -> Result<Option<String>, String> {
+/// whether it was replaced. `wpcf7_mail_tag_replaced` fires with the
+/// replacement, the submitted value, `false` for `$html` and the mail-tag
+/// as JSON, its `tag_name()` and `field_name()`.
+fn replaced(submission: &Submission<'_>, name: &str, mail: Mail) -> Result<Option<String>, String> {
     if name.starts_with("_format_") {
         return Err("[_format_*] mail-tags are not ported".into());
     }
@@ -237,8 +264,23 @@ fn replaced(submission: &Submission<'_>, name: &str) -> Result<Option<String>, S
             .map(|(_, value)| value.clone()),
     };
     // Lists join with `wp_get_list_item_separator()`, `, ` untranslated.
-    if let Some(value) = submitted {
-        return Ok(Some(crate::text::trim(&flat_join(&value, ", ")).into()));
+    let mut replaced = submitted.as_ref().map(|value| flat_join(value, ", "));
+    if !mail.dry {
+        let tag = Json::map(Vec::from([
+            ("tag_name", Json::text(name)),
+            ("field_name", Json::text(&field)),
+        ]));
+        let given = replaced.map_or(Value::Null, Value::Text);
+        let args = [
+            crossing(submitted.as_ref()),
+            Value::Bool(false),
+            Value::Json(tag.encode()),
+        ];
+        let answer = hooks::filter::<ContactForm7>("wpcf7_mail_tag_replaced", given, &args);
+        replaced = scalar(answer)?;
+    }
+    if let Some(text) = replaced {
+        return Ok(Some(crate::text::trim(&text).into()));
     }
     special(submission, name)
 }
@@ -265,7 +307,7 @@ pub(crate) fn replace_tags(
             let whole = line.get(start..tag.end).unwrap_or_default();
             match tag.escaped {
                 true => out.push_str(whole.get(1..whole.len() - 1).unwrap_or_default()),
-                false => match replaced(submission, tag.name)? {
+                false => match replaced(submission, tag.name, mail)? {
                     Some(text) => {
                         out.push_str(&text);
                         tags.push(text);
@@ -289,8 +331,19 @@ fn strip_newline(text: &str) -> String {
     strip_ws(&text.replace(['\r', '\n'], "")).into()
 }
 
-/// `WPCF7_Mail::compose()` of `template`: what `wp_mail()` is given.
-pub(crate) fn compose(submission: &Submission<'_>, template: &Json) -> Result<Message, String> {
+/// A component of the `wpcf7_mail_components` answer, as PHP reads it.
+fn component(components: &Json, name: &str) -> String {
+    components.get(name).map(Json::string).unwrap_or_default()
+}
+
+/// `WPCF7_Mail::compose()` of the template named `name`: what `wp_mail()`
+/// is given. `wpcf7_mail_components` fires with the components, the form
+/// as JSON and the mail as JSON, its `name`.
+pub(crate) fn compose(
+    submission: &Submission<'_>,
+    (name, template): (&str, &Json),
+    dry: bool,
+) -> Result<Message, String> {
     let part = |name: &str| template.get(name).map(Json::string).unwrap_or_default();
     if template.get("use_html").is_some_and(Json::truthy) {
         return Err("HTML mail is not ported".into());
@@ -300,9 +353,13 @@ pub(crate) fn compose(submission: &Submission<'_>, template: &Json) -> Result<Me
     if files.any(|line| !line.is_empty() && !line.starts_with('[')) {
         return Err("mail attachments are not ported".into());
     }
-    let plain = Mail::default();
+    let plain = Mail {
+        dry,
+        ..Mail::default()
+    };
     let body = Mail {
         exclude_blank: template.get("exclude_blank").is_some_and(Json::truthy),
+        dry,
     };
     let parts = [
         ("subject", plain),
@@ -310,12 +367,10 @@ pub(crate) fn compose(submission: &Submission<'_>, template: &Json) -> Result<Me
         ("body", body),
         ("recipient", plain),
     ];
-    let parts = parts.map(|(name, mail)| replace_tags(submission, &part(name), mail));
-    let parts: Vec<String> = parts.into_iter().collect::<Result<_, _>>()?;
-    let mut parts = parts.into_iter();
-    let mut next = || parts.next().unwrap_or_default();
-    let (subject, sender) = (strip_newline(&next()), strip_newline(&next()));
-    let (message, recipient) = (next(), strip_newline(&next()));
+    let mut components = Vec::new();
+    for (key, mail) in parts {
+        components.push((key, Json::Text(replace_tags(submission, &part(key), mail)?)));
+    }
     let mut additional = Vec::new();
     for line in part("additional_headers")
         .split('\n')
@@ -324,20 +379,41 @@ pub(crate) fn compose(submission: &Submission<'_>, template: &Json) -> Result<Me
         let line = replace_tags(submission, line, plain)?.replace("\r\n", "\n");
         additional.push(line.split('\n').next().unwrap_or_default().to_string());
     }
+    components.push(("additional_headers", Json::Text(additional.join("\n"))));
+    components.push(("attachments", Json::List(Vec::new())));
+    let mut components = Json::map(components);
+    if !dry {
+        let form = crate::form::form_json(submission.form, submission.tags());
+        let mail = Json::map(Vec::from([("name", Json::text(name))]));
+        let args = [Value::Json(form.encode()), Value::Json(mail.encode())];
+        let given = Value::Json(components.encode());
+        let answer = hooks::filter::<ContactForm7>("wpcf7_mail_components", given, &args);
+        if let Value::Json(json) = answer {
+            components = Json::parse(&json).unwrap_or(Json::Null);
+        }
+    }
+    if !components
+        .get("attachments")
+        .map_or(Vec::new(), Json::items)
+        .is_empty()
+    {
+        return Err("mail attachments are not ported".into());
+    }
+    let additional = component(&components, "additional_headers").replace("\r\n", "\n");
     let mut headers = Vec::from([
-        format!("From: {sender}"),
+        format!("From: {}", strip_newline(&component(&components, "sender"))),
         "X-WPCF7-Content-Type: text/plain".into(),
     ]);
-    let additional = additional.join("\n");
     headers.extend(
         additional
             .split('\n')
             .map(|header| crate::text::trim(header).to_string()),
     );
+    let recipient = strip_newline(&component(&components, "recipient"));
     Ok(Message {
         to: recipient.split(',').map(String::from).collect(),
-        subject,
-        body: message,
+        subject: strip_newline(&component(&components, "subject")),
+        body: component(&components, "body"),
         headers,
         attachments: Vec::new(),
     })

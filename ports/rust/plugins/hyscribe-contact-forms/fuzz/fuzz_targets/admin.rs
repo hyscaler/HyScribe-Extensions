@@ -6,9 +6,9 @@
 
 #![no_main]
 
-use hyscribe_plugin_contact_forms::admin::Site;
 use hyscribe_plugin_contact_forms::admin::kses::kses;
 use hyscribe_plugin_contact_forms::admin::list::{Listed, page};
+use hyscribe_plugin_contact_forms::admin::{Kses, Site};
 use libfuzzer_sys::fuzz_target;
 
 struct Fuzzed(String);
@@ -43,6 +43,9 @@ impl Site for Fuzzed {
     }
     fn strip_all_tags(&self, text: &str) -> Result<String, String> {
         Ok(text.into())
+    }
+    fn kses(&self, html: &str, _: Kses) -> Result<String, String> {
+        Ok(html.into())
     }
     fn locale(&self) -> String {
         "en_US".into()

@@ -151,12 +151,11 @@ fn shortcodes_look_the_form_up() {
 const SHORTCODE_GOLDEN: &str = include_str!("../tests/golden/shortcode.tsv");
 
 /// The page of the shortcode golden, its loop as `in_loop` says.
-fn page_of_the_golden(host: &Host<ContactForm7>, in_loop: bool) {
+pub(crate) fn page_of_the_golden(host: &Host<ContactForm7>, in_loop: bool) {
     host.state(|state| {
         let text = |text: &str| Value::Text(text.into());
-        state
-            .values
-            .insert("REQUEST_URI".into(), text("/?page_id=2"));
+        let uri = b"/?page_id=2".to_vec();
+        state.server.insert("REQUEST_URI".into(), Some(uri));
         state.values.insert("esc_url".into(), text("/?page_id=2"));
         state
             .values
@@ -247,7 +246,7 @@ fn shortcodes_print_forms_as_php_prints_them() {
         let given = Value::Json(format!("{{\"id\":\"{}\"}}", forms[0].0));
         ContactForm7::invoke(Cb::Shortcode as u32, vec![given]).is_err()
     };
-    for value in ["REQUEST_URI", "esc_url", "home_url"] {
+    for value in ["esc_url", "home_url"] {
         assert!(
             refused(&|state| {
                 state.values.remove(value);
@@ -280,9 +279,20 @@ fn shortcodes_print_forms_as_php_prints_them() {
         let answer = ContactForm7::invoke(Cb::Shortcode as u32, vec![given.clone()]);
         assert_eq!(answer, outside);
     }
-    assert!(refused(&|state| {
-        state.fails.insert("options.get");
-    }));
+    for call in ["options.get", "superglobals.server"] {
+        assert!(refused(&|state| {
+            state.fails.insert(call);
+        }));
+    }
+    // A post's REST content renders no page.
+    page_of_the_golden(&host, true);
+    host.state(|state| {
+        state.server.insert("REQUEST_URI".into(), None);
+        state.fails.insert("context.conditional");
+    });
+    found_items(|found| *found = 0);
+    let answer = ContactForm7::invoke(Cb::Shortcode as u32, vec![given.clone()]);
+    assert_eq!(answer, outside);
     let file = |state: &mut hyscribe_sdk::test::State| {
         let key = (
             hyscribe_sdk::ObjectKind::Post,
@@ -301,4 +311,36 @@ fn shortcodes_print_forms_as_php_prints_them() {
     assert_eq!(answer, Ok(Value::Text(unhex(feed.unwrap()))));
     host.state(|state| state.refused.insert("is_feed".into()));
     assert!(ContactForm7::invoke(Cb::Shortcode as u32, vec![given]).is_err());
+}
+
+/// PHP's `[contact-form-7]` with the test add-on on the form's properties
+/// and hidden fields, `reference/addon-golden.php`.
+const ADDON_GOLDEN: &str = include_str!("../tests/golden/addon.tsv");
+
+#[test]
+fn other_extensions_change_a_form_as_php_lets_them() {
+    use std::{cell::RefCell, rc::Rc};
+    let host = Host::<ContactForm7>::new();
+    let (asked, log) = (
+        Rc::new(RefCell::new(String::new())),
+        rest::tests::Log::default(),
+    );
+    rest::tests::add_on(&host, &asked, &log);
+    rest::tests::forms_of(&host, ADDON_GOLDEN);
+    found_items(|found| *found = 0);
+    let mut cases = 0;
+    for line in ADDON_GOLDEN
+        .lines()
+        .filter(|line| line.starts_with("case\t"))
+    {
+        let f: Vec<&str> = line.split('\t').collect();
+        page_of_the_golden(&host, false);
+        let given = Value::Json(format!("{{\"id\":\"{}\"}}", f[1]));
+        let answer = ContactForm7::invoke(Cb::Shortcode as u32, vec![given]);
+        assert_eq!(answer, Ok(Value::Text(unhex(f[2]))), "{}", f[1]);
+        let php = unhex(f[3]);
+        assert_eq!(log.take(), php.lines().collect::<Vec<_>>(), "{}", f[1]);
+        cases += 1;
+    }
+    assert_eq!(cases, 2);
 }

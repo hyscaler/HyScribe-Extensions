@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Stackable's manifest (HyScribe's ADR 0022): its options, the meta of its
+# optimized CSS, what the Posts block reads, the user agent its polyfills
+# test, the hooks it adds to and its block.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-stackable"
+version = "3.20.5-1"
+sdk = "0.9"
+replaces = "stackable-ultimate-gutenberg-blocks/plugin.php"
+replaces_versions = "=3.20.5"
+compatibility = "partial"
+license = "GPL-3.0-only"
+name = "HyScribe Stackable"
+description = "Drop-in port for Stackable. The front end of its blocks: their styles and scripts, the global colors, typography, spacing and presets, the optimized CSS of each post, the FAQ and video schemas and the Posts block."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+# Written once a page shows the native colors, as PHP writes it.
+options = ["stackable_global_colors_native_compatibility"]
+
+[options]
+# Only read, never written: the settings screens are not ported.
+read = [
+  "stackable_optimize_inline_css",
+  "stackable_global_colors",
+  "stackable_global_typography",
+  "stackable_global_force_typography",
+  "stackable_global_typography_apply_to",
+  "stackable_is_apply_body_to_html",
+  "stackable_global_spacing_and_borders",
+  "stackable_global_buttons_and_icons",
+  "stackable_global_custom_preset_controls",
+  "stackable_global_block_styles",
+  "stackable_disable_block_style_inheritance",
+  "stackable_block_default_width",
+  "stackable_block_wide_width",
+  "stackable_dynamic_breakpoints",
+  "stackable_google_maps_api_key",
+]
+
+[meta]
+keys = ["stackable_optimized_css", "stackable_optimized_css_raw"]
+read = ["_thumbnail_id"]
+
+[taxonomies]
+read = ["category", "post_tag"]
+
+[users]
+profiles = true
+
+[request]
+client = true
+
+[hooks]
+actions = ["template_redirect", "wp_enqueue_scripts", "wp_head", "wp_footer", "save_post"]
+filters = [
+  "render_block",
+  "render_block_stackable/accordion",
+  "render_block_stackable/video-popup",
+  "render_block_stackable/columns",
+  "render_block_stackable/timeline",
+  "render_block_stackable/icon-label",
+  "render_block_stackable/progress-bar",
+  "render_block_stackable/progress-circle",
+  "body_class",
+]

@@ -13,7 +13,7 @@ use askama::Template;
 use hyscribe_sdk::assets::{self, AssetKind};
 use hyscribe_sdk::i18n;
 use hyscribe_sdk::page::{self, Html, Text};
-use hyscribe_sdk::{Value, hooks, options, template};
+use hyscribe_sdk::{SdkError, Value, hooks, options, template};
 
 use crate::{Hello, allowed, bytes_value, display_header_footer, esc_html__, truthy, why};
 
@@ -59,6 +59,14 @@ fn is(name: &str, args: &[Value]) -> Result<bool, String> {
 /// `esc_url( $url )`.
 fn esc_url(url: &[u8]) -> Result<Text, String> {
     bytes("esc_url", &[bytes_value(url)]).map(Text)
+}
+
+/// What a tag prints, none where the running host does not serve it.
+pub(crate) fn optional<T>(printed: Result<T, SdkError>) -> Result<Option<T>, String> {
+    match printed {
+        Err(SdkError::Failed(reason)) if reason == "not served by this host yet" => Ok(None),
+        printed => printed.map(Some).map_err(why),
+    }
 }
 
 /// The file a part function found, rendered; nothing for none.
@@ -272,17 +280,18 @@ fn single() -> Made {
 }
 
 /// `comments_template()`: the host sets the post's comments up and names
-/// the file to render, none when the page shows no comments.
+/// the file to render, none when the page shows no comments; HyScribe 0.2.10
+/// does not serve those of a post with a password.
 fn comments_template() -> Made {
-    match template::get("comments_template", &[]).map_err(why)? {
-        Value::Text(file) => render(&file),
+    match optional(template::get("comments_template", &[]))? {
+        Some(Value::Text(file)) => render(&file),
         _ => Ok(Vec::new()),
     }
 }
 
 struct Heading {
     title: Html,
-    description: Html,
+    description: Option<Html>,
 }
 
 struct Thumbnail {
@@ -318,7 +327,7 @@ fn archive() -> Made {
             let description = [text("<p class=\"archive-description\">"), text("</p>")];
             Some(Heading {
                 title: html("the_archive_title", &title)?,
-                description: html("the_archive_description", &description)?,
+                description: optional(page::print("the_archive_description", &description))?,
             })
         }
         false => None,

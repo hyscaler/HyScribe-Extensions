@@ -1,0 +1,19 @@
+Third party notices for the files of Stackable 3.20.5 this package ships unchanged in public/, and for blocks/posts/block.json.
+
+public/dist/ (frontend_blocks.css, frontend_blocks_responsive.css, frontend_blocks.js and the frontend_block_*.js scripts) and blocks/posts/block.json are Stackable's own files, by Gambit Technologies, Inc. Stackable's readme.txt states "License: GPLv3" (https://www.gnu.org/licenses/gpl-3.0.html). They keep those terms here, unchanged.
+
+public/dist/frontend_image_lightbox.js and frontend_image_lightbox.css bundle GLightbox 3.1.0 (https://github.com/biati-digital/glightbox), which the files carry without its notice:
+
+MIT License
+
+Copyright (c) 2018 Biati Digital https://www.biati.digital
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Stackable's archive also holds files this package leaves out: the editor's and the admin's scripts (with their own notices for React, classnames, object-assign and is-buffer, MIT), the Stackable 2 deprecated front end (with Waypoints 4.0.1, MIT), the welcome screens' images and a Font Awesome Free icon (CC BY 4.0), and the design library's previews.
+
+The port's own code, in extension.wasm, is GPL-3.0-only (LICENSE). That includes helpers shared with this repository's AGPL-3.0-or-later ports, which their copyright holder also licenses under GPL-3.0-only for this port.

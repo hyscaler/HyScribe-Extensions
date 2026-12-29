@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Builds GeneratePress's port into its HyScribe package,
-# generatepress-<version>.hyx: the manifest, the component built for
+# generatepress-<package version>.hyx: the manifest, the component built for
 # wasm32-wasip2, the licence and, as public/, the theme's own files from
 # its verified wordpress.org archive (not its PHP, nor the Customizer's,
 # the dashboard's and the block editor's scripts and styles, which are not
@@ -16,6 +16,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../../.." && pwd)
 slug=generatepress
 version=3.6.1
+release=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$here/hyscribe.ext.toml")
 sha=5c3b4ab2e7c37a665fec001a049edf9977b073cb77f1bfd25c0fc7373b7deec7
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
@@ -27,7 +28,7 @@ env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" \
   ${RUSTUP_HOME:+RUSTUP_HOME="$RUSTUP_HOME"} ${CARGO_HOME:+CARGO_HOME="$CARGO_HOME"} \
   ${RUSTUP_TOOLCHAIN:+RUSTUP_TOOLCHAIN="$RUSTUP_TOOLCHAIN"} \
   ${SOURCE_DATE_EPOCH:+SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH"} \
-  RUSTFLAGS="--remap-path-prefix=$root=/hyscribe-extensions --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo" \
+  RUSTFLAGS="--remap-path-prefix=$(dirname "$root")/HyScribe=/hyscribe --remap-path-prefix=$root=/hyscribe-extensions --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo" \
   cargo build --quiet --release --locked --target wasm32-wasip2 \
   --manifest-path "$root/Cargo.toml" --target-dir "$root/target" \
   -p hyscribe-theme-generatepress >&2
@@ -65,13 +66,10 @@ cp "$root/LICENSE" "$package/LICENSE"
 )
 
 mkdir -p "$out"
-hyx="$(cd "$out" && pwd)/$slug-$version.hyx"
+hyx="$(cd "$out" && pwd)/$slug-$release.hyx"
 rm -f "$hyx"
-# SOURCE_DATE_EPOCH dates every entry, so two builds give the same bytes.
-if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
-  stamp=$(TZ=UTC date -d "@$SOURCE_DATE_EPOCH" +%Y%m%d%H%M.%S)
-  find "$package" -type f -exec env TZ=UTC touch -t "$stamp" {} +
-fi
+# Every file dated SOURCE_DATE_EPOCH, 1980 by default, so two builds match.
+find "$package" -exec touch -d "@${SOURCE_DATE_EPOCH:-315532800}" {} +
 # No folder entries and no extra attributes: only the files.
 (cd "$package" && TZ=UTC zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
 echo "$hyx"

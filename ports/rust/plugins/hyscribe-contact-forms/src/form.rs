@@ -8,18 +8,19 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
-use hyscribe_sdk::format::esc_html;
+use hyscribe_sdk::format::{esc_attr, esc_html};
 use hyscribe_sdk::i18n::translate;
-use hyscribe_sdk::{ObjectKind, Value, auth, meta, options, query};
+use hyscribe_sdk::{ObjectKind, Value, auth, hooks, meta, options, query};
 
-use crate::form_tag::{Feature, Piece, pieces, supports};
+use crate::form_tag::{Feature, FormTag, Piece, pieces, scan, supports};
 use crate::formatter::{
     Formatter, PLACEHOLDER_BLOCK, PLACEHOLDER_INLINE, autop, normalize_start_tag,
 };
 use crate::json::Json;
-use crate::tags::Render;
+use crate::posted::Posted;
+use crate::tags::{Render, reference};
 use crate::text::{Att, sanitize_html_class};
-use crate::{VERSION, why};
+use crate::{ContactForm7, VERSION, why};
 
 /// The post type.
 pub(crate) const POST_TYPE: &str = "wpcf7_contact_form";
@@ -85,7 +86,7 @@ impl ContactForm {
             Some(Value::Json(json)) => Json::parse(&json).unwrap_or(Json::Null),
             _ => Json::Null,
         };
-        Ok(Some(ContactForm {
+        let mut form = ContactForm {
             id: post.id,
             title: post.title,
             locale,
@@ -94,7 +95,39 @@ impl ContactForm {
             mail: array(),
             mail_2: array(),
             messages: array(),
-        }))
+        };
+        form.filter_properties();
+        Ok(Some(form))
+    }
+
+    /// `wpcf7_contact_form_properties` of the form's properties, in PHP's
+    /// order, with the form as JSON; the answer read as `(array)` reads it,
+    /// a property it lacks left empty.
+    fn filter_properties(&mut self) {
+        let array = |json: &Json| match json {
+            Json::Null => Json::List(Vec::new()),
+            json => json.clone(),
+        };
+        let properties = Json::map(Vec::from([
+            ("form", Json::text(&self.form)),
+            ("mail", array(&self.mail)),
+            ("mail_2", array(&self.mail_2)),
+            ("messages", array(&self.messages)),
+            ("additional_settings", Json::text(&self.additional_settings)),
+        ]));
+        let args = [Value::Json(form_json(self, &scan(&self.form)).encode())];
+        let given = Value::Json(properties.encode());
+        let answer = hooks::filter::<ContactForm7>("wpcf7_contact_form_properties", given, &args);
+        let Value::Json(json) = answer else {
+            return;
+        };
+        let answer = Json::parse(&json).unwrap_or(Json::Null);
+        let property = |name: &str| answer.get(name).cloned().unwrap_or(Json::Null);
+        self.form = property("form").string();
+        self.mail = property("mail");
+        self.mail_2 = property("mail_2");
+        self.messages = property("messages");
+        self.additional_settings = property("additional_settings").string();
     }
 
     /// The first form `query` finds, as `WPCF7_ContactForm::find()` with
@@ -162,6 +195,30 @@ impl ContactForm {
         self.pref(name)
             .is_some_and(|value| ["on", "true", "1"].contains(&value))
     }
+}
+
+/// The form as other extensions get it in place of PHP's object: its
+/// `id`, `title`, `locale` and `form_tags`.
+pub(crate) fn form_json(form: &ContactForm, tags: &[FormTag]) -> Json {
+    Json::map(Vec::from([
+        ("id", Json::Number(form.id.to_string())),
+        ("title", Json::text(&form.title)),
+        ("locale", Json::text(&form.locale)),
+        ("form_tags", tags_json(tags)),
+    ]))
+}
+
+/// Form-tags as other extensions get them: each one's `type`, `basetype`
+/// and `name`.
+pub(crate) fn tags_json(tags: &[FormTag]) -> Json {
+    let tags = tags.iter().map(|tag| {
+        Json::map(Vec::from([
+            ("type", Json::text(&tag.kind)),
+            ("basetype", Json::text(&tag.basetype)),
+            ("name", Json::text(&tag.name)),
+        ]))
+    });
+    Json::List(tags.collect())
 }
 
 /// `wpcf7_is_valid_locale( $locale )`.
@@ -264,9 +321,11 @@ pub fn form_html(
         ("dir", Att::text(if rtl { "rtl" } else { "ltr" })),
         ("data-wpcf7-id", Att::Text(form.id.to_string())),
     ];
+    let posted = Posted::of(&unit_tag)?;
     let mut html = format!("\n<div {}>", crate::text::format_atts(&div));
-    html.push_str("\n<div class=\"screen-reader-response\"><p role=\"status\" aria-live=\"polite\" aria-atomic=\"true\"></p> <ul></ul></div>\n");
-    let mut class = String::from("wpcf7-form init");
+    html.push_str(&screen_reader_response(posted.as_ref()));
+    let status = posted.as_ref().map_or("init".into(), Posted::status_class);
+    let mut class = format!("wpcf7-form {status}");
     let html_class = att(atts, "html_class");
     if !html_class.is_empty() {
         class.push(' ');
@@ -304,7 +363,7 @@ pub fn form_html(
         ("name", some(name)),
         ("aria-label", Att::Text(title)),
         ("novalidate", Att::On),
-        ("data-status", Att::text("init")),
+        ("data-status", Att::Text(status)),
     ];
     html.push_str(&format!(
         "<form {}>\n",
@@ -312,12 +371,36 @@ pub fn form_html(
     ));
     html.push_str(&hidden_fields(form, &unit_tag, page));
     let mut render = Render::new(atts.clone());
+    render.posted = posted;
     html.push_str(&replace_all_form_tags(&form.form, &mut render)?);
     if render.responses == 0 {
         html.push_str(&render.response());
     }
     html.push_str("\n</form>\n</div>\n");
     Ok(html)
+}
+
+/// `screen_reader_response()`: the response and a link to each invalid
+/// field's tip when posted.
+fn screen_reader_response(posted: Option<&Posted>) -> String {
+    let (response, items) = match posted {
+        Some(posted) => {
+            let items = posted.invalid.iter().map(|(name, reason, idref)| {
+                let mut item = esc_html(reason);
+                if let Some(idref) = idref {
+                    item = format!("<a href=\"#{}\">{item}</a>", esc_attr(idref));
+                }
+                let id = esc_attr(&reference(&posted.unit_tag, name));
+                format!("<li id=\"{id}\">{item}</li>")
+            });
+            (esc_html(&posted.response), items.collect::<Vec<String>>())
+        }
+        None => (String::new(), Vec::new()),
+    };
+    format!(
+        "\n<div class=\"screen-reader-response\"><p role=\"status\" aria-live=\"polite\" aria-atomic=\"true\">{response}</p> <ul>{}</ul></div>\n",
+        items.join("\n")
+    )
 }
 
 /// `/^([a-z]+-[a-z]+)-/i` of a language tag: its first two parts.
@@ -352,6 +435,15 @@ fn hidden_fields(form: &ContactForm, unit_tag: &str, page: &Page) -> String {
     if form.is_true("subscribers_only") && auth::current_user() != 0 {
         fields.push(("_wpnonce", auth::create_nonce("wp_rest")));
     }
+    let mut fields: Vec<(String, Att)> = fields
+        .into_iter()
+        .map(|(name, value)| (name.into(), Att::Text(value)))
+        .collect();
+    for (name, value) in filtered_hidden_fields() {
+        if !fields.iter().any(|(held, _)| *held == name) {
+            fields.push((name, value));
+        }
+    }
     let mut formatter = Formatter::new();
     formatter.append_start_tag(
         "fieldset",
@@ -361,12 +453,38 @@ fn hidden_fields(form: &ContactForm, unit_tag: &str, page: &Page) -> String {
     for (name, value) in fields {
         let atts = [
             ("type", Att::text("hidden")),
-            ("name", Att::text(name)),
-            ("value", Att::Text(value)),
+            ("name", Att::Text(name)),
+            ("value", value),
         ];
         formatter.append_start_tag("input", &atts, "");
     }
     formatter.output() + "\n"
+}
+
+/// What `wpcf7_form_hidden_fields` adds to an empty array, each value as
+/// `wpcf7_format_atts()` takes it: a list's keys are its indexes.
+fn filtered_hidden_fields() -> Vec<(String, Att)> {
+    let empty = Value::Json("[]".into());
+    let answer = hooks::filter::<ContactForm7>("wpcf7_form_hidden_fields", empty, &[]);
+    let Value::Json(json) = answer else {
+        return Vec::new();
+    };
+    let entries = match Json::parse(&json) {
+        Some(Json::Map(entries)) => entries,
+        Some(Json::List(items)) => items
+            .into_iter()
+            .enumerate()
+            .map(|(n, item)| (n.to_string(), item))
+            .collect(),
+        _ => Vec::new(),
+    };
+    let att = |value: Json| match value {
+        Json::Text(text) | Json::Number(text) => Att::Text(text),
+        Json::Bool(true) => Att::On,
+        _ => Att::Off,
+    };
+    let fields = entries.into_iter().map(|(name, value)| (name, att(value)));
+    fields.collect()
 }
 
 /// `replace_all_form_tags()`: the template through `wpcf7_autop()`, its

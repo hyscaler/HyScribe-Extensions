@@ -1,0 +1,13 @@
+Third party notices for the files of Redirection for Contact Form 7 3.2.20 this package ships unchanged in public/.
+
+Redirection for Contact Form 7 is by Themeisle, under the GNU General Public License, version 3 or any later version. Its plugin header and its readme.txt state "License: GPLv3 or later", with the licence's URI https://www.gnu.org/licenses/gpl-3.0.html. The archive holds no copyright line of its own.
+
+public/build/assets/frontend-script.js is the front end script that follows a redirect after a submission, built from the plugin's own assets/js/wpcf7r-fe.js, and public/build/assets/frontend-script.css its style. Neither bundles third party code.
+
+The port's own code, in extension.wasm, is AGPL-3.0-or-later (LICENSE), which section 13 of the GPL version 3 allows it to be combined with; it is a translation of the plugin's PHP.
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.

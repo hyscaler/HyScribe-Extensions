@@ -1,6 +1,6 @@
 # GeneratePress for HyScribe
 
-A port of the GeneratePress theme to HyScribe's extension runtime, as a classic theme component (`hyscribe-theme-generatepress`, SDK 0.8). It is an independent work by HyScaler, not made, endorsed or supported by the authors of the original theme.
+A port of the GeneratePress theme to HyScribe's extension runtime, as a classic theme component (`hyscribe-theme-generatepress`, SDK 0.9). It is an independent work by HyScaler, not made, endorsed or supported by the authors of the original theme.
 
 ## Credits and licence
 
@@ -24,7 +24,7 @@ The port keeps the original's identifiers, so a site moves between it and the PH
 - Templates: `header.php`, `footer.php`, `index.php`, `single.php`, `page.php`, `archive.php`, `search.php`, `404.php`, `comments.php`, `searchform.php`, `sidebar.php`, `sidebar-left.php`, `no-results.php` and the `content*.php` parts
 - Entry header and footer meta (date, author, categories, tags, comments link), featured images by position, read more links, archive titles, posts pagination
 - Each GeneratePress action (`generate_before_header`, `generate_after_entry_title` and the rest) fired after the theme's own callbacks at their priorities, and its class, attribute and scalar filters applied, so a child theme or plugin can attach to them
-- The menu filters `nav_menu_item_title` (dropdown arrows) and `nav_menu_link_attributes`, `get_the_archive_title`, `navigation_markup_template` and `img_caption_shortcode_width`; also `excerpt_more` and `the_content_more_link`, which the host does not apply yet, so excerpts and more links are core's until it does
+- The menu filters `nav_menu_item_title` (dropdown arrows) and `nav_menu_link_attributes`, `get_the_archive_title`, `navigation_markup_template` and `img_caption_shortcode_width`, `excerpt_more` and `the_content_more_link`; where a host does not run the last two (HyScribe 0.2.10), the port puts their links in the place of core's
 
 ## What it leaves out
 
@@ -48,3 +48,12 @@ Where the port differs from PHP by choice:
 - A number setting that is not a number, such as a `container_width` of `''`: PHP 8 stops the page with a TypeError where the theme adds to it, while the port reads it as 0 and prints the page
 
 Build the package with `build.sh [out folder]` (`GP_ZIP=<file>` reads the pinned archive from a file). Pages are checked against PHP's with `reference/golden.sh`.
+
+## Release notes
+
+Version 3.6.1-1, 2026-12-27.
+
+- **Repaired:** GeneratePress's own read more links, the author's avatar and name on their archive, and no comments link on a listed post with a password.
+- **New permissions:** Reads of public user profiles, for the avatar and name on an author's archive.
+
+See [CHANGELOG.md](CHANGELOG.md).

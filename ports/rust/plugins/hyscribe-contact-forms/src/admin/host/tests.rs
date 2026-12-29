@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use hyscribe_sdk::test::Host as TestHost;
+use hyscribe_sdk::test::{Answer as Sent, Host as TestHost};
 
 use super::*;
 use crate::ContactForm7;
@@ -15,7 +15,6 @@ fn site(caps: &[&str], post: &str) -> TestHost<ContactForm7> {
     host.state(|state| {
         let values = [
             ("admin_url", "http://127.0.0.1:8081/wp-admin/admin.php"),
-            ("REQUEST_URI", "/wp-admin/admin.php?page=wpcf7"),
             ("determine_locale", "en_US"),
             ("get_the_author_meta", "admin"),
             ("wp_strip_all_tags", "Mine"),
@@ -23,6 +22,8 @@ fn site(caps: &[&str], post: &str) -> TestHost<ContactForm7> {
         for (name, value) in values {
             state.values.insert(name.into(), text(value));
         }
+        let uri = b"/wp-admin/admin.php?page=wpcf7".to_vec();
+        state.server.insert("REQUEST_URI".into(), Some(uri));
         state
             .options
             .insert("home".into(), text("http://127.0.0.1:8081"));
@@ -59,21 +60,48 @@ fn site(caps: &[&str], post: &str) -> TestHost<ContactForm7> {
     host
 }
 
-const EDITOR: [&str; 3] = [
+const EDITOR: [&str; 4] = [
+    "unfiltered_html",
     "wpcf7_edit_contact_forms",
     "wpcf7_edit_contact_form",
     "wpcf7_delete_contact_form",
 ];
 
-fn read(get: &str, request: &str) -> Result<Host, SdkError> {
-    Host::read(Ok(get.into()), Ok(request.into()))
+type Screen = fn(Vec<Value>) -> Answer;
+
+/// Sends `$_GET` and `$_REQUEST`, each as JSON.
+fn ask(host: &TestHost<ContactForm7>, get: &str, request: &str) {
+    host.state(|state| (state.get, state.request) = (get.into(), request.into()));
 }
 
-fn shown(request: &str, of: fn(Result<Host, SdkError>) -> Answer) -> String {
-    match of(read("{}", request)) {
+fn shown(host: &TestHost<ContactForm7>, request: &str, screen: Screen) -> String {
+    ask(host, "{}", request);
+    match screen(Vec::new()) {
         Ok(Value::Text(printed)) => printed,
         other => format!("{other:?}"),
     }
+}
+
+/// The site after `load-` ran with `$_POST` and `$_REQUEST` `posted`, one
+/// host call failing or none, and how the request ended.
+fn loaded(posted: &str, fails: Option<&'static str>) -> (TestHost<ContactForm7>, Option<Sent>) {
+    let host = site(&EDITOR, posted);
+    ask(&host, "{}", posted);
+    host.state(|state| state.fails.extend(fails));
+    assert_eq!(load(Vec::new()), Ok(Value::Null));
+    let answer = host.state(|state| state.answer.take());
+    (host, answer)
+}
+
+fn save_of(id: &str) -> String {
+    format!(
+        "{{\"action\":\"save\",\"_wpnonce\":\"nonce-wpcf7-save-contact-form_{id}\",\"post_ID\":\"{id}\",\"post_title\":\"x\",\"wpcf7-form\":\"[text \\\"a\\\"]\"}}"
+    )
+}
+
+fn to(query: &str) -> Option<Sent> {
+    let url = format!("http://127.0.0.1:8081/wp-admin/admin.php?page=wpcf7{query}");
+    Some(Sent::Redirect(url, 302, "WordPress".into()))
 }
 
 #[test]
@@ -83,101 +111,170 @@ fn the_menu_and_capabilities_are_registered() {
     host.state(|state| {
         let slugs: Vec<&str> = state.pages.iter().map(|page| page.slug.as_str()).collect();
         assert_eq!(slugs, ["wpcf7-dashboard", "wpcf7", "wpcf7-new"]);
+        // `$admin_page_hooks` is the sanitized title of the parent menu.
+        assert_eq!(state.pages[0].menu_title, "Contact");
+        for slug in ["wpcf7", "wpcf7-new"] {
+            let load = format!("load-contact_page_{slug}");
+            assert!(state.hooks().iter().any(|hook| hook.hook == load), "{load}");
+        }
         assert_eq!(state.pages[0].icon, "dashicons-email");
         assert_eq!(state.pages[2].capability, "wpcf7_edit_contact_forms");
     });
-    let mapped = |caps: &str, cap: &str| {
-        map_meta_cap(Vec::from([Value::Json(caps.into()), text(cap)])).unwrap()
-    };
-    let json = |text: &str| Value::Json(text.into());
-    assert_eq!(
-        mapped(
-            "[\"wpcf7_edit_contact_form\",\"x\"]",
-            "wpcf7_edit_contact_form"
-        ),
-        json("[\"x\",\"publish_pages\"]")
-    );
-    assert_eq!(
-        mapped("[]", "wpcf7_read_contact_forms"),
-        json("[\"edit_posts\"]")
-    );
-    assert_eq!(
-        mapped("[]", "wpcf7_manage_integration"),
-        json("[\"manage_options\"]")
-    );
-    assert_eq!(mapped("[]", "wpcf7_submit"), json("[\"read\"]"));
-    assert_eq!(map_meta_cap(Vec::new()), Ok(json("[]")));
-    assert_eq!(
-        dashboard(Vec::new()),
-        Err("Contact Form 7's dashboard is not ported".into())
-    );
+    host.state(|state| {
+        let expected = CAPABILITIES.map(|(own, core)| (own.into(), vec![core.into()]));
+        assert_eq!(state.meta_caps, expected.into());
+        assert_eq!(
+            state.meta_caps["wpcf7_edit_contact_form"],
+            ["publish_pages"]
+        );
+        assert_eq!(state.meta_caps["wpcf7_read_contact_forms"], ["edit_posts"]);
+        assert!(!state.hooks().iter().any(|hook| hook.hook == "map_meta_cap"));
+    });
 }
 
 #[test]
-fn what_sdk_0_8_serves_is_refused_until_then() {
-    let _host = site(&EDITOR, "{}");
-    let refused = |answer: Answer| answer.unwrap_err();
-    assert!(refused(forms(Vec::new())).contains("$_GET on an admin page"));
-    assert!(refused(add_new(Vec::new())).contains("$_GET on an admin page"));
-    assert!(request_superglobal().is_err());
-    assert!(leave(&Plan::Redirect(String::new())).is_err());
+fn the_dashboard_leads_to_the_forms() {
+    let host = site(&EDITOR, "{}");
+    let forms = "http://127.0.0.1:8081/hs-admin/admin?page=wpcf7&a=b";
+    host.state(|state| state.values.insert("admin_url".into(), text(forms)));
+    let page = "<div class=\"wrap\"><h1>Contact Form 7 Dashboard</h1><p>Contact Form 7&#039;s dashboard widgets are not part of this port.</p><p><a href=\"http://127.0.0.1:8081/hs-admin/admin?page=wpcf7&amp;a=b\">Contact Forms</a></p></div>";
+    assert_eq!(dashboard(Vec::new()), Ok(text(page)));
+    host.state(|state| state.values.remove("admin_url"));
+    assert!(dashboard(Vec::new()).is_err());
+}
+
+/// The host does not tell a screen's locale: the site's language stands in.
+#[test]
+fn a_screen_without_a_locale_takes_the_sites() {
+    let host = site(&EDITOR, "{}");
+    assert_eq!(locale(), Ok("en_US".into()));
+    host.state(|state| state.values.insert("determine_locale".into(), text("ja")));
+    assert_eq!(locale(), Ok("ja".into()));
+    host.state(|state| state.fails.insert("context.get"));
+    assert_eq!(locale(), Ok("en_US".into()));
+    host.state(|state| state.options.insert("WPLANG".into(), text("de_DE")));
+    assert_eq!(locale(), Ok("de_DE".into()));
+    host.state(|state| state.fails.insert("options.get"));
+    assert!(locale().is_err());
 }
 
 #[test]
 fn the_screens_print_on_the_site() {
-    let _host = site(&EDITOR, "{}");
-    let list = shown("{}", forms_of);
+    let host = site(&EDITOR, "{}");
+    let list = shown(&host, "{}", forms);
     assert!(
         list.contains("<span class=\"tag warning\">has config errors</span>"),
         "{list}"
     );
     assert!(list.contains("data-colname=\"Author\">admin</td>"));
-    let editor = shown("{\"post\":\"7001\"}", forms_of);
+    let editor = shown(&host, "{\"post\":\"7001\"}", forms);
     assert!(
         editor.contains("[contact-form-7 id=&quot;abcdef0&quot; title=&quot;Contact form 1&quot;]"),
         "{editor}"
     );
-    let validate = shown("{\"action\":\"validate\"}", forms_of);
+    let validate = shown(&host, "{\"action\":\"validate\"}", forms);
     assert!(validate.contains("Validate 1 contact form now"));
-    let new = shown("{}", add_new_of);
+    let new = shown(&host, "{}", add_new);
     assert!(new.contains("<h1 class=\"wp-heading-inline\">Add Contact Form"));
-    let site = read("{}", "{}").unwrap();
+    let site = Host::read().unwrap();
     assert_eq!(site.origin(), "http://127.0.0.1:8081");
     assert_eq!(site.bulk_validate(), ("6.2.6".into(), 1));
     assert_eq!(site.strip_all_tags("<b>x</b>"), Ok("Mine".into()));
 }
 
 #[test]
-fn saves_run_up_to_what_the_sdk_serves() {
-    let run = |posted: &str| {
-        let host = site(&EDITOR, posted);
-        let answer = forms_of(read("{}", posted)).unwrap_err();
-        (host, answer)
+fn a_new_form_is_inserted_and_an_old_one_updated() {
+    let (host, answer) = loaded(&save_of("-1"), None);
+    assert_eq!(answer, to("&post=1&active-tab&message=created"));
+    let postarr = |text: &str| Json::parse(text).unwrap();
+    let filled = |saved: &Json| {
+        assert_eq!(saved.get("post_status"), Some(&Json::text("publish")));
+        assert_eq!(saved.get("post_title"), Some(&Json::text("Mine")));
+        let content = saved.get("post_content").unwrap().string();
+        assert!(content.starts_with("[text \\\"a\\\"]"), "{content}");
+        let meta = saved.get("meta_input").unwrap();
+        let form = Json::text("[text \\\"a\\\"]");
+        assert_eq!(meta.get("_form"), Some(&form));
     };
-    let (host, answer) = run(
-        "{\"action\":\"save\",\"_wpnonce\":\"nonce-wpcf7-save-contact-form_-1\",\"post_title\":\"x\"}",
+    let has_hash = |state: &hyscribe_sdk::test::State, id: u64| {
+        state
+            .meta
+            .contains_key(&(ObjectKind::Post, id, "_hash".into()))
+    };
+    host.state(|state| {
+        let new = postarr(&state.inserted[0]);
+        filled(&new);
+        assert_eq!(new.get("post_type"), Some(&Json::text(POST_TYPE)));
+        assert!(has_hash(state, 1) && state.post_writes.is_empty());
+    });
+    let (host, answer) = loaded(&save_of("7001"), None);
+    assert_eq!(answer, to("&post=1&active-tab&message=saved"));
+    host.state(|state| {
+        assert!(state.inserted.is_empty());
+        let old = postarr(state.post_writes[0].strip_prefix("update ").unwrap());
+        filled(&old);
+        assert_eq!(old.get("ID"), Some(&Json::Number("7001".into())));
+        assert_eq!(old.get("post_type"), None);
+    });
+}
+
+#[test]
+fn forms_are_deleted_one_after_another() {
+    let bulk =
+        "{\"action\":\"delete\",\"_wpnonce\":\"nonce-bulk-posts\",\"post\":[\"7001\",\"7001\"]}";
+    let (host, answer) = loaded(bulk, None);
+    assert_eq!(answer, to("&message=deleted"));
+    host.state(|state| assert_eq!(state.post_writes, ["delete 7001 true"]));
+    let one = "{\"action\":\"delete\",\"_wpnonce\":\"nonce-wpcf7-delete-contact-form_9\",\"post_ID\":\"9\"}";
+    let (host, answer) = loaded(one, None);
+    assert_eq!(answer, to(""));
+    host.state(|state| assert!(state.post_writes.is_empty()));
+    let then = || Plan::Redirect("list".into());
+    let failed = Ok(Plan::Die("Error in deleting.".into(), 500));
+    let stops = |id| match id {
+        3 => Err(SdkError::Failed("read on".into())),
+        id => Ok(id == 1),
+    };
+    assert_eq!(delete(Vec::from([1, 2, 3]), then(), stops), failed);
+    assert_eq!(delete(Vec::from([1, 1]), then(), stops), Ok(then()));
+    assert!(delete(Vec::from([1, 3]), then(), stops).is_err());
+}
+
+#[test]
+fn a_request_that_cannot_finish_ends_with_wp_die() {
+    let died = |message: &str, status: u16| Some(Sent::Died(message.into(), String::new(), status));
+    let (host, answer) = loaded(
+        "{\"action\":\"copy\",\"post\":\"7001\",\"_wpnonce\":\"x\"}",
+        None,
     );
-    assert!(answer.contains("wp_safe_redirect()"), "{answer}");
-    host.state(|state| assert_eq!(state.inserted.len(), 1));
-    let (_, answer) = run(
-        "{\"action\":\"save\",\"_wpnonce\":\"nonce-wpcf7-save-contact-form_7001\",\"post_ID\":\"7001\"}",
-    );
-    assert!(answer.contains("wp_update_post()"), "{answer}");
-    let (_, answer) = run(
-        "{\"action\":\"delete\",\"_wpnonce\":\"nonce-wpcf7-delete-contact-form_7001\",\"post_ID\":\"7001\"}",
-    );
-    assert!(answer.contains("wp_delete_post()"), "{answer}");
-    let (_, answer) = run(
-        "{\"action\":\"delete\",\"_wpnonce\":\"nonce-wpcf7-delete-contact-form_9\",\"post_ID\":\"9\"}",
-    );
-    assert!(answer.contains("wp_safe_redirect()"), "{answer}");
-    let posted = "{\"action\":\"copy\",\"post\":\"7001\",\"_wpnonce\":\"x\"}";
-    let _host = site(&EDITOR, posted);
-    assert!(
-        add_new_of(read("{}", posted))
-            .unwrap_err()
-            .contains("wp_die()")
-    );
+    assert_eq!(answer, died("The link you followed has expired.", 403));
+    host.state(|state| assert!(state.inserted.is_empty()));
+    let failed = |call: &str| {
+        let error = format!("SdkError::Failed(&quot;{call} failed in the test host&quot;)");
+        died(&error, 501)
+    };
+    for (id, call) in [
+        ("-1", "posts.insert"),
+        ("-1", "clock.time"),
+        ("7001", "post-writes.update"),
+        ("7001", "superglobals.post"),
+    ] {
+        assert_eq!(loaded(&save_of(id), Some(call)).1, failed(call), "{call}");
+    }
+    let one = "{\"action\":\"delete\",\"_wpnonce\":\"nonce-wpcf7-delete-contact-form_7001\",\"post_ID\":\"7001\"}";
+    let call = "post-writes.delete";
+    assert_eq!(loaded(one, Some(call)).1, failed(call));
+    let arrays = "{\"action\":\"save\",\"post_title\":[1]}";
+    let refused = "a posted form with arrays where strings are read is not ported";
+    assert_eq!(loaded(arrays, None).1, died(refused, 501));
+    let validate = "{\"action\":\"validate\"}";
+    let refused = "Contact Form 7&#039;s configuration validation is not ported";
+    assert_eq!(loaded(validate, None).1, died(refused, 501));
+    assert_eq!(loaded("{}", None).1, None);
+    let host = site(&EDITOR, validate);
+    ask(&host, "{}", validate);
+    host.state(|state| state.fails.insert("admin.wp-die"));
+    assert!(load(Vec::new()).is_err());
 }
 
 #[test]
@@ -193,26 +290,25 @@ fn what_the_site_answers_otherwise() {
         gone.id = 7002;
         state.found.posts.push(gone);
     });
-    let list = shown("{}", forms_of);
+    let list = shown(&host, "{}", forms);
     assert!(!list.contains("has config errors"), "{list}");
     assert!(!list.contains("cb-select-7002"));
-    assert_eq!(
-        read("{}", "{}").unwrap().bulk_validate(),
-        (String::new(), 0)
-    );
-    assert!(shown("{}", add_new_of).contains("Add Contact Form"));
-    for name in ["determine_locale", "REQUEST_URI", "admin_url"] {
+    assert_eq!(Host::read().unwrap().bulk_validate(), (String::new(), 0));
+    assert!(shown(&host, "{}", add_new).contains("Add Contact Form"));
+    for name in ["determine_locale", "admin_url"] {
         host.state(|state| state.values.remove(name));
-        assert!(read("{}", "{}").is_err(), "{name}");
+        assert!(Host::read().is_err(), "{name}");
     }
-    let _host = site(&EDITOR, "{}");
-    let failed = || Err(SdkError::Failed("x".into()));
-    assert!(Host::read(failed(), Ok("{}".into())).is_err());
-    assert!(Host::read(Ok("{}".into()), failed()).is_err());
-    for call in ["superglobals.post", "options.get"] {
+    for call in [
+        "superglobals.get",
+        "superglobals.request",
+        "superglobals.post",
+        "superglobals.server",
+        "options.get",
+    ] {
         let host = site(&EDITOR, "{}");
         host.state(|state| state.fails.insert(call));
-        assert!(read("{}", "{}").is_err(), "{call}");
+        assert!(Host::read().is_err(), "{call}");
     }
     let host = TestHost::<ContactForm7>::new();
     host.state(|state| state.fails.insert("admin.add-page"));
@@ -220,36 +316,44 @@ fn what_the_site_answers_otherwise() {
 }
 
 #[test]
+fn a_refused_author_is_left_out() {
+    assert_eq!(named(Ok("admin".into())), Ok(Some("admin".into())));
+    assert_eq!(named(Err(SdkError::Denied("[users]".into()))), Ok(None));
+    assert!(named(Err(SdkError::Failed("read".into()))).is_err());
+}
+
+#[test]
 fn what_the_host_fails_ends_the_page() {
-    for call in ["query.posts", "posts.insert", "clock.time"] {
-        let posted = "{\"action\":\"save\",\"_wpnonce\":\"nonce-wpcf7-save-contact-form_-1\"}";
-        let host = site(&EDITOR, posted);
-        host.state(|state| state.fails.insert(call));
-        let read = |posted: &str| Host::read(Ok("{}".into()), Ok(posted.into()));
-        let failed = format!("SdkError::Failed(\"{call} failed in the test host\")");
-        let answer = match call {
-            "query.posts" => forms_of(read("{}")),
-            _ => add_new_of(read(posted)),
-        };
-        assert_eq!(answer, Err(failed.clone()), "{call}");
-        if call == "query.posts" {
-            assert_eq!(forms_of(read("{\"action\":\"validate\"}")), Err(failed));
-        }
+    let host = site(&EDITOR, "{}");
+    host.state(|state| state.fails.insert("query.posts"));
+    let failed = "SdkError::Failed(\"query.posts failed in the test host\")";
+    for request in ["{}", "{\"action\":\"validate\"}"] {
+        ask(&host, "{}", request);
+        assert_eq!(forms(Vec::new()), Err(failed.into()), "{request}");
     }
     let host = site(&EDITOR, "{}");
     host.state(|state| state.values.remove("get_the_author_meta"));
-    assert!(forms_of(read("{}", "{}")).is_err());
-    let arrays = "{\"action\":\"save\",\"post_title\":[1]}";
-    let _host = site(&EDITOR, arrays);
-    let refused = "a posted form with arrays where strings are read is not ported";
-    assert_eq!(forms_of(read("{}", arrays)), Err(refused.into()));
-    assert_eq!(add_new_of(read("{}", arrays)), Err(refused.into()));
+    ask(&host, "{}", "{}");
+    assert!(forms(Vec::new()).is_err());
+    host.state(|state| state.fails.insert("superglobals.get"));
+    assert!(forms(Vec::new()).is_err() && add_new(Vec::new()).is_err());
 }
 
 #[test]
 fn the_site_answers_through_the_sdk() {
-    let _host = site(&EDITOR, "{\"a\":\"b\"}");
-    let host = read("{\"g\":1}", "{\"r\":\"x\",\"list\":[1]}").unwrap();
+    let test = site(&EDITOR, "{\"a\":\"b\"}");
+    ask(&test, "{\"g\":1}", "{\"r\":\"x\",\"list\":[1]}");
+    test.state(|state| {
+        for name in ["wp_kses", "wp_kses_post"] {
+            state.values.insert(name.into(), text(name));
+        }
+    });
+    let host = Host::read().unwrap();
+    assert_eq!(host.kses("<p>", Kses::Form), Ok("wp_kses".into()));
+    assert_eq!(host.kses("<p>", Kses::Mail), Ok("wp_kses_post".into()));
+    test.state(|state| state.values.clear());
+    assert!(host.kses("<p>", Kses::Form).is_err());
+    let _test = site(&EDITOR, "{\"a\":\"b\"}");
     assert!(host.can("wpcf7_edit_contact_form", Some(7001)));
     assert!(!host.can("manage_options", None));
     assert_eq!(host.nonce("x"), "nonce-x");
@@ -270,7 +374,7 @@ fn the_site_answers_through_the_sdk() {
     let origin = |admin: &str| {
         Host {
             admin: admin.into(),
-            ..read("{}", "{}").unwrap()
+            ..Host::read().unwrap()
         }
         .origin()
     };
@@ -282,18 +386,39 @@ fn the_site_answers_through_the_sdk() {
 
 #[test]
 fn the_list_links_and_nonces_come_from_the_site() {
-    let _host = site(&EDITOR, "{}");
-    let list = shown("{}", forms_of);
+    let host = site(&EDITOR, "{}");
+    let list = shown(&host, "{}", forms);
     let copy = "href=\"http://127.0.0.1:8081/wp-admin/admin.php?page=wpcf7&amp;post=7001&amp;action=copy&amp;_wpnonce=nonce-wpcf7-copy-contact-form_7001\"";
     assert!(list.contains(copy), "{list}");
     assert!(list.contains("value=\"nonce-bulk-posts\""));
     assert!(list.contains(
         "<td class=\"date column-date\" data-colname=\"Date\">2026/11/02 at 9:30 am</td>"
     ));
-    let _host = site(&[], "{}");
-    let list = shown("{}", forms_of);
+    let host = site(&[], "{}");
+    let list = shown(&host, "{}", forms);
     assert!(
         !list.contains("Add Contact Form") && !list.contains("cb-select-7001"),
         "{list}"
     );
+}
+
+/// The host refuses a query with `s`, even an empty one.
+#[test]
+fn the_list_is_read_without_a_search() {
+    let host = site(&EDITOR, "{}");
+    ask(&host, "{}", "{}");
+    assert!(forms(Vec::new()).is_ok());
+    let query = host.state(|state| state.queries.pop().unwrap());
+    assert!(
+        !query.contains("\"s\"") && query.contains("\"orderby\":\"title\""),
+        "{query}"
+    );
+    ask(&host, "{}", "{\"s\":\"<b>\"}");
+    let Ok(Value::Text(page)) = forms(Vec::new()) else {
+        panic!("no page")
+    };
+    assert!(page.contains("Searching the contact forms is not part of this port."));
+    assert!(host.state(|state| state.queries.is_empty()));
+    host.state(|state| state.values.insert("admin_url".into(), Value::Null));
+    assert!(forms(Vec::new()).is_ok());
 }

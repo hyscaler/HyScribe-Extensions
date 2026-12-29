@@ -18,7 +18,7 @@ HyScribe Form Builder is an independent port. It is not made, endorsed, sponsore
 
 ## What is ported and what is left out
 
-WPForms Lite 2.0.6 as a plugin component (`hyscribe-plugin-form-builder`, SDK 0.7): the `wpforms` post type as it stands in the database, the `[wpforms id="..."]` shortcode printing a saved form from the form's JSON, with the markup of both render engines (classic and modern, chosen by the `modern-markup` setting) for the text, textarea, email (with confirmation), name, number, number slider, select, radio and checkbox fields, the form's title, description, submit button and spinner, the form class and the submit class, the embed class, the day token and the signed time token on the form's current time, the anti-spam honeypot with PHP's generator replayed (Mersenne Twister, `array_rand()` and `shuffle()`), the legacy honeypot, the hidden page fields, the logged in user's nonce, the empty CSS variables block of the modern engine and the form's stylesheet (classic or modern, full, base or none). Matched against PHP WPForms Lite 2.0.6 on WordPress 7.2 over 30 forms in both render engines; a fuzz target `form`.
+WPForms Lite 2.0.6 as a plugin component (`hyscribe-plugin-form-builder`, SDK 0.9): the `wpforms` post type as it stands in the database, the `[wpforms id="..."]` shortcode printing a saved form from the form's JSON, with the markup of both render engines (classic and modern, chosen by the `modern-markup` setting) for the text, textarea, email (with confirmation), name, number, number slider, select, radio and checkbox fields, the form's title, description, submit button and spinner, the form class and the submit class, the embed class, the day token and the signed time token on the form's current time, the anti-spam honeypot with PHP's generator replayed (Mersenne Twister, `array_rand()` and `shuffle()`), the legacy honeypot, the hidden page fields, the logged in user's nonce, the empty CSS variables block of the modern engine and the form's stylesheet (classic or modern, full, base or none). Matched against PHP WPForms Lite 2.0.6 on WordPress 7.2 over 30 forms in both render engines; a fuzz target `form`.
 
 Left out, and refused rather than guessed: the drag and drop builder (a JavaScript admin application), every other field type, smart tags, form descriptions and field labels that `wp_kses_post()` would rewrite, the Other choice, image and icon choices, dynamic choices, conditional logic, multi-page forms, themes and custom CSS of a form, the block, the front end scripts and `wpforms_settings` (so a form posts as a plain HTML form and is not validated in the browser), submissions with their validation and notification mail, entries, the admin screens, settings, the add-ons and the services.
 
@@ -34,5 +34,10 @@ What the original's archive bundles, each with its licence and whether this port
 Tested natively against the SDK's test host.
 
 ## Release notes
+
+Version 2.0.6, 2026-12-27.
+
+- **Repaired:** A form is printed in a post's REST content and on a block theme's page, and the honeypot's script follows WPForms Lite 2.0.6.
+- **New permissions:** None. It asks for less, so the update asks to approve its options `wpforms_settings` and `wpforms_crypto_secret_key` again, as read only.
 
 See [CHANGELOG.md](CHANGELOG.md).

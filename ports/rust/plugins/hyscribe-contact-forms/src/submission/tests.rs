@@ -104,7 +104,8 @@ fn values_are_checked_as_the_schema_s_rules_check_them() {
         "",
     );
     let mut sub = Submission::new(&unlimited).unwrap();
-    assert_eq!(sub.validate(), Ok(true));
+    assert_eq!(sub.validate(), Ok(()));
+    assert!(sub.invalid.is_empty());
     assert_eq!(threshold(Some("12".into())), Some(12));
     assert!(Check::Enum(vec!["a\r\nb".into()]).passes(&["a\nb".into()]));
     assert!(!Check::MinLength(3).passes(&["ab".into()]));
@@ -117,7 +118,7 @@ fn rules_follow_the_modules_order() {
     let _host = host(r#"{"s":"Pick","f":"y","r":"p"}"#, "agent");
     let contact = form(text, "");
     let mut sub = Submission::new(&contact).unwrap();
-    assert_eq!(sub.validate(), Ok(false));
+    assert_eq!(sub.validate(), Ok(()));
     let undefined = "Undefined value was submitted through this field.";
     assert_eq!(sub.invalid, [("s".into(), undefined.into(), None)]);
     for (text, post) in [
@@ -267,7 +268,8 @@ fn the_hash_covers_the_half_hour_the_client_and_the_data() {
 #[test]
 fn what_is_not_ported_refuses() {
     let host = host("{}", "agent");
-    assert!(Submission::new(&form("[number n]", "")).is_err());
+    assert!(Submission::new(&form("[date d]", "")).is_err());
+    assert!(schema(&form("[date d]", "")).is_err());
     let validation = form("[acceptance a]", "acceptance_as_validation: on");
     assert!(Submission::new(&validation).is_err());
     let plain = form("[text t] [submit \"Go\"] [text t]", "");
@@ -305,7 +307,7 @@ fn only_checkboxes_take_free_text_and_each_select_its_values() {
         (value_of(&sub, "s"), value_of(&sub, "c")),
         (r#"["x"]"#.into(), r#"["y"]"#.into())
     );
-    assert_eq!(sub.validate(), Ok(false));
+    assert_eq!(sub.validate(), Ok(()));
     assert_eq!(
         sub.invalid
             .iter()
@@ -322,7 +324,7 @@ fn texts_and_textareas_have_their_own_default_lengths() {
     let _host = host(&post, "agent");
     let contact = form("[text t] [textarea a]", "");
     let mut sub = Submission::new(&contact).unwrap();
-    assert_eq!(sub.validate(), Ok(false));
+    assert_eq!(sub.validate(), Ok(()));
     assert_eq!(
         sub.invalid
             .iter()
@@ -330,4 +332,80 @@ fn texts_and_textareas_have_their_own_default_lengths() {
             .collect::<Vec<_>>(),
         ["t"]
     );
+}
+
+#[test]
+fn numbers_are_read_as_number_rule_reads_them() {
+    for (text, valid) in [
+        ("12", true),
+        ("-12", true),
+        ("1.5", true),
+        (".5", true),
+        ("-.5e+3", true),
+        ("1E5", true),
+        ("1e-2", true),
+        ("", false),
+        ("-", false),
+        ("+1", false),
+        ("--1", false),
+        ("1.", false),
+        (".", false),
+        ("a.5", false),
+        ("1.2.3", false),
+        ("1e", false),
+        ("1e+-2", false),
+        ("1e2e3", false),
+        ("0x1f", false),
+        ("NaN", false),
+        ("inf", false),
+    ] {
+        assert_eq!(is_number(text), valid, "{text}");
+    }
+    let passes = |check: Check, value: &str| check.passes(&[value.into()]);
+    let (min, max) = (
+        || Check::MinNumber("-1".into()),
+        || Check::MaxNumber("2.5".into()),
+    );
+    let within = |value: &str| (passes(min(), value), passes(max(), value));
+    assert_eq!(within("-1"), (true, true));
+    assert_eq!(within("-1.01"), (false, true));
+    assert_eq!(within("25e-1"), (true, true));
+    assert_eq!(within("1e1"), (true, false));
+    assert_eq!(within("word"), (true, true));
+    assert!(!Check::Number.passes(&["1".into(), "word".into()]));
+}
+
+#[test]
+fn number_and_range_fields_have_their_rules_after_the_checkboxes() {
+    let form = form(
+        "[select* s \"a\"][number n min:-1 max:x][range* r max:5][range q][checkbox* c \"a\"]",
+        "",
+    );
+    let schema = schema(&form).unwrap();
+    let rules: Vec<String> = schema
+        .get("rules")
+        .unwrap()
+        .items()
+        .into_iter()
+        .map(|rule| {
+            let text = |key: &str| rule.get(key).map(Json::string).unwrap_or_default();
+            format!("{} {} {}", text("field"), text("rule"), text("threshold"))
+        })
+        .collect();
+    let expected = [
+        "c required ",
+        "n number ",
+        "n minnumber -1",
+        "r required ",
+        "r number ",
+        "r minnumber 0",
+        "r maxnumber 5",
+        "q number ",
+        "q minnumber 0",
+        "q maxnumber 100",
+        "s required ",
+        "c enum ",
+        "s enum ",
+    ];
+    assert_eq!(rules, expected);
 }
