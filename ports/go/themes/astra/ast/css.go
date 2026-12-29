@@ -174,6 +174,21 @@ func dynamicCSS() string {
 	// Single post improvements CSS.
 	b.WriteString(singlePostCSS())
 
+	// Header colours.
+	b.WriteString(headerCSS())
+
+	// Button CSS.
+	b.WriteString(buttonCSS())
+
+	// Sidebar width.
+	b.WriteString(sidebarCSS())
+
+	// Footer colours.
+	b.WriteString(footerColorCSS())
+
+	// Blog grid CSS.
+	b.WriteString(blogCSS())
+
 	// Apply the dynamic CSS filter.
 	out := applyFilters("astra_dynamic_theme_css", S(b.String())).String()
 	return out
@@ -331,6 +346,16 @@ func typographyCSS() string {
 	paraMargin := astraGetOption("para-margin-bottom")
 	if paraMargin.K != Null && paraMargin.String() != "" {
 		b.WriteString(parseCSS(Map("p, .entry-content p", Map("margin-bottom", paraMargin.String()+"em")), "", ""))
+	}
+
+	// Body font size (responsive).
+	b.WriteString(responsiveFontSize("body, button, input, select, textarea, .ast-button, .ast-custom-button", astraGetOption("font-size-body")))
+
+	// Heading font sizes (responsive).
+	for i := 1; i <= 6; i++ {
+		key := "font-size-h" + itoa(int64(i))
+		sel := "h" + itoa(int64(i)) + ", .entry-content h" + itoa(int64(i))
+		b.WriteString(responsiveFontSize(sel, astraGetOption(key)))
 	}
 
 	return b.String()

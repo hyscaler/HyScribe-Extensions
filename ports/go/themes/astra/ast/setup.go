@@ -57,7 +57,9 @@ func init() {
 
 	// blog/blog.php hooks.
 	filter("body_class", 10, 1, func(a []V) V { return blogBodyClasses(arg(a, 0)) })
+	filter("body_class", 10, 1, func(a []V) V { return blogGridBodyClasses(arg(a, 0)) })
 	filter("post_class", 10, 1, func(a []V) V { return postClassBlogGrid(arg(a, 0)) })
+	filter("post_class", 10, 1, func(a []V) V { return postClassBlogGridLayout(arg(a, 0)) })
 	action("astra_blog_post_featured_format", 10, 0, func([]V) { blogPostGetFeaturedItem() })
 	filter("excerpt_length", 1, 1, func(a []V) V { return I(customExcerptLength(arg(a, 0).Int())) })
 
@@ -67,6 +69,15 @@ func init() {
 
 	// extras.php hooks.
 	filter("astra_page_layout", 10, 1, func(a []V) V { return S(astra404PageLayout(arg(a, 0).String())) })
+
+	// Breadcrumbs: printed inside the content area, after the header.
+	action("astra_content_top", 10, 0, func([]V) { astraBreadcrumb() })
+
+	// Archive header with title and description.
+	action("astra_archive_header", 10, 0, func([]V) { astraArchiveHeader() })
+
+	// Pagination on archive and search pages.
+	action("astra_pagination", 10, 0, func([]V) { astraPaginationMarkup() })
 
 	// Dynamic CSS is attached as inline style on astra-theme-css handle
 	// in enqueueScripts(), not printed separately on wp_head.

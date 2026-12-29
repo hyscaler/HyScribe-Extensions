@@ -7,7 +7,7 @@
 kind = "theme"
 id = "astra"
 version = "4.12.6"
-sdk = "0.8"
+sdk = "0.9"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 

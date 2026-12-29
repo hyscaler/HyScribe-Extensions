@@ -526,8 +526,9 @@ func entryContentSinglePageTemplate() {
 // the blog post layout with thumbnail, title, meta and excerpt.
 func entryContentBlogTemplate() {
 	blogLayout := astraGetOption("blog-layout", S("blog-layout-1")).String()
+	layoutClass := blogLayoutClasses(blogLayout)
 	w("<div class=\"")
-	w(escAttr(applyFilters("astra_blog_layout_class", S(blogLayout)).String()))
+	w(escAttr(applyFilters("astra_blog_layout_class", S(layoutClass)).String()))
 	w("\">\n\t<div class=\"post-content ast-grid-common-col\" >\n\t\t")
 	astraBlogPostThumbnailAndTitleOrder()
 	w("\n\t\t<div class=\"entry-content clear\">\n\t\t\t")
@@ -633,27 +634,53 @@ func templatePartsPage() {
 
 // templatePartsContentTop is Astra_Loop::template_parts_content_top().
 func templatePartsContentTop() {
-	// Archive header with title and description.
-	if !is("is_singular") && !is("is_404") {
-		title := tag("the_archive_title")
-		desc := tag("the_archive_description")
-		if title != "" || desc != "" {
-			w("<header class=\"page-header ast-archive-description\">\n")
-			if title != "" {
-				w("\t<h1 class=\"page-title ast-archive-title\">" + title + "</h1>\n")
-			}
-			if desc != "" {
-				w("\t<div class=\"ast-archive-description-text taxonomy-description\">" + desc + "</div>\n")
-			}
-			w("</header>\n")
-		}
-	}
+	// Placeholder: archive header and breadcrumbs are wired as hooks.
 }
 
 // templatePartsContentBottom is Astra_Loop::template_parts_content_bottom().
 func templatePartsContentBottom() {
-	// Pagination on archive and search pages.
-	if !is("is_singular") {
+	// Placeholder: pagination is wired as a hook on astra_pagination.
+}
+
+// astraArchiveHeader prints the archive header with title and description.
+func astraArchiveHeader() {
+	if is("is_singular") || is("is_404") {
+		return
+	}
+	title := tag("the_archive_title")
+	desc := tag("the_archive_description")
+	if title == "" && desc == "" {
+		return
+	}
+	w("<header class=\"page-header ast-archive-description\">\n")
+	if title != "" {
+		w("\t<h1 class=\"page-title ast-archive-title\">" + title + "</h1>\n")
+	}
+	if desc != "" {
+		w("\t<div class=\"ast-archive-description-text taxonomy-description\">" + desc + "</div>\n")
+	}
+	w("</header>\n")
+}
+
+// astraPaginationMarkup prints the pagination on archive and search pages.
+func astraPaginationMarkup() {
+	if is("is_singular") {
+		return
+	}
+	paginationType := astraGetOption("blog-pagination", S("number")).String()
+	switch paginationType {
+	case "number":
+		echo("the_posts_pagination", Map(
+			"prev_text", astraDefaultStrings("string-blog-navigation-previous"),
+			"next_text", astraDefaultStrings("string-blog-navigation-next"),
+		))
+	case "infinite":
+		// Infinite scroll requires JS; print number pagination as fallback.
+		echo("the_posts_pagination", Map(
+			"prev_text", astraDefaultStrings("string-blog-navigation-previous"),
+			"next_text", astraDefaultStrings("string-blog-navigation-next"),
+		))
+	default:
 		echo("the_posts_pagination", Map(
 			"prev_text", astraDefaultStrings("string-blog-navigation-previous"),
 			"next_text", astraDefaultStrings("string-blog-navigation-next"),

@@ -18,7 +18,7 @@ This port is independent. It is not made, endorsed, sponsored or supported by Br
 
 ## What is ported
 
-Astra 4.12.6's front end as a theme component (SDK 0.8, `hyscribe:sdk@0.8.0`), its logic in the package `ast`.
+Astra 4.12.6's front end as a theme component (SDK 0.9, `hyscribe:sdk@0.9.0`), its logic in the package `ast`.
 
 - The templates: `index.php`, `single.php`, `page.php`, `archive.php`, `search.php`, `404.php`, `header.php`, `footer.php`, `sidebar.php`, `comments.php`, `searchform.php` and the template parts of `template-parts/` (content, content-blog, content-single, content-page, content-404, content-none, scroll-to-top).
 - Theme setup on `after_setup_theme` at priority 2: the supports, the `primary` menu location, the sidebars on `widgets_init`, the custom logo, the editor style.
@@ -28,8 +28,10 @@ Astra 4.12.6's front end as a theme component (SDK 0.8, `hyscribe:sdk@0.8.0`), i
 - The sidebar layout (left, right, none) with per-page meta override.
 - The small footer and the advanced footer with its four widget areas.
 - The body classes and post classes added by the theme.
-- The dynamic CSS of the site content width, the global colour palette variables, the base colour settings (text, links, headings), the body and heading typography (font family, line height, text transform, letter spacing), the footer divider, the pagination, the container layout, post navigation and comments CSS.
-- The archive header with title and description, and the pagination on archive and search pages.
+- The dynamic CSS of the site content width, the global colour palette variables, the colour settings (text, links, headings, header, primary menu, submenu, buttons, footer, advanced footer), the body and heading typography (font family, font sizes with responsive breakpoints for body and h1-h6, line height, text transform, letter spacing, font weight), the button styling (colour, background, radius, padding), the sidebar width, the blog grid spacing and custom widths, the footer divider, the pagination, the container layout, post navigation and comments CSS.
+- Breadcrumbs with home, category hierarchy, page parent chain, archive titles, search and 404, controlled by the `breadcrumb-position` and `breadcrumb-separator` settings.
+- The blog layout variants (layout 1 through 6) with grid column classes, grid body and post classes, and the archive header with title and description.
+- The pagination on archive and search pages with configurable pagination type.
 - The stylesheets and scripts in PHP's order with their handles, and the comment reply script.
 - The theme's own actions and filters under their names.
 
@@ -37,9 +39,9 @@ Astra 4.12.6's front end as a theme component (SDK 0.8, `hyscribe:sdk@0.8.0`), i
 
 - The Customizer's screens, controls and live preview (the builder UI, all panel and section files).
 - The header/footer builder system (the row and column layout of `inc/builder/`).
-- The transparent header, sticky header, breadcrumbs and scroll to top addons beyond the basic template.
-- The full dynamic CSS of the Customizer's colour, typography, header, footer, blog, sidebar and content background settings beyond the base ones, the dark mode, the block editor compatibility and the remaining dynamic CSS files.
-- The blog layout variants (layout 4, 5, 6), the single post banner and archive banner templates.
+- The transparent header beyond the meta class, the sticky header and scroll to top addons beyond the basic template.
+- The remaining dynamic CSS beyond what is ported: the dark mode, the full Customizer responsive spacing, the block editor compatibility, and the content background image settings.
+- The single post banner and archive banner templates.
 - The nav walker (`Astra_Walker_Page`), so the page menu's dropdown classes and structure differ.
 - WooCommerce, Easy Digital Downloads, LifterLMS, LearnDash, SureCart and the other compatibility parts.
 - Elementor, Beaver Builder, Divi Builder, Visual Composer and the other page builder integrations.

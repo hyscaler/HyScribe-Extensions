@@ -80,7 +80,9 @@ var defaults = map[string]V{
 	"ast-404-layout": S("layout-1"),
 
 	// Breadcrumbs.
-	"breadcrumb-position": S("none"),
+	"breadcrumb-position":          S("none"),
+	"breadcrumb-separator":         S("\\00bb"),
+	"breadcrumb-disable-home-page": B(true),
 
 	// Search.
 	"live-search": B(false),
@@ -109,4 +111,66 @@ var defaults = map[string]V{
 
 	// Single post banner.
 	"ast-dynamic-single-post-layout": S("layout-1"),
+
+	// Header colors.
+	"header-bg-color":            S(""),
+	"header-color-site-title":    S(""),
+	"header-color-h-site-title":  S(""),
+	"header-color-site-tagline":  S(""),
+	"primary-menu-color":         S(""),
+	"primary-menu-h-color":       S(""),
+	"primary-menu-a-color":       S(""),
+	"primary-menu-bg-color":      S(""),
+	"primary-menu-h-bg-color":    S(""),
+	"primary-menu-a-bg-color":    S(""),
+	"primary-submenu-bg-color":   S(""),
+	"primary-submenu-color":      S(""),
+	"primary-submenu-h-color":    S(""),
+	"primary-submenu-h-bg-color": S(""),
+	"primary-submenu-a-color":    S(""),
+	"primary-submenu-a-bg-color": S(""),
+
+	// Button settings.
+	"button-color":         S(""),
+	"button-h-color":       S(""),
+	"button-bg-color":      S(""),
+	"button-bg-h-color":    S(""),
+	"button-radius":        I(2),
+	"theme-button-padding": Map("desktop", Map("top", 10, "right", 40, "bottom", 10, "left", 40)),
+	"button-v-padding":     I(10),
+	"button-h-padding":     I(40),
+
+	// Sidebar.
+	"sidebar-width": I(30),
+
+	// Footer colors.
+	"footer-bg-color":            S(""),
+	"footer-color":               S(""),
+	"footer-link-color":          S(""),
+	"footer-link-h-color":        S(""),
+	"footer-adv-bg-color":        S(""),
+	"footer-adv-text-color":      S(""),
+	"footer-adv-link-color":      S(""),
+	"footer-adv-link-h-color":    S(""),
+	"footer-adv-wgt-title-color": S(""),
+
+	// Content background.
+	"content-bg-obj-responsive": Map(),
+
+	// Blog grid.
+	"blog-grid-column-spacing": I(20),
+
+	// Individual heading typography (h1-h6).
+	"font-size-h1": Map("desktop", 36, "tablet", "", "mobile", ""),
+	"font-size-h2": Map("desktop", 30, "tablet", "", "mobile", ""),
+	"font-size-h3": Map("desktop", 24, "tablet", "", "mobile", ""),
+	"font-size-h4": Map("desktop", 20, "tablet", "", "mobile", ""),
+	"font-size-h5": Map("desktop", 16, "tablet", "", "mobile", ""),
+	"font-size-h6": Map("desktop", 14, "tablet", "", "mobile", ""),
+
+	// Body font size.
+	"font-size-body": Map("desktop", 16, "tablet", "", "mobile", ""),
+
+	// Mobile header.
+	"mobile-header-toggle-target": S("icon"),
 }
