@@ -73,21 +73,6 @@ func TestTextExcerptEmpty(t *testing.T) {
 	}
 }
 
-func TestStripShortcodes(t *testing.T) {
-	tests := []struct{ input, want string }{
-		{"hello", "hello"},
-		{"before [gallery] after", "before  after"},
-		{"before [caption]text[/caption] after", "before  after"},
-		{"[sc]", ""},
-	}
-	for _, tc := range tests {
-		got := StripShortcodes(tc.input)
-		if got != tc.want {
-			t.Errorf("StripShortcodes(%q) = %q, want %q", tc.input, got, tc.want)
-		}
-	}
-}
-
 func TestStripTags(t *testing.T) {
 	tests := []struct {
 		input   string

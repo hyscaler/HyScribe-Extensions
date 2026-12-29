@@ -73,14 +73,20 @@ func tokenize(text string) []string {
 			continue
 		}
 		if text[i] == '<' {
-			// HTML tag
+			// HTML tag: collect trailing whitespace as PHP's \s* does
 			end := strings.IndexByte(text[i:], '>')
 			if end < 0 {
 				tokens = append(tokens, text[i:])
 				break
 			}
-			tokens = append(tokens, text[i:i+end+1])
-			i = i + end + 1
+			tagEnd := i + end + 1
+			// Collect trailing whitespace after the tag
+			wsEnd := tagEnd
+			for wsEnd < len(text) && (text[wsEnd] == ' ' || text[wsEnd] == '\t' || text[wsEnd] == '\n' || text[wsEnd] == '\r') {
+				wsEnd++
+			}
+			tokens = append(tokens, text[i:wsEnd])
+			i = wsEnd
 		} else {
 			// Text token: collect until < or whitespace
 			start := i
@@ -199,55 +205,6 @@ func isVoidElement(name string) bool {
 		return true
 	}
 	return false
-}
-
-// StripShortcodes removes WordPress shortcodes from content.
-func StripShortcodes(s string) string {
-	var b strings.Builder
-	i := 0
-	for i < len(s) {
-		if s[i] == '[' {
-			end := findShortcodeEnd(s, i)
-			if end > i {
-				i = end
-				continue
-			}
-		}
-		b.WriteByte(s[i])
-		i++
-	}
-	return b.String()
-}
-
-func findShortcodeEnd(s string, start int) int {
-	i := start + 1
-	if i >= len(s) || s[i] == '/' {
-		return -1
-	}
-	tagStart := i
-	for i < len(s) && s[i] != ']' && s[i] != ' ' && s[i] != '/' {
-		i++
-	}
-	if i >= len(s) || tagStart == i {
-		return -1
-	}
-	tagName := s[tagStart:i]
-	for i < len(s) && s[i] != ']' {
-		i++
-	}
-	if i >= len(s) {
-		return -1
-	}
-	i++
-	if i >= 2 && s[i-2] == '/' {
-		return i
-	}
-	closer := "[/" + tagName + "]"
-	idx := strings.Index(s[i:], closer)
-	if idx >= 0 {
-		return i + idx + len(closer)
-	}
-	return i
 }
 
 // StripTags removes HTML tags except those in allowed list.
