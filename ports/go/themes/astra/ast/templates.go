@@ -294,8 +294,19 @@ func tplComments() {
 	w("\n<div id=\"comments\" class=\"comments-area\">\n\t")
 	if is("have_comments") {
 		commentTag := applyFilters("astra_comment_title_tag", S("h3")).String()
+		// Use get_comments_number (served) instead of comments_number (not served).
+		commentsNum := get("get_comments_number").Int()
+		var commentsTitle string
+		switch {
+		case commentsNum == 0:
+			commentsTitle = __("No Comments")
+		case commentsNum == 1:
+			commentsTitle = __("1 Comment")
+		default:
+			commentsTitle = itoa(commentsNum) + " " + __("Comments")
+		}
 		w("\n\t<" + commentTag + " class=\"comments-title\">\n\t\t")
-		echo("comments_number")
+		w(EscHTML(commentsTitle))
 		w("\n\t</" + commentTag + ">\n\t")
 		echo("the_comments_navigation")
 		w("\n\t")

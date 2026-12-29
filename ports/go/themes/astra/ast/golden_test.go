@@ -13,7 +13,7 @@ import (
 func TestEscGolden(t *testing.T) {
 	data, err := os.ReadFile("../tests/golden/esc.tsv")
 	if err != nil {
-		t.Skip("no esc.tsv golden file; record it with reference/esc-golden.php")
+		t.Fatalf("esc.tsv: %v (record it with reference/esc-golden.php)", err)
 	}
 	for i, line := range strings.Split(strings.TrimRight(string(data), "\n"), "\n") {
 		parts := strings.SplitN(line, "\t", 3)
@@ -34,7 +34,7 @@ func TestEscGolden(t *testing.T) {
 func TestPHPGolden(t *testing.T) {
 	data, err := os.ReadFile("../tests/golden/php.tsv")
 	if err != nil {
-		t.Skip("no php.tsv golden file; record it with reference/php-golden.php")
+		t.Fatalf("php.tsv: %v (record it with reference/php-golden.php)", err)
 	}
 	for i, line := range strings.Split(strings.TrimRight(string(data), "\n"), "\n") {
 		if strings.HasPrefix(line, "loose\t") {

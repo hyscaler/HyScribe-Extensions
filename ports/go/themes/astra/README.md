@@ -10,7 +10,7 @@ This is a HyScribe classic theme package (ADR 0023), written in Go and built wit
 - Pinned archive: https://downloads.wordpress.org/theme/astra.4.12.6.zip (SHA-256 121620dc532228aeb09e1565cf39018efbecb6174b708f7f0c41801a3952f9d1)
 - Original author: Brainstorm Force (style.css header "Author: Brainstorm Force")
 - Original licence: GPL-2.0-or-later. style.css says "GNU General Public License v2 or later" and readme.txt "GPLv2 or later".
-- This port is AGPL-3.0-or-later. A package carries the original's style.css, readme.txt and the front end stylesheets, scripts and fonts its pages load, unchanged, with [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES).
+- This port is AGPL-3.0-or-later. A package carries the original's style.css, readme.txt, screenshot.jpg and the front end stylesheets, scripts and fonts its pages load, unchanged, with [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES).
 
 ## Independence
 
@@ -28,7 +28,8 @@ Astra 4.12.6's front end as a theme component (SDK 0.8, `hyscribe:sdk@0.8.0`), i
 - The sidebar layout (left, right, none) with per-page meta override.
 - The small footer and the advanced footer with its four widget areas.
 - The body classes and post classes added by the theme.
-- The dynamic CSS of the site content width.
+- The dynamic CSS of the site content width, the global colour palette variables, the base colour settings (text, links, headings), the body and heading typography (font family, line height, text transform, letter spacing), the footer divider, the pagination, the container layout, post navigation and comments CSS.
+- The archive header with title and description, and the pagination on archive and search pages.
 - The stylesheets and scripts in PHP's order with their handles, and the comment reply script.
 - The theme's own actions and filters under their names.
 
@@ -37,7 +38,7 @@ Astra 4.12.6's front end as a theme component (SDK 0.8, `hyscribe:sdk@0.8.0`), i
 - The Customizer's screens, controls and live preview (the builder UI, all panel and section files).
 - The header/footer builder system (the row and column layout of `inc/builder/`).
 - The transparent header, sticky header, breadcrumbs and scroll to top addons beyond the basic template.
-- The dynamic CSS of colours, typography, fonts, header, footer, blog, sidebar, content background, dark mode, pagination, comments, block editor compatibility, global colour palette and the 14 other dynamic CSS files.
+- The full dynamic CSS of the Customizer's colour, typography, header, footer, blog, sidebar and content background settings beyond the base ones, the dark mode, the block editor compatibility and the remaining dynamic CSS files.
 - The blog layout variants (layout 4, 5, 6), the single post banner and archive banner templates.
 - The nav walker (`Astra_Walker_Page`), so the page menu's dropdown classes and structure differ.
 - WooCommerce, Easy Digital Downloads, LifterLMS, LearnDash, SureCart and the other compatibility parts.
@@ -46,7 +47,7 @@ Astra 4.12.6's front end as a theme component (SDK 0.8, `hyscribe:sdk@0.8.0`), i
 - The admin pages, theme panel, setup wizard, notices, metabox operations and update system.
 - The related posts module, posts structures module and command palette.
 - Texts are English only.
-- Not packaged: the screenshot, the admin assets, the customizer assets, the Sass sources.
+- Not packaged: the admin assets, the customizer assets, the Sass sources.
 
 ## Building and testing
 

@@ -387,7 +387,8 @@ func footerSmallFooterTemplate() {
 	section2 := astraGetSmallFooter("footer-sml-section-2")
 	if section1 == "" && section2 == "" {
 		siteName := get("get_bloginfo", S("name")).String()
-		section1 = "Copyright &copy; 2024 " + EscHTML(siteName)
+		year := get("date_i18n", S("Y")).String()
+		section1 = "Copyright &copy; " + EscHTML(year) + " " + EscHTML(siteName)
 	}
 	w("\n<div class=\"ast-small-footer ")
 	w(escAttr(layout))
@@ -419,9 +420,9 @@ func advancedFooterMarkup() {
 	for i := 1; i <= 4; i++ {
 		num := itoa(int64(i))
 		sidebarID := "advanced-footer-widget-" + num
-		w("\t\t\t\t<div class=\"")
-		w(ksesPost(astraAttr("ast-layout-4-grid", NewArray())))
-		w(" footer-adv-widget footer-adv-widget-" + num + "\">\n\t\t\t\t\t")
+		w("\t\t\t\t<div ")
+		w(ksesPost(astraAttr("ast-layout-4-grid", Map("class", "ast-layout-4-grid footer-adv-widget footer-adv-widget-"+num))))
+		w(">\n\t\t\t\t\t")
 		if is("is_active_sidebar", S(sidebarID)) {
 			w(tag("dynamic_sidebar", S(sidebarID)))
 		}
@@ -461,7 +462,13 @@ func astraDynamicHeaderContent(section string) {
 		html := astraGetOption("header-main-rt-section-html", S("")).String()
 		if html != "" {
 			w(`<div class="ast-custom-html">`)
-			w(ctx("do_shortcode", S(html)).String())
+			processed, err := site.h.Context("do_shortcode", S(html))
+			if err != nil {
+				// Host does not serve do_shortcode: show the HTML as is.
+				w(ksesPost(html))
+			} else {
+				w(processed.String())
+			}
 			w(`</div>`)
 		}
 	case "widget":
@@ -626,12 +633,32 @@ func templatePartsPage() {
 
 // templatePartsContentTop is Astra_Loop::template_parts_content_top().
 func templatePartsContentTop() {
-	// Placeholder for single/archive banners.
+	// Archive header with title and description.
+	if !is("is_singular") && !is("is_404") {
+		title := tag("the_archive_title")
+		desc := tag("the_archive_description")
+		if title != "" || desc != "" {
+			w("<header class=\"page-header ast-archive-description\">\n")
+			if title != "" {
+				w("\t<h1 class=\"page-title ast-archive-title\">" + title + "</h1>\n")
+			}
+			if desc != "" {
+				w("\t<div class=\"ast-archive-description-text taxonomy-description\">" + desc + "</div>\n")
+			}
+			w("</header>\n")
+		}
+	}
 }
 
 // templatePartsContentBottom is Astra_Loop::template_parts_content_bottom().
 func templatePartsContentBottom() {
-	// Placeholder for pagination.
+	// Pagination on archive and search pages.
+	if !is("is_singular") {
+		echo("the_posts_pagination", Map(
+			"prev_text", astraDefaultStrings("string-blog-navigation-previous"),
+			"next_text", astraDefaultStrings("string-blog-navigation-next"),
+		))
+	}
 }
 
 // templatePartWrapOpen is Astra_Loop::astra_templat_part_wrap_open().
@@ -702,8 +729,11 @@ func astraBodyClasses(classes V) V {
 	// Desktop vs mobile breakpoint.
 	classes.Push(S("ast-desktop"))
 
-	// Theme name class for CSS specificity.
-	classes.Push(S("ast-theme-transparent-header"))
+	// Transparent header: only when the meta says so.
+	transparentMeta := astraGetOptionMeta("theme-transparent-header-meta").String()
+	if transparentMeta == "enabled" {
+		classes.Push(S("ast-theme-transparent-header"))
+	}
 
 	// Content layout classes.
 	contentLayout := astraGetContentLayout()
@@ -744,9 +774,6 @@ func astraBodyClasses(classes V) V {
 	if headerWidth == "full" {
 		classes.Push(S("ast-full-width-primary-header"))
 	}
-
-	// Header alignment.
-	classes.Push(S("ast-header-custom-item-inside"))
 
 	// Mobile header class.
 	classes.Push(S("ast-mobile-inherit-site-logo"))
@@ -804,9 +831,21 @@ func astraGetPostMeta(postMeta V, separator string) string {
 	for _, meta := range postMeta.Values() {
 		switch meta.String() {
 		case "author":
-			parts = append(parts, `<span class="posted-by"><span class="ast-author-text">`+EscHTML(astraDefaultStrings("string-blog-meta-author-by"))+`</span>`+tag("the_author_posts_link")+`</span>`)
+			// Build the author link from get_the_author and get_author_posts_url,
+			// which the host serves, instead of the_author_posts_link which it does not.
+			authorName := get("get_the_author").String()
+			authorURL := get("get_author_posts_url").String()
+			var authorLink string
+			if authorURL != "" && authorName != "" {
+				authorLink = `<a href="` + escURL(authorURL) + `" title="` + escAttr(authorName) + `" rel="author">` + EscHTML(authorName) + `</a>`
+			} else {
+				authorLink = EscHTML(authorName)
+			}
+			parts = append(parts, `<span class="posted-by"><span class="ast-author-text">`+EscHTML(astraDefaultStrings("string-blog-meta-author-by"))+`</span>`+authorLink+`</span>`)
 		case "date":
-			parts = append(parts, `<span class="posted-on">`+tag("the_date")+`</span>`)
+			// Use get_the_date which the host serves, instead of the_date.
+			dateStr := get("get_the_date").String()
+			parts = append(parts, `<span class="posted-on">`+dateStr+`</span>`)
 		case "category":
 			cats := tag("get_the_category_list", S(", "))
 			if cats != "" {
@@ -818,7 +857,20 @@ func astraGetPostMeta(postMeta V, separator string) string {
 				parts = append(parts, `<span class="tags-links">`+tags+`</span>`)
 			}
 		case "comments":
-			parts = append(parts, `<span class="comments-link">`+tag("comments_popup_link", S(astraDefaultStrings("string-blog-meta-leave-a-comment")), S(astraDefaultStrings("string-blog-meta-one-comment")), S(astraDefaultStrings("string-blog-meta-multiple-comment")))+`</span>`)
+			// Use get_comments_number which the host serves, then build the link.
+			commentsNum := get("get_comments_number").Int()
+			permalink := get("get_permalink").String()
+			var commentsText string
+			switch {
+			case commentsNum == 0:
+				commentsText = astraDefaultStrings("string-blog-meta-leave-a-comment")
+			case commentsNum == 1:
+				commentsText = astraDefaultStrings("string-blog-meta-one-comment")
+			default:
+				text := astraDefaultStrings("string-blog-meta-multiple-comment")
+				commentsText = strings.ReplaceAll(text, "%", itoa(commentsNum))
+			}
+			parts = append(parts, `<span class="comments-link"><a href="`+escURL(permalink)+`#respond">`+EscHTML(commentsText)+`</a></span>`)
 		}
 	}
 	if len(parts) == 0 {

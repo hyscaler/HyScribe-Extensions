@@ -288,7 +288,7 @@ func typographyCSS() string {
 	if bodyFont == "inherit" {
 		bodyFont = "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen-Sans, Ubuntu, Cantarell, Helvetica Neue, sans-serif"
 	}
-	bodyCSS := Map("font-family", "'"+bodyFont+"'")
+	bodyCSS := Map("font-family", bodyFont)
 
 	// Body font extras (line-height, text-transform, letter-spacing).
 	bodyExtras := astraGetOption("body-font-extras")
@@ -319,7 +319,7 @@ func typographyCSS() string {
 	if headFont != "inherit" || headWeight != "inherit" {
 		headCSS := NewArray()
 		if headFont != "inherit" {
-			headCSS.Set("font-family", S("'"+headFont+"'"))
+			headCSS.Set("font-family", S(headFont))
 		}
 		if headWeight != "inherit" {
 			headCSS.Set("font-weight", S(headWeight))
