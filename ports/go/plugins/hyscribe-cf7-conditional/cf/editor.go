@@ -208,35 +208,25 @@ func SerializeConditions(conditions *Array) string {
 	return strings.Join(lines, "\n")
 }
 
-// EscTextarea is esc_textarea() of the text as Contact Form 7's editor
-// prints it through its formatter: empty for text that is not UTF-8, a
-// NUL as U+FFFD, the other control characters but tab, line feed and
-// delete left out, a carriage return as `&#xD;`, and `&`, `<`, `>`, `"`
-// and `'` as entities.
+// EscTextarea is esc_textarea() of the text: htmlspecialchars() with
+// ENT_QUOTES, empty for text that is not UTF-8.
 func EscTextarea(text string) string {
 	if !utf8.ValidString(text) {
 		return ""
 	}
 	var b strings.Builder
 	for i := 0; i < len(text); i++ {
-		switch c := text[i]; {
-		case c == 0:
-			b.WriteString("\uFFFD")
-		case c == '\r':
-			b.WriteString("&#xD;")
-		case c == '\t' || c == '\n':
-			b.WriteByte(c)
-		case c < 0x20:
-		case c == '&':
+		switch c := text[i]; c {
+		case '&':
 			b.WriteString("&amp;")
-		case c == '<':
+		case '<':
 			b.WriteString("&lt;")
-		case c == '>':
+		case '>':
 			b.WriteString("&gt;")
-		case c == '"':
+		case '"':
 			b.WriteString("&quot;")
-		case c == '\'':
-			b.WriteString("&#39;")
+		case '\'':
+			b.WriteString("&#039;")
 		default:
 			b.WriteByte(c)
 		}
@@ -250,20 +240,22 @@ func TextOnly(settings *Array) bool {
 	return ui.K == String && ui.S == "text_only"
 }
 
-// Panel is the Conditional fields panel, wpcf7cf_editor_panel_conditional(),
-// as Contact Form 7's editor prints it in its section.
-func Panel(textOnly bool, text string) string {
+// PanelID is the Conditional fields panel's ID in Contact Form 7's editor.
+const PanelID = "wpcf7cf-conditional-panel"
+
+// PanelCallback is what wpcf7cf_editor_panel_conditional() prints: the
+// panel's markup before Contact Form 7's editor puts it in its section.
+func PanelCallback(textOnly bool, text string) string {
 	checked := ""
 	if textOnly {
-		checked = "checked "
+		checked = "checked"
 	}
-	return `<section aria-labelledby="wpcf7cf-conditional-panel-tab" class="contact-form-editor-panel" id="wpcf7cf-conditional-panel" role="tabpanel" tabindex="0">
-    <div class="wpcf7cf-inner-container">
+	return `    <div class="wpcf7cf-inner-container">
 
 		<label class="wpcf7cf-switch" id="wpcf7cf-text-only-switch">
 			<span class="label">Text mode</span>
 			<span class="switch">
-				<input ` + checked + `id="wpcf7cf-text-only-checkbox" name="wpcf7cf-text-only-checkbox" type="checkbox" value="text_only">
+				<input type="checkbox" id="wpcf7cf-text-only-checkbox" name="wpcf7cf-text-only-checkbox" value="text_only" ` + checked + `>
 				<span class="slider round"></span>
 			</span>
 		</label>
@@ -276,10 +268,10 @@ func Panel(textOnly bool, text string) string {
 			
 			<span id="wpcf7cf-add-button" title="add new rule">+ add new conditional rule</span>
 
-			<div class="wpcf7cf-notice notice-warning" id="wpcf7cf-a-lot-of-conditions" style="display:none">
+			<div id="wpcf7cf-a-lot-of-conditions" class="wpcf7cf-notice notice-warning" style="display:none;">
 				<p>
-					<strong>Wow, That&#39;s a lot of conditions!</strong><br>
-					You can only add up to 50 conditions using this interface. Please switch to <a class="wpcf7cf-switch-to-txt-link" href="#">Text mode</a> if you want to add more than 50 conditions.				</p>
+					<strong>Wow, That&#039;s a lot of conditions!</strong><br>
+					You can only add up to 50 conditions using this interface. Please switch to <a href="#" class="wpcf7cf-switch-to-txt-link">Text mode</a> if you want to add more than 50 conditions.				</p>
 			</div>
 
 		</div>
@@ -291,71 +283,95 @@ func Panel(textOnly bool, text string) string {
             </div>
         </div>
     </div>
-</section>`
+`
 }
 
-// FormRow is a contact form as the editor's list shows it: its title, how
-// many conditions it has and its link, empty where the user may not edit
-// it.
-type FormRow struct {
-	Title      string
-	Conditions int
-	Link       string
-}
-
-// Heading is the editor's title.
-const Heading = "Conditional fields"
-
-// FormsList is the editor's page without a form: the contact forms, each
-// linked to its conditions.
-func FormsList(rows []FormRow) string {
-	var b strings.Builder
-	b.WriteString(`<div class="wrap"><h1 class="wp-heading-inline">` + Heading + `</h1>` +
-		`<p>Choose a contact form to edit the conditions that show and hide its groups.</p>` +
-		`<table class="wp-list-table widefat fixed striped table-view-list"><thead><tr>` +
-		`<th scope="col" class="manage-column column-title column-primary">Title</th>` +
-		`<th scope="col" class="manage-column">Conditions</th></tr></thead><tbody id="the-list">`)
-	if len(rows) == 0 {
-		b.WriteString(`<tr class="no-items"><td class="colspanchange" colspan="2">No contact forms found.</td></tr>`)
+// AddPanel is wpcf7cf_add_conditional_panel() of the panels the Contact
+// Forms port hands wpcf7_editor_panels, for a user who may edit contact
+// forms: the Conditional fields panel added, with its callback's name and,
+// as `content`, the markup the callback prints, which the port prints in
+// the panel's section.
+func AddPanel(panels Value, content string) Value {
+	added := NewArray()
+	if panels.K == Arr {
+		added = panels.A
 	}
-	for _, r := range rows {
-		title := EscHTML(r.Title)
-		if title == "" {
-			title = "(no title)"
-		}
-		if r.Link != "" {
-			title = `<a class="row-title" href="` + EscAttr(r.Link) + `">` + title + `</a>`
-		}
-		b.WriteString(`<tr><td class="title column-title column-primary"><strong>` + title + `</strong></td><td>` +
-			strconv.Itoa(r.Conditions) + `</td></tr>`)
-	}
-	b.WriteString(`</tbody></table></div>`)
-	return b.String()
+	panel := NewArray()
+	panel.Set("title", Str("Conditional fields"))
+	panel.Set("callback", Str("wpcf7cf_editor_panel_conditional"))
+	panel.Set("content", Str(content))
+	added.Set(PanelID, ArrV(panel))
+	return ArrV(added)
 }
 
-// Editor is what the editor's page prints for a form: the form's
-// template, hidden, for the original's script to read the fields and
-// groups from, the panel, the nonce and the save button.
-type Editor struct {
-	Title, Template, Text, Action, Back, Nonce string
-	TextOnly, Saved                            bool
+// SavedConditions is what the plugin's wpcf7_after_save callback at
+// priority 8 stores of the editor's form: the posted text parsed, and
+// whether there is a text to store. A posted list, where PHP stops with a
+// type error, stores nothing.
+func SavedConditions(posted *Array) (*Array, bool) {
+	text, sent := posted.Get("wpcf7cf-settings-text")
+	if !sent || text.K != String {
+		return nil, false
+	}
+	return ParseConditions(text.S), true
 }
 
-// NonceAction is the editor's nonce action for a form.
-func NonceAction(id int64) string { return "wpcf7cf-save-conditions_" + strconv.FormatInt(id, 10) }
+// The message key wpcf7cf_copy() marks a copy with.
+const copiedKey = "wpcf7cf_copied"
 
-// Page is the editor's page of one form.
-func (e Editor) Page() string {
-	notice := ""
-	if e.Saved {
-		notice = `<div id="message" class="notice notice-success is-dismissible"><p>Conditions saved.</p></div>`
+// MarkCopy is wpcf7cf_copy() of the copy and the original as the Contact
+// Forms port hands them to wpcf7_copy: the copy's messages name the
+// original's ID. A copy without properties is left as it is.
+func MarkCopy(duplicate, original *Array) {
+	props, _ := duplicate.Get("properties")
+	if props.K != Arr {
+		return
 	}
-	return `<div class="wrap"><h1 class="wp-heading-inline">` + Heading + `</h1>` + notice +
-		`<p>Contact form: <strong>` + EscHTML(e.Title) + `</strong> <a href="` + EscAttr(e.Back) + `">All contact forms</a></p>` +
-		`<form method="post" action="` + EscAttr(e.Action) + `" id="wpcf7-admin-form-element">` +
-		`<input type="hidden" id="_wpnonce" name="_wpnonce" value="` + EscAttr(e.Nonce) + `" />` +
-		`<textarea id="wpcf7-form" hidden readonly>` + EscTextarea(e.Template) + `</textarea>` +
-		`<div id="contact-form-editor">` + Panel(e.TextOnly, e.Text) + `</div>` +
-		`<p class="submit"><input type="submit" name="wpcf7cf-save" id="submit" class="button button-primary" value="Save" /></p>` +
-		`</form></div>`
+	messages, _ := props.A.Get("messages")
+	if messages.K != Arr {
+		messages = ArrV(NewArray())
+	}
+	id, _ := original.Get("id")
+	messages.A.Set(copiedKey, id)
+	props.A.Set("messages", messages)
+}
+
+// CopiedFrom is what wpcf7cf_after_save() reads of a form saved: the
+// original its messages name, and whether they name one, as
+// `$original_id !== 0` tells.
+func CopiedFrom(form *Array) (int64, bool) {
+	props, _ := form.Get("properties")
+	if props.K != Arr {
+		return 0, false
+	}
+	messages, _ := props.A.Get("messages")
+	if messages.K != Arr {
+		return 0, false
+	}
+	id, set := messages.A.Get(copiedKey)
+	if !set || id.K == Null || id.K == Int && id.I == 0 {
+		return 0, false
+	}
+	return Intval(id), true
+}
+
+// Absint is PHP's absint(): the integer's absolute value, 0 for the
+// smallest, which has no positive form.
+func Absint(v Value) int64 {
+	n := Intval(v)
+	if n < 0 {
+		n = -n
+	}
+	return max(n, 0)
+}
+
+// EditsForm is whether $_GET is Contact Form 7's editor of a form, as
+// wpcf7cf_admin_enqueue_scripts() tells it: a form's or a new one's.
+func EditsForm(get *Array) bool {
+	page, ok := get.Get("page")
+	if !ok || page.K != String {
+		return false
+	}
+	_, post := get.Get("post")
+	return page.S == "wpcf7" && post || page.S == "wpcf7-new"
 }

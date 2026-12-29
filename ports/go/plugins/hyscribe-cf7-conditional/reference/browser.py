@@ -245,19 +245,26 @@ def form_fields(page, ident):
     return [(name, value or '') for name, value in parser.fields]
 
 
+def sorted_tag(match):
+    attrs = re.findall(r'\s+([^\s=>]+)(?:="([^"]*)")?', match.group(2))
+    return f'<{match.group(1)}' + ''.join(f' {name}' if value is None or value == '' and f'{name}=""' not in match.group(2)
+                                           else f' {name}="{value}"' for name, value in sorted(attrs)) + '>'
+
+
 def panel(page):
-    found = re.search(r'<section aria-labelledby="wpcf7cf-conditional-panel-tab".*?</section>', page, re.S)
-    return found.group(0) if found else None
+    """The Conditional fields tab as Contact Form 7's formatter prints it,
+    each tag's attributes sorted and `&#039;` as `&#39;`: WordPress 7.2's
+    wp_kses() rewrites both so, the Contact Forms port's formatter as
+    WordPress 7.1.5 does, which keeps them as printed."""
+    found = re.search(r'<section [^>]*id="wpcf7cf-conditional-panel".*?</section>', page, re.S)
+    if not found:
+        return None
+    return re.sub(r'<([a-z0-9]+)((?:\s+[^>]*)?)>', sorted_tag, found.group(0).replace('&#039;', '&#39;'))
 
 
 def editor_screen(side, ident):
-    if side == 'php':
-        return f'/wp-admin/admin.php?page=wpcf7&post={ident}&active-tab=wpcf7cf-conditional-panel'
-    return f'/hs-admin/options-general?page=wpcf7cf-conditions&form={ident}'
-
-
-def save_button(side):
-    return 'wpcf7-save' if side == 'php' else 'wpcf7cf-save'
+    admin = '/wp-admin/admin.php' if side == 'php' else '/hs-admin/admin'
+    return f'{admin}?page=wpcf7&post={ident}&active-tab=wpcf7cf-conditional-panel'
 
 
 def rules(browser):
@@ -279,7 +286,7 @@ def editor(side, site, ident, out):
     result = {'form': ident, 'page': status, 'panel': panel(page)}
     fields = form_fields(page, 'wpcf7-admin-form-element')
     sent = [(k, EDITOR_TEXT if k == 'wpcf7cf-settings-text' else v) for k, v in fields]
-    sent.append((save_button(side), 'Save'))
+    sent.append(('wpcf7-save', 'Save'))
     status, _, headers = admin.request(screen, sent)
     result['save'] = {'status': status, 'redirects': bool(headers.get('Location'))}
     _, page, _ = admin.request(screen)
@@ -311,7 +318,7 @@ def editor(side, site, ident, out):
         time.sleep(1)
         ui['text'] = browser.js('jQuery("#wpcf7cf-settings-text").val()')
         since = len(browser.events)
-        button = json.dumps(f'#wpcf7-admin-form-element [name="{save_button(side)}"]')
+        button = json.dumps(f'#wpcf7-admin-form-element [name="wpcf7-save"]')
         browser.js(f'window.onbeforeunload = null; document.querySelector("#wpcf7-admin-form-element")'
                    f'.requestSubmit(document.querySelector({button}))')
         browser.wait_event('Page.loadEventFired', since)
@@ -323,6 +330,32 @@ def editor(side, site, ident, out):
         result['browser'] = ui
     finally:
         browser.close()
+    with open(out, 'w') as stream:
+        json.dump(result, stream, indent=1, sort_keys=True)
+
+
+def copy(side, site, ident, out):
+    """The form copied by the list's Duplicate link, as a person clicks it:
+    the redirect and the copy's Conditional fields tab, its id masked."""
+    admin = Client(site)
+    admin.log_in()
+    listing = admin_path(side, 'admin') + '?page=wpcf7'
+    status, page, _ = admin.request(listing)
+    result = {'form': ident, 'list': status}
+    links = [html.unescape(link) for link in re.findall(r'href="([^"]*action=copy[^"]*)"', page)]
+    link = next((link for link in links if re.search(rf'[?&]post={ident}(?:&|$)', link)), None)
+    result['link'] = bool(link)
+    if link:
+        path = urllib.parse.urlsplit(link)._replace(scheme='', netloc='').geturl()
+        status, _, headers = admin.request(path)
+        location = headers.get('Location') or ''
+        made = re.search(r'[?&]post=([0-9]+)', location)
+        result['copy'] = {'status': status, 'new form': bool(made) and made.group(1) != ident}
+        if made:
+            location = location.replace(made.group(1), '%copy%').replace(site, '')
+            result['copy']['location'] = location.replace(admin_path(side, 'admin'), '%admin%')
+            _, page, _ = admin.request(editor_screen(side, made.group(1)))
+            result['copy']['panel'] = panel(page)
     with open(out, 'w') as stream:
         json.dump(result, stream, indent=1, sort_keys=True)
 
@@ -516,11 +549,12 @@ def compare(folder, *checks):
                     ident = stream.read().strip()
             sides.setdefault(check, []).append((normalized(text, ident) if ident else text).splitlines())
     sides['mail'] = [json.dumps(mails(f'{folder}/{side}-mail.jsonl'), indent=1).splitlines() for side in ('php', 'hyscribe')]
-    if 'editor' in checks:
-        sides['meta'] = []
-        for side in ('php', 'hyscribe'):
-            with open(f'{folder}/{side}-meta.txt') as stream:
-                sides['meta'].append(stream.read().splitlines())
+    for check, kept in (('editor', 'meta'), ('copy', 'copy-meta')):
+        if check in checks:
+            sides[kept] = []
+            for side in ('php', 'hyscribe'):
+                with open(f'{folder}/{side}-{kept}.txt') as stream:
+                    sides[kept].append(stream.read().splitlines())
     failed = False
     for what, (php_side, hs_side) in sides.items():
         if php_side == hs_side:
@@ -534,5 +568,5 @@ def compare(folder, *checks):
 
 if __name__ == '__main__':
     command, *args = sys.argv[1:]
-    {'activate': activate, 'form': form, 'http': http_checks, 'run': run, 'editor': editor, 'sink': sink,
+    {'activate': activate, 'form': form, 'http': http_checks, 'run': run, 'editor': editor, 'copy': copy, 'sink': sink,
      'compare': compare}[command](*args)

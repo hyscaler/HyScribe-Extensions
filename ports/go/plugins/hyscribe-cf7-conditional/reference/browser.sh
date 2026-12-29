@@ -14,18 +14,20 @@
 # options.php and the notice's dismissal) and `browser` (in the headless
 # Chromium of HyScribe's pinned screenshot image: the group shown and
 # hidden as the box is ticked, and the form sent three ways) and `editor`
-# (the conditions editor, Contact Form 7's tab in PHP and the port's page
-# under Settings: its panel, a save by a plain POST and one with a bad
+# (the conditions editor, Contact Form 7's Conditional fields tab on both
+# sides, the Contact Forms port's editor in HyScribe: its panel, a save by a plain POST and one with a bad
 # nonce, then in the browser the rules the original's script builds from
-# the text, one changed and saved). Each side's mail is kept and compared
-# too, and after `editor` the form's stored wpcf7cf_options meta.
+# the text, one changed and saved) and `copy` (the form copied by the
+# list's Duplicate link, the copy's tab, then its title, conditions and
+# the original its stored messages name). Each side's mail is kept and
+# compared too, and after `editor` the form's stored wpcf7cf_options meta.
 #   reference/browser.sh <HyScribe checkout> <release archive> <contact forms .hyx> <package> [report folder]
 # The checkout gives db.sh and php.sh (start nothing yourself; this script
 # runs a fresh db.sh up for each side and removes its containers after),
 # the archive is a release's hyscribe_<version>_linux_amd64.tar.gz
 # (HYSCRIBE_BIN=<binary> serves another build of it), the packages are
 # build.sh's of the Contact Forms port and of this one. CF7CF_CHECKS names
-# the checks to run ("http browser editor" by default). The report folder
+# the checks to run ("http browser editor copy" by default). The report folder
 # (target/browser-conditional by default) gets <side>-<check>.json, each
 # side's mail, form id and stored conditions and HyScribe's log. Exit 0 when both sides match, 1 otherwise.
 # Both servers answer as http://wp.test on the database's network.
@@ -46,7 +48,7 @@ ARCHIVE=$(abs "${2:?release archive}")
 CF7_PACKAGE=$(abs "${3:?contact forms package}")
 PACKAGE=$(abs "${4:?package}")
 OUT=${5:-$root/target/browser-conditional}
-CHECKS=${CF7CF_CHECKS:-http browser editor}
+CHECKS=${CF7CF_CHECKS:-http browser editor copy}
 DOCKER="${DOCKER:-docker}"
 IMAGE="${HYSCRIBE_SHOTS_IMAGE:-mcr.microsoft.com/playwright/python:v1.49.1-noble@sha256:42e251ec3238672c931be6c3565ff279690ae072c3e22058128d0412494f6866}"
 DB="${HYSCRIBE_DB_CONTAINER:-hyscribe-default-install-db}"
@@ -117,6 +119,13 @@ checks() {
       editor)
         browser editor "$1" "$URL" "$form" "/out/$1-editor.json"
         echo "SELECT meta_value FROM wp_postmeta WHERE post_id = $form AND meta_key = 'wpcf7cf_options';" | sql > "$OUT/$1-meta.txt"
+        ;;
+      copy)
+        browser copy "$1" "$URL" "$form" "/out/$1-copy.json"
+        # The copy's title, its conditions and the original its messages name.
+        echo "SELECT p.post_title, (SELECT meta_value FROM wp_postmeta WHERE post_id = p.ID AND meta_key = 'wpcf7cf_options'),
+          (SELECT meta_value LIKE CONCAT('%s:14:\"wpcf7cf_copied\";i:', $form, ';%') FROM wp_postmeta WHERE post_id = p.ID AND meta_key = '_messages')
+          FROM wp_posts p WHERE p.post_type = 'wpcf7_contact_form' AND p.ID > $form ORDER BY p.ID;" | sql > "$OUT/$1-copy-meta.txt"
         ;;
     esac
     echo "  $check"

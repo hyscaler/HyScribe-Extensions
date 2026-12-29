@@ -3,8 +3,9 @@
 // HyScribe CF7 Conditional Fields: Conditional Fields for Contact Form 7
 // 2.8.10's groups in the forms the Contact Form 7 port prints, required
 // fields of hidden groups left out of validation and hidden groups left
-// out of the mail, its front end script, a settings page and the editor
-// of each form's conditions. The plugin's own logic is in package cf; this
+// out of the mail, its front end script, a settings page and the
+// Conditional fields tab of the port's form editor, which saves and copies
+// each form's conditions. The plugin's own logic is in package cf; this
 // file wires it to the host.
 package main
 
@@ -24,17 +25,14 @@ const (
 	cbAdminScript
 	cbDismiss
 	cbPage
-	cbEditor
-	cbEditorLoad
+	cbPanels
+	cbSaveConditions
+	cbCopy
+	cbCopied
 )
 
-// The conditions editor's page, its hook suffix, and the post type of the
-// forms it edits.
-const (
-	editorSlug = "wpcf7cf-conditions"
-	editorHook = "settings_page_" + editorSlug
-	formType   = "wpcf7_contact_form"
-)
+// The post type of the forms whose conditions the plugin keeps.
+const formType = "wpcf7_contact_form"
 
 func main() {}
 
@@ -42,17 +40,19 @@ func init() {
 	hs.Export(hs.Plugin{
 		Init: register,
 		Callbacks: []hs.Callback{
-			cbProperties:   properties,
-			cbHiddenFields: hiddenFields,
-			cbValidate:     validate,
-			cbMailTag:      mailTag,
-			cbEnqueue:      enqueue,
-			cbAdminStyle:   adminStyle,
-			cbAdminScript:  adminScript,
-			cbDismiss:      dismiss,
-			cbPage:         page,
-			cbEditor:       editor,
-			cbEditorLoad:   editorLoad,
+			cbProperties:     properties,
+			cbHiddenFields:   hiddenFields,
+			cbValidate:       validate,
+			cbMailTag:        mailTag,
+			cbEnqueue:        enqueue,
+			cbAdminStyle:     adminStyle,
+			cbAdminScript:    adminScript,
+			cbDismiss:        dismiss,
+			cbPage:           page,
+			cbPanels:         editorPanels,
+			cbSaveConditions: saveConditions,
+			cbCopy:           copyConditions,
+			cbCopied:         copied,
 		},
 	})
 }
@@ -72,11 +72,10 @@ func register() error {
 			return hs.AddSubmenuPage("options-general.php", "Conditional Fields", "Conditional Fields",
 				"publish_pages", "wpcf7cf", cbPage)
 		},
-		func() error {
-			return hs.AddSubmenuPage("options-general.php", cf.Heading, "Form Conditions",
-				"wpcf7_edit_contact_forms", editorSlug, cbEditor)
-		},
-		func() error { return hs.AddAction("load-"+editorHook, cbEditorLoad, 10, 0) },
+		func() error { return hs.AddFilter("wpcf7_editor_panels", cbPanels, 10, 1) },
+		func() error { return hs.AddAction("wpcf7_after_save", cbSaveConditions, 8, 1) },
+		func() error { return hs.AddFilter("wpcf7_copy", cbCopy, 10, 2) },
+		func() error { return hs.AddAction("wpcf7_after_save", cbCopied, 10, 1) },
 	}
 	for _, step := range steps {
 		if err := step(); err != nil {
@@ -267,11 +266,12 @@ func adminStyle([]hs.Value) (hs.Value, error) {
 }
 
 // adminScript is wpcf7cf_admin_enqueue_scripts(): the script for every
-// admin page, which dismisses the plugin's notices, and on the editor of a
-// form wpcf7cf_admin_enqueue_form_edit_scripts()'s, which builds the rules
-// from the text and back. That script runs where Contact Form 7's admin
-// script defined `wpcf7`, so the page defines it, empty.
-func adminScript(args []hs.Value) (hs.Value, error) {
+// admin page, which dismisses the plugin's notices, and on Contact Form 7's
+// editor of a form wpcf7cf_admin_enqueue_form_edit_scripts()'s, which
+// builds the rules from the text and back. That script runs where Contact
+// Form 7's admin script defined `wpcf7`, which the Contact Forms port does
+// not load, so the page defines it, empty.
+func adminScript([]hs.Value) (hs.Value, error) {
 	if err := hs.Register(hs.Script, "cf7cf-scripts-admin-all-pages", "js/scripts_admin_all_pages.js",
 		[]string{"jquery"}, cf.Version, "true"); err != nil {
 		return hs.Null(), err
@@ -279,7 +279,7 @@ func adminScript(args []hs.Value) (hs.Value, error) {
 	if err := hs.Enqueue(hs.Script, "cf7cf-scripts-admin-all-pages"); err != nil {
 		return hs.Null(), err
 	}
-	if fromHost(arg(args, 0)).String() != editorHook || editedForm() == 0 {
+	if !cf.EditsForm(object(hs.GetJSON())) {
 		return hs.Null(), nil
 	}
 	const handle = "cf7cf-scripts-admin"
@@ -329,31 +329,6 @@ func page([]hs.Value) (hs.Value, error) {
 	return hs.Text(cf.SettingsPage(settings(), defaults(), updated, hs.SettingsFields(cf.OptionName), nonce)), nil
 }
 
-// editedForm is the form ?form= names, absint() of it: 0 for none.
-func editedForm() int64 {
-	id, _ := object(hs.GetJSON()).Get("form")
-	n := cf.Intval(id)
-	if n < 0 {
-		n = -n
-	}
-	// The smallest integer has no positive form.
-	return max(n, 0)
-}
-
-// adminURL is admin_url( $path ).
-func adminURL(path string) string {
-	url, _ := hs.Get("admin_url", hs.Text(path))
-	return fromHost(url).String()
-}
-
-func editorURL(id int64) string {
-	path := "options-general.php?page=" + editorSlug
-	if id > 0 {
-		path += "&form=" + cf.IntV(id).String()
-	}
-	return adminURL(path)
-}
-
 // first is get_post_meta( $id, $key, true ).
 func first(id int64, key string) cf.Value {
 	if values := hs.PostMeta(id, key); len(values) > 0 {
@@ -362,64 +337,76 @@ func first(id int64, key string) cf.Value {
 	return cf.Value{}
 }
 
-// editorLoad is the editor's load- action, Contact Form 7's save of a form
-// with the plugin's wpcf7_after_save callback: the nonce, the capability,
-// then the posted text parsed into the form's wpcf7cf_options meta.
-func editorLoad([]hs.Value) (hs.Value, error) {
-	id := editedForm()
-	if id == 0 {
-		return hs.Null(), nil
+// editorPanels is wpcf7cf_add_conditional_panel(), the panel's markup that
+// of wpcf7cf_editor_panel_conditional() for the form ?post= names.
+func editorPanels(args []hs.Value) (hs.Value, error) {
+	if !hs.Can("wpcf7_edit_contact_forms") {
+		return arg(args, 0), nil
 	}
-	if post, ok := hs.GetPost(id); !ok || post.PostType != formType {
-		return hs.Null(), hs.WPDie("You attempted to edit an item that does not exist. Perhaps it was deleted?", "", 404)
+	conditions := cf.NewArray()
+	if id, ok := object(hs.GetJSON()).Get("post"); ok {
+		conditions = cf.Conditions(first(cf.Absint(id), cf.OptionName))
 	}
-	submitted := posted()
-	if submitted.Len() > 0 {
-		nonce, _ := submitted.Get("_wpnonce")
-		if !hs.VerifyNonce(nonce.String(), cf.NonceAction(id)) {
-			return hs.Null(), hs.WPDie("The link you followed has expired.", "Something went wrong.", 403)
-		}
-	}
-	if !hs.Can("wpcf7_edit_contact_form", hs.Int(id)) {
-		return hs.Null(), hs.WPDie("You are not allowed to edit this item.", "", 403)
-	}
-	if submitted.Len() == 0 {
-		return hs.Null(), nil
-	}
-	if text, sent := submitted.Get("wpcf7cf-settings-text"); sent {
-		if text.K != cf.String {
-			return hs.Null(), hs.WPDie("The conditions are not text.", "", 400)
-		}
-		if err := hs.UpdatePostMeta(id, cf.OptionName, toJSON(cf.ParseConditions(text.S))); err != nil {
-			return hs.Null(), err
-		}
-	}
-	return hs.Null(), hs.Redirect(editorURL(id) + "&message=saved")
+	content := cf.PanelCallback(cf.TextOnly(settings()), cf.SerializeConditions(conditions))
+	raw, _ := cf.EncodeJSON(cf.AddPanel(fromHost(arg(args, 0)), content))
+	return hs.JSON(raw), nil
 }
 
-// editor is the editor's page: the contact forms, or the conditions of
-// the one ?form= names.
-func editor([]hs.Value) (hs.Value, error) {
-	id := editedForm()
+// savedForm is the ID of the form a wpcf7_after_save hands the plugin, 0
+// for one it may not keep conditions of: a contact form the user may edit,
+// as Contact Form 7 checked before it saved.
+func savedForm(form cf.Value) int64 {
+	if form.K != cf.Arr {
+		return 0
+	}
+	id, _ := form.A.Get("id")
+	n := cf.Intval(id)
+	if post, ok := hs.GetPost(n); n <= 0 || !ok || post.PostType != formType {
+		return 0
+	}
+	if !hs.Can("wpcf7_edit_contact_form", hs.Int(n)) {
+		return 0
+	}
+	return n
+}
+
+// saveConditions is the plugin's wpcf7_after_save callback at priority 8:
+// the editor's posted text parsed into the form's wpcf7cf_options meta.
+func saveConditions(args []hs.Value) (hs.Value, error) {
+	conditions, sent := cf.SavedConditions(posted())
+	if !sent {
+		return hs.Null(), nil
+	}
+	id := savedForm(fromHost(arg(args, 0)))
 	if id == 0 {
-		var rows []cf.FormRow
-		for _, post := range hs.Posts(`{"post_type":"wpcf7_contact_form","post_status":"any","nopaging":true,"orderby":"title","order":"ASC"}`) {
-			form := int64(post.ID)
-			row := cf.FormRow{Title: post.Title, Conditions: cf.Conditions(first(form, cf.OptionName)).Len()}
-			if hs.Can("wpcf7_edit_contact_form", hs.Int(form)) {
-				row.Link = editorURL(form)
-			}
-			rows = append(rows, row)
-		}
-		return hs.Text(cf.FormsList(rows)), nil
+		return hs.Null(), nil
 	}
-	post, _ := hs.GetPost(id)
-	message, _ := object(hs.GetJSON()).Get("message")
-	e := cf.Editor{
-		Title: post.Title, Template: first(id, "_form").String(),
-		Text:   cf.SerializeConditions(cf.Conditions(first(id, cf.OptionName))),
-		Action: editorURL(id), Back: editorURL(0), Nonce: hs.CreateNonce(cf.NonceAction(id)),
-		TextOnly: cf.TextOnly(settings()), Saved: message.K == cf.String && message.S == "saved",
+	return hs.Null(), hs.UpdatePostMeta(id, cf.OptionName, toJSON(conditions))
+}
+
+// copyConditions is wpcf7cf_copy().
+func copyConditions(args []hs.Value) (hs.Value, error) {
+	duplicate, original := fromHost(arg(args, 0)), fromHost(arg(args, 1))
+	if duplicate.K != cf.Arr || original.K != cf.Arr {
+		return arg(args, 0), nil
 	}
-	return hs.Text(e.Page()), nil
+	cf.MarkCopy(duplicate.A, original.A)
+	return toJSON(duplicate.A), nil
+}
+
+// copied is wpcf7cf_after_save(): a copy takes the original's conditions.
+func copied(args []hs.Value) (hs.Value, error) {
+	form := fromHost(arg(args, 0))
+	if form.K != cf.Arr {
+		return hs.Null(), nil
+	}
+	original, marked := cf.CopiedFrom(form.A)
+	if !marked {
+		return hs.Null(), nil
+	}
+	id := savedForm(form)
+	if id == 0 {
+		return hs.Null(), nil
+	}
+	return hs.Null(), hs.UpdatePostMeta(id, cf.OptionName, toJSON(cf.Conditions(first(original, cf.OptionName))))
 }

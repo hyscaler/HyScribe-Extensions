@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## 2.8.10-1 (Unreleased)
+
+Drop-in port for Conditional Fields for Contact Form 7 2.8.10 by Jules Colle, GPLv2 or later.
+
+- The conditions editor is the Conditional fields tab of the form's editor, as in the original, through the hooks HyScribe Contact Forms 6.2.6-3 fires: `wpcf7_editor_panels` adds the panel, `wpcf7_after_save` at priority 8 saves the posted text with the form, and `wpcf7_copy` with `wpcf7_after_save` at priority 10 gives a copied form the original's conditions. The Form Conditions page under Settings is removed, and the editor's script loads on Contact Form 7's editor (`page=wpcf7` with a form, or `page=wpcf7-new`) as the original loads it.
+
 ## 2.8.10 (Unreleased)
 
 Drop-in port for Conditional Fields for Contact Form 7 2.8.10 by Jules Colle, GPLv2 or later.

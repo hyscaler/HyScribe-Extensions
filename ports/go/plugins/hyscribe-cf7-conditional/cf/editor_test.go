@@ -47,54 +47,91 @@ func TestTextOnly(t *testing.T) {
 	}
 }
 
-func TestFormsList(t *testing.T) {
-	empty := FormsList(nil)
-	if !strings.Contains(empty, `<tr class="no-items"><td class="colspanchange" colspan="2">No contact forms found.</td></tr>`) {
-		t.Errorf("no forms: %s", empty)
+func TestAddPanel(t *testing.T) {
+	got := AddPanel(Str("not panels"), "<p>x</p>")
+	want := `{"wpcf7cf-conditional-panel":{"title":"Conditional fields","callback":"wpcf7cf_editor_panel_conditional","content":"<p>x<\/p>"}}`
+	if s, _ := EncodeJSON(got); s != want {
+		t.Errorf("got %s", s)
 	}
-	got := FormsList([]FormRow{
-		{Title: `<b>"A"</b>`, Conditions: 2, Link: `/hs-admin/options-general?page=wpcf7cf-conditions&form=7`},
-		{Title: "", Conditions: 0},
-	})
-	for _, part := range []string{
-		`<a class="row-title" href="/hs-admin/options-general?page=wpcf7cf-conditions&amp;form=7">&lt;b&gt;&quot;A&quot;&lt;/b&gt;</a></strong></td><td>2</td>`,
-		`<strong>(no title)</strong></td><td>0</td>`,
-	} {
-		if !strings.Contains(got, part) {
-			t.Errorf("missing %s in %s", part, got)
-		}
-	}
-	if strings.Contains(got, "no-items") {
-		t.Error("no-items with forms")
+	given := NewArray()
+	given.Set("form-panel", Str("kept"))
+	if s, _ := EncodeJSON(AddPanel(ArrV(given), "")); !strings.HasPrefix(s, `{"form-panel":"kept","wpcf7cf-conditional-panel":`) {
+		t.Errorf("given panels: %s", s)
 	}
 }
 
-func TestEditorPage(t *testing.T) {
-	e := Editor{Title: "Form & <x>", Template: "[group g]\r\n[/group]", Text: `show [g] if [a] equals "1"`,
-		Action: "/hs-admin/options-general?page=wpcf7cf-conditions&form=3", Back: "/hs-admin/options-general?page=wpcf7cf-conditions",
-		Nonce: "abc", TextOnly: true}
-	got := e.Page()
-	for _, part := range []string{
-		`<strong>Form &amp; &lt;x&gt;</strong>`,
-		`<form method="post" action="/hs-admin/options-general?page=wpcf7cf-conditions&amp;form=3" id="wpcf7-admin-form-element">`,
-		`<input type="hidden" id="_wpnonce" name="_wpnonce" value="abc" />`,
-		`<textarea id="wpcf7-form" hidden readonly>[group g]&#xD;` + "\n" + `[/group]</textarea>`,
-		`<div id="contact-form-editor">` + Panel(true, e.Text) + `</div>`,
-		`name="wpcf7cf-save"`,
-	} {
-		if !strings.Contains(got, part) {
-			t.Errorf("missing %s in %s", part, got)
+func TestSavedConditions(t *testing.T) {
+	posted := NewArray()
+	if _, sent := SavedConditions(posted); sent {
+		t.Error("no text")
+	}
+	posted.Set("wpcf7cf-settings-text", ArrV(NewArray()))
+	if _, sent := SavedConditions(posted); sent {
+		t.Error("a list")
+	}
+	posted.Set("wpcf7cf-settings-text", Str(`show [g] if [a] equals "1"`))
+	if got, sent := SavedConditions(posted); !sent || got.Len() != 1 {
+		t.Errorf("text: %v %v", got, sent)
+	}
+}
+
+func TestCopiesAreMarkedAndRead(t *testing.T) {
+	original := NewArray()
+	original.Set("id", IntV(7))
+	none := NewArray()
+	MarkCopy(none, original)
+	if _, ok := CopiedFrom(none); ok || none.Len() != 0 {
+		t.Error("a copy without properties")
+	}
+	props := NewArray()
+	props.Set("messages", Str("not a list"))
+	duplicate := NewArray()
+	duplicate.Set("properties", ArrV(props))
+	MarkCopy(duplicate, original)
+	if id, ok := CopiedFrom(duplicate); !ok || id != 7 {
+		t.Errorf("marked: %d %v", id, ok)
+	}
+	for _, v := range []Value{IntV(0), {}} {
+		props.Set("messages", ArrV(NewArray()))
+		m, _ := props.Get("messages")
+		m.A.Set(copiedKey, v)
+		if _, ok := CopiedFrom(duplicate); ok {
+			t.Errorf("%v names no original", v)
 		}
 	}
-	if strings.Contains(got, "Conditions saved.") {
-		t.Error("notice before a save")
+	props.Set("messages", ArrV(NewArray()))
+	m, _ := props.Get("messages")
+	m.A.Set(copiedKey, Str("0"))
+	if id, ok := CopiedFrom(duplicate); !ok || id != 0 {
+		t.Error(`"0" is not 0 to !==`)
 	}
-	e.Saved = true
-	if !strings.Contains(e.Page(), `<div id="message" class="notice notice-success is-dismissible"><p>Conditions saved.</p></div>`) {
-		t.Error("no notice after a save")
+	props.Set("messages", Str("x"))
+	if _, ok := CopiedFrom(duplicate); ok {
+		t.Error("messages that are not a list")
 	}
-	if NonceAction(12) != "wpcf7cf-save-conditions_12" {
-		t.Error(NonceAction(12))
+	props.Set("messages", ArrV(NewArray()))
+	if _, ok := CopiedFrom(duplicate); ok {
+		t.Error("no mark")
+	}
+}
+
+func TestAbsint(t *testing.T) {
+	for in, want := range map[string]int64{"5": 5, "-5": 5, "x": 0, "-9223372036854775808": 0} {
+		if got := Absint(Str(in)); got != want {
+			t.Errorf("%s: %d", in, got)
+		}
+	}
+}
+
+func TestEditsForm(t *testing.T) {
+	for query, want := range map[string]bool{
+		`{}`: false, `{"page":["wpcf7"]}`: false, `{"page":"wpcf7"}`: false, `{"page":"wpcf7","post":"1"}`: true,
+		`{"page":"wpcf7-new"}`: true, `{"page":"wpcf7cf","post":"1"}`: false,
+	} {
+		v, _ := DecodeJSON(query)
+		if got := EditsForm(v.A); got != want {
+			t.Errorf("%s: %v", query, got)
+		}
 	}
 }
 

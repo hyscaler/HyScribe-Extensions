@@ -178,3 +178,23 @@ func TestTemplatesAndScansAtTheirEdges(t *testing.T) {
 		t.Errorf("got %s", got)
 	}
 }
+
+func TestEdgesOfValuesAndEscaping(t *testing.T) {
+	for in, want := range map[string]string{
+		"a & b":        "a &amp; b",
+		"&#x110000; x": "&amp;#x110000; x",
+		"&#1114112;":   "&amp;#1114112;",
+	} {
+		if got := EscHTML(in); got != want {
+			t.Errorf("%q: %q", in, got)
+		}
+	}
+	for _, in := range []string{`{"\u12":1}`, `{"a"`, `{"a":1`, `[1`} {
+		if _, ok := DecodeJSON(in); ok {
+			t.Errorf("%s decoded", in)
+		}
+	}
+	if got := (Value{K: Float, F: math.Inf(1)}).String() + (Value{K: Float, F: math.Inf(-1)}).String(); got != "INF-INF" {
+		t.Error(got)
+	}
+}

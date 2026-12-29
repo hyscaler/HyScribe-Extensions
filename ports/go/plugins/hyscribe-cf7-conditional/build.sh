@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Builds Conditional Fields for Contact Form 7's port into its HyScribe package,
-# hyscribe-cf7-conditional-<version>.hyx: the manifest, the component built with
+# hyscribe-cf7-conditional-<package version>.hyx: the manifest, the component built with
 # TinyGo, the licence, the third party notices (public/THIRD-PARTY-NOTICES)
 # and, as public/, the files of public.sha256 from the verified wordpress.org
 # archive, each checked against its SHA-256 there (the front end script,
@@ -20,6 +20,7 @@ root=$(cd "$here/../../../.." && pwd)
 slug=cf7-conditional-fields
 id=hyscribe-cf7-conditional
 version=2.8.10
+package_version=2.8.10-1
 sha=fae2b93cfdc77acaa611ad5f8b92817ecffd3b94502e9eb7ca6455f6f19f70c9
 wit_tag=v0.2.12
 wit_sha=2c85fc17609b7e6ff410a64d40e6c9c0e1420c7f836212d47047fab001e5679f
@@ -84,7 +85,7 @@ cp "$root/LICENSE" "$package/LICENSE"
 #    no folder entries and no extra attributes.
 find "$package" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 mkdir -p "$out"
-hyx="$(cd "$out" && pwd)/$id-$version.hyx"
+hyx="$(cd "$out" && pwd)/$id-$package_version.hyx"
 rm -f "$hyx"
 (cd "$package" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | zip -q -X -D "$hyx" -@)
 echo "$hyx"

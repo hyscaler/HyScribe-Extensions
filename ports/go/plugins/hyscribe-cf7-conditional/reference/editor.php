@@ -6,9 +6,11 @@
 // stores of the posted text (CF7CF::parse_conditions() on
 // wpcf7_after_save, then update_post_meta(), with the rows the meta
 // table holds after it), the text serializeConditions() gives of stored
-// conditions, and the Conditional fields panel as Contact Form 7's editor
-// prints it. The plugin's admin.php and Contact Form 7's editor are loaded
-// as the admin loads them. Forms and options it saves are rolled back.
+// conditions, the panels wpcf7_editor_panels answers, what the panel's
+// callback prints, the escaping of its textarea, and a form's copy with
+// the messages and conditions it stores. The plugin's admin.php and
+// Contact Form 7's editor are loaded as the admin loads them. Forms and
+// options it saves are rolled back.
 
 require '/var/www/html/wp-load.php';
 require_once WPCF7CF_PLUGIN_DIR . '/admin.php';
@@ -120,11 +122,9 @@ foreach ( $settings as $option ) {
 				add_post_meta( $form->id(), 'wpcf7cf_options', wp_slash( $meta ) );
 			}
 			$fresh();
-			$_GET   = $with_post ? array( 'post' => (string) $form->id() ) : array();
-			$editor = new WPCF7_Editor( $form );
-			$editor->add_panel( 'wpcf7cf-conditional-panel', __( 'Conditional fields', 'cf7-conditional-fields' ), 'wpcf7cf_editor_panel_conditional' );
+			$_GET = $with_post ? array( 'post' => (string) $form->id() ) : array();
 			ob_start();
-			$editor->display();
+			wpcf7cf_editor_panel_conditional( $form );
 			$emit( 'panel', array( 'option' => $option, 'post' => $with_post, 'meta' => $meta, 'out' => ob_get_clean() ) );
 		}
 	}
@@ -147,15 +147,49 @@ foreach ( $values as $value ) {
 	delete_post_meta( $form->id(), 'wpcf7cf_options' );
 	add_post_meta( $form->id(), 'wpcf7cf_options', wp_slash( array( array( 'then_field' => 'g', 'and_rules' => array( array( 'if_field' => 'a', 'operator' => 'equals', 'if_value' => $value ) ) ) ) ) );
 	$fresh();
-	$_GET   = array( 'post' => (string) $form->id() );
-	$editor = new WPCF7_Editor( $form );
-	$editor->add_panel( 'wpcf7cf-conditional-panel', 'Conditional fields', 'wpcf7cf_editor_panel_conditional' );
+	$_GET = array( 'post' => (string) $form->id() );
 	ob_start();
-	$editor->display();
+	wpcf7cf_editor_panel_conditional( $form );
 	preg_match( '@<textarea id="wpcf7cf-settings-text" name="wpcf7cf-settings-text">(.*?)</textarea>@s', ob_get_clean(), $found );
 	// As base64, since a text that is not UTF-8 would not cross in JSON.
 	$emit( 'escape', array( 'text' => base64_encode( CF7CF::serializeConditions( CF7CF::getConditions( $form->id() ) ) ), 'out' => base64_encode( $found[1] ?? '' ) ) );
 }
 $_GET = array();
+
+// The panels the editor's filter answers, as the administrator, starting
+// from none and from Contact Form 7's own.
+foreach ( array( array(), array( 'form-panel' => array( 'title' => 'Form', 'callback' => 'wpcf7_editor_panel_form' ) ) ) as $given ) {
+	$emit( 'panels', array( 'given' => $given, 'out' => apply_filters( 'wpcf7_editor_panels', $given ) ) );
+}
+
+// A copy, as the list's Duplicate makes it and as the editor's form posts
+// it with a text of its own, of a form with each of these conditions: its
+// messages and the conditions it stores.
+$copied = array( null, $metas[3], $metas[4] );
+foreach ( $copied as $meta ) {
+	foreach ( array( false, true ) as $with_text ) {
+		delete_post_meta( $form->id(), 'wpcf7cf_options' );
+		if ( null !== $meta ) {
+			add_post_meta( $form->id(), 'wpcf7cf_options', wp_slash( $meta ) );
+		}
+		$original = wpcf7_contact_form( $form->id() );
+		$_POST    = $with_text ? wp_slash( array( 'wpcf7cf-settings-text' => 'show [posted] if [a] equals "1"' ) ) : array();
+		$copy     = $original->copy();
+		$id       = $copy->save();
+		$emit(
+			'copy',
+			array(
+				'meta'     => $meta,
+				'posted'   => $with_text,
+				'original' => $form->id(),
+				'messages' => $original->prop( 'messages' ),
+				'stored'   => get_post_meta( $id, '_messages', true ),
+				'copied'   => get_post_meta( $id, 'wpcf7cf_options' ),
+			)
+		);
+		wp_delete_post( $id, true );
+	}
+}
+$_POST = array();
 
 $wpdb->query( 'ROLLBACK' );

@@ -213,10 +213,46 @@ func TestPanelAsPHP(t *testing.T) {
 		if get(c, "post").B {
 			text = SerializeConditions(Conditions(get(c, "meta")))
 		}
-		want := get(c, "out").S
-		want = want[strings.Index(want, "<section"):]
-		if got := Panel(TextOnly(Settings(DefaultSettings(), get(c, "option"))), text); got != want {
+		if got, want := PanelCallback(TextOnly(Settings(DefaultSettings(), get(c, "option"))), text), get(c, "out").S; got != want {
 			t.Errorf("%s %s:\n got %q\nwant %q", jsonOf(t, get(c, "option")), jsonOf(t, get(c, "meta")), got, want)
+		}
+	}
+}
+
+func TestPanelsAreAddedAsPHP(t *testing.T) {
+	for _, c := range goldenOf(t, "editor", "panels") {
+		got := AddPanel(get(c, "given"), "%content%").A
+		panel, _ := got.Get(PanelID)
+		panel.A.Delete("content")
+		if g, want := jsonOf(t, ArrV(got)), jsonOf(t, get(c, "out")); g != want {
+			t.Errorf("got %s, want %s", g, want)
+		}
+	}
+}
+
+func TestCopiesAsPHP(t *testing.T) {
+	for _, c := range goldenOf(t, "editor", "copy") {
+		original := NewArray()
+		original.Set("id", get(c, "original"))
+		props := NewArray()
+		props.Set("messages", get(c, "messages"))
+		duplicate := NewArray()
+		duplicate.Set("properties", ArrV(props))
+		MarkCopy(duplicate, original)
+		messages, _ := props.Get("messages")
+		if got, want := jsonOf(t, messages), jsonOf(t, get(c, "stored")); got != want {
+			t.Errorf("messages: got %s, want %s", got, want)
+		}
+		id, ok := CopiedFrom(duplicate)
+		if !ok || id != Intval(get(c, "original")) {
+			t.Errorf("not marked: %d", id)
+		}
+		want := "[]"
+		if meta := get(c, "meta"); meta.K == Arr {
+			want = "[" + jsonOf(t, ArrV(Conditions(meta))) + "]"
+		}
+		if got := jsonOf(t, unslashed(get(c, "copied"))); got != want && !(want == "[]" && got == `[[]]`) {
+			t.Errorf("copied %s, want %s", got, want)
 		}
 	}
 }
