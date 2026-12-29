@@ -81,6 +81,7 @@ cp "$root/LICENSE" "$package/LICENSE"
 
 # 6. A reproducible zip: every file mode 0644 and dated SOURCE_DATE_EPOCH, in
 #    a fixed order, no folder entries and no extra attributes.
+find "$package" -type d -exec chmod 0755 {} +
 find "$package" -type f -exec chmod 0644 {} +
 find "$package" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 mkdir -p "$out"
