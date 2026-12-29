@@ -19,7 +19,7 @@ HyScribe Stackable is an independent port. It is not made, endorsed, sponsored o
 
 ## What is ported
 
-Stackable 3.20.5's front end as a plugin component (SDK 0.8, `hyscribe:sdk@0.8.0`), its logic in the package `stk` and checked against PHP Stackable 3.20.5 on WordPress 7.2 with Twenty Twenty-Five:
+Stackable 3.20.5's front end as a plugin component (SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later), its logic in the package `stk` and checked against PHP Stackable 3.20.5 on WordPress 7.2 with Twenty Twenty-Five:
 
 - Page goldens (`reference/golden.sh`): four pages (every free block with its variants, edge cases, core blocks only, plain text) in 17 states (the defaults, Twenty Twenty-Four, Twenty Twenty-One, Hello Elementor, no optimized CSS, global colors, spacing, borders, buttons and icons, global typography for all blocks and for Stackable's only, native color compatibility, custom breakpoints, no style inheritance, a Google Maps key, a zone, and the user agents of Firefox, Safari 15, an iPhone and Edge 18): 68 rows holding 2,380 block renders, each block's HTML at every `render_block` priority Stackable uses, the styles and scripts with their inline data, the head, the footer, the Google Fonts link and the body classes. 46 of the 47 blocks appear; the 47th, `stackable/design-library`, exists only in the editor.
 - Helper goldens: 449 rows of the PHP the port reimplements (the block parser, `strip_tags()`, `wp_strip_all_tags()`, the optimized CSS of seeded random content, the global styles, typography and layouts, `json_encode()`, `intval()`, `esc_html()`, `esc_attr()`, the excerpt, the Posts query, the user agent tests, the margin polyfill over seeded random markup and the video schema's zone).
@@ -50,11 +50,11 @@ No icon prints empty: Stackable saves each icon's SVG in the post's markup, and 
 
 Tested end to end on HyScribe 0.2.8 (installed unsigned, activated from the Plugins screen) beside PHP WordPress 7.2 with Stackable active over the same default install fixture with the four golden pages (`reference/e2e.sh`): in 15 states (the classic themes left out) the 60 pages' Stackable tags, body classes and main content, and the optimized CSS the port saves through the REST API for each page, 248 comparisons, all match PHP's with the URLs mapped, once the following v0.2.8 gaps are counted apart:
 
-- A block theme's pages do not fire `wp_footer` (hyscaler/HyScribe#81), so the Google Fonts link, the FAQ and video schemas and the `stackable` script variables are missing there (54 tags).
+- A block theme's pages do not fire `wp_footer` (hyscaler/HyScribe#81), so the Google Fonts link, the FAQ and video schemas and the `stackable` script variables are missing there (54 tags). HyScribe fires it for extensions on block themes from v0.2.10 on.
 - A style registered without a file prints a link to the package's folder beside its inline style (94 links).
 - A featured image's loading attributes are not counted from the content around it (28 pages).
 - A post's local date is not served, so the Posts block rebuilds it from the GMT one in the zone now (2 pages after the zone changed).
-- The package's `public/` files answer 404 on 0.2.8 (served on HyScribe's development branch), so the stylesheets and scripts the pages link to do not load there yet.
+- The package's `public/` files answer 404 on 0.2.8, so the stylesheets and scripts the pages link to do not load there. HyScribe serves them from v0.2.9 on.
 - An asset enqueued on `template_redirect` is refused, so the port queues it on `wp_enqueue_scripts`, where it prints in the same place; and an extension block's render callback is not called, so the Posts block renders on `render_block` at priority 1, before Stackable's other filters, as its callback would have.
 
 ## Building and testing

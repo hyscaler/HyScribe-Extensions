@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-only
 #
-# Builds Stackable's port into its HyScribe package, hyscribe-stackable-<version>.hyx:
+# Builds Stackable's port into its HyScribe package, hyscribe-stackable-<package version>.hyx:
 # the manifest, the component built with TinyGo, the GPL version 3 as LICENSE,
 # the third party notices (public/THIRD-PARTY-NOTICES), the Posts block's
 # block.json and, as public/, the files of public.sha256 from the verified
@@ -9,7 +9,7 @@
 # end's stylesheets and scripts). Prints the package's path.
 # Needs Go 1.26, TinyGo 0.45, wasm-tools 1.264, git, curl, unzip, zip and
 # sha256sum, and HYSCRIBE_SRC set to a HyScribe checkout with the tag of the
-# SDK's WIT (v0.2.8, hyscribe:sdk@0.8.0):
+# SDK's WIT (v0.2.12, hyscribe:sdk@0.9.0):
 #   HYSCRIBE_SRC=../HyScribe ports/go/plugins/hyscribe-stackable/build.sh [out folder]
 # STACKABLE_ZIP=<file> reads the archive from there instead of downloading it.
 set -eu
@@ -18,9 +18,10 @@ root=$(cd "$here/../../../.." && pwd)
 slug=stackable-ultimate-gutenberg-blocks
 id=hyscribe-stackable
 version=3.20.5
+package_version=3.20.5-1
 sha=e71698ff6f1af151981c3db7a5992e2f0a22e53011294edb49dbb95023b2afe9
-wit_tag=v0.2.8
-wit_sha=fde7d0871e324d5dc0464d3420913c3d90ae0f35735e109033f5721dac6946d0
+wit_tag=v0.2.12
+wit_sha=2c85fc17609b7e6ff410a64d40e6c9c0e1420c7f836212d47047fab001e5679f
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -86,7 +87,7 @@ cp LICENSE "$package/LICENSE"
 find "$package" -type f -exec chmod 0644 {} +
 find "$package" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 mkdir -p "$out"
-hyx="$(cd "$out" && pwd)/$id-$version.hyx"
+hyx="$(cd "$out" && pwd)/$id-$package_version.hyx"
 rm -f "$hyx"
 (cd "$package" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | zip -q -X -D "$hyx" -@)
 echo "$hyx"

@@ -6,8 +6,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-stackable"
-version = "3.20.5"
-sdk = "0.8"
+version = "3.20.5-1"
+sdk = "0.9"
 replaces = "stackable-ultimate-gutenberg-blocks/plugin.php"
 replaces_versions = "=3.20.5"
 compatibility = "partial"
@@ -19,7 +19,12 @@ author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
 
 [capabilities]
-options = [
+# Written once a page shows the native colors, as PHP writes it.
+options = ["stackable_global_colors_native_compatibility"]
+
+[options]
+# Only read, never written: the settings screens are not ported.
+read = [
   "stackable_optimize_inline_css",
   "stackable_global_colors",
   "stackable_global_typography",
@@ -35,7 +40,6 @@ options = [
   "stackable_block_wide_width",
   "stackable_dynamic_breakpoints",
   "stackable_google_maps_api_key",
-  "stackable_global_colors_native_compatibility",
 ]
 
 [meta]
