@@ -144,6 +144,9 @@ func pad2(n int64) string {
 
 // registerFont is Stackable_Google_Fonts::register_font().
 func (p *Page) registerFont(name string) {
+	// Kept past the callback, whose arguments the next one's take the
+	// place of (hs/realloc.go).
+	name = strings.Clone(name)
 	if p.fontsDone == nil {
 		p.fontsDone = map[string]bool{}
 	}
@@ -174,7 +177,7 @@ func (p *Page) gatherFonts(content string, b Block) {
 	if !strings.Contains(name, "stackable/") && !strings.Contains(name, "ugb/") {
 		return
 	}
-	if !strings.Contains(strings.ToLower(content), "family") {
+	if !stripos(content, "family") {
 		return
 	}
 	attrs := b.Attrs()

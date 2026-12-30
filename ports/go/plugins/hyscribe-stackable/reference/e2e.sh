@@ -60,6 +60,8 @@ key() { head -c 48 /dev/urandom | base64 | tr -d '/+=\n'; }
 } > "$site/.env"
 chmod 600 "$site/.env"
 (cd "$site" && ./hyscribe plugin install --unsigned "$hyx")
+# HyScribe 0.2.9 and later run it once its permissions are decided (ADR 0032).
+(cd "$site" && { ! ./hyscribe plugin grants hyscribe-stackable >/dev/null 2>&1 || ./hyscribe plugin grants hyscribe-stackable --approve-all; })
 (cd "$site" && exec ./hyscribe > "$work/server.log" 2>&1) &
 pid=$!
 for _ in $(seq 60); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 1; done

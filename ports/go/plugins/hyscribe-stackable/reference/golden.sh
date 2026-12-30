@@ -3,7 +3,8 @@
 #
 # Records Stackable 3.20.5's PHP golden into tests/golden/pages.tsv: the
 # fixture pages of pages/ inserted as the administrator, then viewed in
-# every state of states.php with the must-use plugin recorder.php, which
+# every state of states.php (the long page, pages/long.html, in the
+# defaults only) with the must-use plugin recorder.php, which
 # keeps each block's render_block stages, the assets, body classes, head and
 # footer, then helpers.php records the PHP the port reimplements into
 # tests/golden/helpers.tsv. Needs php.sh up over a fresh db.sh up, unzip and sha256sum;
@@ -51,6 +52,9 @@ states=$("$DOCKER" exec "$NAME" php -r '$s = require "/tmp/stk-states.php"; echo
 for state in $states; do
   ua=$("$DOCKER" exec -w "$WP" "$NAME" php /tmp/stk-state.php "$state")
   while read -r page id; do
+    # The long page of long-page.py only in the defaults: it is there for
+    # its length.
+    [ "$page" != long ] || [ "$state" = default ] || continue
     curl -fsS -o /dev/null -A "$ua" -H "Host: $host" "http://127.0.0.1:$PORT/?page_id=$id&stk_rec=$state-$page"
     json=$("$DOCKER" exec "$NAME" php -r 'echo json_encode( json_decode( file_get_contents( "/tmp/stk-rec/'"$state-$page"'.json" ) ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );')
     printf '%s\t%s\t%s\t%s\n' "$state" "$page" "$ua" "$json" >> "$out/pages.tsv"

@@ -78,6 +78,11 @@ func List(items ...string) *Array {
 // KeyOf is the key PHP stores for s: a decimal integer in its canonical form
 // becomes an integer key.
 func KeyOf(s string) Key {
+	// Most keys are names: they are kept without trying them as a number,
+	// which allocates for each that is none.
+	if s == "" || s[0] != '-' && (s[0] < '0' || s[0] > '9') {
+		return Key{S: s}
+	}
 	if n, err := strconv.ParseInt(s, 10, 64); err == nil && strconv.FormatInt(n, 10) == s {
 		return Key{I: n, IsInt: true}
 	}
@@ -375,4 +380,27 @@ func pairs(kv ...interface{}) Value {
 		a.Set(kv[i].(string), kv[i+1].(Value))
 	}
 	return ArrV(a)
+}
+
+// stripos is stripos( $haystack, $needle ) !== false for a lower case
+// needle: PHP folds ASCII letters only, and no copy of the haystack is made,
+// as each block's content is looked through.
+func stripos(haystack, needle string) bool {
+	for i := 0; i+len(needle) <= len(haystack); i++ {
+		j := 0
+		for j < len(needle) {
+			c := haystack[i+j]
+			if 'A' <= c && c <= 'Z' {
+				c += 'a' - 'A'
+			}
+			if c != needle[j] {
+				break
+			}
+			j++
+		}
+		if j == len(needle) {
+			return true
+		}
+	}
+	return false
 }

@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"unsafe"
 )
 
 type recCall struct {
@@ -167,6 +168,53 @@ func optionsOf(raw json.RawMessage) Options {
 	return o
 }
 
+// lent holds a callback's arguments as the component holds them: lifted
+// into a buffer that the next callback's arguments use again (hs/realloc.go).
+// spoil overwrites them once the callback returned, so that what the port
+// keeps of them without a copy shows in what it prints later.
+type lent [][]byte
+
+func (l *lent) lend(s string) string {
+	if s == "" {
+		return ""
+	}
+	b := []byte(s)
+	*l = append(*l, b)
+	return unsafe.String(&b[0], len(b))
+}
+
+func (l *lent) spoil() {
+	for _, b := range *l {
+		for i := range b {
+			b[i] = '#'
+		}
+	}
+	*l = nil
+}
+
+// handed runs f as a callback the host hands content and the block to:
+// the block's JSON decoded whole, by DecodeBlock and by DecodeBlock with its
+// inner blocks, all from lent arguments, and f's answer read before they
+// are spoilt.
+func handed(t *testing.T, b Parsed, content string, f func(content string, whole, head, deep Block) string) string {
+	t.Helper()
+	raw, ok := EncodeJSON(b.Value())
+	if !ok {
+		t.Fatalf("%s does not encode", b.Name)
+	}
+	var args lent
+	content, raw = args.lend(content), args.lend(raw)
+	v, ok := DecodeJSON(raw, true)
+	h, okHead := DecodeBlock(raw, false)
+	d, okDeep := DecodeBlock(raw, true)
+	if !ok || !okHead || !okDeep {
+		t.Fatalf("%s does not decode: %v %v %v", b.Name, ok, okHead, okDeep)
+	}
+	out := strings.Clone(f(content, BlockOf(v), BlockOf(h), BlockOf(d)))
+	args.spoil()
+	return out
+}
+
 // TestPages replays each recorded page view: every block's render_block
 // stages, then the assets, body classes, head and footer.
 func TestPages(t *testing.T) {
@@ -221,7 +269,6 @@ func replay(t *testing.T, ua string, rec record, page string) {
 				in.WriteString(part.HTML)
 			}
 		}
-		block := BlockOf(b.Value())
 		s := in.String()
 		if b.Name == "stackable/posts" && postsAt < len(rec.Posts) {
 			got := rec.Posts[postsAt]
@@ -229,19 +276,37 @@ func replay(t *testing.T, ua string, rec record, page string) {
 			attrs := b.Attrs.A
 			s = PostsRender(attrs, s, fakeSite{got.Posts}, func(q *Array) *Array { return q })
 		}
-		stages := []string{s}
-		p.RenderBlock(1, s, block)
-		s = p.RenderBlock(9, s, block)
-		stages = append(stages, s)
-		s = p.RenderBlock(10, s, block)
-		stages = append(stages, s)
-		s = p.RenderBlock(11, s, block)
-		stages = append(stages, s)
-		s = p.RenderNamed(10, s, block)
-		if b.Name == "stackable/video-popup" {
-			p.VideoSchema(block, p.Opts.Get("gmt_offset"), VideoPost{rec.Post.Title, rec.Post.Date}, func(u string) string { return u })
+		// Each callback reads the block as the component reads what the
+		// host hands over: its name and attributes for render_block, with
+		// its inner blocks' for the named filters, the whole of it for the
+		// accordion's.
+		at := func(priority int) func(string, Block, Block, Block) string {
+			return func(c string, _, head, _ Block) string { return p.RenderBlock(priority, c, head) }
 		}
-		s = p.RenderNamed(99, s, block)
+		late := func(priority int) func(string, Block, Block, Block) string {
+			return func(c string, whole, _, deep Block) string {
+				if b.Name == "stackable/accordion" {
+					deep = whole
+				}
+				return p.RenderNamed(priority, c, deep)
+			}
+		}
+		stages := []string{s}
+		handed(t, b, s, at(1))
+		s = handed(t, b, s, at(9))
+		stages = append(stages, s)
+		s = handed(t, b, s, at(10))
+		stages = append(stages, s)
+		s = handed(t, b, s, at(11))
+		stages = append(stages, s)
+		s = handed(t, b, s, late(10))
+		if b.Name == "stackable/video-popup" {
+			handed(t, b, s, func(c string, _, _, deep Block) string {
+				p.VideoSchema(deep, p.Opts.Get("gmt_offset"), VideoPost{rec.Post.Title, rec.Post.Date}, func(u string) string { return u })
+				return c
+			})
+		}
+		s = handed(t, b, s, late(99))
 		stages = append(stages, s)
 		if b.Name == "" {
 			return s

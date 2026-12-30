@@ -6,7 +6,7 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-stackable"
-version = "3.20.5-1"
+version = "3.20.5-2"
 sdk = "0.9"
 replaces = "stackable-ultimate-gutenberg-blocks/plugin.php"
 replaces_versions = "=3.20.5"
@@ -67,4 +67,6 @@ filters = [
   "render_block_stackable/progress-bar",
   "render_block_stackable/progress-circle",
   "body_class",
+  "excerpt_allowed_wrapper_blocks",
+  "excerpt_allowed_blocks",
 ]

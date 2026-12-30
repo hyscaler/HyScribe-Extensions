@@ -63,12 +63,16 @@ func result(err error) unit {
 
 // Export wires the plugin to the component's exports. Call it from init().
 func Export(p Plugin) {
-	guest.Exports.Init = func() unit { return result(p.Init()) }
+	// Every export runs between enter and leave, so that what the host's
+	// functions answer it lands on the heap (realloc.go).
+	guest.Exports.Init = func() unit { enter(); defer leave(); return result(p.Init()) }
 	guest.Exports.Activate = func() unit { return result(nil) }
 	guest.Exports.Deactivate = func() unit { return result(nil) }
 	guest.Exports.Uninstall = func() unit { return result(nil) }
 	guest.Exports.Upgrade = func(string) unit { return result(nil) }
 	guest.Exports.Invoke = func(n uint32, args cm.List[Value]) cm.Result[guest.ValueShape, Value, string] {
+		enter()
+		defer leave()
 		if int(n) >= len(p.Callbacks) {
 			return cm.Err[cm.Result[guest.ValueShape, Value, string]]("no callback " + strconv.Itoa(int(n)))
 		}
@@ -122,6 +126,21 @@ func AddAction(hook string, cb uint32, priority int32, accepted uint32) error {
 // ApplyFilters is apply_filters() of a hook the plugin fires, over the
 // other extensions' callbacks on it. The plugin's own callbacks are never
 // on its own hooks.
+// Hooked is whether another extension has a callback on hook, so that a
+// value it would be handed is only made for one.
+func Hooked(hook string) bool {
+	chain, err := answer(hooks.Chain(hook))
+	if err != nil {
+		return false
+	}
+	for _, link := range chain.F1.Slice() {
+		if link.Others() != nil {
+			return true
+		}
+	}
+	return false
+}
+
 func ApplyFilters(hook string, value Value, args ...Value) Value {
 	chain, err := answer(hooks.Chain(hook))
 	if err != nil {

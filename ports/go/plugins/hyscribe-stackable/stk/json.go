@@ -191,9 +191,21 @@ func hex4(s string) (rune, bool) {
 	return rune(n), err == nil
 }
 
+// str reads a string. One without escapes is a part of the input, which a
+// component's memory never reuses; one with escapes is built once at the
+// size it can take at most.
 func (d *decoder) str() (string, bool) {
 	d.i++
+	start, end := d.i, d.i
+	for end < len(d.s) && d.s[end] != '"' && d.s[end] != '\\' && d.s[end] >= 0x20 {
+		end++
+	}
+	if end < len(d.s) && d.s[end] == '"' {
+		d.i = end + 1
+		return d.s[start:end], true
+	}
 	var b strings.Builder
+	b.Grow(stringEnd(d.s, start) - start)
 	for d.i < len(d.s) {
 		c := d.s[d.i]
 		switch {
@@ -249,6 +261,202 @@ func (d *decoder) str() (string, bool) {
 		}
 	}
 	return "", false
+}
+
+// stringEnd is where the string whose text starts at from ends: its closing
+// quote, or the end of s. Its text decodes to no more bytes than that.
+func stringEnd(s string, from int) int {
+	for i := from; i < len(s); i++ {
+		switch s[i] {
+		case '"':
+			return i
+		case '\\':
+			i++
+		}
+	}
+	return len(s)
+}
+
+// skip passes over a value without keeping it: false where it is malformed.
+func (d *decoder) skip(depth int) bool {
+	if d.i >= len(d.s) {
+		return false
+	}
+	c := d.s[d.i]
+	switch {
+	case c == '"':
+		end := stringEnd(d.s, d.i+1)
+		d.i = end + 1
+		return end < len(d.s)
+	case c != '{' && c != '[':
+		_, ok := d.value(depth)
+		return ok
+	case depth >= maxDepth:
+		return false
+	}
+	closing := byte(']')
+	if c == '{' {
+		closing = '}'
+	}
+	d.i++
+	d.space()
+	if d.i < len(d.s) && d.s[d.i] == closing {
+		d.i++
+		return true
+	}
+	for {
+		d.space()
+		if c == '{' {
+			if d.i >= len(d.s) || d.s[d.i] != '"' || !d.skip(depth+1) {
+				return false
+			}
+			d.space()
+			if d.i >= len(d.s) || d.s[d.i] != ':' {
+				return false
+			}
+			d.i++
+			d.space()
+		}
+		if !d.skip(depth + 1) {
+			return false
+		}
+		d.space()
+		if d.i >= len(d.s) {
+			return false
+		}
+		switch d.s[d.i] {
+		case ',':
+			d.i++
+		case closing:
+			d.i++
+			return true
+		default:
+			return false
+		}
+	}
+}
+
+// DecodeBlock is json_decode( $s, true ) of a parsed block as a
+// render_block filter reads it: its blockName and attrs, and with deep its
+// innerBlocks read the same way. Its innerHTML and innerContent, which hold
+// the markup of every block inside it, are left out, as is anything else.
+// ok is false for JSON that is not UTF-8 or not one object, or whose parts
+// it reads are malformed; what it skips is only checked for its shape.
+func DecodeBlock(s string, deep bool) (Value, bool) {
+	if !utf8.ValidString(s) {
+		return Value{}, false
+	}
+	d := decoder{s: s, assoc: true}
+	d.space()
+	v, ok := d.block(1, deep)
+	d.space()
+	if !ok || d.i != len(d.s) {
+		return Value{}, false
+	}
+	return v, true
+}
+
+func (d *decoder) block(depth int, deep bool) (Value, bool) {
+	if d.i >= len(d.s) || d.s[d.i] != '{' {
+		return Value{}, false
+	}
+	if depth >= maxDepth {
+		return Value{}, false
+	}
+	d.i++
+	a := NewArray()
+	d.space()
+	if d.i < len(d.s) && d.s[d.i] == '}' {
+		d.i++
+		return ArrV(a), true
+	}
+	for {
+		d.space()
+		if d.i >= len(d.s) || d.s[d.i] != '"' {
+			return Value{}, false
+		}
+		key, ok := d.str()
+		d.space()
+		if !ok || d.i >= len(d.s) || d.s[d.i] != ':' {
+			return Value{}, false
+		}
+		d.i++
+		d.space()
+		switch {
+		case key == "blockName" || key == "attrs":
+			var v Value
+			if v, ok = d.value(depth + 1); ok {
+				a.Set(key, v)
+			}
+		case key == "innerBlocks" && deep:
+			var v Value
+			if v, ok = d.blocks(depth + 1); ok {
+				a.Set(key, v)
+			}
+		default:
+			ok = d.skip(depth + 1)
+		}
+		if !ok {
+			return Value{}, false
+		}
+		d.space()
+		if d.i >= len(d.s) {
+			return Value{}, false
+		}
+		switch d.s[d.i] {
+		case ',':
+			d.i++
+		case '}':
+			d.i++
+			return ArrV(a), true
+		default:
+			return Value{}, false
+		}
+	}
+}
+
+// blocks reads innerBlocks: a list of blocks, or any other value as it is.
+func (d *decoder) blocks(depth int) (Value, bool) {
+	if d.i >= len(d.s) || d.s[d.i] != '[' {
+		return d.value(depth)
+	}
+	if depth >= maxDepth {
+		return Value{}, false
+	}
+	d.i++
+	a := NewArray()
+	d.space()
+	if d.i < len(d.s) && d.s[d.i] == ']' {
+		d.i++
+		return ArrV(a), true
+	}
+	for {
+		d.space()
+		var v Value
+		var ok bool
+		if d.i < len(d.s) && d.s[d.i] == '{' {
+			v, ok = d.block(depth+1, true)
+		} else {
+			v, ok = d.value(depth + 1)
+		}
+		if !ok {
+			return Value{}, false
+		}
+		a.Append(v)
+		d.space()
+		if d.i >= len(d.s) {
+			return Value{}, false
+		}
+		switch d.s[d.i] {
+		case ',':
+			d.i++
+		case ']':
+			d.i++
+			return ArrV(a), true
+		default:
+			return Value{}, false
+		}
+	}
 }
 
 // The json_encode() flags this port uses.

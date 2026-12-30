@@ -3,12 +3,12 @@
 //
 // Inserts the fixture pages of pages/ as the administrator, so Stackable's
 // save_post writes their optimized CSS, and a post with an excerpt, two
-// categories and a featured image for the Posts block. Prints "<name> <id>"
-// lines.
+// categories and a featured image for the Posts block, then the long page of
+// long-page.py. Prints "<name> <id>" lines.
 
 require '/var/www/html/wp-load.php';
 wp_set_current_user( 1 );
-foreach ( array( 'blocks', 'edges', 'core', 'plain' ) as $i => $name ) {
+$page = function ( $i, $name ) {
 	$id = wp_insert_post(
 		array(
 			'post_title'   => 'Stackable ' . $name,
@@ -20,6 +20,9 @@ foreach ( array( 'blocks', 'edges', 'core', 'plain' ) as $i => $name ) {
 		)
 	);
 	echo $name, ' ', $id, "\n";
+};
+foreach ( array( 'blocks', 'edges', 'core', 'plain' ) as $i => $name ) {
+	$page( $i, $name );
 }
 $cat = wp_insert_term( 'News & "Views"', 'category' );
 $post = wp_insert_post(
@@ -61,3 +64,5 @@ update_post_meta(
 	)
 );
 set_post_thumbnail( $post, $image );
+// The long page last, so that the other posts keep their IDs.
+$page( 4, 'long' );

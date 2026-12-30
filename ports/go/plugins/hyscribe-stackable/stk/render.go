@@ -67,7 +67,7 @@ func (p *Page) RenderBlock(priority int, content string, b Block) string {
 		}
 		content = p.strip(content, b)
 		content = p.alignmentPolyfills(content, b)
-		if strings.Contains(strings.ToLower(content), "has-stk-global-color-") {
+		if stripos(content, "has-stk-global-color-") {
 			p.nativeColors = true
 		}
 	case 11:
@@ -207,7 +207,9 @@ func (p *Page) uniqueID(content string, b Block) string {
 	if !ok || v.K == Null || !v.Truthy() {
 		return content
 	}
-	id := arrayKey(v)
+	// Kept past the callback, whose arguments the next one's take the
+	// place of (hs/realloc.go).
+	id := strings.Clone(arrayKey(v))
 	if p.uniqueIDs == nil {
 		p.uniqueIDs = map[string]bool{}
 	}

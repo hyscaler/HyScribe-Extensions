@@ -28,6 +28,8 @@ const (
 	cbBodyClass
 	cbSavePost
 	cbPosts
+	cbExcerptWrappers
+	cbExcerptBlocks
 )
 
 func main() {}
@@ -51,6 +53,8 @@ func init() {
 			cbBodyClass:        bodyClass,
 			cbSavePost:         savePost,
 			cbPosts:            posts,
+			cbExcerptWrappers:  excerptBlocks(stk.ExcerptWrapperBlocks),
+			cbExcerptBlocks:    excerptBlocks(stk.ExcerptBlocks),
 		},
 	})
 }
@@ -76,6 +80,8 @@ func register() error {
 		func() error { return hs.AddFilter("body_class", cbBodyClass, 10, 1) },
 		func() error { return hs.AddAction("save_post", cbSavePost, 10, 3) },
 		func() error { return hs.RegisterBlock("blocks/posts", cbPosts) },
+		func() error { return hs.AddFilter("excerpt_allowed_wrapper_blocks", cbExcerptWrappers, 10, 1) },
+		func() error { return hs.AddFilter("excerpt_allowed_blocks", cbExcerptBlocks, 10, 1) },
 	}
 	for _, step := range steps {
 		if err := step(); err != nil {
@@ -140,7 +146,23 @@ func text(name string, args ...hs.Value) string {
 	return fromHost(v).String()
 }
 
+// blockArg is the parsed block of args[i] as Stackable's filters read it:
+// its name and attributes, with deep its inner blocks', never their
+// markup, which on a long page is most of what each call is handed.
+func blockArg(args []hs.Value, i int, deep bool) stk.Block {
+	if i < len(args) && args[i].F0 == hs.KindJSON {
+		v, _ := stk.DecodeBlock(args[i].F3, deep)
+		return stk.BlockOf(v)
+	}
+	return stk.BlockOf(arg(args, i))
+}
+
+// filter hands the value over only where another extension has a callback
+// on the hook: with none, PHP's apply_filters() answers the value as it is.
 func filter(hook string, v stk.Value, args ...stk.Value) stk.Value {
+	if !hs.Hooked(hook) {
+		return v
+	}
 	host := make([]hs.Value, len(args))
 	for i, a := range args {
 		host[i] = toHost(a)
@@ -149,6 +171,9 @@ func filter(hook string, v stk.Value, args ...stk.Value) stk.Value {
 }
 
 func action(hook string, args ...stk.Value) {
+	if !hs.Hooked(hook) {
+		return
+	}
 	host := make([]hs.Value, len(args))
 	for i, a := range args {
 		host[i] = toHost(a)
@@ -255,7 +280,7 @@ func renderAt(priority int) hs.Callback {
 	return func(args []hs.Value) (hs.Value, error) {
 		p := current()
 		content := arg(args, 0).String()
-		block := stk.BlockOf(arg(args, 1))
+		block := blockArg(args, 1, false)
 		// v0.2.8 does not call an extension block's render callback: the
 		// Posts block renders here, first, as its callback would have.
 		if priority == 1 && block.Name() == "stackable/posts" {
@@ -277,7 +302,12 @@ func renderAt(priority int) hs.Callback {
 func namedAt(priority int) hs.Callback {
 	return func(args []hs.Value) (hs.Value, error) {
 		p := current()
-		return hs.Text(p.RenderNamed(priority, arg(args, 0).String(), stk.BlockOf(arg(args, 1)))), nil
+		block := blockArg(args, 1, true)
+		// The FAQ schema reads the markup of the accordion's title and text.
+		if block.Name() == "stackable/accordion" {
+			block = stk.BlockOf(arg(args, 1))
+		}
+		return hs.Text(p.RenderNamed(priority, arg(args, 0).String(), block)), nil
 	}
 }
 
@@ -291,7 +321,7 @@ func video(args []hs.Value) (hs.Value, error) {
 		}
 	}
 	escURL := func(u string) string { return text("esc_url", hs.Text(u)) }
-	p.VideoSchema(stk.BlockOf(arg(args, 1)), p.Opts.Get("gmt_offset"), post, escURL)
+	p.VideoSchema(blockArg(args, 1, true), p.Opts.Get("gmt_offset"), post, escURL)
 	return args[0], nil
 }
 
@@ -352,6 +382,14 @@ func fonts([]hs.Value) (hs.Value, error) {
 	}
 	href := text("esc_url", hs.Text(url+"&ver="+text("get_bloginfo", hs.Text("version"))))
 	return hs.Text("<link rel='stylesheet' id='stackable-google-fonts-css' href='" + href + "' media='all' />\n"), nil
+}
+
+// excerptBlocks is stackable_add_excerpt_wrapper_blocks() or
+// stackable_add_excerpt_blocks(): the list with Stackable's blocks added.
+func excerptBlocks(names []string) hs.Callback {
+	return func(args []hs.Value) (hs.Value, error) {
+		return toHost(stk.AddExcerptBlocks(arg(args, 0), names)), nil
+	}
 }
 
 func bodyClass(args []hs.Value) (hs.Value, error) {
