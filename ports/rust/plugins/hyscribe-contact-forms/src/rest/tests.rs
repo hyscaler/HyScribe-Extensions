@@ -354,6 +354,46 @@ pub(crate) fn add_on(host: &Host<ContactForm7>, asked: &Rc<RefCell<String>>, log
             _ => args[0].clone(),
         }
     });
+    for hook in ["wpcf7_mail_sent", "wpcf7_mail_failed"] {
+        let logging = log.clone();
+        host.add(hook, 10, move |args| {
+            logging.borrow_mut().push(logged(hook, &args));
+            Value::Null
+        });
+    }
+    let (asking, logging) = (asked.clone(), log.clone());
+    host.add("wpcf7_submission_result", 10, move |args| {
+        let submission = Json::parse(json(&args[1])).unwrap();
+        let kept = Json::map(vec![
+            ("status", submission.get("status").unwrap().clone()),
+            ("response", submission.get("response").unwrap().clone()),
+        ]);
+        let shown = [args[0].clone(), Value::Json(kept.encode())];
+        logging
+            .borrow_mut()
+            .push(logged("wpcf7_submission_result", &shown));
+        if *asking.borrow() != "addon-result" {
+            return args[0].clone();
+        }
+        let Some(Json::Map(given)) = Json::parse(json(&args[0])) else {
+            panic!("{args:?}")
+        };
+        let mut result = Json::parse(
+            r#"{"contact_form_id":0,"addon":1,"status":"mail_failed","demo_mode":false}"#,
+        )
+        .unwrap();
+        for (key, value) in given {
+            if result.get(&key).is_none() {
+                set(&mut result, &key, value);
+            }
+        }
+        set(
+            &mut result,
+            "message",
+            Json::text("Add-on: the webhook failed."),
+        );
+        Value::Json(result.encode())
+    });
     let logging = log.clone();
     host.add("wpcf7_submit", 10, move |args| {
         logging.borrow_mut().push(logged("wpcf7_submit", &args));
@@ -368,12 +408,10 @@ pub(crate) fn add_on(host: &Host<ContactForm7>, asked: &Rc<RefCell<String>>, log
         if !asked.starts_with("addon-") {
             return args[0].clone();
         }
-        let Some(Json::Map(mut response)) = Json::parse(json(&args[0])) else {
-            panic!("{args:?}")
-        };
+        let mut response = Json::parse(json(&args[0])).unwrap();
         let seen = Json::map(vec![("seen", Json::text(&asked))]);
-        response.push(("addon".into(), seen));
-        Value::Json(Json::Map(response).encode())
+        set(&mut response, "addon", seen);
+        Value::Json(response.encode())
     });
 }
 
@@ -468,7 +506,7 @@ fn submissions_answer_and_mail_as_php_s() {
         assert_eq!(log.take(), php, "{line}");
         cases += 1;
     }
-    assert_eq!(cases, 30);
+    assert_eq!(cases, 32);
 }
 
 #[test]
@@ -546,6 +584,11 @@ fn what_cannot_finish_as_php_answers_501() {
     let mails = host.state(|state| state.mails.clone());
     assert_eq!(mails.len(), 2);
     assert_eq!(mails[1].to, ["Ann"]);
+    set("_messages", r#"{"mail_sent_ng":"[_url]"}"#);
+    assert!(
+        not_ported(submit()),
+        "a failure message the crossing cannot fill"
+    );
     host.state(|state| {
         let text = vec![Value::Text("[file f]".into())];
         state
@@ -780,4 +823,37 @@ fn an_attachment_another_extension_adds_answers_501() {
     assert!(host.state(|state| state.mails.is_empty()));
     assert!(not_ported("mail_2"));
     assert_eq!(host.state(|state| state.mails.len()), 1, "the mail went");
+}
+
+#[test]
+fn a_result_filter_answer_that_is_no_array_keeps_the_result() {
+    // Leaked, so that a callback can change the site mid submission.
+    let host: &'static Host<ContactForm7> = Box::leak(Box::new(Host::new()));
+    let id = site(host)[0].1;
+    host.add("wpcf7_submission_result", 10, |_| Value::Text("no".into()));
+    host.state(|state| {
+        state.post = r#"{"your-name":"A","your-email":"a@example.com","your-subject":"S","your-message":"M"}"#.into();
+        state.server = [
+            ("REMOTE_ADDR".into(), Some(b"127.0.0.1".to_vec())),
+            ("HTTP_USER_AGENT".into(), Some(b"agent".to_vec())),
+        ]
+        .into();
+        state.values.insert("wp_hash".into(), Value::Text("h".into()));
+    });
+    let answer = create_feedback(request("multipart/form-data", id, "u"));
+    assert!(
+        matches!(&answer, Ok(Value::Json(got)) if got.contains("\"status\":\"mail_sent\"")),
+        "{answer:?}"
+    );
+    // Once the mail is composed, the special mail-tags cannot be read.
+    host.add("wpcf7_mail_components", 10, |args| {
+        host.state(|state| state.fails.insert("options.get"));
+        args[0].clone()
+    });
+    let answer = create_feedback(request("multipart/form-data", id, "u"));
+    assert!(
+        matches!(&answer, Ok(Value::Json(got)) if got.contains("wpcf7_not_ported")),
+        "{answer:?}"
+    );
+    assert_eq!(host.state(|state| state.mails.len()), 2);
 }

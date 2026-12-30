@@ -99,6 +99,49 @@ if ( is_dir( '/tmp/cf7-golden' ) && ( 'cli' !== PHP_SAPI || defined( 'CF7_GOLDEN
 		10,
 		2
 	);
+	// The submission as the port hands it to wpcf7_mail_sent, wpcf7_mail_failed and wpcf7_submission_result.
+	$cf7_submission = static function () {
+		$submission = WPCF7_Submission::get_instance();
+		$names = array( '_remote_ip', '_user_agent', '_invalid_fields', '_contact_form_title', '_site_title', '_site_description', '_site_url', '_site_domain', '_site_admin_email', '_post_id', '_post_name', '_post_title', '_post_url', '_post_author', '_post_author_email', '_user_login', '_user_email', '_user_url', '_user_first_name', '_user_last_name', '_user_nickname', '_user_display_name' );
+		$tags = array();
+		foreach ( $names as $name ) {
+			$tags[ $name ] = (string) apply_filters( 'wpcf7_special_mail_tags', '', $name, false, new WPCF7_MailTag( "[$name]", $name, '' ) );
+		}
+		$crossing = array(
+			'posted_data' => (object) $submission->get_posted_data(),
+			'uploaded_files' => (object) $submission->uploaded_files(),
+			'posted_data_hash' => $submission->get_posted_data_hash(),
+			'status' => $submission->get_status(),
+			'response' => $submission->get_response(),
+			'special_mail_tags' => $tags,
+		);
+		if ( 'mail_sent' === $submission->get_status() ) {
+			$crossing['messages'] = array( 'mail_sent_ng' => $submission->get_contact_form()->message( 'mail_sent_ng' ) );
+		}
+		return $crossing;
+	};
+	foreach ( array( 'wpcf7_mail_sent', 'wpcf7_mail_failed' ) as $cf7_hook ) {
+		add_action(
+			$cf7_hook,
+			function ( $form ) use ( $cf7_log, $cf7_form, $cf7_submission, $cf7_hook ) {
+				$cf7_log( $cf7_hook, $cf7_form( $form ), $cf7_submission() );
+			}
+		);
+	}
+	// Its status and response only: a refused submission's hash is not shown.
+	add_filter(
+		'wpcf7_submission_result',
+		function ( $result, $submission ) use ( $cf7_log, $cf7_asked ) {
+			$cf7_log( 'wpcf7_submission_result', $result, array( 'status' => $submission->get_status(), 'response' => $submission->get_response() ) );
+			if ( 'addon-result' === $cf7_asked() ) {
+				$result = array( 'contact_form_id' => 0, 'addon' => 1, 'status' => 'mail_failed', 'demo_mode' => false ) + $result;
+				$result['message'] = 'Add-on: the webhook failed.';
+			}
+			return $result;
+		},
+		10,
+		2
+	);
 	add_action(
 		'wpcf7_submit',
 		function ( $form, $result ) use ( $cf7_log, $cf7_form ) {

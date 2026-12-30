@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## 6.2.6-5 (Unreleased)
+
+Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.
+
+- Other extensions act on a sent or failed mail through the hooks Contact Form 7 fires there: `wpcf7_mail_sent` or `wpcf7_mail_failed` with the form as JSON and the submission as JSON, where PHP has `WPCF7_Submission::get_instance()`: its `posted_data`, `uploaded_files` and `posted_data_hash`, its `status` and `response`, and `special_mail_tags`, what `wpcf7_special_mail_tags` answers for each special mail-tag the port answers (the post and logged in user tags are left out where they are not ported), and for a sent mail `messages` with the form's `mail_sent_ng` message as `message()` filters it, which an extension failing the submission shows. Then `wpcf7_submission_result` filters the result before `submit()` adds the form's id, with the same submission, its answer taken as `+=` takes it, so an extension that fails a submission after its mail, as CF7 to Webhook does, changes the status and message the front end shows. An answer that is not an array keeps the result, where PHP stops with a type error. Matched against PHP Contact Form 7 6.2.6 with the test add-on on the three hooks over 32 submissions, two of them changing the result.
+
 ## 6.2.6-4 (Unreleased)
 
 Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.

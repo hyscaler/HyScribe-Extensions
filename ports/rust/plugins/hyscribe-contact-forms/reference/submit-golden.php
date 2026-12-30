@@ -136,6 +136,8 @@ $cases = array(
 	array( 'rich', $ua, array( 'your-subject' => 'addon-blank' ) + $rich_ok ),
 	array( 'addon', $ua, array( 'extra' => 'More' ) + $default ),
 	array( 'addon', $ua, array( 'your-email' => 'nope' ) + $default ),
+	array( 'default', $ua, array( 'your-subject' => 'addon-result' ) + $default ),
+	array( 'demo', $ua, array( 'your-subject' => 'addon-result' ) + $default ),
 );
 @mkdir( dirname( MAIL_LOG ), 0777, true );
 chmod( dirname( MAIL_LOG ), 0777 );

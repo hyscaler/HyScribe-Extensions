@@ -200,6 +200,51 @@ fn special(submission: &Submission<'_>, name: &str) -> Result<Option<String>, St
     Ok(Some(answer))
 }
 
+/// The special mail-tags `special()` answers, in Contact Form 7's order.
+const SPECIAL: [&str; 22] = [
+    "_remote_ip",
+    "_user_agent",
+    "_invalid_fields",
+    "_contact_form_title",
+    "_site_title",
+    "_site_description",
+    "_site_url",
+    "_site_domain",
+    "_site_admin_email",
+    "_post_id",
+    "_post_name",
+    "_post_title",
+    "_post_url",
+    "_post_author",
+    "_post_author_email",
+    "_user_login",
+    "_user_email",
+    "_user_url",
+    "_user_first_name",
+    "_user_last_name",
+    "_user_nickname",
+    "_user_display_name",
+];
+
+/// What `wpcf7_special_mail_tags` answers for each of `SPECIAL`, by name, for
+/// extensions; the post and user tags only where `special()` ports them.
+pub(crate) fn special_tags(submission: &Submission<'_>) -> Result<Json, String> {
+    let meta = &submission.meta;
+    let mut tags = Vec::new();
+    for name in SPECIAL {
+        let unported = match name.starts_with("_post_") {
+            true => meta.container_post != 0,
+            false => is_user_tag(name) && meta.user != 0,
+        };
+        if unported {
+            continue;
+        }
+        let value = special(submission, name)?.unwrap_or_default();
+        tags.push((name.into(), Json::Text(value)));
+    }
+    Ok(Json::Map(tags))
+}
+
 /// A tag of `wpcf7_user_related_smt()`.
 fn is_user_tag(name: &str) -> bool {
     let names = [

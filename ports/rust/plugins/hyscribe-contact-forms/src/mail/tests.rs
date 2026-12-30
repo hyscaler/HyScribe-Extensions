@@ -97,6 +97,30 @@ fn logged_in_details_and_post_details_are_not_ported() {
     }
     host.state(|state| state.fails.insert("options.get"));
     assert!(replace_tags(&sub, "[_site_title]", Mail::default()).is_err());
+    assert!(special_tags(&sub).is_err());
+}
+
+#[test]
+fn special_tags_cross_as_the_mail_replaces_them() {
+    let host = host("{}");
+    let form = form();
+    let sub = Submission::new(&form).unwrap();
+    let tags = special_tags(&sub).unwrap();
+    assert_eq!(tags.get("_remote_ip"), Some(&Json::text("::1")));
+    assert_eq!(tags.get("_site_domain"), Some(&Json::text("example.org")));
+    assert_eq!(tags.get("_post_id"), Some(&Json::text("")));
+    assert_eq!(tags.get("_user_display_name"), Some(&Json::text("")));
+    host.state(|state| {
+        state.post = r#"{"_wpcf7_container_post":"3"}"#.into();
+        state.user = 2;
+    });
+    let sub = Submission::new(&form).unwrap();
+    let Json::Map(tags) = special_tags(&sub).unwrap() else {
+        panic!("not a map")
+    };
+    let names: Vec<&str> = tags.iter().map(|(name, _)| name.as_str()).collect();
+    assert_eq!(names.len(), 9);
+    assert_eq!(names.last(), Some(&"_site_admin_email"));
 }
 
 #[test]

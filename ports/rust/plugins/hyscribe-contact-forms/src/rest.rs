@@ -121,7 +121,6 @@ pub(crate) fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> 
     } else {
         ("", "")
     };
-    let mut result = Vec::from([("contact_form_id".into(), id)]);
     let (shown, message, hash) = match status {
         "" => {
             let (status, message) = mail_status(mail(form, &submission, &contact_form)?);
@@ -129,14 +128,36 @@ pub(crate) fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> 
         }
         status => (status, message, String::new()),
     };
-    result.push(("status".into(), Json::text(shown)));
-    result.push(("message".into(), Json::Text(submission.message(message)?)));
-    if status == "validation_failed" {
-        result.push(("invalid_fields".into(), invalid_json(&submission.invalid)));
+    let message = submission.message(message)?;
+    let crossing = Value::Json(submission_json(&submission, shown, &message)?.encode());
+    if status.is_empty() {
+        let args = [Value::Json(contact_form.encode()), crossing.clone()];
+        hooks::fire::<ContactForm7>(&format!("wpcf7_{shown}"), &args);
     }
-    result.push(("posted_data_hash".into(), Json::Text(hash)));
+    let mut got = Vec::from([
+        ("status".into(), Json::text(shown)),
+        ("message".into(), Json::Text(message.clone())),
+    ]);
+    if status == "validation_failed" {
+        got.push(("invalid_fields".into(), invalid_json(&submission.invalid)));
+    }
+    got.push(("posted_data_hash".into(), Json::Text(hash)));
+    let given = Value::Json(Json::Map(got.clone()).encode());
+    let answer = hooks::filter::<ContactForm7>("wpcf7_submission_result", given, &[crossing]);
+    if let Value::Json(json) = answer
+        && let Some(Json::Map(filtered)) = Json::parse(&json)
+    {
+        got = filtered;
+    }
+    // `$result += get_result()` keeps the form's id.
+    got.retain(|(key, _)| key != "contact_form_id");
+    let mut result = Vec::from([("contact_form_id".into(), id)]);
+    result.extend(got);
     if form.is_true("demo_mode") {
-        result.push(("demo_mode".into(), Json::Bool(true)));
+        match result.iter_mut().find(|(key, _)| key == "demo_mode") {
+            Some(entry) => entry.1 = Json::Bool(true),
+            None => result.push(("demo_mode".into(), Json::Bool(true))),
+        }
     }
     let args = [
         Value::Json(contact_form.encode()),
@@ -202,6 +223,28 @@ fn before_send_mail(contact_form: &Json, submission: &Submission<'_>) {
         Value::Json(submission.encode()),
     ];
     hooks::fire::<ContactForm7>("wpcf7_before_send_mail", &args);
+}
+
+/// The submission as JSON for the mail and result hooks, as PHP's object cannot
+/// cross; a sent mail's also carries `mail_sent_ng` for an extension failing it.
+fn submission_json(
+    submission: &Submission<'_>,
+    status: &str,
+    response: &str,
+) -> Result<Json, String> {
+    let mut entries = Vec::from([
+        ("posted_data", Json::Map(submission.posted.clone())),
+        ("uploaded_files", Json::Map(Vec::new())),
+        ("posted_data_hash", Json::text(&submission.posted_data_hash)),
+        ("status", Json::text(status)),
+        ("response", Json::text(response)),
+        ("special_mail_tags", crate::mail::special_tags(submission)?),
+    ]);
+    if status == "mail_sent" {
+        let failed = Json::text(&submission.message("mail_sent_ng")?);
+        entries.push(("messages", Json::map(Vec::from([("mail_sent_ng", failed)]))));
+    }
+    Ok(Json::map(entries))
 }
 
 /// The status and message of a submission whose mail was sent or not.
