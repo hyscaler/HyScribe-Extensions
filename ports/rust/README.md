@@ -15,7 +15,7 @@ Agents should read [AGENTS.md](AGENTS.md). The repository overview is [../../REA
 ## Getting started
 
 1. Install the target: `rustup target add wasm32-wasip2`. Packaging also needs curl, unzip, zip and sha256sum.
-2. Put a HyScribe checkout beside this repository, as `../HyScribe`. The SDK is a path dependency until it is published.
+2. Put a HyScribe checkout beside this repository, as `../HyScribe`. The SDK is a path dependency until it is published, reached through the link `deps/HyScribe` the repository carries.
 3. Run the tests: `cargo test --workspace --locked`.
 4. Lint: `cargo clippy --workspace --all-targets --locked -- -D warnings`.
 5. Build a package: `ports/rust/plugins/hyscribe-redirects/build.sh`. It downloads the pinned upstream archive, builds the component and prints the path of the `.hyx` file.

@@ -10,7 +10,7 @@ Step-by-step guides: [writing a plugin](https://github.com/hyscaler/HyScribe/blo
 - Plugin id and folder: `hyscribe-<function>`, crate `hyscribe-plugin-<function>`. Theme folder: the theme's slug, crate `hyscribe-theme-<slug>`.
 - Inside a crate: `Cargo.toml` (header comment names the original, its version, the archive's SHA-256 and its licence statements), `hyscribe.ext.toml` (manifest), `build.sh`, `src/`, `tests/` (with `tests/golden/`), `reference/` (scripts that record the PHP oracle's goldens), `fuzz/`, `README.md`, `CHANGELOG.md`.
 - `fuzz/` is its own crate (`<crate>-fuzz`), listed in the root `exclude`, never in `members`.
-- The SDK is a path dependency on a HyScribe checkout beside this repository: `hyscribe-sdk = { path = "../../../../../HyScribe/crates/hyscribe-sdk" }` from a crate, one more `../` from `fuzz/`. A theme adds `features = ["theme"]`.
+- The SDK is the workspace's dependency, a HyScribe checkout beside this repository reached through the committed link `deps/HyScribe` (to `../../HyScribe`): `hyscribe-sdk = { workspace = true }` in a crate, `hyscribe-sdk = { path = "../../../../../deps/HyScribe/crates/hyscribe-sdk" }` from `fuzz/`, which is its own workspace. A theme adds `features = ["theme"]`. Never point a path at `../HyScribe` itself: a path outside the workspace's folder is hashed whole into the crate's metadata, and the package then changes with the folder it is built in.
 
 ## Prerequisites
 
@@ -26,7 +26,7 @@ Step-by-step guides: [writing a plugin](https://github.com/hyscaler/HyScribe/blo
 - Package: `ports/rust/plugins/<id>/build.sh [out folder]` prints the path of `<id>-<version>.hyx` (default folder `target/packages`). It downloads the pinned upstream archive; an `*_ZIP` variable named in the script's header reads a local file instead.
 - Fuzz: `cargo +nightly fuzz run <target>` inside the crate's folder
 
-`build.sh` builds in a clean environment with `--remap-path-prefix` for the repository root and the cargo home, so a package is the same bytes wherever it is built. Keep that when copying a script.
+`build.sh` builds in a clean environment with `--remap-path-prefix` for the repository root and the cargo home, and the SDK sits inside the workspace's folder through `deps/HyScribe`, so a package is the same bytes wherever it is built. Keep both when copying a script.
 
 ## Rules
 

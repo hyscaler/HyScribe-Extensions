@@ -15,7 +15,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-hyscribe-sdk = { path = "../../../../../../HyScribe/crates/hyscribe-sdk" }
+hyscribe-sdk = { path = "../../../../../deps/HyScribe/crates/hyscribe-sdk" }
 hyscribe-plugin-header-footer-scripts = { path = ".." }
 
 [[bin]]
