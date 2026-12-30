@@ -2,6 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
+## 3.3.11-1 (unreleased)
+
+Drop-in port for Hestia 3.3.11 by Themeisle, GNU General Public License v2 or later.
+
+- Asks for less: `show_on_front`, `page_on_front`, `page_for_posts`, `date_format` and `show_avatars`, which every theme may read, are no longer asked for.
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
+
 ## 3.3.11 (Unreleased)
 
 Drop-in port for Hestia 3.3.11 by Themeisle, GNU General Public License v2 or later.

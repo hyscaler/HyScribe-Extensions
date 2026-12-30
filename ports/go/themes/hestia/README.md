@@ -18,7 +18,7 @@ This port is independent. It is not made, endorsed, sponsored or supported by Th
 
 ## What is ported
 
-Hestia 3.3.11's front end as a theme component (SDK 0.8, `hyscribe:sdk@0.8.0`), its logic in the package `hes` and checked against PHP Hestia 3.3.11 on WordPress 7.2.
+Hestia 3.3.11's front end as a theme component (SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later), its logic in the package `hes` and checked against PHP Hestia 3.3.11 on WordPress 7.2.
 
 - The 25 template files, byte for byte as PHP prints them: `index.php`, `front-page.php`, `archive.php`, `search.php`, `single.php`, `page.php`, `attachment.php`, `404.php`, `header.php`, `footer.php`, `sidebar.php`, `comments.php`, the four page templates of `page-templates/` and the template parts of `template-parts/` (the blog layouts, the single post and page content, the page builder content and the empty result).
 - Theme setup on `after_setup_theme`: the supports, the menu locations, the sidebars on `widgets_init`, the image sizes, the editor style, the custom header and background, and `$content_width`, each as Hestia adds them.
@@ -64,7 +64,7 @@ The packaged pages link Google Fonts (`https://fonts.googleapis.com/css`) for Ro
 
 ## Hosts
 
-Tested end to end on HyScribe 0.2.8 with `reference/e2e.sh` (the package unpacked into `hyscribe/themes/hestia/` and approved by hand, as 0.2.8 installs no theme package; each state that mods and options make stored in the fixture database), over the default install and Theme Test Data fixtures in primary mode. All 156 default and 132 Theme Test Data pages compared render (the states made by filters or post meta are left out; `/?author=1` and `/?author=2` answer 404 by design, `AUTHOR_ARCHIVES`), and 30 and 19 of them match PHP's theme parts (body classes, the `hestia_style` CSS and the page from the header to the footer) exactly. The others differ only where 0.2.8 does not serve a tag, a filter or a query key, so the port prints WordPress's markup without it, or nothing:
+Tested end to end on HyScribe 0.2.8 with `reference/e2e.sh` (the package unpacked into `hyscribe/themes/hestia/` and approved by hand, as 0.2.8 installs no theme package, where HyScribe 0.2.9 and later install it with `hyscribe theme install`; each state that mods and options make stored in the fixture database), over the default install and Theme Test Data fixtures in primary mode. All 156 default and 132 Theme Test Data pages compared render (the states made by filters or post meta are left out; `/?author=1` and `/?author=2` answer 404 by design, `AUTHOR_ARCHIVES`), and 30 and 19 of them match PHP's theme parts (body classes, the `hestia_style` CSS and the page from the header to the footer) exactly. The others differ only where 0.2.8 does not serve a tag, a filter or a query key, so the port prints WordPress's markup without it, or nothing:
 
 - `frontpage_template` is never applied, so the blog home shows the front page sections where Hestia falls back to `index.php`.
 - Tags of a given post and others: `get_page_template_slug()`, `get_the_category()`, `get_the_content()`, `get_post_class()`, `has_post_thumbnail()`, `get_the_excerpt()`, `get_the_post_thumbnail_url()`, `pings_open()`, `get_the_permalink()`, `wp_get_object_terms()`, `wp_login_url()`, `number_format_i18n()`, `is_user_logged_in()`, `get_the_time()`, `get_the_modified_time()`, `is_sticky()`, `has_excerpt()`, `get_the_title()` and the author's `ID`: no post classes or category labels, empty cards in the secondary loops, no updated dates and no comment count.
