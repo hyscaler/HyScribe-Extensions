@@ -6,8 +6,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-mc4wp"
-version = "4.15.1"
-sdk = "0.8"
+version = "4.15.1-1"
+sdk = "0.9"
 replaces = "mailchimp-for-wp/mailchimp-for-wp.php"
 replaces_versions = "=4.15.1"
 compatibility = "partial"
@@ -38,9 +38,9 @@ hosts = ["api.mailchimp.com", "us1.api.mailchimp.com", "us2.api.mailchimp.com", 
 client = true
 
 [options]
-read = ["mc4wp_integrations", "mc4wp_form_stylesheets", "mc4wp_groupings_map", "date_format"]
+read = ["mc4wp_integrations", "mc4wp_form_stylesheets", "mc4wp_groupings_map"]
 
 [hooks]
 actions = ["parse_request", "wp_enqueue_scripts", "wp_footer", "wp_head", "comment_form", "mc4wp_refresh_mailchimp_lists", "mc4wp_integration_subscribe"]
-filters = ["render_block_mailchimp-for-wp/form", "render_block_mailchimp-for-wp/campaigns", "comment_form_submit_field"]
+filters = ["comment_form_submit_field"]
 shortcodes = ["mc4wp_form", "mc4wp_campaigns"]
