@@ -2,6 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
+## 2.3.8-1 (unreleased)
+
+Drop-in port for Inspiro 2.3.8 by WPZOOM, GNU General Public License v2 or later.
+
+- Asks for less: `show_on_front`, which every theme may read, is no longer asked for.
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
+
 ## 2.3.8 (Unreleased)
 
 Drop-in port for Inspiro 2.3.8 by WPZOOM, GNU General Public License v2 or later.
