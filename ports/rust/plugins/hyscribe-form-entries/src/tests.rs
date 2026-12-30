@@ -36,12 +36,14 @@ fn init_adds_the_hooks_pages_and_setting() {
             "wpcf7_before_send_mail",
             "load-toplevel_page_cfdb7-list",
             "admin_enqueue_scripts",
-            "plugin_action_links_contact-form-cfdb7/contact-form-cfdb-7.php",
-            "cfdb7_csv_delimiter"
+            "cfdb7_csv_delimiter",
+            "plugin_action_links_contact-form-cfdb7/contact-form-cfdb-7.php"
         ]
     );
     host.state(|state| {
         assert_eq!(state.pages.len(), 2);
+        assert_eq!(state.pages[0].slug, "cfdb7-list.php");
+        assert_eq!(state.pages[1].parent.as_deref(), Some("cfdb7-list.php"));
         assert_eq!(state.settings[0].sanitize, Some(Cb::Sanitize as u32));
         assert_eq!(state.sections[0].id, "cfdb7_export_section");
         assert_eq!(state.fields[0].id, "cfdb7_csv_delimiter");
@@ -54,6 +56,62 @@ fn a_page_the_host_refuses_leaves_the_rest_working() {
     host.state(|state| state.fails.insert("admin.add-page"));
     host.init().unwrap();
     assert_eq!(host.state(|state| state.hooks()).len(), 6);
+}
+
+/// `add_pages()` over a host whose menu call answers `first` for the PHP
+/// slug: the slugs tried, the pages left and the Submissions link.
+fn registered(first: Result<(), SdkError>) -> (Vec<String>, Vec<Option<String>>, String) {
+    let host = host();
+    host.state(|state| state.registering = true);
+    let mut tried = Vec::new();
+    add_pages(|slug| {
+        tried.push(slug.to_string());
+        match slug == admin::SLUG {
+            true => first.clone(),
+            false => Ok(()),
+        }
+    })
+    .unwrap();
+    host.state(|state| state.registering = false);
+    let parents = host.state(|state| state.pages.iter().map(|p| p.parent.clone()).collect());
+    let hook = "plugin_action_links_contact-form-cfdb7/contact-form-cfdb-7.php";
+    let Value::Json(links) = host.filter(hook, Value::Json("[]".into()), &[]) else {
+        panic!("no links");
+    };
+    (tried, parents, links)
+}
+
+#[test]
+fn a_host_that_takes_the_php_slug_has_the_pages_and_link_under_it() {
+    let (tried, parents, links) = registered(Ok(()));
+    assert_eq!(tried, ["cfdb7-list.php"]);
+    assert_eq!(parents, [Some("cfdb7-list.php".to_string())]);
+    assert!(
+        links.contains(r#"admin.php?page=cfdb7-list.php\""#),
+        "{links}"
+    );
+}
+
+#[test]
+fn a_host_that_refuses_the_php_slug_has_them_without_it() {
+    let why = "cfdb7-list.php is not a page slug";
+    let (tried, parents, links) = registered(Err(SdkError::Invalid(why.into())));
+    assert_eq!(tried, ["cfdb7-list.php", "cfdb7-list"]);
+    assert_eq!(parents, [Some("cfdb7-list".to_string())]);
+    assert!(links.contains(r#"admin.php?page=cfdb7-list\""#), "{links}");
+}
+
+#[test]
+fn another_refusal_of_the_menu_tries_no_other_slug() {
+    for error in [
+        SdkError::Invalid("a page has a capability".into()),
+        SdkError::Failed("broken".into()),
+    ] {
+        let (tried, parents, links) = registered(Err(error));
+        assert_eq!(tried, ["cfdb7-list.php"]);
+        assert!(parents.is_empty());
+        assert!(links.contains("page=cfdb7-list.php"), "{links}");
+    }
 }
 
 #[test]

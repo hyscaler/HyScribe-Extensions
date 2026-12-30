@@ -217,6 +217,20 @@ fn a_form_id_field_is_hidden_and_a_posts_field_numeric() {
 }
 
 #[test]
+fn the_links_follow_the_slug_the_page_was_asked_by() {
+    for slug in [SLUG, PLAIN_SLUG] {
+        let other = if slug == SLUG { PLAIN_SLUG } else { SLUG };
+        for query in ["", "&fid=7002"] {
+            let page = page(&Fake::new().at(&format!("page={slug}{query}")));
+            let linked = format!("href=admin.php?page={slug}&fid=");
+            assert!(page.contains(&linked), "{slug}{query}: {page}");
+            let wrong = format!("page={other}&");
+            assert!(!page.contains(&wrong), "{slug}{query}: {page}");
+        }
+    }
+}
+
+#[test]
 fn a_negative_form_lists_nothing() {
     let page = page(&Fake::new().at("page=cfdb7-list.php&fid=-5"));
     assert!(page.contains("class=\"no-items\""), "{page}");

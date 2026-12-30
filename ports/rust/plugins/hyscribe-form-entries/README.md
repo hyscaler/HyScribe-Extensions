@@ -30,7 +30,8 @@ Contact Form CFDB7 1.4.5 as a plugin component (`hyscribe-plugin-form-entries`, 
 
 ## Not yet ported
 
-- The admin pages wait on HyScribe's host: it takes no `.php` in an admin page's slug (`cfdb7-list.php`, hyscaler/HyScribe#84), and takes no answer of its own (`respond`) on a page's `load-` action, which the CSV export needs. SDK 0.9 passes an admin page its query arguments (`fid`, `ufid`, `paged`, `s`, `orderby`, `order`, `csv`, `nonce`) and its POST, and sends a file the extension keeps from a page's `load-` action, which the export does not use yet. The menu is registered and the pages work once the host serves them; saving works today.
+- HyScribe takes no `.php` in an admin page's slug (hyscaler/HyScribe#84), so the Contact Forms page is `admin?page=cfdb7-list` rather than PHP's `admin?page=cfdb7-list.php`, and a bookmark or link made for PHP's address does not open it. The port asks for `cfdb7-list.php` first, so a host that takes it has PHP's address. The page hook and screen ID, `toplevel_page_cfdb7-list`, are PHP's either way.
+- The CSV export does not work yet: HyScribe takes no answer of its own (`respond`) on a page's `load-` action. SDK 0.9 sends a file the extension keeps from that action, which the export does not use yet.
 - Uploaded files are not copied to `uploads/cfdb7_uploads/`, so a file field is stored under its `{name}cfdb7_file` key with an empty name, and deleting an entry removes no file. The activation does not make that folder or its `index.php`, and `cfdb7_before_file_copy` is not applied.
 - The `cfdb7_database` filter, which hands out `$wpdb`, cannot cross to an extension.
 - The menu needs `cfdb7_access`: CFDB7's fallback to `manage_options` for a user without it is not ported.

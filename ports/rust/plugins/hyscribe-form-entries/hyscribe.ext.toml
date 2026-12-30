@@ -6,7 +6,7 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-form-entries"
-version = "1.4.5-1"
+version = "1.4.5-2"
 sdk = "0.9"
 replaces = "contact-form-cfdb7/contact-form-cfdb-7.php"
 replaces_versions = "=1.4.5"

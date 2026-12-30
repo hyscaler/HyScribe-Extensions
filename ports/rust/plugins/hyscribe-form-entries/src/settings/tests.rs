@@ -31,7 +31,9 @@ fn the_delimiter_is_sanitized_as_php_sanitizes_it() {
 fn submissions_come_first_among_the_links() {
     let case = &rows("setup.tsv", "links")[0];
     let given = Val::parse_json(&hex(&case[0])).unwrap();
-    assert_eq!(links(&given).json(), hex(&case[1]));
+    assert_eq!(links(&given, admin::SLUG).json(), hex(&case[1]));
+    let plain = hex(&case[1]).replace(admin::SLUG, admin::PLAIN_SLUG);
+    assert_eq!(links(&given, admin::PLAIN_SLUG).json(), plain);
 }
 
 #[test]

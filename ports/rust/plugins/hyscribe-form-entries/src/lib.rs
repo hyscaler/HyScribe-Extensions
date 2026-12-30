@@ -56,6 +56,7 @@ hyscribe_sdk::callbacks! {
         Sanitize => on_sanitize,
         Delimiter => on_delimiter,
         Links => on_links,
+        PlainLinks => on_plain_links,
         Styles => on_styles,
     }
 }
@@ -159,8 +160,16 @@ fn on_delimiter(_: Vec<Value>) -> Answer {
 }
 
 fn on_links(args: Vec<Value>) -> Answer {
+    Ok(submissions(args, admin::SLUG))
+}
+
+fn on_plain_links(args: Vec<Value>) -> Answer {
+    Ok(submissions(args, admin::PLAIN_SLUG))
+}
+
+fn submissions(args: Vec<Value>, slug: &str) -> Value {
     let links = args.into_iter().next().map(host::val).unwrap_or(Val::Null);
-    Ok(host::value(&settings::links(&links)))
+    host::value(&settings::links(&links, slug))
 }
 
 /// `admin-style.css`, which CFDB7 adds to every admin page.
@@ -186,19 +195,44 @@ fn schema(table: &str, charset: &str) -> String {
     )
 }
 
+/// The Contact Forms menu, under [`admin::SLUG`] or, when the host refuses
+/// it as no page slug, [`admin::PLAIN_SLUG`], and the Submissions link to
+/// the one taken. Requests run in instances `init` did not, so the link's
+/// slug is carried by which callback is on its filter. A page the host
+/// refuses otherwise leaves the rest working.
+fn add_pages(mut menu: impl FnMut(&str) -> Result<(), SdkError>) -> Result<(), SdkError> {
+    let (mut slug, mut link) = (admin::SLUG, Cb::Links);
+    let mut added = menu(slug);
+    if matches!(&added, Err(SdkError::Invalid(why)) if why.ends_with("is not a page slug")) {
+        (slug, link) = (admin::PLAIN_SLUG, Cb::PlainLinks);
+        added = menu(slug);
+    }
+    let _refused = added.and_then(|()| {
+        pages::add_submenu_page(
+            slug,
+            "CFDB7 Settings",
+            "Settings",
+            "manage_options",
+            settings::PAGE,
+            Cb::Settings,
+            None,
+        )
+    });
+    let filter = "plugin_action_links_contact-form-cfdb7/contact-form-cfdb-7.php";
+    hooks::on_filter(filter, link, 10, 1)
+}
+
 /// The plugin.
 pub struct FormEntries;
 
 impl Plugin for FormEntries {
     fn init() -> Result<(), String> {
-        let links = "plugin_action_links_contact-form-cfdb7/contact-form-cfdb-7.php";
         let (export, title) = ("cfdb7_export_section", "CSV Export");
         let done = [
             hooks::on_action("init", Cb::Init, 10, 0),
             hooks::on_action("wpcf7_before_send_mail", Cb::Save, 10, 3),
             hooks::on_action(&format!("load-{}", admin::SCREEN), Cb::Load, 10, 0),
             hooks::on_action("admin_enqueue_scripts", Cb::Styles, 10, 1),
-            hooks::on_filter(links, Cb::Links, 10, 1),
             hooks::on_filter("cfdb7_csv_delimiter", Cb::Delimiter, 10, 1),
             pages::register_setting(
                 settings::GROUP,
@@ -215,32 +249,21 @@ impl Plugin for FormEntries {
                 export,
                 "{}",
             ),
+            add_pages(|slug| {
+                pages::add_menu_page(
+                    "Contact Forms",
+                    "Contact Forms",
+                    CAPABILITY,
+                    slug,
+                    Cb::Page,
+                    "dashicons-list-view",
+                    None,
+                )
+            }),
         ];
         done.into_iter()
             .collect::<Result<Vec<()>, SdkError>>()
             .map_err(why)?;
-        // The host takes no `.php` in a page's slug yet: the pages wait for
-        // it, and submissions are saved meanwhile.
-        let _waiting = pages::add_menu_page(
-            "Contact Forms",
-            "Contact Forms",
-            CAPABILITY,
-            admin::SLUG,
-            Cb::Page,
-            "dashicons-list-view",
-            None,
-        )
-        .and_then(|()| {
-            pages::add_submenu_page(
-                admin::SLUG,
-                "CFDB7 Settings",
-                "Settings",
-                "manage_options",
-                settings::PAGE,
-                Cb::Settings,
-                None,
-            )
-        });
         Ok(())
     }
 
