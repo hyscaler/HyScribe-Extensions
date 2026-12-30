@@ -2,6 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
+## 1.0.32-1 (unreleased)
+
+Drop-in port for BlogHash 1.0.32 by Peregrine Themes, GNU General Public License v2 or later.
+
+- Asks for less: `show_on_front`, `page_on_front`, `page_for_posts`, `date_format` and `permalink_structure`, which every theme may read, are no longer asked for.
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
+
 ## 1.0.32 (Unreleased)
 
 Drop-in port for BlogHash 1.0.32 by Peregrine Themes, GNU General Public License v2 or later.
