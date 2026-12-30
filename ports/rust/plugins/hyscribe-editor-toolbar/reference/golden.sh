@@ -14,7 +14,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../../../.." && pwd)
 DOCKER="${DOCKER:-docker}"
 NAME="${HYSCRIBE_PHP_CONTAINER:-hyscribe-default-install-php}"
-sha=3f3447ed2d29e63e4cfbdd70fb4be9cac032d2103365a499e23726b72ec56a5b
+sha=d82aed60e1898756d9b0d5cc74d7ed05d2414d3e733f140c6d0a6ebdf0e74181
 zip="${TADV_ZIP:-$root/target/original/tinymce-advanced.5.10.1.zip}"
 echo "$sha  $zip" | sha256sum --check --status \
   || { echo "$zip: SHA-256 differs from the pinned one" >&2; exit 1; }
