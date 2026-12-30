@@ -203,7 +203,7 @@ impl Plugin for FormEntries {
             pages::register_setting(
                 settings::GROUP,
                 settings::OPTION,
-                "{\"type\":\"string\",\"default\":\",\"}",
+                "{\"type\":\"string\"}",
                 Some(Cb::Sanitize as u32),
             ),
             pages::add_settings_section(export, title, None, settings::GROUP),

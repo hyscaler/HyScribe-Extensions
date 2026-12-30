@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Builds Contact Form CFDB7's port into its HyScribe package,
-# hyscribe-form-entries-<version>.hyx: the manifest, the component built for
+# hyscribe-form-entries-<package version>.hyx: the manifest, the component built for
 # wasm32-wasip2, the licence and, as public/, the plugin's admin stylesheet
 # and readme.txt from its verified wordpress.org archive. Prints the
 # package's path. Needs the wasm32-wasip2 target, curl, unzip, zip and
@@ -16,6 +16,7 @@ root=$(cd "$here/../../../.." && pwd)
 slug=contact-form-cfdb7
 id=hyscribe-form-entries
 version=1.4.5
+package_version=1.4.5-1
 sha=8813b83b2045b6e7570f89c83ed086097c89d016f275a82e17a4817900892060
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
@@ -56,7 +57,7 @@ cp "$work/archive/$slug/readme.txt" "$package/public/readme.txt"
 cp "$work/archive/$slug/css/admin-style.css" "$package/public/css/admin-style.css"
 
 mkdir -p "$out"
-hyx="$(cd "$out" && pwd)/$id-$version.hyx"
+hyx="$(cd "$out" && pwd)/$id-$package_version.hyx"
 rm -f "$hyx"
 # Every file dated SOURCE_DATE_EPOCH, 1980 by default, so two builds match.
 find "$package" -exec touch -d "@${SOURCE_DATE_EPOCH:-315532800}" {} +
