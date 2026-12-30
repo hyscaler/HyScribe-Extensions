@@ -19,7 +19,7 @@ HyScribe GenerateBlocks is an independent port. It is not made, endorsed, sponso
 
 ## What is ported
 
-GenerateBlocks 2.5.2's front end as a plugin component (SDK 0.8, `hyscribe:sdk@0.8.0`), its logic in the package `gb` and checked against PHP GenerateBlocks 2.5.2 on WordPress 7.2.
+GenerateBlocks 2.5.2's front end as a plugin component (SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later), its logic in the package `gb` and checked against PHP GenerateBlocks 2.5.2 on WordPress 7.2.
 
 - The v2 blocks: Element, Text, Media, Shape, Query, Looper, Loop Item, No Results and Page Numbers, with their render callbacks, the tag processor work they do on the saved markup, `generateblocks_with_escaped_attributes()` and the Media block's width and height from its attachment.
 - The v1 blocks: Container (with its grid item, inner container, shape dividers, background image and dynamic tag names), Grid, Buttons, Headline, Button and Image, with every CSS rule `class-*-block.php` builds from their attributes, the global styles of `useGlobalStyle` and the `generateblocks_defaults` the plugin's own filters add.
@@ -57,7 +57,7 @@ Tested end to end on HyScribe 0.2.8 (installed unsigned, activated from the Plug
 - 1 page shows a post's excerpt with a GenerateBlocks block in it; 0.2.8 does not apply `excerpt_allowed_blocks`, so the excerpt drops the block and its CSS.
 - 1 search page lists page 120, with the query gaps above.
 
-On 0.2.8 the blocks' render callbacks are not called, so the port runs them on `render_block` at priority 10 and its late filter at 20, as the original's `render_block` filters; the package's `public/` files answer 404 there, so instant pagination's script loads only on later hosts.
+On 0.2.8 the blocks' render callbacks are not called, so the port runs them on `render_block` at priority 10 and its late filter at 20, as the original's `render_block` filters; the package's `public/` files answer 404 there, so instant pagination's script loads only on later hosts: HyScribe serves them from v0.2.9 on.
 
 ## Building and testing
 
