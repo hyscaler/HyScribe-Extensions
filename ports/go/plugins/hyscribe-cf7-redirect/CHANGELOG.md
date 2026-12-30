@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## 3.2.20-1 (unreleased)
+
+Drop-in port for Redirection for Contact Form 7 3.2.20 by Themeisle, GPLv3 or later.
+
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later, which serves the front end script and stylesheet from the package's `public/` files, so the browser is sent on.
+
 ## 3.2.20 (Unreleased)
 
 Drop-in port for Redirection for Contact Form 7 3.2.20 by Themeisle, GPLv3 or later.

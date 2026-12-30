@@ -18,7 +18,7 @@ HyScribe CF7 Redirect is an independent port. It is not made, endorsed, sponsore
 
 ## What is ported
 
-A Go plugin component built with TinyGo (SDK 0.8), matched against PHP Redirection for Contact Form 7 3.2.20 with Contact Form 7 6.2.6 on WordPress 7.2 over 34 recorded cases (23 submissions and 11 shortcodes):
+A Go plugin component built with TinyGo (SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later), matched against PHP Redirection for Contact Form 7 3.2.20 with Contact Form 7 6.2.6 on WordPress 7.2 over 34 recorded cases (23 submissions and 11 shortcodes):
 
 - The redirect action, on `wpcf7_before_send_mail` and `wpcf7_feedback_response` as PHP runs it: a form's active actions read from the `wpcf7r_action` posts and their meta in PHP's order, then a page's permalink or an external URL with the form's mail tags replaced, its scheme checked, the submitted fields added as a query (all or the chosen ones, raw or encoded) or posted as a hidden form, the delay, a script to run after and a new tab; the `redirect` entry the front end script reads in the feedback answer.
 - The honeypot action's entry in the answer, as PHP gives it.
@@ -32,14 +32,13 @@ A Go plugin component built with TinyGo (SDK 0.8), matched against PHP Redirecti
 
 - The actions other than the redirect: Send Mail (an HTML mail by default, which the host does not send), Fire Script (only offered with the legacy option), Save Lead and its leads list, the GDPR data erase request and Send to API.
 - The honeypot's field and its check: they are added through `wpcf7_contact_form_properties` and a form tag of their own, which the Contact Forms port does not fire or take from extensions.
-- Editing actions: the host serves post writes to extensions only in the Plugins screen's actions, so the settings page lists the stored actions and does not change them. Actions are made on a PHP site, or written to those posts and meta.
+- Editing actions: the settings page lists the stored actions and does not change them; SDK 0.9 lets an extension write its posts from its admin pages (`post_writes`), which the port does not use yet. Actions are made on a PHP site, or written to those posts and meta.
 - The paid add-ons and their licence checks, the Themeisle SDK, its survey and feedback screens, the AI features, the debug mode, the admin notices and the migration screens.
 - The filters `wpcf7r_manipulate_cf7_response_object` (its argument is the PHP object) and `shortcode_atts_wpcf7-redirect`.
 - The redirect of a form posted without Contact Form 7's script (`non_ajax_redirection()` on `wpcf7_submit`, which prints a script setting `window.location` or calling `window.open()` in the head of the page posted back, through the filter `wpcf7_redirect_url`): such a page shows the form's message and stays.
 
 ## Waits on the host
 
-- HyScribe 0.2.8 answers a plugin's public files 404, so the front end script does not run there and the browser is not sent on, though the feedback answer carries the redirect. HyScribe's change that serves an active plugin's public files (on its development branch, in no release yet) fixes it.
 - A page style that needs another is not enqueued: the front end stylesheet is registered without PHP's dependency on Contact Form 7's, which is enqueued before it, so the page prints them in PHP's order.
 - `do_shortcode()` is not available to extensions: a shortcode in an external URL is left as written.
 - The settings page is a top level menu item, where PHP adds it under Contact Form 7's Contact menu: the host refuses a page under another extension's menu ("wpcf7 is not a menu").
@@ -60,7 +59,7 @@ A Go plugin component built with TinyGo (SDK 0.8), matched against PHP Redirecti
 
 `reference/browser.sh <HyScribe checkout> <release archive> <contact forms .hyx> <package> [report folder]` reuses the Contact Forms port's browser check (the `Browser` class of its `reference/browser.py` drives the headless Chromium of HyScribe's pinned screenshot image) for each scenario of `reference/browser.py`, served once by PHP WordPress with Contact Form 7 6.2.6 and Redirection for Contact Form 7 3.2.20 and once by a HyScribe release with the Contact Forms package and this one, each over a fresh fixture database. Each scenario stores the form's redirect action as Redirection stores it, types into the form, sends it, and keeps the page's script and style tags, the feedback answer, the main frame's navigations, the final URL and page, the windows opened, the delay before the redirect, the message and tips shown and the console's errors. An external test site on the same network shows what it was sent. The script exits 1 when the sides differ beyond the known differences. It takes `CF7_ZIP` and `RED_ZIP` for the pinned archives, HyScribe's `db.sh` variables, `CF7R_BROWSER_NAME` for its containers' names and `HYSCRIBE_SHOTS_IMAGE` for the browser's image.
 
-With HyScribe 0.2.8 and the change that serves an active plugin's public files, PHP and HyScribe match in every scenario with JavaScript, with no console errors on either side:
+With HyScribe 0.2.8 and the change that serves an active plugin's public files, released in v0.2.9, PHP and HyScribe match in every scenario with JavaScript, with no console errors on either side:
 
 - To a page: the browser ends on `http://wp.test/?page_id=101`, the Thanks page.
 - To a page with the fields as a query: `http://wp.test/?page_id=101&your-name=Ada%20Lovelace&your-email=ada@example.test&your-subject=Engines%20&%20more&your-message=A%20note%20on%20the%20analytical%20engine.`
@@ -75,7 +74,7 @@ Without JavaScript the sides differ, as the port leaves out the non-AJAX fallbac
 - JavaScript off: both pages posted back show "Thank you for your message. It has been sent."; PHP's head also carries `window.location="http:\/\/wp.test\/?page_id=101&your-name=..."`, which a browser without JavaScript does not run, and HyScribe's page carries none.
 - Contact Form 7's script refused, the page's other scripts running: PHP's page posted back sends the browser on to the Thanks page with the fields as a query; HyScribe's stays on the form with its message.
 
-HyScribe 0.2.8 itself answers the plugins' scripts 404, so the form posts back without JavaScript, as in the second case.
+HyScribe 0.2.8 itself answered the plugins' scripts 404, so the form posted back without JavaScript, as in the second case. HyScribe serves an active plugin's public files from v0.2.9 on.
 
 ## Release notes
 

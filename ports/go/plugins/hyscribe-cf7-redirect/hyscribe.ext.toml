@@ -6,8 +6,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-cf7-redirect"
-version = "3.2.20"
-sdk = "0.8"
+version = "3.2.20-1"
+sdk = "0.9"
 replaces = "wpcf7-redirect/wpcf7-redirect.php"
 replaces_versions = "=3.2.20"
 compatibility = "partial"
