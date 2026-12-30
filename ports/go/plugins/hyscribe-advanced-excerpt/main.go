@@ -204,8 +204,11 @@ func filterExcerpt(content string, s *ae.Settings) string {
 	// Use custom excerpt if no_custom_from_custom is set, but never for
 	// password-protected posts: the filter content already holds the
 	// password form, and get_post_field would leak the stored excerpt.
-	passwordRequired, _ := hs.IsErr("post_password_required")
-	if s.NoCustom && s.NoCustomFromCustom && !passwordRequired {
+	// Treat a host error as "password required" (safe side): on v0.2.13
+	// the host does not answer post_password_required for plugins, so
+	// this path has no effect until the host serves it.
+	passwordRequired, pwErr := hs.IsErr("post_password_required")
+	if s.NoCustom && s.NoCustomFromCustom && pwErr == nil && !passwordRequired {
 		customExcerpt := hostText("get_post_field", hs.Text("post_excerpt"), hs.Int(postID))
 		if strings.TrimSpace(customExcerpt) != "" {
 			text = customExcerpt

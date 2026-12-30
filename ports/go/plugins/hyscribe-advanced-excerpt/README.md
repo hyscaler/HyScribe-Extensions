@@ -56,6 +56,13 @@ SDK 0.8 wires:
 - The `tribe_events` post type archive exclusion
 - Translations (strings go through the host's translation call when wired)
 
+## Host limitations
+
+- `post_password_required` is not served to plugins in HyScribe v0.2.13.
+  The "use the custom excerpt" option (`NoCustomFromCustom`) has no effect
+  until the host serves it: the port treats a host error as "password
+  required" and leaves the filter content alone, which is the safe side.
+
 ## Building and testing
 
 See [../../AGENTS.md](../../AGENTS.md). In short, from this folder: `go test -cover ./ae/` and `HYSCRIBE_SRC=<HyScribe checkout> ./build.sh [out folder]`.
