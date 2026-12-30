@@ -18,7 +18,7 @@ This port is independent. It is not made, endorsed, sponsored or supported by El
 
 ## What is ported
 
-Hello Biz 1.2.2's front end as a theme component (SDK 0.8, `hyscribe:sdk@0.8.0`), its logic in the package `biz` and checked against PHP Hello Biz 1.2.2 on WordPress 7.2.
+Hello Biz 1.2.2's front end as a theme component (SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later), its logic in the package `biz` and checked against PHP Hello Biz 1.2.2 on WordPress 7.2.
 
 - The twelve template files: `index.php`, `header.php`, `footer.php`, `sidebar.php`, `comments.php`, `searchform.php` and the template parts `404`, `archive`, `footer`, `header`, `search` and `single`, byte for byte as PHP prints them.
 - Theme setup on `after_setup_theme`: `$content_width` (800, filter `hello-plus-theme/content_width`), the menu locations Header and Footer, the theme supports (post thumbnails, feed links, title tag, HTML5, custom logo, editor style, wide alignment, editor styles) and WooCommerce's, each behind its `hello-plus-theme/*` filter, and the version option `hello_biz_theme_version` written in the admin as PHP writes it.
@@ -42,7 +42,7 @@ Hello Biz 1.2.2's front end as a theme component (SDK 0.8, `hyscribe:sdk@0.8.0`)
 
 ## Hosts
 
-Tested end to end on HyScribe 0.2.8 (unpacked into `hyscribe/themes/hello-biz/` and approved by hand, as 0.2.8 installs no theme package), over the default install and Theme Test Data fixtures in primary mode: the theme's markup matched PHP's on every page that rendered. On 0.2.8 a search of more than one page, a password protected post and the archive of a term with a description answer the critical error page (`found_posts`, `comments_template()` and `the_archive_description()` are not served there), and core's block styles, pingbacks, `large` image sizes and excerpts with embeds differ from PHP's; these are the host's. In shadow mode the theme cannot read its settings, so no page renders.
+Tested end to end on HyScribe 0.2.8 (unpacked into `hyscribe/themes/hello-biz/` and approved by hand, as 0.2.8 installs no theme package, where HyScribe 0.2.9 and later install it with `hyscribe theme install`), over the default install and Theme Test Data fixtures in primary mode: the theme's markup matched PHP's on every page that rendered. On 0.2.8 a search of more than one page, a password protected post and the archive of a term with a description answer the critical error page (`found_posts`, `comments_template()` and `the_archive_description()` are not served there), and core's block styles, pingbacks, `large` image sizes and excerpts with embeds differ from PHP's; these are the host's. In shadow mode the theme cannot read its settings, so no page renders.
 
 ## Building and testing
 
