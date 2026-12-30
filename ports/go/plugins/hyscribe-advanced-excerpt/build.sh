@@ -1,14 +1,22 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Builds Advanced Excerpt's port into its HyScribe package.
+# Builds Advanced Excerpt's port into its HyScribe package,
+# hyscribe-advanced-excerpt-<version>.hyx: the manifest, the component built
+# with TinyGo, the licence and the third party notices
+# (public/THIRD-PARTY-NOTICES). Prints the package's path.
+# Needs Go 1.26, TinyGo 0.45, wasm-tools 1.264, git, curl, unzip, zip and
+# sha256sum, and HYSCRIBE_SRC set to a HyScribe checkout with the tag of the
+# SDK's WIT (v0.2.8, hyscribe:sdk@0.8.0):
+#   HYSCRIBE_SRC=../HyScribe ports/go/plugins/hyscribe-advanced-excerpt/build.sh [out folder]
+# ADVANCED_EXCERPT_ZIP=<file> reads the archive from there instead of downloading it.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../../.." && pwd)
 slug=advanced-excerpt
 id=hyscribe-advanced-excerpt
 version=4.5
-sha=124e3736dd8ba06bac36c723834ab521393e0738bdbd8ef65e18fe245d172c49
+sha=b71c086ad60532359dac857d6dfa66f9c64d66e071dea8f98a2e24b8e17d76ea
 wit_tag=v0.2.8
 wit_sha=fde7d0871e324d5dc0464d3420913c3d90ae0f35735e109033f5721dac6946d0
 out=${1:-$root/target/packages}
@@ -41,6 +49,10 @@ if [ -z "${ADVANCED_EXCERPT_ZIP:-}" ]; then
 fi
 echo "$sha  $zip" | sha256sum --check --status \
   || { echo "$zip: SHA-256 differs from the pinned one" >&2; exit 1; }
+if unzip -Z1 "$zip" | grep -qv "^$slug/"; then
+  echo "$zip: an entry outside $slug/" >&2
+  exit 1
+fi
 
 package="$work/package"
 mkdir -p "$package/public"

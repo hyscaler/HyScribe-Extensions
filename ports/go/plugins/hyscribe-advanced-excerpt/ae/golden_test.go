@@ -122,14 +122,10 @@ func TestGoldenActivate(t *testing.T) {
 		switch name {
 		case "fresh":
 			// After activation on a fresh install, the plugin stores defaults.
-			// The golden data should reflect the original's activation output.
+			// activate_plugin must be called without silent=true (4th arg)
+			// or the activation hook never runs and this records "false".
 			if data == "false" {
-				// NOTE: activate.tsv may need re-recording. The original PHP
-				// plugin stores defaults on activation, but golden.php may
-				// have recorded before the activation hook ran. If this row
-				// says "false", the recording needs updating with
-				// activate_plugin called without silent=true.
-				t.Logf("%s: golden records 'false'; may need re-recording", name)
+				t.Errorf("%s: golden records 'false'; re-record with activate_plugin called without silent=true", name)
 			}
 		case "kept":
 			// When an option already exists, activation does not overwrite.

@@ -21,15 +21,27 @@ import (
 type Value = types.Value
 
 func Null() Value           { return Value{F0: types.ValueKindNull} }
+func Bool(b bool) Value     { return Value{F0: types.ValueKindBoolean, F1: b2i(b)} }
 func Int(n int64) Value     { return Value{F0: types.ValueKindInt, F1: n} }
+func Float(f float64) Value { return Value{F0: types.ValueKindFloat, F2: f} }
 func Text(s string) Value   { return Value{F0: types.ValueKindText, F3: s} }
 func JSON(raw string) Value { return Value{F0: types.ValueKindJSON, F3: raw} }
 
+// Kinds of a Value.
 const (
-	KindText = types.ValueKindText
-	KindJSON = types.ValueKindJSON
-	KindInt  = types.ValueKindInt
+	KindBool  = types.ValueKindBoolean
+	KindInt   = types.ValueKindInt
+	KindFloat = types.ValueKindFloat
+	KindText  = types.ValueKindText
+	KindJSON  = types.ValueKindJSON
 )
+
+func b2i(b bool) int64 {
+	if b {
+		return 1
+	}
+	return 0
+}
 
 type Callback func(args []Value) (Value, error)
 type Plugin struct {
