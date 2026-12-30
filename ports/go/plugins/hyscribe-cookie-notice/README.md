@@ -18,7 +18,7 @@ HyScribe Cookie Notice is an independent port. It is not made, endorsed, sponsor
 
 ## What is ported
 
-The banner as the plugin shows it when it is not connected to the vendor's Cookie Compliance service, as a Go plugin component built with TinyGo (SDK 0.8), matched against PHP Cookie Notice 3.1.22 on WordPress 7.2 over 29 option states, 744 recorded rows (591 function rows, 121 pages, 29 states, 3 settings screens), and its own copies of PHP and WordPress functions (`esc_url_raw()`, `json_decode()` and `json_encode()`, `intval()`, string conversion, `stripcslashes()`, `sanitize_html_class()`, `esc_attr()`, `esc_textarea()`, `shortcode_parse_atts()`) against 284 more:
+The banner as the plugin shows it when it is not connected to the vendor's Cookie Compliance service, as a Go plugin component built with TinyGo (SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later), matched against PHP Cookie Notice 3.1.22 on WordPress 7.2 over 29 option states, 744 recorded rows (591 function rows, 121 pages, 29 states, 3 settings screens), and its own copies of PHP and WordPress functions (`esc_url_raw()`, `json_decode()` and `json_encode()`, `intval()`, string conversion, `stripcslashes()`, `sanitize_html_class()`, `esc_attr()`, `esc_textarea()`, `shortcode_parse_atts()`) against 284 more:
 
 - The banner on `wp_footer` and `login_footer` at priority 1000: its markup, text, buttons, privacy policy link, revoke button, position, colours and opacity, its classes and effects, through `wp_kses_post()` as PHP prints it.
 - When it shows: the consent cookie `cookie_notice_accepted` and the `hu-consent` cookie, the bot detection (its crawler pattern), the preview and page builder parameters, the logged in and conditional display rules (pages, page types, post types and taxonomies).
@@ -50,9 +50,8 @@ Everything tied to the vendor's Cookie Compliance service is left out, and the p
 
 ## Waits on the host
 
-- A block theme's pages do not fire `wp_footer` to extensions (hyscaler/HyScribe#81), so the banner prints only with a classic theme until then.
 - `wp_print_footer_scripts` is not fired to extensions, so the body blocking code is not printed.
-- `login_footer` (hyscaler/HyScribe#78) and `login_enqueue_scripts` are not fired to extensions, so the banner does not show on the login screen.
+- `login_enqueue_scripts` is not fired to extensions, so the banner's script and stylesheet are not loaded on the login screen. `login_footer` is fired from HyScribe 0.2.9 on as a sensitive hook, which the site's owner approves on the Permissions screen; while it is not approved the banner does not show there.
 
 ## Testing
 
