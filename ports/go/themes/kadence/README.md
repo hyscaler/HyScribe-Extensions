@@ -18,7 +18,7 @@ This port is independent. It is not made, endorsed, sponsored or supported by Ka
 
 ## What is ported
 
-Kadence 1.6.0.2's front end as a theme component (SDK 0.8, `hyscribe:sdk@0.8.0`), its logic in the package `kd` and checked against PHP Kadence 1.6.0.2 on WordPress 7.2.
+Kadence 1.6.0.2's front end as a theme component (SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later), its logic in the package `kd` and checked against PHP Kadence 1.6.0.2 on WordPress 7.2.
 
 - Templates, byte for byte as PHP prints them: `index.php`, `single.php`, `page.php`, `404.php`, `header.php`, `footer.php`, `sidebar.php`, `comments.php` and the parts of `template-parts/` for the header and footer builders, content, titles and archive titles.
 - The header builder: the top, main and bottom rows and their columns, the logo with the site title and tagline in every layout, the primary and secondary navigation, HTML, button, social and search items with the search modal, the mobile header, its items and trigger, the drawer, and the transparent and sticky headers.
@@ -56,7 +56,7 @@ Kadence 1.6.0.2's front end as a theme component (SDK 0.8, `hyscribe:sdk@0.8.0`)
 
 ## Hosts
 
-Installed by hand on HyScribe 0.2.8 (unpacked into `hyscribe/themes/kadence/` and approved, as 0.2.8 installs no theme package) over the default install and Theme Test Data fixtures in primary mode: setup, menus, sidebars and assets register, and every page answers the critical error page, because 0.2.8 does not serve template tags the theme needs on every page, among them `wp_page_menu()` (the header's menu when none is assigned), `wp_nav_menu()` with Kadence's arguments, `get_post_mime_type()` of an attachment, `post_password_required()`, `the_ID()`, `is_post_type_archive()`, `is_email()`, `wp_print_styles()`, `get_post_types()` and `wpautop()`. Tags 0.2.8 serves through other interfaces are answered from them: post and term meta, `get_posts()` of IDs, the thumbnail ID, `wp_get_attachment_image()`, `date_i18n()` and the post times.
+Installed by hand on HyScribe 0.2.8 (unpacked into `hyscribe/themes/kadence/` and approved, as 0.2.8 installs no theme package, where HyScribe 0.2.9 and later install it with `hyscribe theme install`) over the default install and Theme Test Data fixtures in primary mode: setup, menus, sidebars and assets register, and every page answers the critical error page, because 0.2.8 does not serve template tags the theme needs on every page, among them `wp_page_menu()` (the header's menu when none is assigned), `wp_nav_menu()` with Kadence's arguments, `get_post_mime_type()` of an attachment, `post_password_required()`, `the_ID()`, `is_post_type_archive()`, `is_email()`, `wp_print_styles()`, `get_post_types()` and `wpautop()`. Tags 0.2.8 serves through other interfaces are answered from them: post and term meta, `get_posts()` of IDs, the thumbnail ID, `wp_get_attachment_image()`, `date_i18n()` and the post times.
 
 ## Building and testing
 
