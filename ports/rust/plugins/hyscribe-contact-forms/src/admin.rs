@@ -12,6 +12,7 @@ use hyscribe_sdk::i18n::translate;
 use crate::escape::esc_url;
 use crate::text::{Att, format_atts};
 
+pub mod dashboard;
 pub mod editor;
 #[cfg(test)]
 pub(crate) mod golden;

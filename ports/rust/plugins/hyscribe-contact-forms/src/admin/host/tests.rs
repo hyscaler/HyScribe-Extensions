@@ -133,13 +133,19 @@ fn the_menu_and_capabilities_are_registered() {
 }
 
 #[test]
-fn the_dashboard_leads_to_the_forms() {
+fn the_dashboard_counts_the_forms() {
     let host = site(&EDITOR, "{}");
-    let forms = "http://127.0.0.1:8081/hs-admin/admin?page=wpcf7&a=b";
-    host.state(|state| state.values.insert("admin_url".into(), text(forms)));
-    let page = "<div class=\"wrap\"><h1>Contact Form 7 Dashboard</h1><p>Contact Form 7&#039;s dashboard widgets are not part of this port.</p><p><a href=\"http://127.0.0.1:8081/hs-admin/admin?page=wpcf7&amp;a=b\">Contact Forms</a></p></div>";
-    assert_eq!(dashboard(Vec::new()), Ok(text(page)));
-    host.state(|state| state.values.remove("admin_url"));
+    ask(&host, "{}", "{}");
+    let Ok(Value::Text(page)) = dashboard(Vec::new()) else {
+        panic!("no page");
+    };
+    let forms =
+        "<a href=\"http://127.0.0.1:8081/wp-admin/admin.php?page=wpcf7\">1 Contact form</a>";
+    assert!(page.contains(forms), "{page}");
+    assert!(page.contains("<div id=\"dashboard-widgets-wrap\">"));
+    host.state(|state| state.fails.insert("query.posts"));
+    assert!(dashboard(Vec::new()).is_err());
+    host.state(|state| state.fails.insert("superglobals.get"));
     assert!(dashboard(Vec::new()).is_err());
 }
 
@@ -423,6 +429,8 @@ fn the_list_is_read_without_a_search() {
     assert!(host.state(|state| state.queries.is_empty()));
     host.state(|state| state.values.insert("admin_url".into(), Value::Null));
     assert!(forms(Vec::new()).is_ok());
+    host.state(|state| state.values.remove("admin_url"));
+    assert!(own_page("Contact Forms", "x").is_err());
 }
 
 /// What another extension is handed on `hook`, each call's arguments.

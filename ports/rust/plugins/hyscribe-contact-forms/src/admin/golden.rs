@@ -107,6 +107,12 @@ fn pages_of(golden: &str) -> Vec<Case> {
     .collect()
 }
 
+/// What the dashboard's News widget answers by Ajax.
+pub(crate) fn news() -> String {
+    let row = GOLDEN.lines().find_map(|line| line.strip_prefix("news\t"));
+    unhex(row.unwrap_or_default())
+}
+
 /// The recorded saves, copies and deletes.
 pub(crate) fn saves() -> Vec<Case> {
     saves_of(GOLDEN)
@@ -188,10 +194,11 @@ impl Golden {
             let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
             (urldecode(name), urldecode(value))
         });
-        let validated = match case.name.starts_with("list-validated") {
-            true => ("6.2.6".into(), 1),
-            false => (String::new(), 0),
-        };
+        let validated =
+            match case.name.starts_with("list-validated") || case.name == "dashboard-validated" {
+                true => ("6.2.6".into(), 1),
+                false => (String::new(), 0),
+            };
         Golden {
             user: case.user,
             uri: format!("/wp-admin/admin.php?{query}"),

@@ -14,7 +14,8 @@
 // name, local date and properties as JSON, with its locale, hash and stored
 // configuration errors; `page`, a screen: case, user,
 // page, query, filtered (DISALLOW_UNFILTERED_HTML), output; `save`, a write:
-// case, user, query, posted form as JSON, filtered, its answer as JSON. Text
+// case, user, query, posted form as JSON, filtered, its answer as JSON;
+// `news`, what the dashboard's News widget fetches by Ajax (below). Text
 // fields are hex.
 //
 // Run by admin-addon-golden.php, which defines CF7_GOLDEN_ADDON, it runs
@@ -35,7 +36,7 @@ function cf7_golden_forms() {
 function cf7_golden_mask( $text ) {
 	$new = (int) get_option( 'cf7_golden_new' );
 	$ids = array_merge( array( -1, 999999 ), cf7_golden_forms(), $new ? array( $new ) : array() );
-	$actions = array( 'bulk-posts', 'wpcf7-bulk-validate' );
+	$actions = array( 'bulk-posts', 'wpcf7-bulk-validate', 'closedpostboxes', 'meta-box-order' );
 	foreach ( $ids as $id ) {
 		foreach ( array( 'save', 'copy', 'delete' ) as $verb ) {
 			$actions[] = "wpcf7-$verb-contact-form_$id";
@@ -86,6 +87,11 @@ function cf7_golden_cases() {
 	$cases[] = array( 'edit-missing', 1, 'wpcf7', 'post=999999&action=edit' );
 	$cases[] = array( 'new-message', 1, 'wpcf7-new', 'message=failed' );
 	$cases[] = array( 'integration', 1, 'wpcf7-integration', '' );
+	foreach ( array( 1, 801, 802 ) as $user ) {
+		$cases[] = array( 'dashboard-' . USERS[ $user ], $user, 'wpcf7-dashboard', '' );
+	}
+	$cases[] = array( 'dashboard-none', 1, 'wpcf7-dashboard', '', null, false, 0, false, true );
+	$cases[] = array( 'dashboard-validated', 1, 'wpcf7-dashboard', 'message=saved', null, false, 0, true );
 
 	$mail = array(
 		'recipient' => ' [_site_admin_email] ',
@@ -190,11 +196,24 @@ function cf7_golden_request( $index ) {
 	$filtered = $case[5] ?? false;
 	$per_page = $case[6] ?? 0;
 	$validated = $case[7] ?? false;
+	$empty = $case[8] ?? false;
 	if ( $filtered ) {
 		define( 'DISALLOW_UNFILTERED_HTML', true );
 	}
 	$wpdb->query( 'START TRANSACTION' );
 	wp_set_current_user( $user );
+	if ( 'wpcf7-dashboard' === $page ) {
+		// No update offered, as HyScribe tells an extension of none.
+		add_filter( 'site_transient_update_plugins', static function ( $value ) {
+			if ( is_object( $value ) ) {
+				unset( $value->response[ WPCF7_PLUGIN_BASENAME ] );
+			}
+			return $value;
+		} );
+	}
+	if ( $empty ) {
+		$wpdb->query( "DELETE FROM $wpdb->posts WHERE post_type = 'wpcf7_contact_form'" );
+	}
 	if ( $per_page ) {
 		update_user_meta( $user, 'wpcf7_contact_forms_per_page', $per_page );
 	}
@@ -378,6 +397,39 @@ function cf7_golden_teardown() {
 	$wpdb->query( "ALTER TABLE $wpdb->posts AUTO_INCREMENT = 1" );
 }
 
+// `news`: what the News widget's Ajax action prints for the administrator
+// while the site makes no outbound request (WP_HTTP_BLOCK_EXTERNAL):
+// wp_widget_rss_output() of a feed SimplePie could not fetch. Its row:
+// `news`, the output.
+function cf7_golden_news() {
+	global $wpdb;
+	$wpdb->query( 'START TRANSACTION' );
+	wp_set_current_user( 1 );
+	$_GET = array( 'action' => 'wpcf7-dashboard-widgets', 'widget' => 'dashboard_primary' );
+	$_REQUEST = $_GET;
+	add_filter( 'wp_die_ajax_handler', static fn () => static function () {
+		throw new CF7_Golden_Stop( '' );
+	} );
+	ob_start();
+	try {
+		do_action( 'wp_ajax_wpcf7-dashboard-widgets' );
+	} catch ( CF7_Golden_Stop $stop ) {
+	}
+	$printed = ob_get_clean();
+	echo "news\t", bin2hex( $printed ), "\n";
+	$wpdb->query( 'ROLLBACK' );
+}
+
+if ( 'news' === ( $argv[1] ?? '' ) ) {
+	define( 'WP_ADMIN', true );
+	define( 'DOING_AJAX', true );
+	define( 'WP_HTTP_BLOCK_EXTERNAL', true );
+	$_SERVER['HTTP_HOST'] = '127.0.0.1:8081';
+	require '/var/www/html/wp-load.php';
+	require_once ABSPATH . 'wp-admin/includes/admin.php';
+	cf7_golden_news();
+	return;
+}
 if ( isset( $argv[1] ) ) {
 	define( 'WP_ADMIN', true );
 	$_SERVER['HTTP_HOST'] = '127.0.0.1:8081';
@@ -392,5 +444,8 @@ require '/var/www/html/wp-load.php';
 cf7_golden_setup();
 foreach ( array_keys( cf7_golden_cases() ) as $index ) {
 	passthru( 'php ' . escapeshellarg( $argv[0] ) . ' ' . $index );
+}
+if ( ! defined( 'CF7_GOLDEN_ADDON' ) ) {
+	passthru( 'php ' . escapeshellarg( $argv[0] ) . ' news' );
 }
 cf7_golden_teardown();

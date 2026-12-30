@@ -196,12 +196,22 @@ pub(crate) fn menu() -> Result<(), SdkError> {
     added.into_iter().collect()
 }
 
-/// `wpcf7_admin_dashboard_page()`, whose widgets are not ported: a page of the
-/// port's own, so the menu's first item does not open an empty one.
+/// `wpcf7_admin_dashboard_page()`: the dashboard with the count of the forms.
 pub(crate) fn dashboard(_: Vec<Value>) -> Answer {
-    let title = translate("Contact Form 7 Dashboard");
-    let message = "Contact Form 7's dashboard widgets are not part of this port.";
-    own_page(&title, message).map(Value::Text)
+    let site = Host::read().map_err(why)?;
+    let all = all_forms()?;
+    super::dashboard::page(&site, all.total).map(Value::Text)
+}
+
+/// `WPCF7_ContactForm::find()` of every form, as the count and the
+/// validation page read them.
+fn all_forms() -> Result<query::Found, String> {
+    query::Query::new()
+        .var("post_type", &hyscribe_sdk::json::string(POST_TYPE))
+        .var("post_status", "\"any\"")
+        .var("posts_per_page", &hyscribe_sdk::json::string("-1"))
+        .posts()
+        .map_err(why)
 }
 
 /// A page that says what the port leaves out and leads to the forms.
@@ -340,8 +350,7 @@ pub(crate) fn forms(_: Vec<Value>) -> Answer {
         query.posts().map_err(why)
     };
     if action == "validate" && site.can("wpcf7_edit_contact_forms", None) {
-        let all = found(&[("posts_per_page", "-1".into())])?;
-        return list::validate_page(&site, all.total).map(Value::Text);
+        return list::validate_page(&site, all_forms()?.total).map(Value::Text);
     }
     if !request(&site, "s").is_empty() {
         let message = "Searching the contact forms is not part of this port.";

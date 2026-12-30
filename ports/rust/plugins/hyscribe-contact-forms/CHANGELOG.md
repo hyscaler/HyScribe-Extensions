@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## 6.2.6-6 (Unreleased)
+
+Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.
+
+- The Contact Form 7 Dashboard is ported, where the menu's first item said it was not: its heading, the `wpcf7_admin_warnings` and `wpcf7_admin_notices` notices and `#dashboard-widgets-wrap` with the five widgets of `wpcf7_dashboard_widgets()` in `wp_dashboard()`'s four columns, each a postbox as `do_meta_boxes()` prints it with its move and toggle buttons and the `closedpostboxes` and `meta-box-order` nonces. At a Glance counts the contact forms and links to their list, then names the version running; Get Support, Spam Protection and Save Messages print their links. News shows what its Ajax action answers while the site makes no outbound request, `wp_widget_rss_output()`'s RSS error for the feed, in place of the loading text Contact Form 7's admin script replaces: the port fetches no feed and packages no admin script. The menu's first item stays Contact, where PHP's is Dashboard: the host refuses a second page of the parent's slug, `add_submenu_page( 'wpcf7-dashboard', ..., 'wpcf7-dashboard' )`. The widgets show in their registered order for every user, as hs-admin keeps no order, closed or hidden state for an extension's page, and the screen has no Screen Options. Matched against PHP Contact Form 7 6.2.6 on WordPress 7.2 for the administrator, an editor and an author, with forms and with none, with the configuration reminder and without, and the News widget's Ajax answer (`reference/admin-golden.php`).
+
 ## 6.2.6-5 (Unreleased)
 
 Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.
