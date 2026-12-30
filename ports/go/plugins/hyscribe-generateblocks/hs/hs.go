@@ -131,6 +131,21 @@ func AddAction(hook string, cb uint32, priority int32, accepted uint32) error {
 // ApplyFilters is apply_filters() of a hook the plugin fires, over the
 // other extensions' callbacks on it. The plugin's own callbacks are never
 // on its own hooks.
+// Hooked is whether another extension has a callback on hook, so that a
+// value it would be handed is only made for one.
+func Hooked(hook string) bool {
+	chain, err := answer(hooks.Chain(hook))
+	if err != nil {
+		return false
+	}
+	for _, link := range chain.F1.Slice() {
+		if link.Others() != nil {
+			return true
+		}
+	}
+	return false
+}
+
 func ApplyFilters(hook string, value Value, args ...Value) Value {
 	chain, err := answer(hooks.Chain(hook))
 	if err != nil {

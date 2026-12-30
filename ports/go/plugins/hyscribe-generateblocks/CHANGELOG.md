@@ -2,6 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
+## 2.5.2-2 (unreleased)
+
+Drop-in port for GenerateBlocks 2.5.2 by Tom Usborne, GPLv2 or later.
+
+- A long page of v1 Containers around deep blocks of other plugins no longer runs the plugin out of memory, which left the page without GenerateBlocks's styles and wrappers. The CSS made a copy of every block with all its inner blocks for `generateblocks_modify_block_data`, and handed it to the host, even with no callback on that filter; it now does so only when another extension has one. The `render_block` filters read only the name of a block of another plugin and leave it as it is, without decoding the whole block the host hands them.
+- The page goldens hold such a page (`reference/long-page.py`: ten v1 Containers with inner containers, headlines and a button around 134 KB of other blocks, seven deep), and the tests bound what its CSS and `render_block` calls allocate.
+
 ## 2.5.2-1 (unreleased)
 
 Drop-in port for GenerateBlocks 2.5.2 by Tom Usborne, GPLv2 or later.

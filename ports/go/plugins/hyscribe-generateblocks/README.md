@@ -61,7 +61,7 @@ On 0.2.8 the blocks' render callbacks are not called, so the port runs them on `
 
 ## Building and testing
 
-See [../../AGENTS.md](../../AGENTS.md). In short, from this folder: `go test -cover ./gb/` and `HYSCRIBE_SRC=<HyScribe checkout> ./build.sh [out folder]`. The goldens (`tests/golden/`): `css.tsv.gz` (2,880 rows from 480 random v1 attribute sets in four option states), `functions.tsv.gz` (6,132 rows of the PHP and WordPress helpers the port reimplements) and `pages.tsv.gz` (39 pages in four states, each with its blocks, queries, CSS and scripts), recorded by `reference/golden.sh`; `reference/e2e.sh` compares a HyScribe release with the package installed against them.
+See [../../AGENTS.md](../../AGENTS.md). In short, from this folder: `go test -cover ./gb/` and `HYSCRIBE_SRC=<HyScribe checkout> ./build.sh [out folder]`. The goldens (`tests/golden/`): `css.tsv.gz` (2,880 rows from 480 random v1 attribute sets in four option states), `functions.tsv.gz` (6,132 rows of the PHP and WordPress helpers the port reimplements) and `pages.tsv.gz` (40 pages in four states, each with its blocks, queries, CSS and scripts, the last a long page of v1 Containers from `reference/long-page.py`), recorded by `reference/golden.sh`; `reference/e2e.sh` compares a HyScribe release with the package installed against them.
 
 ## Release notes
 

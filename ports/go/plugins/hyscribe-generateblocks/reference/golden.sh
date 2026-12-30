@@ -9,7 +9,7 @@
 # with the default options, a wider container, other breakpoints and a right-to-left locale (css-cases.php);
 # tests/golden/functions.tsv.gz what the PHP functions the port redoes answer
 # over random inputs (functions.php). The test
-# content of content.sql is added and deleted after. Needs php.sh up over a
+# content of content.sql, and before its request the long page of long-page.py, are added and deleted after. Needs php.sh up over a
 # fresh db.sh up, unzip, sha256sum, gzip, curl and python3; GB_ZIP=<file>
 # reads the pinned archive from there instead of
 # target/original/generateblocks.2.5.2.zip.
@@ -62,6 +62,9 @@ mkdir -p "$out"
 : > "$work/pages.tsv"
 while read -r state path; do
   case "$state" in ''|'#'*) continue ;; esac
+  # The long page is added for its own request, the last, so that the
+  # queries of the other pages do not list it.
+  [ "$path" != "/?page_id=125" ] || python3 -I "$here/long-page.py" | sql
   curl -sS -b "gb_golden_state=$state" "http://127.0.0.1:$PORT$path" > "$work/page.html"
   printf '%s\t%s\t%s\n' "$state" "$path" "$(python3 -I "$here/extract.py" < "$work/page.html")" >> "$work/pages.tsv"
 done < "$here/requests.list"

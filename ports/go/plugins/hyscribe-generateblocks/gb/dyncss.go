@@ -64,9 +64,13 @@ func (e *Env) blockData(blocks []*Block, data V, depth int) V {
 			"generateblocks/loop-item", "generateblocks/query-page-numbers":
 			push(data, short, attrs)
 		}
-		withAttrs := b.PHP()
-		withAttrs.Set("attrs", attrs)
-		data = e.Host.Apply("generateblocks_modify_block_data", data, withAttrs)
+		// The block with its inner blocks is made only for a callback: on a
+		// long page its copies would fill the component's memory.
+		if e.Host.Hooked("generateblocks_modify_block_data") {
+			withAttrs := b.PHP()
+			withAttrs.Set("attrs", attrs)
+			data = e.Host.Apply("generateblocks_modify_block_data", data, withAttrs)
+		}
 		if b.Name == "core/block" && b.Attrs.K == Arr && b.Attrs.Isset("ref") {
 			ref := b.Attrs.Get("ref")
 			if !inArrayLoose(ref, data.Get("reusableBlockIds")) {

@@ -106,6 +106,10 @@ func (e *Env) RenderBlock(content string, b *Block, ctx *Ctx) string {
 	return e.ReplaceTags(content, b, ctx)
 }
 
+// Renders is whether RenderBlock or LateFilter may change a block of that
+// name: every other block's content is left as it is.
+func Renders(name string) bool { return strings.HasPrefix(name, "generateblocks") }
+
 // LateFilter is the plugin's render_block filters of priority 20.
 func (e *Env) LateFilter(content string, b *Block) string {
 	if b.Name == "generateblocks/media" {

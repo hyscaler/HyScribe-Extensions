@@ -86,6 +86,13 @@ func renderBlock(args []hs.Value, late bool) (hs.Value, error) {
 		return hs.Null(), nil
 	}
 	content := fromHost(args[0]).String()
+	// Most blocks of a page are not the plugin's: their name is read
+	// without decoding the block, and its inner blocks, at all.
+	if args[1].F0 == hs.KindJSON {
+		if name, ok := gb.BlockName(args[1].F3); ok && !gb.Renders(name) {
+			return hs.Text(content), nil
+		}
+	}
 	b := gb.FromPHP(fromHost(args[1]))
 	if b == nil {
 		return args[0], nil
@@ -143,11 +150,21 @@ func toHostAll(args []gb.V) []hs.Value {
 // host answers gb's questions through the SDK.
 type host struct{}
 
+// Apply hands the value over only where another extension has a callback
+// on the hook: with none, PHP's apply_filters() answers the value as it is.
 func (host) Apply(hook string, value gb.V, args ...gb.V) gb.V {
+	if !hs.Hooked(hook) {
+		return value
+	}
 	return fromHost(hs.ApplyFilters(hook, toHost(value), toHostAll(args)...))
 }
 
+func (host) Hooked(hook string) bool { return hs.Hooked(hook) }
+
 func (host) Do(hook string, args ...gb.V) {
+	if !hs.Hooked(hook) {
+		return
+	}
 	if len(args) == 0 {
 		args = []gb.V{{}}
 	}

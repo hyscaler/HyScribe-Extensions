@@ -111,10 +111,11 @@ func (h *fakeHost) Apply(name string, v V, _ ...V) V {
 	}
 	return v
 }
-func (h *fakeHost) Do(string, ...V)        {}
-func (h *fakeHost) Current() V             { return S("render_block") }
-func (h *fakeHost) DidAction(string) int64 { return h.head }
-func (h *fakeHost) GetParam(name string) V { return h.get.Get(name) }
+func (h *fakeHost) Do(string, ...V)         {}
+func (h *fakeHost) Hooked(name string) bool { return h.filters[name] != nil }
+func (h *fakeHost) Current() V              { return S("render_block") }
+func (h *fakeHost) DidAction(string) int64  { return h.head }
+func (h *fakeHost) GetParam(name string) V  { return h.get.Get(name) }
 
 func (h *fakeHost) Post(id int64) (Post, bool) {
 	p := h.site.At("posts", I(id).String())

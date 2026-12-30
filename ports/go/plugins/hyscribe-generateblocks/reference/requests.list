@@ -38,3 +38,4 @@ default /?page_id=123
 default /?page_id=123&query-qy123a-page=2
 default /?page_id=123&query-qy123a-page=3&x[]=1
 default /?page_id=124
+default /?page_id=125

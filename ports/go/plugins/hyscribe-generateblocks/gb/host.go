@@ -18,6 +18,9 @@ type Host interface {
 	// hooks over the other extensions' callbacks.
 	Apply(hook string, value V, args ...V) V
 	Do(hook string, args ...V)
+	// Hooked is whether another extension has a callback on the hook, so
+	// that a costly argument is made only for one.
+	Hooked(hook string) bool
 	// Current is current_filter().
 	Current() V
 	// Post is get_post( $id ) of a post the plugin may read.

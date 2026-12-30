@@ -3,7 +3,7 @@
 #
 # End to end: installs the package into a HyScribe release over a fresh
 # default install fixture, activates it as the administrator and adds the
-# test content of content.sql, then e2e.py replays requests.list in each
+# test content of content.sql (and long-page.py's before its request), then e2e.py replays requests.list in each
 # state and compares the plugin's blocks, its inline CSS and its scripts with
 # the PHP golden. Needs db.sh up from HYSCRIBE_SRC's reference/default-install
 # (fresh), curl and python3:
@@ -38,6 +38,8 @@ cleanup() {
 }
 trap cleanup EXIT
 (cd "$site" && ./hyscribe plugin install --unsigned "$hyx")
+# HyScribe 0.2.9 and later run it once its permissions are decided (ADR 0032).
+(cd "$site" && { ! ./hyscribe plugin grants hyscribe-generateblocks >/dev/null 2>&1 || ./hyscribe plugin grants hyscribe-generateblocks --approve-all; })
 (cd "$site" && exec ./hyscribe > "$work/server.log" 2>&1) &
 pid=$!
 for _ in $(seq 60); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 1; done

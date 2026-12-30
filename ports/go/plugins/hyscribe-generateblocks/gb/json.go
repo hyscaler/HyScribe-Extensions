@@ -121,9 +121,23 @@ func (p *parser) composite(open byte) (V, bool) {
 	}
 }
 
+// str reads a string. One without escapes is a part of the input, which
+// a component's memory never reuses; one with escapes is built once at the
+// size it can take at most.
 func (p *parser) str() (string, bool) {
 	p.at++
+	start := p.at
+	end := start
+	for end < len(p.s) && p.s[end] != '"' && p.s[end] != '\\' && p.s[end] >= 0x20 {
+		end++
+	}
+	if end < len(p.s) && p.s[end] == '"' {
+		p.at = end + 1
+		s := p.s[start:end]
+		return s, utf8.ValidString(s)
+	}
 	var b strings.Builder
+	b.Grow(stringEnd(p.s, start) - start)
 	for p.at < len(p.s) {
 		c := p.s[p.at]
 		switch {
@@ -170,6 +184,115 @@ func (p *parser) str() (string, bool) {
 		b.WriteRune(r)
 	}
 	return "", false
+}
+
+// stringEnd is where the string whose text starts at from ends: its closing
+// quote, or the end of s. Its text decodes to no more bytes than that.
+func stringEnd(s string, from int) int {
+	for i := from; i < len(s); i++ {
+		switch s[i] {
+		case '"':
+			return i
+		case '\\':
+			i++
+		}
+	}
+	return len(s)
+}
+
+// skip passes over a value without keeping it: false where it is malformed.
+func (p *parser) skip() bool {
+	p.space()
+	if p.at >= len(p.s) {
+		return false
+	}
+	switch c := p.s[p.at]; c {
+	case '"':
+		end := stringEnd(p.s, p.at+1)
+		p.at = end + 1
+		return end < len(p.s)
+	case '{', '[':
+		if p.depth++; p.depth > maxDepth {
+			return false
+		}
+		defer func() { p.depth-- }()
+		closing := byte(']')
+		if c == '{' {
+			closing = '}'
+		}
+		p.at++
+		p.space()
+		if p.at < len(p.s) && p.s[p.at] == closing {
+			p.at++
+			return true
+		}
+		for {
+			if c == '{' {
+				if !p.skip() {
+					return false
+				}
+				p.space()
+				if p.at >= len(p.s) || p.s[p.at] != ':' {
+					return false
+				}
+				p.at++
+			}
+			if !p.skip() {
+				return false
+			}
+			p.space()
+			if p.at >= len(p.s) {
+				return false
+			}
+			switch p.s[p.at] {
+			case ',':
+				p.at++
+			case closing:
+				p.at++
+				return true
+			default:
+				return false
+			}
+		}
+	}
+	_, ok := p.value()
+	return ok
+}
+
+// BlockName is the blockName of a parsed block as JSON, read without
+// decoding the rest of it: ok is false where the JSON is no object with
+// blockName a string or null.
+func BlockName(raw string) (name string, ok bool) {
+	p := parser{s: raw}
+	p.space()
+	if p.at >= len(p.s) || p.s[p.at] != '{' {
+		return "", false
+	}
+	p.at++
+	for {
+		p.space()
+		if p.at >= len(p.s) || p.s[p.at] != '"' {
+			return "", false
+		}
+		key, good := p.str()
+		p.space()
+		if !good || p.at >= len(p.s) || p.s[p.at] != ':' {
+			return "", false
+		}
+		p.at++
+		if key == "blockName" {
+			v, good := p.value()
+			return v.S, good && (v.K == Str || v.K == Null)
+		}
+		if !p.skip() {
+			return "", false
+		}
+		p.space()
+		if p.at >= len(p.s) || p.s[p.at] != ',' {
+			return "", false
+		}
+		p.at++
+	}
 }
 
 func (p *parser) hex4() (rune, bool) {
@@ -255,7 +378,7 @@ func encode(b *strings.Builder, v V) {
 		}
 		b.WriteString(strings.ToLower(floatString(v.F, -1)))
 	case Str:
-		b.WriteString(quote(v.S))
+		quoteTo(b, v.S)
 	case Arr:
 		if isList(v) {
 			b.WriteByte('[')
@@ -273,7 +396,7 @@ func encode(b *strings.Builder, v V) {
 			if i > 0 {
 				b.WriteByte(',')
 			}
-			b.WriteString(quote(k))
+			quoteTo(b, k)
 			b.WriteByte(':')
 			encode(b, v.A.Vals[i])
 		}
@@ -290,9 +413,8 @@ func isList(v V) bool {
 	return true
 }
 
-// quote is a JSON string with slashes and unicode unescaped.
-func quote(s string) string {
-	var b strings.Builder
+// quoteTo writes s as a JSON string with slashes and unicode unescaped.
+func quoteTo(b *strings.Builder, s string) {
 	b.WriteByte('"')
 	for i := 0; i < len(s); i++ {
 		c := s[i]
@@ -319,5 +441,4 @@ func quote(s string) string {
 		}
 	}
 	b.WriteByte('"')
-	return b.String()
 }

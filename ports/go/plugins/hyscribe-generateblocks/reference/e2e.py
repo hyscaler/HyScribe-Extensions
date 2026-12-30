@@ -125,6 +125,10 @@ for line in gzip.open(GOLDEN, "rt"):
     if state != current:
         set_options(options)
         current = state
+    if path == "/?page_id=125":
+        # Added for its own request, as golden.sh adds it.
+        sql(subprocess.run([sys.executable, "-I", os.path.join(HERE, "long-page.py")], check=True,
+                           capture_output=True, text=True).stdout)
     status, page = visitor.get(path)
     filtered = content(page)
     if os.environ.get("E2E_PAGES"):
