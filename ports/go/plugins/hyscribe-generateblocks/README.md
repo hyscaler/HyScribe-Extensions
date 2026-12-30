@@ -52,10 +52,10 @@ PHP adds its CSS to the `generateblocks` style handle on `wp_enqueue_scripts` at
 
 ## Hosts
 
-Tested end to end on HyScribe 0.2.13 (installed unsigned, activated from the Plugins screen, the options stored in each recorded state over the default install fixture, GeneratePress's port installed for the states with that theme): 34 of 46 recorded pages print every GenerateBlocks block as PHP's (after core's content filters on both sides), the same inline CSS and the same scripts. The other twelve:
+Tested end to end on HyScribe 0.2.13 (installed unsigned, activated from the Plugins screen, the options stored in each recorded state over the default install fixture, GeneratePress's port installed for the states with that theme): 36 of 48 recorded pages print every GenerateBlocks block as PHP's (after core's content filters on both sides), the same inline CSS and the same scripts, and a REST collection of every page, with their content and excerpts, prints the blocks of the site's pages as PHP printed them on their own, within the plugin's memory. The other twelve:
 
 - 2 pages need the breakpoints of a `generateblocks_media_query` filter of another plugin, which cannot be set from outside.
-- 4 pages (a search, `page_id=109` and both views of `page_id=120`) differ in Query blocks and their CSS, and `page_id=107` in its inline CSS. 2.5.2-2 differs on the same five.
+- 4 pages (a search, `page_id=109` and both views of `page_id=120`) differ in Query blocks and their CSS, and `page_id=107` in its inline CSS. 2.5.2-2 and 2.5.2-3 differ on the same five.
 - 5 pages with GeneratePress active print the same CSS rules as PHP, with the same widths, in another order.
 
 An RSS feed's excerpt of a post made of GenerateBlocks blocks reads as PHP's.
@@ -64,7 +64,7 @@ Query and Grid items get their post classes without the `post_class` filter, so 
 
 ## Building and testing
 
-See [../../AGENTS.md](../../AGENTS.md). In short, from this folder: `go test -cover ./gb/` and `HYSCRIBE_SRC=<HyScribe checkout> ./build.sh [out folder]`. The goldens (`tests/golden/`): `css.tsv.gz` (3,840 rows of random v1 attribute sets: 480 in each of four option states and in two with GeneratePress 3.6.1 active), `functions.tsv.gz` (6,132 rows of the PHP and WordPress helpers the port reimplements) and `pages.tsv.gz` (46 pages in six states, two with GeneratePress active, each with its blocks, queries, CSS and scripts, the last a long page of v1 Containers from `reference/long-page.py`), recorded by `reference/golden.sh`; `reference/e2e.sh` compares a HyScribe release with the package installed against them.
+See [../../AGENTS.md](../../AGENTS.md). In short, from this folder: `go test -cover ./gb/` and `HYSCRIBE_SRC=<HyScribe checkout> ./build.sh [out folder]`. The goldens (`tests/golden/`): `css.tsv.gz` (3,840 rows of random v1 attribute sets: 480 in each of four option states and in two with GeneratePress 3.6.1 active), `functions.tsv.gz` (6,132 rows of the PHP and WordPress helpers the port reimplements) and `pages.tsv.gz` (48 pages in six states, two with GeneratePress active, each with its blocks, queries, CSS and scripts, the last three a long page of v1 Containers from `reference/long-page.py` and a site's home and Headlines pages from `reference/site-pages.py`), recorded by `reference/golden.sh`; `reference/e2e.sh` compares a HyScribe release with the package installed against them.
 
 ## Release notes
 

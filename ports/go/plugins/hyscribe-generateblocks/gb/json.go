@@ -15,11 +15,26 @@ type parser struct {
 	s     string
 	at    int
 	depth int
+	// shallow reads past the innerBlocks of the object at the top.
+	shallow bool
 }
 
 // DecodeJSON is json_decode( $s, true ); ok is false where PHP answers null for an error.
 func DecodeJSON(s string) (V, bool) {
 	p := parser{s: s}
+	v, ok := p.value()
+	p.space()
+	if !ok || p.at != len(p.s) {
+		return none, false
+	}
+	return v, true
+}
+
+// DecodeBlock is DecodeJSON of a parsed block, with its innerBlocks only
+// when inner is true: they are read past, and an empty list stands in for
+// them, otherwise.
+func DecodeBlock(s string, inner bool) (V, bool) {
+	p := parser{s: s, shallow: !inner}
 	v, ok := p.value()
 	p.space()
 	if !ok || p.at != len(p.s) {
@@ -96,11 +111,14 @@ func (p *parser) composite(open byte) (V, bool) {
 			}
 			p.at++
 		}
-		member, ok := p.value()
-		if !ok {
+		if p.shallow && p.depth == 1 && open == '{' && key == "innerBlocks" {
+			if !p.skip() {
+				return out, false
+			}
+			out.Set(key, NewArray())
+		} else if member, ok := p.value(); !ok {
 			return out, false
-		}
-		if open == '{' {
+		} else if open == '{' {
 			out.Set(key, member)
 		} else {
 			out.Push(member)
@@ -121,9 +139,9 @@ func (p *parser) composite(open byte) (V, bool) {
 	}
 }
 
-// str reads a string. One without escapes is a part of the input, which
-// a component's memory never reuses; one with escapes is built once at the
-// size it can take at most.
+// str reads a string. One without escapes is a part of the input, so what
+// is kept of a callback's arguments past its return is copied (hs/realloc.go);
+// one with escapes is built once at the size it can take at most.
 func (p *parser) str() (string, bool) {
 	p.at++
 	start := p.at

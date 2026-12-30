@@ -4,6 +4,7 @@ package gb
 
 import (
 	"strconv"
+	"strings"
 )
 
 // Env is what the CSS of a request reads: the options, the text direction
@@ -45,7 +46,13 @@ func (e *Env) Option(name string) V {
 	return ParseArgs(stored, defaults).Get(name)
 }
 
-func (e *Env) storeID(block, id string) { e.ids[block] = append(e.ids[block], id) }
+// storeID keeps copies of the block's short name and its id: both are a
+// part of the callback's arguments, which the next callback's take the
+// place of.
+func (e *Env) storeID(block, id string) {
+	block = strings.Clone(block)
+	e.ids[block] = append(e.ids[block], strings.Clone(id))
+}
 
 func (e *Env) idExists(block, id string) bool {
 	for _, x := range e.ids[block] {

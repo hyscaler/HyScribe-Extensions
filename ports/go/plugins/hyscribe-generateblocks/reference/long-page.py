@@ -86,9 +86,15 @@ def quote(s):
     return "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
 
-print("INSERT INTO wp_posts (ID, post_author, post_date, post_date_gmt, post_content, post_title, post_excerpt, "
-      "post_status, comment_status, ping_status, post_password, post_name, to_ping, pinged, post_modified, "
-      "post_modified_gmt, post_content_filtered, post_parent, guid, menu_order, post_type, post_mime_type, "
-      "comment_count) VALUES (125, 1, '2026-01-05 10:00:00', '2026-01-05 10:00:00', %s, 'Long home', '', "
-      "'publish', 'closed', 'closed', '', 'long-home', '', '', '2026-01-05 10:00:00', '2026-01-05 10:00:00', '', "
-      "0, 'http://default-install.test/?p=125', 0, 'page', '', 0);" % quote(content))
+def insert(post_id, title, name, content):
+    # The page's row, as golden.sh and e2e.py add it.
+    print("INSERT INTO wp_posts (ID, post_author, post_date, post_date_gmt, post_content, post_title, post_excerpt, "
+          "post_status, comment_status, ping_status, post_password, post_name, to_ping, pinged, post_modified, "
+          "post_modified_gmt, post_content_filtered, post_parent, guid, menu_order, post_type, post_mime_type, "
+          "comment_count) VALUES (%d, 1, '2026-01-05 10:00:00', '2026-01-05 10:00:00', %s, '%s', '', "
+          "'publish', 'closed', 'closed', '', '%s', '', '', '2026-01-05 10:00:00', '2026-01-05 10:00:00', '', "
+          "0, 'http://default-install.test/?p=%d', 0, 'page', '', 0);" % (post_id, quote(content), title, name, post_id))
+
+
+if __name__ == "__main__":
+    insert(125, "Long home", "long-home", content)

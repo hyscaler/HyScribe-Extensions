@@ -6,7 +6,7 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-generateblocks"
-version = "2.5.2-3"
+version = "2.5.2-4"
 sdk = "0.9"
 replaces = "generateblocks/plugin.php"
 replaces_versions = "=2.5.2"

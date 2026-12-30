@@ -1,0 +1,4 @@
+{
+	"inherits": ["wasm-unknown"],
+	"ldflags": ["--initial-memory=524288"]
+}

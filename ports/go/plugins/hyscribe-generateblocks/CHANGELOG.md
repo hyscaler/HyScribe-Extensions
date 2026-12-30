@@ -2,6 +2,14 @@
 
 Every release note of this port carries the credit line below.
 
+## 2.5.2-4 (unreleased)
+
+Drop-in port for GenerateBlocks 2.5.2 by Tom Usborne, GPLv2 or later.
+
+- A REST collection of a site's pages (`/wp-json/wp/v2/pages?per_page=100`, which renders every page's content and excerpt in one request) no longer runs the plugin out of memory, which left the rest of the answer without GenerateBlocks's wrappers. The component's collector never frees, and the request kept every `render_block` callback's arguments (each block with all its inner blocks), both filters' decoding of each Container with the whole part of the page inside it, a copy of the block defaults grown again for each block, and three copies of each Container's content. TinyGo also grows the memory by doubling it, which stopped at 10 MiB of the 16 MiB HyScribe allows.
+- A callback's arguments now take one buffer that the next callback's use again, as in the Stackable port; what the plugin keeps of them (the block ids and their CSS) is copied. The `render_block` filters decode a block without its inner blocks, except a Query's, a Looper's, a Buttons block's and those of a block with a dynamic tag. The defaults are copied at their final size, a Container's content is copied once where no callback reads the markup between, and the list of block ids for `generateblocks_do_inline_styles` is made only for a callback. The component starts with 512 KiB of memory, from which doubling reaches the 16 MiB.
+- The page goldens hold a site's pages (`reference/site-pages.py`: a home page of v1 Containers around sliders, cards and accordions, seven deep, a page of twenty Headlines and four pages of text), and the 46 other rows are unchanged. The tests replay each page's blocks with their arguments overwritten once a callback returns, and bound what a REST collection of the long page and the site's pages keeps. `reference/e2e.sh` also checks the site's pages in a REST collection of every page, and fails on a fault of the plugin in the server's log.
+
 ## 2.5.2-3 (unreleased)
 
 Drop-in port for GenerateBlocks 2.5.2 by Tom Usborne, GPLv2 or later.

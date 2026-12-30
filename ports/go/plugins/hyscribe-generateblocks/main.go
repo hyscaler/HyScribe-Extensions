@@ -94,15 +94,14 @@ func renderBlock(args []hs.Value, late bool) (hs.Value, error) {
 	}
 	content := fromHost(args[0]).String()
 	// Most blocks of a page are not the plugin's: their name is read
-	// without decoding the block, and its inner blocks, at all.
-	if args[1].F0 == hs.KindJSON {
-		if name, ok := gb.BlockName(args[1].F3); ok && !gb.Renders(name) {
-			return hs.Text(content), nil
-		}
+	// without decoding the block at all, and the plugin's own without the
+	// inner blocks it does not read.
+	if args[1].F0 != hs.KindJSON {
+		return hs.Text(content), nil
 	}
-	b := gb.FromPHP(fromHost(args[1]))
-	if b == nil {
-		return args[0], nil
+	b, ok := gb.Handed(args[1].F3, late)
+	if !ok {
+		return hs.Text(content), nil
 	}
 	e := state()
 	if late {

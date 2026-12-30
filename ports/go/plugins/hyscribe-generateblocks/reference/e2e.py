@@ -118,6 +118,7 @@ print("activate", status)
 visitor = Client()
 rendered, pages, reasons = 0, 0, {}
 current = None
+site_pages = {}
 for line in gzip.open(GOLDEN, "rt"):
     state, path, record = line.rstrip("\n").split("\t")
     golden = json.loads(record)
@@ -132,12 +133,15 @@ for line in gzip.open(GOLDEN, "rt"):
     if state != current:
         set_options(options)
         current = state
-    if path == "/?page_id=125":
-        # Added for its own request, as golden.sh adds it.
-        sql(subprocess.run([sys.executable, "-I", os.path.join(HERE, "long-page.py")], check=True,
+    # Added for their own requests, as golden.sh adds them.
+    added = {"/?page_id=125": "long-page.py", "/?page_id=126": "site-pages.py"}.get(path)
+    if added:
+        sql(subprocess.run([sys.executable, "-I", os.path.join(HERE, added)], check=True,
                            capture_output=True, text=True).stdout)
     status, page = visitor.get(path)
     filtered = content(page)
+    if state == "default" and path in ("/?page_id=126", "/?page_id=127"):
+        site_pages[int(path.split("=")[1])] = golden
     if os.environ.get("E2E_PAGES"):
         name = re.sub(r"[^A-Za-z0-9]+", "_", state + path)
         with open(os.path.join(os.environ["E2E_PAGES"], name + ".html"), "w") as f:
@@ -166,8 +170,17 @@ for line in gzip.open(GOLDEN, "rt"):
         continue
     print("DIFF %s %s (%d): %s" % (state, path, status, ", ".join(missing)))
     reasons.setdefault("differs", []).append(state + " " + path)
+
+# A REST collection of every page renders each one's content and excerpt in
+# one request: the site's pages print the blocks PHP printed on their own.
+status, body = visitor.get("/?rest_route=/wp/v2/pages&per_page=100&_fields=id,content,excerpt")
+collection = {p["id"]: content(p["content"]["rendered"]) for p in json.loads(body)} if status == 200 else {}
+missing = ["%d %s" % (pid, b["block"]["attrs"].get("uniqueId", "")) for pid, golden in sorted(site_pages.items())
+           for b in golden["blocks"] if content(norm(b["output"]).strip()) not in collection.get(pid, "")]
+rest = status == 200 and len(site_pages) == 2 and not missing
+print("%s REST pages (%d, %d pages): %s" % ("OK  " if rest else "DIFF", status, len(collection), ", ".join(missing)))
 set_options({})
 print("%d of %d pages render as PHP's" % (rendered, pages))
 for reason, which in reasons.items():
     print("%s: %d (%s)" % (reason, len(which), "; ".join(which)))
-sys.exit(0 if rendered else 1)
+sys.exit(0 if rendered and rest else 1)

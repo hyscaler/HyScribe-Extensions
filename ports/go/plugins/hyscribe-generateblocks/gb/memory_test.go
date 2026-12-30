@@ -12,19 +12,24 @@ import (
 // (reference/long-page.py) ran the component out of its 16 MiB on every
 // view: the CSS made a copy of each block with its inner blocks for a
 // filter no one had added, and each render_block call decoded the whole
-// block it was handed. These tests hold what is left of that work.
+// block it was handed. A REST collection of a site's pages
+// (reference/site-pages.py) still did, as each callback's arguments were
+// kept for the rest of the request. These tests hold what is left of that
+// work.
 
-// longPage is the long page's content as PHP printed its CSS for it.
-func longPage(t *testing.T) string {
+// pageContent is a page's content as PHP printed its CSS for it.
+func pageContent(t *testing.T, path string) string {
 	t.Helper()
 	for _, row := range golden(t, "pages.tsv.gz") {
-		if row[0] == "default" && row[1] == "/?page_id=125" {
+		if row[0] == "default" && row[1] == path {
 			return decode(t, row[2]).At("print", "content").String()
 		}
 	}
-	t.Fatal("no row for the long page")
+	t.Fatalf("no row for %s", path)
 	return ""
 }
+
+func longPage(t *testing.T) string { return pageContent(t, "/?page_id=125") }
 
 // allocated is how many bytes f allocates.
 func allocated(f func()) uint64 {
@@ -80,23 +85,109 @@ func TestLongPageRenderBlockDecodesOnlyItsOwnBlocks(t *testing.T) {
 	own := 0
 	used := allocated(func() {
 		for _, c := range calls {
-			name, ok := BlockName(c.json)
-			if !ok || name != c.name {
-				t.Fatalf("name %q %v, want %q", name, ok, c.name)
-			}
-			if Renders(name) {
-				own++
-				_ = FromPHP(decode(t, c.json))
+			for _, late := range []bool{false, true} {
+				b, ok := Handed(c.json, late)
+				if ok != Renders(c.name) || ok && (b.Name != c.name || len(b.Inner) > 0 && (late || c.name != "generateblocks/button-container")) {
+					t.Fatalf("%s late %v: %v", c.name, late, ok)
+				}
+				if ok && !late {
+					own++
+				}
 			}
 		}
 	})
 	if own != 15 {
 		t.Errorf("%d of the plugin's blocks, want 15", own)
 	}
-	// The plugin's own blocks are decoded with their inner blocks: the ten
-	// Containers hold most of the page.
-	if limit := uint64(whole); used > limit {
+	// The ten Containers hold most of the page, and both filters read them
+	// without their inner blocks: decoding them whole in both took nine
+	// tenths of what was handed over, this a sixteenth.
+	if limit := uint64(whole / 12); used > limit {
 		t.Errorf("%d bytes for the %d byte blocks handed over, more than %d", used, whole, limit)
+	}
+}
+
+// A REST collection of the site's pages, and the long page, renders each
+// one's content and its excerpt in one instance. 2.5.2-3 kept every
+// callback's arguments and decoded each of its own blocks whole in both
+// filters, more than the instance's 16 MiB over these pages, and grew the
+// copies of the block defaults for each block's attributes. Now the
+// arguments take one buffer, at most twice the largest call's, and the port
+// allocates about 4 MB, which a component with a leaking collector keeps.
+func TestSitePagesInOneRequest(t *testing.T) {
+	e := NewEnv(none, false, &fakeHost{})
+	var lifted, peak, size int
+	var used, whole uint64
+	var before, after runtime.MemStats
+	since := func(f func()) uint64 {
+		runtime.ReadMemStats(&before)
+		f()
+		runtime.ReadMemStats(&after)
+		return after.TotalAlloc - before.TotalAlloc
+	}
+	meter := func(content, raw string, port func()) {
+		lifted += len(content) + len(raw)
+		peak = max(peak, len(content)+len(raw))
+		if name, _ := BlockName(raw); Renders(name) {
+			whole += since(func() { _ = FromPHP(decode(t, raw)) })
+		}
+		used += since(port)
+	}
+	for _, path := range []string{"/?page_id=125", "/?page_id=126", "/?page_id=127"} {
+		content := pageContent(t, path)
+		size += len(content)
+		for range 2 {
+			for _, b := range ParseBlocks(content) {
+				hosted(e, b, &Ctx{PostID: 1, Source: 1}, meter)
+			}
+		}
+	}
+	t.Logf("pages %d, arguments %d, largest call %d, whole blocks %d, port %d", size, lifted, peak, whole, used)
+	if kept := uint64(lifted) + whole + used; kept < 16<<20 {
+		t.Errorf("2.5.2-3 would keep %d bytes, within the instance's memory", kept)
+	}
+	if now := uint64(2*peak) + used; now > 6<<20 {
+		t.Errorf("%d bytes for the request, more than 6 MiB", now)
+	}
+}
+
+// Handed reads past the inner blocks except where the filters read them.
+func TestHanded(t *testing.T) {
+	inner := `[{"blockName":"core/paragraph","attrs":{},"innerBlocks":[],"innerHTML":"<p>x</p>","innerContent":["<p>x</p>"]}]`
+	for _, c := range []struct {
+		name, html string
+		late       bool
+		ok         bool
+		inner      int
+	}{
+		{"generateblocks/container", "<div>", false, true, 0},
+		{"generateblocks/container", "<div>{{post_title}}", false, true, 1},
+		{"generateblocks/query", "<div>", false, true, 1},
+		{"generateblocks/looper", "<div>", false, true, 1},
+		{"generateblocks/button-container", "<div>", false, true, 1},
+		{"generateblocks/query", "<div>", true, true, 0},
+		{"generateblocks/container", "<div>{{post_title}}", true, true, 0},
+		{"core/group", "<div>", false, false, 0},
+	} {
+		raw := `{"blockName":"` + c.name + `","attrs":{"uniqueId":"a"},"innerBlocks":` + inner +
+			`,"innerHTML":"` + c.html + `</div>","innerContent":["` + c.html + `",null,"</div>"]}`
+		b, ok := Handed(raw, c.late)
+		if ok != c.ok || ok && (len(b.Inner) != c.inner || b.Name != c.name || len(b.Content) != 3 ||
+			b.Attrs.Get("uniqueId").String() != "a" || b.InnerHTML != c.html+"</div>") {
+			t.Errorf("%s %s late %v: %v %+v", c.name, c.html, c.late, ok, b)
+		}
+	}
+	for _, raw := range []string{`{"blockName":"generateblocks/text","innerBlocks":[}`, `{"blockName":"generateblocks/text","innerBlocks":[]`, `{"blockName":"generateblocks/text"} x`, `[]`} {
+		if _, ok := Handed(raw, false); ok {
+			t.Errorf("%s decoded", raw)
+		}
+	}
+	// Only the block's own inner blocks are read past.
+	if v, ok := DecodeBlock(`{"attrs":{"innerBlocks":[1]},"innerBlocks":[2]}`, false); !ok || EncodeJSON(v) != `{"attrs":{"innerBlocks":[1]},"innerBlocks":[]}` {
+		t.Errorf("DecodeBlock: %s %v", EncodeJSON(v), ok)
+	}
+	if v, ok := DecodeBlock(`{"innerBlocks":[2]}`, true); !ok || EncodeJSON(v) != `{"innerBlocks":[2]}` {
+		t.Errorf("DecodeBlock with inner blocks: %s %v", EncodeJSON(v), ok)
 	}
 }
 

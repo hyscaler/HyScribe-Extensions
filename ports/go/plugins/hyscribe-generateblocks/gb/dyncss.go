@@ -165,8 +165,9 @@ func (e *Env) DynamicCSS(blocks []*Block) {
 // that short name renders: its CSS goes to the page's, or, once wp_head has
 // run, into a <style> before its content.
 func (e *Env) MaybeAddBlockCSS(content, short string, attrs V, didHead bool) string {
-	override := Truthy(e.Host.Apply("generateblocks_do_inline_styles", B(false),
-		Map("content", content, "data", Map("attributes", attrs, "block_ids", ids(e.ids[short])))))
+	// The list of the block ids so far is made only for a callback.
+	override := e.Host.Hooked("generateblocks_do_inline_styles") && Truthy(e.Host.Apply("generateblocks_do_inline_styles",
+		B(false), Map("content", content, "data", Map("attributes", attrs, "block_ids", ids(e.ids[short])))))
 	if isLegacy(short) {
 		id := attrs.Get("uniqueId")
 		if !attrs.Isset("uniqueId") || e.idExists(short, id.String()) && !override {
@@ -201,7 +202,7 @@ func (e *Env) MaybeAddBlockCSS(content, short string, attrs V, didHead bool) str
 	if didHead || override {
 		return "<style>" + StripAllTags(css) + "</style>" + content
 	}
-	e.output = append(e.output, StripAllTags(css))
+	e.output = append(e.output, strings.Clone(StripAllTags(css)))
 	return content
 }
 

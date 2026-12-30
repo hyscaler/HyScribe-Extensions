@@ -72,12 +72,16 @@ func result(err error) unit {
 
 // Export wires the plugin to the component's exports. Call it from init().
 func Export(p Plugin) {
-	guest.Exports.Init = func() unit { return result(p.Init()) }
+	// Every export runs between enter and leave, so that what the host's
+	// functions answer lands on the heap (realloc.go).
+	guest.Exports.Init = func() unit { enter(); defer leave(); return result(p.Init()) }
 	guest.Exports.Activate = func() unit { return result(nil) }
 	guest.Exports.Deactivate = func() unit { return result(nil) }
 	guest.Exports.Uninstall = func() unit { return result(nil) }
 	guest.Exports.Upgrade = func(string) unit { return result(nil) }
 	guest.Exports.Invoke = func(n uint32, args cm.List[Value]) cm.Result[guest.ValueShape, Value, string] {
+		enter()
+		defer leave()
 		if int(n) >= len(p.Callbacks) {
 			return cm.Err[cm.Result[guest.ValueShape, Value, string]]("no callback " + strconv.Itoa(int(n)))
 		}

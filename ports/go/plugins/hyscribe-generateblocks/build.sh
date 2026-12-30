@@ -17,7 +17,7 @@ root=$(cd "$here/../../../.." && pwd)
 slug=generateblocks
 id=hyscribe-generateblocks
 version=2.5.2
-package_version=2.5.2-3
+package_version=2.5.2-4
 sha=6bca458aad4289f80342a9369686e646050b30b0a18086cac16575cf31737e29
 wit_tag=v0.2.13
 wit_sha=2c85fc17609b7e6ff410a64d40e6c9c0e1420c7f836212d47047fab001e5679f
@@ -42,8 +42,11 @@ go tool wit-bindgen-go generate -o internal -p hyscribe-generateblocks/internal 
   --world hyscribe:sdk/theme >&2
 
 # 3. A core module with no WASI imports: the wasm-unknown target, a leaking GC
-#    (a fresh instance serves each request) and no scheduler.
-tinygo build -o "$work/core.wasm" -target=wasm-unknown -gc=leaking -scheduler=none \
+#    (a fresh instance serves each request) and no scheduler. TinyGo grows
+#    the memory by doubling it, so tinygo-target.json starts it at 512 KiB,
+#    from which it reaches HyScribe's 16 MiB; from the 320 KiB the linker
+#    gives it, it stopped at 10 MiB.
+tinygo build -o "$work/core.wasm" -target=tinygo-target.json -gc=leaking -scheduler=none \
   -buildmode=c-shared -no-debug .
 
 # 4. The core module becomes a component of the plugin world.

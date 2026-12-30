@@ -328,6 +328,31 @@ func (b *Block) PHP() V {
 	return a
 }
 
+// withInner are the blocks whose render callbacks read their inner blocks:
+// the Query and the Looper render them again for each post, and the Buttons
+// block counts them.
+var withInner = []string{"generateblocks/query", "generateblocks/looper", "generateblocks/button-container"}
+
+// Handed is the block a render_block filter of the plugin is handed as
+// JSON, decoded as far as the filter reads it; ok is false for one it
+// leaves as it is: another plugin's, of which only the name is read, or
+// one that does not decode. The late filter reads only the block's name and
+// attributes, the render callbacks the inner blocks of withInner and of a
+// block with a dynamic tag in it. So a Container that holds a long part of
+// the page is decoded without it, where both filters decoded it whole.
+func Handed(raw string, late bool) (*Block, bool) {
+	name, ok := BlockName(raw)
+	if !ok || !Renders(name) {
+		return nil, false
+	}
+	inner := !late && (contains(withInner, name) || strings.Contains(raw, "{{"))
+	v, ok := DecodeBlock(raw, inner)
+	if !ok {
+		return nil, false
+	}
+	return FromPHP(v), true
+}
+
 // FromPHP reads a parsed block back from its array.
 func FromPHP(v V) *Block {
 	b := &Block{Name: v.Get("blockName").String(), Attrs: v.Get("attrs"), InnerHTML: v.Get("innerHTML").String()}
