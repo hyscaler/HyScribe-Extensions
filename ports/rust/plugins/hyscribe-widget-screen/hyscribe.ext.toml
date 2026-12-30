@@ -5,8 +5,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-widget-screen"
-version = "0.3"
-sdk = "0.8"
+version = "0.3-1"
+sdk = "0.9"
 replaces = "classic-widgets/classic-widgets.php"
 replaces_versions = "=0.3"
 compatibility = "full"

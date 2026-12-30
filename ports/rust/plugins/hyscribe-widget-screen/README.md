@@ -23,6 +23,6 @@ The port keeps the original's identifiers so a site moves between this port and 
 
 Nothing of the plugin itself. The original also restores the classic widgets panel of the Customizer, which HyScribe does not have. Under a block theme the plugin has no effect, in PHP as here.
 
-HyScribe's admin has no Widgets screen yet and core does not apply `use_widgets_block_editor`, so the answers change nothing on a HyScribe site until it does. Installed and activated, the plugin is stored as active under `classic-widgets/classic-widgets.php`, so a site switched back to PHP WordPress keeps Classic Widgets on.
+HyScribe's admin has the classic Widgets screen from v0.2.9 on, but core does not apply `use_widgets_block_editor` there yet, so the answers change nothing on a HyScribe site until it does. Installed and activated, the plugin is stored as active under `classic-widgets/classic-widgets.php`, so a site switched back to PHP WordPress keeps Classic Widgets on.
 
-Build the package with `build.sh [out folder]` (`CW_ZIP=<file>` reads the pinned archive from a file).
+Built for SDK 0.9 (`hyscribe:sdk@0.9.0`), so it needs HyScribe 0.2.9 or later. Build the package with `build.sh [out folder]` (`CW_ZIP=<file>` reads the pinned archive from a file).
