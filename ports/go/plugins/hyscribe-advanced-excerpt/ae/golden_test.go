@@ -121,11 +121,13 @@ func TestGoldenActivate(t *testing.T) {
 		}
 		switch name {
 		case "fresh":
-			// After activation on a fresh install, the plugin stores defaults.
-			// activate_plugin must be called without silent=true (4th arg)
-			// or the activation hook never runs and this records "false".
-			if data == "false" {
-				t.Errorf("%s: golden records 'false'; re-record with activate_plugin called without silent=true", name)
+			// The original PHP plugin has no register_activation_hook and
+			// no add_option in its activation path. It lazily initializes
+			// options in its constructor on the first admin page load.
+			// get_option returns false on a fresh install, which is correct.
+			// The port's activate() stores defaults as an enhancement.
+			if data != "false" {
+				t.Errorf("%s: expected 'false' (original has no activation hook), got %q", name, data)
 			}
 		case "kept":
 			// When an option already exists, activation does not overwrite.
