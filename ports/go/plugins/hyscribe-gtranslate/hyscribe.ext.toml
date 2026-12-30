@@ -5,8 +5,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-gtranslate"
-version = "5.0.2"
-sdk = "0.8"
+version = "5.0.2-1"
+sdk = "0.9"
 replaces = "gtranslate/gtranslate.php"
 replaces_versions = "=5.0.2"
 compatibility = "partial"
