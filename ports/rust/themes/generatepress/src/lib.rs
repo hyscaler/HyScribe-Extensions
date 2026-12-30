@@ -5,6 +5,15 @@
 //! element classes, its structure functions and their hooks, and its
 //! templates, file for file, for the flexbox structure. What the host does
 //! not carry yet is left out and listed in the port's README.
+//!
+//! A child theme's port builds on this crate (ADR 0023, "Child classic
+//! themes"): it depends on it with `default-features = false`, so this
+//! theme's own exports are left out, and exports a theme of its own whose
+//! `init` runs [`GeneratePress`]'s first, whose `invoke` goes through
+//! [`GeneratePress::invoke_with`], numbering its own callbacks with
+//! [`GeneratePress::child_callback`], and whose `render` renders the files
+//! it overrides and hands the rest of [`FILES`] to [`GeneratePress`]. The
+//! crate's README lists what a child cannot change yet.
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
@@ -58,7 +67,7 @@ hyscribe_sdk::callbacks! {
 
 /// The theme's PHP templates, which the host's hierarchy and part lookups
 /// pick from.
-const FILES: [&str; 17] = [
+pub const FILES: [&str; 17] = [
     "404.php",
     "archive.php",
     "comments.php",
@@ -80,6 +89,32 @@ const FILES: [&str; 17] = [
 
 /// The theme.
 pub struct GeneratePress;
+
+/// The first callback number of a child theme's own callbacks: the
+/// parent's are numbered below it.
+pub const CHILD_CALLBACKS: u32 = 1 << 16;
+
+impl GeneratePress {
+    /// The number a child theme adds its own callback `own` under, past the
+    /// parent's.
+    pub fn child_callback(own: impl Into<u32>) -> u32 {
+        CHILD_CALLBACKS.saturating_add(own.into())
+    }
+
+    /// Runs callback `callback` of a child theme's component: the parent's
+    /// below [`CHILD_CALLBACKS`], and from it the child's own, by `child`
+    /// with the number it was given to [`GeneratePress::child_callback`].
+    pub fn invoke_with(
+        callback: u32,
+        args: Vec<Value>,
+        child: impl FnOnce(u32, Vec<Value>) -> Result<Value, String>,
+    ) -> Result<Value, String> {
+        match callback.checked_sub(CHILD_CALLBACKS) {
+            Some(own) => child(own, args),
+            None => Self::invoke(callback, args),
+        }
+    }
+}
 
 /// What a template or a structure function prints.
 pub(crate) type Made = Result<Vec<u8>, String>;
@@ -285,8 +320,9 @@ impl Theme for GeneratePress {
     }
 }
 
-/// The component's exports, written by the SDK for wasm32 only.
-#[cfg(target_arch = "wasm32")]
+/// The component's exports, written by the SDK for wasm32 only, unless a
+/// child theme's crate turns the `component` feature off to export itself.
+#[cfg(all(target_arch = "wasm32", feature = "component"))]
 #[allow(unsafe_code)]
 mod component {
     hyscribe_sdk::theme!(super::GeneratePress);

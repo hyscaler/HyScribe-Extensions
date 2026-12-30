@@ -29,9 +29,9 @@ env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" \
   ${RUSTUP_TOOLCHAIN:+RUSTUP_TOOLCHAIN="$RUSTUP_TOOLCHAIN"} \
   ${SOURCE_DATE_EPOCH:+SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH"} \
   RUSTFLAGS="--remap-path-prefix=$(dirname "$root")/HyScribe=/hyscribe --remap-path-prefix=$root=/hyscribe-extensions --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo" \
-  cargo build --quiet --release --locked --target wasm32-wasip2 \
+  cargo rustc --quiet --release --locked --target wasm32-wasip2 \
   --manifest-path "$root/Cargo.toml" --target-dir "$root/target" \
-  -p hyscribe-theme-generatepress >&2
+  -p hyscribe-theme-generatepress --lib --crate-type cdylib >&2
 
 zip="${GP_ZIP:-$work/$slug.$version.zip}"
 if [ -z "${GP_ZIP:-}" ]; then

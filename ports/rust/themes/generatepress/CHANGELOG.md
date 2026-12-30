@@ -2,6 +2,14 @@
 
 Every release note of this port carries the credit line below.
 
+## 3.6.1-2 (2026-12-30)
+
+Drop-in port for GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later.
+
+- The port is a library a child theme's port builds on (HyScribe's ADR 0023, "Child classic themes"): its exports, allocator and panic handler are behind the default `component` feature, which a child turns off to export itself, and `CHILD_CALLBACKS`, `GeneratePress::child_callback`, `GeneratePress::invoke_with` and `FILES` number and route the child's callbacks beside the parent's. `examples/child` is a child that enqueues its stylesheet and adds a theme support.
+- `build.sh` builds the component with `cargo rustc --crate-type cdylib`, as the crate is a plain library now.
+- What a site sees is unchanged.
+
 ## 3.6.1-1 (2026-12-27)
 
 Drop-in port for GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later.

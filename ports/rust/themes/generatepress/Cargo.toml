@@ -31,8 +31,16 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[lib]
-crate-type = ["cdylib", "rlib"]
+# A library, so a child theme's crate can build this theme's code into its
+# own component (ADR 0023, "Child classic themes"): build.sh makes this
+# theme's own component with `cargo rustc --crate-type cdylib`, as cargo
+# would otherwise build a dependency's cdylib too, without an allocator.
+[features]
+default = ["component"]
+# This theme's own exports (`theme!`), its allocator and panic handler; a
+# child theme's crate depends on this one with `default-features = false`
+# and exports itself.
+component = []
 
 [dependencies]
 # `config` reads askama.toml, where the SDK's escaper is named (ADR 0023).

@@ -455,6 +455,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyscribe-theme-generatepress-child-example"
+version = "0.1.0"
+dependencies = [
+ "hyscribe-sdk",
+ "hyscribe-theme-generatepress",
+]
+
+[[package]]
 name = "hyscribe-theme-hello-elementor"
 version = "3.5.2"
 dependencies = [

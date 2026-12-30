@@ -66,6 +66,28 @@ fn init_registers_its_hooks_and_files() {
 }
 
 #[test]
+fn a_child_theme_numbers_its_own_callbacks_past_the_parents() {
+    assert_eq!(GeneratePress::child_callback(3u32), CHILD_CALLBACKS + 3);
+    assert_eq!(GeneratePress::child_callback(u32::MAX), u32::MAX);
+    let child = |own: u32, args: Vec<Value>| Ok(Value::Json(format!("{own} {}", args.len())));
+    let mine = GeneratePress::child_callback(2u32);
+    assert_eq!(
+        GeneratePress::invoke_with(mine, alloc::vec![Value::Null], child),
+        Ok(Value::Json("2 1".into()))
+    );
+    assert_eq!(
+        GeneratePress::invoke_with(CHILD_CALLBACKS, Vec::new(), child),
+        Ok(Value::Json("0 0".into()))
+    );
+    // Below the child's, the parent's: one it does not have is an error.
+    assert_eq!(
+        GeneratePress::invoke_with(999, Vec::new(), child),
+        GeneratePress::invoke(999, Vec::new())
+    );
+    assert!(GeneratePress::invoke_with(999, Vec::new(), child).is_err());
+}
+
+#[test]
 fn every_template_renders() {
     let host = fresh();
     set(&host, |_| ());

@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# A child theme of GeneratePress's port, as the smallest one can be (ADR
+# 0023, "Child classic themes"): a crate that depends on the parent's port
+# crate without its own exports and builds into one component holding both.
+# It enqueues its stylesheet and adds a theme support, and overrides nothing
+# else. It proves the parent builds as a library for a child; it is not
+# packaged. Its component:
+#   cargo build --release --locked --target wasm32-wasip2 -p hyscribe-theme-generatepress-child-example
+# Build it on its own: built for wasm32 in one cargo run with the parent's
+# crate, which turns the parent's exports on, the two would export twice.
+[package]
+name = "hyscribe-theme-generatepress-child-example"
+description = "An example child theme of GeneratePress's port, built into one HyScribe classic theme component with its parent"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# The child is the component: its own crate type is the cdylib.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# The parent's code without its exports, its allocator and panic handler.
+hyscribe-theme-generatepress = { path = "../..", default-features = false }
+# Until the SDK is published, a checkout of HyScribe beside this repository.
+hyscribe-sdk = { path = "../../../../../../../HyScribe/crates/hyscribe-sdk", features = ["theme"] }
+
+# The workspace's lints, with `unsafe_code` denied rather than forbidden:
+# the component's exports, which the SDK's `theme!` writes for wasm32 only,
+# are allowed it in that one module.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
