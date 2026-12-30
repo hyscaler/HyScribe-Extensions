@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## 3.6.1-3 (unreleased)
+
+Drop-in port for GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later.
+
+- With a child theme active, the child's `style.css` is enqueued as `generate-child` after `generate-style`, as GeneratePress does, unless `generate_load_child_theme_stylesheet` answers false. A child theme is one whose `stylesheet` and `template` options differ, as `is_child_theme()` has it. PHP versions the stylesheet by the file's time, which a component cannot read: the port takes the child's `Version` where the host serves `wp_get_theme()`, which HyScribe 0.2.13 does for its embedded themes only, and otherwise leaves the version to the host. A child's port no longer enqueues its own stylesheet; `examples/child` does not.
+
 ## 3.6.1-2 (2026-12-30)
 
 Drop-in port for GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later.

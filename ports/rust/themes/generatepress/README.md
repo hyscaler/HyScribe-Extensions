@@ -49,7 +49,7 @@ Where the port differs from PHP by choice:
 
 ## Child themes
 
-The crate is a library a child theme's port builds on, as HyScribe's ADR 0023 ("Child classic themes") has it: the child's crate depends on this one and builds into one component holding both, as PHP loads both themes' `functions.php`. [`examples/child`](examples/child) is the smallest such child, which enqueues its stylesheet and adds a theme support.
+The crate is a library a child theme's port builds on, as HyScribe's ADR 0023 ("Child classic themes") has it: the child's crate depends on this one and builds into one component holding both, as PHP loads both themes' `functions.php`. [`examples/child`](examples/child) is the smallest such child, which adds a theme support; GeneratePress enqueues a child's `style.css` as `generate-child`, so a child does not.
 
 - Depend on `hyscribe-theme-generatepress` with `default-features = false`: the default `component` feature holds this theme's own exports, its allocator and panic handler, which the child's `theme!` writes for itself. Build the child's component on its own (`-p <child crate>`), not in one wasm32 run with this crate, which would turn the feature back on.
 - `init`: run `GeneratePress::init()` first, then add the child's hooks, each numbered with `GeneratePress::child_callback(own)`, past the parent's (`CHILD_CALLBACKS`); a child's template files of its own are listed with `theme::templates`, which adds them to the parent's (`FILES`).
@@ -67,9 +67,8 @@ Build the package with `build.sh [out folder]` (`GP_ZIP=<file>` reads the pinned
 
 ## Release notes
 
-Version 3.6.1-2, 2026-12-30.
+Version 3.6.1-3, unreleased.
 
-- **New:** a child theme's port can build on this one, as a library without this theme's exports; `examples/child` shows how.
-- **Changed:** nothing a site sees; the component is built as before.
+- **Fixed:** a child theme's `style.css` is enqueued as `generate-child` after GeneratePress's stylesheet, as GeneratePress does.
 
 See [CHANGELOG.md](CHANGELOG.md).

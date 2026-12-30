@@ -2,9 +2,9 @@
 
 //! A child theme of GeneratePress's port (ADR 0023, "Child classic
 //! themes"), its `functions.php` and GeneratePress's in one component, as PHP
-//! loads both: GeneratePress's hooks, then the child's two, which enqueue
-//! its `style.css` after GeneratePress's stylesheet and add a theme support.
-//! Every template is the parent's.
+//! loads both: GeneratePress's hooks, which enqueue the child's `style.css`
+//! as `generate-child` after GeneratePress's stylesheet, then the child's
+//! one, which adds a theme support. Every template is the parent's.
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
@@ -14,14 +14,12 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use hyscribe_sdk::assets::{self, Asset, AssetKind};
 use hyscribe_sdk::{Plugin, SdkError, Theme, Value, hooks, theme};
 use hyscribe_theme_generatepress::GeneratePress;
 
 hyscribe_sdk::callbacks! {
     enum Own {
         Setup => setup,
-        Styles => styles,
     }
 }
 
@@ -39,24 +37,6 @@ fn setup(_: Vec<Value>) -> Answer {
     Ok(Value::Null)
 }
 
-/// `wp_enqueue_style( 'generatepress-child', get_stylesheet_uri(),
-/// array( 'generate-style' ) )` on `wp_enqueue_scripts`, after
-/// GeneratePress's stylesheets.
-fn styles(_: Vec<Value>) -> Answer {
-    let style = Asset {
-        kind: AssetKind::Style,
-        handle: "generatepress-child".into(),
-        src: "style.css".into(),
-        deps: alloc::vec!["generate-style".into()],
-        version: None,
-        placement: "all".into(),
-    };
-    assets::register(&style)
-        .and_then(|()| assets::enqueue(style.kind, &style.handle))
-        .map_err(why)?;
-    Ok(Value::Null)
-}
-
 /// The theme: GeneratePress with the child's hooks.
 pub struct Child;
 
@@ -64,10 +44,7 @@ impl Plugin for Child {
     fn init() -> Result<(), String> {
         GeneratePress::init()?;
         let setup = GeneratePress::child_callback(Own::Setup);
-        let styles = GeneratePress::child_callback(Own::Styles);
-        hooks::on_action("after_setup_theme", setup, 11, 0)
-            .and_then(|()| hooks::on_action("wp_enqueue_scripts", styles, 20, 0))
-            .map_err(why)
+        hooks::on_action("after_setup_theme", setup, 11, 0).map_err(why)
     }
 
     fn activate() -> Result<(), String> {

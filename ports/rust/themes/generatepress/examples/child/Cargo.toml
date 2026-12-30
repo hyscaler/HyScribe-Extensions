@@ -2,9 +2,9 @@
 # A child theme of GeneratePress's port, as the smallest one can be (ADR
 # 0023, "Child classic themes"): a crate that depends on the parent's port
 # crate without its own exports and builds into one component holding both.
-# It enqueues its stylesheet and adds a theme support, and overrides nothing
-# else. It proves the parent builds as a library for a child; it is not
-# packaged. Its component:
+# It adds a theme support, and overrides nothing: GeneratePress enqueues its
+# stylesheet, as for any child. It proves the parent builds as a library for
+# a child; it is not packaged. Its component:
 #   cargo build --release --locked --target wasm32-wasip2 -p hyscribe-theme-generatepress-child-example
 # Build it on its own: built for wasm32 in one cargo run with the parent's
 # crate, which turns the parent's exports on, the two would export twice.

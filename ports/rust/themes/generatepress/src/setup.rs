@@ -175,6 +175,7 @@ fn filtered_json(hook: &str, own: String) -> String {
 
 /// `generate_scripts()`, on `wp_enqueue_scripts`.
 pub(crate) fn scripts(_: Vec<Value>) -> Answer {
+    let child = child_version()?;
     let site = Site::load()?;
     let mut done = Vec::new();
     if site.flex {
@@ -246,6 +247,25 @@ pub(crate) fn scripts(_: Vec<Value>) -> Answer {
         };
         done.push(enqueue(&style("generate-rtl", file)));
     }
+    if let Some(version) = child
+        && php_bool(&filter(
+            "generate_load_child_theme_stylesheet",
+            Value::Bool(true),
+            &[],
+        ))
+    {
+        // `get_stylesheet_uri()`: the host serves `style.css` from the
+        // stylesheet's folder, the child's.
+        let child = Asset {
+            kind: AssetKind::Style,
+            handle: "generate-child".into(),
+            src: "style.css".into(),
+            deps: alloc::vec!["generate-style".into()],
+            version,
+            placement: "all".into(),
+        };
+        done.push(enqueue(&child));
+    }
     let open = json::string(&esc_attr(&tr("Open Sub-Menu")));
     let close = json::string(&esc_attr(&tr("Close Sub-Menu")));
     let active_menu = Php::Str(site.location.clone()).truthy();
@@ -311,6 +331,21 @@ pub(crate) fn scripts(_: Vec<Value>) -> Answer {
         }
     }
     all(done).map(|()| Value::Null)
+}
+
+/// `is_child_theme()`, the `stylesheet` and `template` options differing,
+/// with the version `generate-child` is versioned by: PHP takes the time of
+/// the child's `style.css`, which a component cannot read, so the child's
+/// `Version` where the host serves `wp_get_theme()` (only for its embedded
+/// themes on HyScribe 0.2.13), else none, the host's default.
+fn child_version() -> Result<Option<Option<String>>, String> {
+    let [stylesheet, template] = option(["stylesheet", "template"])?;
+    if stylesheet.to_php_string() == template.to_php_string() {
+        return Ok(None);
+    }
+    let theme = served(hyscribe_sdk::site::wp_get_theme(), Value::Null)?;
+    let version = Php::from_value(&theme).key("Version").to_php_string();
+    Ok(Some(Some(version).filter(|version| !version.is_empty())))
 }
 
 /// `get_option()` of each name, false where unset.

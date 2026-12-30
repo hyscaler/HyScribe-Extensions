@@ -65,6 +65,91 @@ fn init_registers_its_hooks_and_files() {
     assert!(GeneratePress::invoke(999, Vec::new()).is_err());
 }
 
+/// `generate_scripts()`'s `generate-child` with the `stylesheet` and
+/// `template` options and what `wp_get_theme()` answers, `theme`: the
+/// style's source, dependencies and version, checked enqueued after
+/// `generate-style`.
+fn child_style(
+    stylesheet: &str,
+    template: &str,
+    theme: Option<&str>,
+    load: bool,
+) -> Option<(String, Vec<String>, Option<String>)> {
+    let host = fresh();
+    set(&host, |state| {
+        for (name, value) in [("stylesheet", stylesheet), ("template", template)] {
+            state.options.insert(name.into(), Value::Text(value.into()));
+        }
+        if let Some(theme) = theme {
+            let theme = Value::Json(theme.into());
+            state.values.insert("wp_get_theme".into(), theme);
+        }
+    });
+    if !load {
+        host.add("generate_load_child_theme_stylesheet", 10, |_| {
+            Value::Bool(false)
+        });
+    }
+    assert_eq!(setup::scripts(Vec::new()), Ok(Value::Null));
+    host.state(|state| {
+        let at = |handle: &str| state.enqueued.iter().position(|(_, h)| h == handle);
+        let child = state.assets.iter().find(|a| a.handle == "generate-child")?;
+        assert_eq!(child.kind, hyscribe_sdk::assets::AssetKind::Style);
+        assert_eq!(child.placement, "all");
+        assert!(at("generate-child")? > at("generate-style")?);
+        Some((child.src.clone(), child.deps.clone(), child.version.clone()))
+    })
+}
+
+#[test]
+fn a_child_theme_s_stylesheet_follows_generatepress_s() {
+    let theme =
+        r#"{"Name":"Child","Version":"1.2.0","Template":"generatepress","Stylesheet":"child"}"#;
+    let style = |version: Option<&str>| {
+        Some((
+            "style.css".into(),
+            alloc::vec!["generate-style".into()],
+            version.map(Into::into),
+        ))
+    };
+    assert_eq!(
+        child_style("child", "generatepress", Some(theme), true),
+        style(Some("1.2.0"))
+    );
+    // A host that does not serve wp_get_theme(), or a child without a
+    // version: the host's default.
+    assert_eq!(
+        child_style("child", "generatepress", None, true),
+        style(None)
+    );
+    let bare = r#"{"Version":"","Template":"generatepress","Stylesheet":"child"}"#;
+    assert_eq!(
+        child_style("child", "generatepress", Some(bare), true),
+        style(None)
+    );
+    // generate_load_child_theme_stylesheet turns it off.
+    assert_eq!(
+        child_style("child", "generatepress", Some(theme), false),
+        None
+    );
+    // GeneratePress itself.
+    assert_eq!(
+        child_style("generatepress", "generatepress", Some(theme), true),
+        None
+    );
+    // A failing wp_get_theme() fails the callback, as on GeneratePress's
+    // pages, where it is not asked.
+    let host = fresh();
+    set(&host, |state| {
+        for (name, value) in [("stylesheet", "child"), ("template", "generatepress")] {
+            state.options.insert(name.into(), Value::Text(value.into()));
+        }
+        state.fails.insert("context.get");
+    });
+    let error = setup::scripts(Vec::new()).unwrap_err();
+    assert!(error.contains("context.get"), "{error}");
+}
+
 #[test]
 fn a_child_theme_numbers_its_own_callbacks_past_the_parents() {
     assert_eq!(GeneratePress::child_callback(3u32), CHILD_CALLBACKS + 3);

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! The child over the SDK's test host: the parent's hooks and the child's
-//! in one component, and each of the child's doing its one thing.
+//! in one component, the child's doing its one thing, and the parent's
+//! enqueueing the child's stylesheet.
 
 use hyscribe_sdk::assets::AssetKind;
 use hyscribe_sdk::test::Host;
@@ -23,13 +24,13 @@ fn init_adds_the_parents_hooks_and_files_then_the_childs() {
     drop(parent);
     let host = fresh();
     let hooks = host.state(|state| state.hooks());
-    assert_eq!(hooks.len(), theirs + 2);
+    assert_eq!(hooks.len(), theirs + 1);
     let own: Vec<_> = hooks
         .iter()
         .filter(|hook| hook.callback >= CHILD_CALLBACKS)
         .map(|hook| (hook.hook.as_str(), hook.priority))
         .collect();
-    assert_eq!(own, [("after_setup_theme", 11), ("wp_enqueue_scripts", 20)]);
+    assert_eq!(own, [("after_setup_theme", 11)]);
     assert_eq!(host.state(|state| state.templates.len()), FILES.len());
     assert_eq!((host.activate(), host.deactivate()), (Ok(()), Ok(())));
 }
@@ -43,21 +44,54 @@ fn setup_adds_its_theme_support() {
     assert!(supports.contains(&("responsive-embeds".into(), Vec::new())));
 }
 
+/// GeneratePress's `wp_enqueue_scripts` in the child's component enqueues
+/// the child's `style.css` (`get_stylesheet_uri()`, which the host serves
+/// from the child's folder) after its own, at the child's version.
 #[test]
-fn styles_enqueues_its_stylesheet_after_the_parents() {
+fn generatepress_enqueues_the_childs_stylesheet() {
     let host = fresh();
-    let number = GeneratePress::child_callback(Own::Styles);
-    assert_eq!(Child::invoke(number, Vec::new()), Ok(Value::Null));
+    let theme = r#"{"Name":"Child example","Version":"0.1.0","Template":"generatepress","Stylesheet":"generatepress-child-example"}"#;
+    host.state(|state| {
+        for (name, value) in [
+            ("stylesheet", "generatepress-child-example"),
+            ("template", "generatepress"),
+        ] {
+            state.options.insert(name.into(), Value::Text(value.into()));
+        }
+        state
+            .values
+            .insert("wp_get_theme".into(), Value::Json(theme.into()));
+        state
+            .values
+            .insert("get_bloginfo".into(), Value::Text(String::new()));
+        state
+            .values
+            .insert("esc_url".into(), Value::Text(String::new()));
+    });
+    host.action("wp_enqueue_scripts", &[]);
     let (assets, enqueued) = host.state(|state| (state.assets.clone(), state.enqueued.clone()));
     let style = assets
         .iter()
-        .find(|asset| asset.handle == "generatepress-child")
+        .find(|asset| asset.handle == "generate-child")
         .unwrap();
     assert_eq!(
-        (style.src.as_str(), style.deps.as_slice()),
-        ("style.css", ["generate-style".to_string()].as_slice())
+        (
+            style.src.as_str(),
+            style.deps.as_slice(),
+            style.version.as_deref()
+        ),
+        (
+            "style.css",
+            ["generate-style".to_string()].as_slice(),
+            Some("0.1.0")
+        )
     );
-    assert!(enqueued.contains(&(AssetKind::Style, "generatepress-child".into())));
+    let at = |handle: &str| {
+        enqueued
+            .iter()
+            .position(|(kind, h)| *kind == AssetKind::Style && h == handle)
+    };
+    assert!(at("generate-child").unwrap() > at("generate-style").unwrap());
 }
 
 #[test]
@@ -79,12 +113,9 @@ fn a_failed_host_call_is_the_callbacks_error() {
     let host = fresh();
     host.state(|state| {
         state.fails.insert("theme-setup.add-support");
-        state.fails.insert("assets.register");
     });
-    for own in [Own::Setup, Own::Styles] {
-        let number = GeneratePress::child_callback(own);
-        assert!(Child::invoke(number, Vec::new()).is_err());
-    }
+    let number = GeneratePress::child_callback(Own::Setup);
+    assert!(Child::invoke(number, Vec::new()).is_err());
 }
 
 #[test]
