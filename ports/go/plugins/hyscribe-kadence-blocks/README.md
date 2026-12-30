@@ -55,12 +55,14 @@ Icons: the SVG of each icon name is in the component, from the plugin's icon set
 
 ## Hosts
 
+Built for SDK 0.9 (`hyscribe:sdk@0.9.0`), so it needs HyScribe 0.2.9 or later.
+
 On HyScribe v0.2.8 (Linux amd64 release) over the default install fixture with Twenty Twenty-Five, `reference/e2e.sh` activates the package and compares 26 pages (13 documents, without and with a stored palette) with PHP's: the post content of every page is PHP's byte for byte, and the stylesheets, scripts, inline CSS, localized objects, fonts and FAQ schema match but for:
 
 - A style registered without a file (the global variables, `kadence_blocks_css` and the heading's inline style) also prints a `<link>` to the package's folder, where PHP prints only the inline style.
 - The accordion's and tabs' CSS, which is not ported, is missing from `kadence_blocks_css` on the four pages that hold them.
 
-Worked around: v0.2.8 does not call an extension block's render callback, so the port renders on `render_block`; the host does not enqueue a style that needs another, so a style's dependencies are enqueued before it and it is registered without them; `current_theme_supports( 'block-templates' )` is refused in actions, so the theme's kind is the one the first `render_block` call answered, which a block theme makes before its head; `wp_get_theme()` is refused under a classic theme package, so the Kadence theme is told by the `template` option. Not worked around: a block theme's pages do not fire `wp_footer` (hyscaler/HyScribe#81), so the footer's Google Fonts link is missing there.
+Worked around: v0.2.8 does not call an extension block's render callback, so the port renders on `render_block` (HyScribe calls it from v0.2.9 on, and the port still renders there); the host does not enqueue a style that needs another, so a style's dependencies are enqueued before it and it is registered without them; `current_theme_supports( 'block-templates' )` is refused in actions, so the theme's kind is the one the first `render_block` call answered, which a block theme makes before its head; `wp_get_theme()` is refused under a classic theme package, so the Kadence theme is told by the `template` option. Not worked around: a block theme's pages did not fire `wp_footer` on v0.2.8 (hyscaler/HyScribe#81), so the footer's Google Fonts link was missing there; HyScribe fires it for extensions from v0.2.9 on.
 
 ## Building and testing
 

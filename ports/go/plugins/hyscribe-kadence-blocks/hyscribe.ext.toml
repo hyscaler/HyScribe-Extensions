@@ -6,8 +6,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-kadence-blocks"
-version = "3.9.5"
-sdk = "0.8"
+version = "3.9.5-1"
+sdk = "0.9"
 replaces = "kadence-blocks/kadence-blocks.php"
 replaces_versions = "=3.9.5"
 compatibility = "partial"
