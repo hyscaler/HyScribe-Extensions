@@ -21,9 +21,7 @@ import (
 type Value = types.Value
 
 func Null() Value           { return Value{F0: types.ValueKindNull} }
-func Bool(b bool) Value     { return Value{F0: types.ValueKindBoolean, F1: b2i(b)} }
 func Int(n int64) Value     { return Value{F0: types.ValueKindInt, F1: n} }
-func Float(f float64) Value { return Value{F0: types.ValueKindFloat, F2: f} }
 func Text(s string) Value   { return Value{F0: types.ValueKindText, F3: s} }
 func JSON(raw string) Value { return Value{F0: types.ValueKindJSON, F3: raw} }
 
@@ -35,13 +33,6 @@ const (
 	KindText  = types.ValueKindText
 	KindJSON  = types.ValueKindJSON
 )
-
-func b2i(b bool) int64 {
-	if b {
-		return 1
-	}
-	return 0
-}
 
 type Callback func(args []Value) (Value, error)
 type Plugin struct {
@@ -141,7 +132,6 @@ func Get(name string, args ...Value) (Value, error) {
 }
 
 func PostJSON() string { raw, _ := answer(superglobals.Post()); return raw }
-func GetJSON() string  { raw, _ := answer(superglobals.Get()); return raw }
 
 func CreateNonce(action string) string { return auth.CreateNonce(action) }
 func AddOptionsPage(pageTitle, menuTitle, capability, slug string, cb uint32) error {
@@ -156,12 +146,6 @@ func NonceField(action string) string {
 }
 func Can(capability string) bool {
 	return auth.UserCan(capability, cm.ToList([]Value{}))
-}
-
-// Is answers a conditional tag such as is_singular. Returns false on error.
-func Is(name string) bool {
-	ok, err := answer(context.Conditional(name, cm.ToList([]Value{})))
-	return err == nil && ok
 }
 
 // IsErr answers a conditional tag, returning the error if the host refuses.
