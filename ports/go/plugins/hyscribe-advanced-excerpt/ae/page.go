@@ -21,7 +21,6 @@ var ExcludePagesList = []struct{ Key, Label string }{
 	{"author", "Author Archive"},
 	{"category", "Category Archive"},
 	{"tag", "Tag Archive"},
-	{"woocommerce", "WooCommerce Products"},
 }
 
 // ExcludeConditionals maps the saved exclude_pages values to the WordPress
