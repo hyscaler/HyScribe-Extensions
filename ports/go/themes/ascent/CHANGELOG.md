@@ -2,6 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
+## 3.9.0-1 (unreleased)
+
+Drop-in port for Ascent 3.9.0 by Pitabas Behera, GNU General Public License v2 or later.
+
+- Asks for less: `theme_mods_ascent`, `thread_comments` and `page_comments` are read only.
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
+
 ## 3.9.0 (Unreleased)
 
 Drop-in port for Ascent 3.9.0 by Pitabas Behera, GNU General Public License v2 or later.

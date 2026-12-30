@@ -5,13 +5,14 @@
 [extension]
 kind = "theme"
 id = "ascent"
-version = "3.9.0"
-sdk = "0.8"
+version = "3.9.0-1"
+sdk = "0.9"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 
-[capabilities]
-options = ["theme_mods_ascent", "thread_comments", "page_comments"]
+[options]
+# Only read, never written: the Customizer is not ported.
+read = ["theme_mods_ascent", "thread_comments", "page_comments"]
 
 [meta]
 read = ["_wp_attached_file"]
