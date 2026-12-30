@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Builds Breadcrumb NavXT's port into its HyScribe package,
-# hyscribe-breadcrumbs-<version>.hyx: the manifest, the component built with
+# hyscribe-breadcrumbs-<package version>.hyx: the manifest, the component built with
 # TinyGo, the licence, the third party notices (public/THIRD-PARTY-NOTICES),
 # the block's block.json and, as public/, the settings page's scripts and
 # style of public.sha256 from the verified wordpress.org archive, each
 # checked against its SHA-256 there. Prints the package's path.
 # Needs Go 1.26, TinyGo 0.45, wasm-tools 1.264, git, curl, unzip, zip and
 # sha256sum, and HYSCRIBE_SRC set to a HyScribe checkout with the tag of the
-# SDK's WIT (v0.2.8, hyscribe:sdk@0.8.0):
+# SDK's WIT (v0.2.13, hyscribe:sdk@0.9.0):
 #   HYSCRIBE_SRC=../HyScribe ports/go/plugins/hyscribe-breadcrumbs/build.sh [out folder]
 # BCN_ZIP=<file> reads the archive from there instead of downloading it.
 set -eu
@@ -18,9 +18,10 @@ root=$(cd "$here/../../../.." && pwd)
 slug=breadcrumb-navxt
 id=hyscribe-breadcrumbs
 version=7.5.2
+package_version=7.5.2-1
 sha=a15c7e096eccad90cad075e5551a4ce4423f097df763fc075c51d0f331b17c01
-wit_tag=v0.2.8
-wit_sha=fde7d0871e324d5dc0464d3420913c3d90ae0f35735e109033f5721dac6946d0
+wit_tag=v0.2.13
+wit_sha=2c85fc17609b7e6ff410a64d40e6c9c0e1420c7f836212d47047fab001e5679f
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -84,7 +85,7 @@ cp THIRD-PARTY-NOTICES "$package/public/"
 #    no folder entries and no extra attributes.
 find "$package" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 mkdir -p "$out"
-hyx="$(cd "$out" && pwd)/$id-$version.hyx"
+hyx="$(cd "$out" && pwd)/$id-$package_version.hyx"
 rm -f "$hyx"
 (cd "$package" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | zip -q -X -D "$hyx" -@)
 echo "$hyx"
