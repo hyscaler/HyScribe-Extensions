@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 #
 # Builds HyScribe Custom Code into its HyScribe package,
-# hyscribe-custom-code-<version>.hyx: the manifest, the component built for
+# hyscribe-custom-code-<package version>.hyx: the manifest, the component built for
 # wasm32-wasip2, the GPL version 3 it is licensed under and, as public/, the
 # plugin's readme.txt from its verified wordpress.org archive. Prints the
 # package's path. Needs the wasm32-wasip2 target, curl, unzip, zip and
@@ -15,6 +15,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../../.." && pwd)
 slug=custom-css-js
 version=3.56
+package_version=3.56-1
 sha=ff35c85a6ee9929324c4d1a922aee4f2184d650e82fd28d878b9cc8f25787285
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
@@ -54,7 +55,7 @@ cp "$here/LICENSE" "$package/LICENSE"
 cp "$work/archive/$slug/readme.txt" "$package/public/"
 
 mkdir -p "$out"
-hyx="$(cd "$out" && pwd)/hyscribe-custom-code-$version.hyx"
+hyx="$(cd "$out" && pwd)/hyscribe-custom-code-$package_version.hyx"
 rm -f "$hyx"
 # Every file dated SOURCE_DATE_EPOCH, 1980 by default, so two builds match.
 find "$package" -exec touch -d "@${SOURCE_DATE_EPOCH:-315532800}" {} +

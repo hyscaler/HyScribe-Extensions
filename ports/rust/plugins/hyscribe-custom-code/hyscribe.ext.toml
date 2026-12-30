@@ -6,8 +6,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-custom-code"
-version = "3.56"
-sdk = "0.8"
+version = "3.56-1"
+sdk = "0.9"
 replaces = "custom-css-js/custom-css-js.php"
 replaces_versions = "=3.56"
 compatibility = "partial"
@@ -33,5 +33,7 @@ names = ["css_js_designer"]
 capabilities = ["edit_custom_css", "read_custom_css", "delete_custom_css", "edit_custom_csss", "edit_others_custom_csss", "publish_custom_csss", "delete_custom_csss", "delete_published_custom_csss", "delete_others_custom_csss", "edit_published_custom_csss"]
 
 [hooks]
-actions = ["wp_head", "wp_footer", "wp_body_open", "admin_head", "admin_footer", "login_head", "login_footer", "wp_enqueue_scripts", "trashed_post", "untrashed_post", "admin_init"]
+actions = ["wp_head", "wp_footer", "wp_body_open", "admin_head", "admin_footer", "wp_enqueue_scripts", "trashed_post", "untrashed_post", "admin_init"]
 filters = ["plugin_action_links_custom-css-js/custom-css-js.php"]
+# The login screen's snippets: sensitive hooks since HyScribe 0.2.9.
+sensitive = ["login_head", "login_footer"]
