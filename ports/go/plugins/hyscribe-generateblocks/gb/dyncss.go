@@ -257,7 +257,7 @@ func (e *Env) containerWidthCSS() string {
 	if !Truthy(e.Host.Apply("generateblocks_should_set_container_width", B(true))) {
 		return ""
 	}
-	width := e.Host.Apply("generateblocks_global_container_width", S(e.Option("container_width").String()+"px"))
+	width := e.Host.Apply("generateblocks_global_container_width", S(e.globalContainerWidth().String()+"px"))
 	if !Truthy(width) {
 		return ""
 	}

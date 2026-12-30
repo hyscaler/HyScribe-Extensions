@@ -26,7 +26,9 @@ GenerateBlocks 2.5.2's front end as a plugin component (SDK 0.9, `hyscribe:sdk@0
 - The generated CSS as PHP prints it: each block's CSS gathered from the post's blocks (and the block widgets) before `wp_head`, in the media queries of `generateblocks_media_query`, with the container width variable, and a block's CSS printed beside it when it renders after `wp_head`.
 - The Query block's `WP_Query` with its parameters (sticky posts, date and taxonomy queries, the current post and author, offsets and paging), standard and instant pagination with `paginate_links()`'s output, and the Looper's items rendered for each post with its post classes.
 - The free dynamic tags: `post_title`, `post_excerpt`, `post_permalink`, `post_date`, `featured_image`, `post_meta`, `author_meta`, `comments_count`, `comments_url`, `author_archives_url`, `author_avatar_url`, `term_list`, `previous_posts_page_url`, `next_posts_page_url` and `media`, with their options, in attributes and text, and the untrusted content guard.
-- The options `generateblocks` with their defaults, and the plugin's `generateblocks_*` filters and actions where PHP applies them (36 hook names).
+- The excerpts: `excerpt_allowed_blocks` gets the Headline, Container, Text and Element blocks and `excerpt_allowed_wrapper_blocks` the Container and Element, as in PHP, so an excerpt keeps their text.
+- GeneratePress compatibility, where GeneratePress is the active template (a child theme's too): the Container's default width and `--gb-container-width` follow `container_width` of `generate_settings` (1200 by default), `generateblocks_use_customizer_container_width` returning false gives `--gb-container-width` GenerateBlocks's own width again, and a v1 Headline with a wrapper takes the theme's margins and, with an icon, its font sizes. The theme's defaults are GeneratePress 3.6.1's and pass `generate_option_defaults` and `generate_font_option_defaults`, each with only the keys read here.
+- The options `generateblocks` with their defaults, and the plugin's `generateblocks_*` filters and actions where PHP applies them (37 hook names).
 - Fuzz targets `FuzzParseBlocks`, `FuzzLegacyCSS`, `FuzzDynamicTags` and `FuzzTagProc`.
 
 ### How the CSS is printed
@@ -50,18 +52,19 @@ PHP adds its CSS to the `generateblocks` style handle on `wp_enqueue_scripts` at
 
 ## Hosts
 
-Tested end to end on HyScribe 0.2.8 (installed unsigned, activated from the Plugins screen, the options stored in each recorded state over the default install fixture): 32 of 39 recorded pages print every GenerateBlocks block as PHP's (after core's content filters on both sides), the same inline CSS and the same scripts. The other seven:
+Tested end to end on HyScribe 0.2.13 (installed unsigned, activated from the Plugins screen, the options stored in each recorded state over the default install fixture, GeneratePress's port installed for the states with that theme): 34 of 46 recorded pages print every GenerateBlocks block as PHP's (after core's content filters on both sides), the same inline CSS and the same scripts. The other twelve:
 
 - 2 pages need the breakpoints of a `generateblocks_media_query` filter of another plugin, which cannot be set from outside.
-- 3 pages hold Query blocks with sticky posts `only` or `exclude` (`post__in` and `post__not_in`), a taxonomy query or a parent filter (`post_parent__in`), which 0.2.8 refuses; those loops are empty and their looper CSS comes later.
-- 1 page shows a post's excerpt with a GenerateBlocks block in it; 0.2.8 does not apply `excerpt_allowed_blocks`, so the excerpt drops the block and its CSS.
-- 1 search page lists page 120, with the query gaps above.
+- 4 pages (a search, `page_id=109` and both views of `page_id=120`) differ in Query blocks and their CSS, and `page_id=107` in its inline CSS. 2.5.2-2 differs on the same five.
+- 5 pages with GeneratePress active print the same CSS rules as PHP, with the same widths, in another order.
 
-On 0.2.8 the blocks' render callbacks are not called, so the port runs them on `render_block` at priority 10 and its late filter at 20, as the original's `render_block` filters; the package's `public/` files answer 404 there, so instant pagination's script loads only on later hosts: HyScribe serves them from v0.2.9 on.
+An RSS feed's excerpt of a post made of GenerateBlocks blocks reads as PHP's.
+
+Query and Grid items get their post classes without the `post_class` filter, so what a theme changes there is missed: GeneratePress takes `hentry` off a page.
 
 ## Building and testing
 
-See [../../AGENTS.md](../../AGENTS.md). In short, from this folder: `go test -cover ./gb/` and `HYSCRIBE_SRC=<HyScribe checkout> ./build.sh [out folder]`. The goldens (`tests/golden/`): `css.tsv.gz` (2,880 rows from 480 random v1 attribute sets in four option states), `functions.tsv.gz` (6,132 rows of the PHP and WordPress helpers the port reimplements) and `pages.tsv.gz` (40 pages in four states, each with its blocks, queries, CSS and scripts, the last a long page of v1 Containers from `reference/long-page.py`), recorded by `reference/golden.sh`; `reference/e2e.sh` compares a HyScribe release with the package installed against them.
+See [../../AGENTS.md](../../AGENTS.md). In short, from this folder: `go test -cover ./gb/` and `HYSCRIBE_SRC=<HyScribe checkout> ./build.sh [out folder]`. The goldens (`tests/golden/`): `css.tsv.gz` (3,840 rows of random v1 attribute sets: 480 in each of four option states and in two with GeneratePress 3.6.1 active), `functions.tsv.gz` (6,132 rows of the PHP and WordPress helpers the port reimplements) and `pages.tsv.gz` (46 pages in six states, two with GeneratePress active, each with its blocks, queries, CSS and scripts, the last a long page of v1 Containers from `reference/long-page.py`), recorded by `reference/golden.sh`; `reference/e2e.sh` compares a HyScribe release with the package installed against them.
 
 ## Release notes
 

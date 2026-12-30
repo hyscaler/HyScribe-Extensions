@@ -15,6 +15,8 @@ const (
 	cbPrint uint32 = iota
 	cbRender
 	cbLate
+	cbExcerptWrappers
+	cbExcerptBlocks
 )
 
 func main() {}
@@ -26,6 +28,9 @@ func init() {
 			cbPrint:  printCSS,
 			cbRender: func(a []hs.Value) (hs.Value, error) { return renderBlock(a, false) },
 			cbLate:   func(a []hs.Value) (hs.Value, error) { return renderBlock(a, true) },
+
+			cbExcerptWrappers: excerptBlocks(gb.ExcerptWrapperBlocks),
+			cbExcerptBlocks:   excerptBlocks(gb.ExcerptBlocks),
 		},
 	})
 }
@@ -36,6 +41,8 @@ func register() error {
 		func() error { return hs.AddAction("wp_enqueue_scripts", cbPrint, int32(priority), 0) },
 		func() error { return hs.AddFilter("render_block", cbRender, 10, 2) },
 		func() error { return hs.AddFilter("render_block", cbLate, 20, 2) },
+		func() error { return hs.AddFilter("excerpt_allowed_wrapper_blocks", cbExcerptWrappers, 10, 1) },
+		func() error { return hs.AddFilter("excerpt_allowed_blocks", cbExcerptBlocks, 10, 1) },
 	}
 	for _, step := range steps {
 		if err := step(); err != nil {
@@ -103,6 +110,15 @@ func renderBlock(args []hs.Value, late bool) (hs.Value, error) {
 	}
 	id := host{}.Call("get_the_ID").Int()
 	return hs.Text(e.RenderBlock(content, b, &gb.Ctx{PostID: id, Source: id})), nil
+}
+
+func excerptBlocks(names []string) hs.Callback {
+	return func(args []hs.Value) (hs.Value, error) {
+		if len(args) == 0 {
+			return hs.Null(), nil
+		}
+		return toHost(gb.AddExcerptBlocks(fromHost(args[0]), names)), nil
+	}
 }
 
 // fromHost is a value the host handed over as gb reads PHP's.

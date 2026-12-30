@@ -6,7 +6,7 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-generateblocks"
-version = "2.5.2-2"
+version = "2.5.2-3"
 sdk = "0.9"
 replaces = "generateblocks/plugin.php"
 replaces_versions = "=2.5.2"
@@ -28,8 +28,8 @@ read = ["category", "post_tag", "post_format"]
 profiles = true
 
 [options]
-read = ["generateblocks", "widget_block", "sticky_posts"]
+read = ["generateblocks", "widget_block", "sticky_posts", "generate_settings"]
 
 [hooks]
 actions = ["wp_enqueue_scripts"]
-filters = ["render_block"]
+filters = ["render_block", "excerpt_allowed_wrapper_blocks", "excerpt_allowed_blocks"]

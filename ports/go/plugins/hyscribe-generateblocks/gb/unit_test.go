@@ -168,3 +168,56 @@ func TestPostClassTerms(t *testing.T) {
 		t.Errorf("missing post: %q", got)
 	}
 }
+
+func TestGeneratePressWidth(t *testing.T) {
+	gp := func(settings V, filters map[string]func(V) V) *Env {
+		options := Map("template", "generatepress")
+		if settings.K != Null {
+			options.Set("generate_settings", settings)
+		}
+		return NewEnv(none, false, &fakeHost{site: Map("options", options), filters: filters})
+	}
+	off := func(V) V { return B(false) }
+	stored := Map("container_width", "1340")
+	for _, c := range []struct {
+		name        string
+		env         *Env
+		root, block string
+	}{
+		{"another theme", NewEnv(none, false, &fakeHost{site: Map("options", Map("template", "twentytwentyfive", "generate_settings", stored))}), "1100px", "1100"},
+		{"the theme's default", gp(none, nil), "1200px", "1200"},
+		{"the theme's setting", gp(stored, nil), "1340px", "1340"},
+		{"a setting that is no array", gp(S("x"), nil), "1200px", "1200"},
+		{"the customizer refused", gp(stored, map[string]func(V) V{"generateblocks_use_customizer_container_width": off}), "1100px", "1340"},
+		{"no default in the theme", gp(stored, map[string]func(V) V{"generate_option_defaults": func(V) V { return NewArray() }}), "px", ""},
+	} {
+		if got, want := c.env.containerWidthCSS(), ":root{--gb-container-width:"+c.root+";}"; got != want {
+			t.Errorf("%s: %s, want %s", c.name, got, want)
+		}
+		if got := c.env.Defaults().At("container", "containerWidth").String(); got != c.block {
+			t.Errorf("%s: block width %q, want %q", c.name, got, c.block)
+		}
+	}
+}
+
+func TestAddExcerptBlocks(t *testing.T) {
+	list, _ := DecodeJSON(`[null,"core/group"]`)
+	got := AddExcerptBlocks(list, ExcerptWrapperBlocks).Values()
+	if len(got) != 4 || got[0].K != Null || !got[1].Is("core/group") || !got[2].Is("generateblocks/container") ||
+		!got[3].Is("generateblocks/element") {
+		t.Errorf("wrappers: %v", got)
+	}
+	if n := len(list.Values()); n != 2 {
+		t.Errorf("the list handed in has %d names", n)
+	}
+	for _, empty := range []V{none, B(false)} {
+		got := AddExcerptBlocks(empty, ExcerptBlocks).Values()
+		if len(got) != 4 || !got[0].Is("generateblocks/headline") || !got[1].Is("generateblocks/container") ||
+			!got[2].Is("generateblocks/text") || !got[3].Is("generateblocks/element") {
+			t.Errorf("no list: %v", got)
+		}
+	}
+	if got := AddExcerptBlocks(S("x"), ExcerptBlocks); !got.Is("x") {
+		t.Errorf("no array: %v", got)
+	}
+}

@@ -7,6 +7,7 @@ import (
 	"compress/gzip"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -211,8 +212,7 @@ func (h *fakeHost) excerptBlocks(id int64) {
 		return
 	}
 	for _, b := range ParseBlocks(p.Content) {
-		switch b.Name {
-		case "generateblocks/text", "generateblocks/element", "generateblocks/headline", "generateblocks/container":
+		if slices.Contains(ExcerptBlocks, b.Name) {
 			h.env.render(b, &Ctx{PostID: id, Source: id}, true)
 		}
 	}
@@ -220,7 +220,7 @@ func (h *fakeHost) excerptBlocks(id int64) {
 
 func TestCSSGolden(t *testing.T) {
 	rows := golden(t, "css.tsv.gz")
-	if len(rows) < 1900 {
+	if len(rows) < 3800 {
 		t.Fatalf("%d cases", len(rows))
 	}
 	failed := 0
@@ -228,6 +228,14 @@ func TestCSSGolden(t *testing.T) {
 		options := none
 		h := &fakeHost{}
 		switch row[0] {
+		case "gp":
+			h.site = Map("options", Map("template", "generatepress"))
+		case "gpset":
+			// golden.sh's $typography.
+			h.site = Map("options", Map("template", "generatepress", "generate_settings", Map(
+				"container_width", 1340, "body_font_size", 19, "paragraph_margin", "2", "heading_1_font_size", 50,
+				"heading_1_margin_bottom", "33", "mobile_heading_1_font_size", "28", "heading_2_margin_bottom", "",
+				"heading_3_font_size", "", "heading_3_margin_bottom", 0)))
 		case "width":
 			options = Map("container_width", 1240)
 		case "breakpoints":

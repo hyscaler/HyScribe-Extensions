@@ -54,11 +54,15 @@ def serialize(v):
 
 
 def set_options(options):
-    for name in ("generateblocks", "widget_block"):
+    for name in ("generateblocks", "widget_block", "generate_settings"):
         sql("DELETE FROM wp_options WHERE option_name = %s;" % quote(name))
         if name in options:
             sql("INSERT INTO wp_options (option_name, option_value, autoload) VALUES (%s, %s, 'auto');"
                 % (quote(name), quote(serialize(options[name]))))
+    # The fixture's theme, unless the state names another.
+    for name in ("template", "stylesheet"):
+        sql("UPDATE wp_options SET option_value = %s WHERE option_name = %s;"
+            % (quote(options.get(name, "twentytwentyfive")), quote(name)))
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -121,6 +125,9 @@ for line in gzip.open(GOLDEN, "rt"):
     options = STATES[state]
     if "_media_query" in options:
         reasons.setdefault("a filter of another plugin (generateblocks_media_query) sets the breakpoints", []).append(state + " " + path)
+        continue
+    if "template" in options and not os.environ.get("GP_HYX"):
+        reasons.setdefault("GeneratePress's port is not installed (GP_HYX)", []).append(state + " " + path)
         continue
     if state != current:
         set_options(options)

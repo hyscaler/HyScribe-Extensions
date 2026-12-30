@@ -7,8 +7,27 @@
 // the seed and the count as arguments, the generateblocks option as the
 // third (JSON, empty for none), the media queries generateblocks_media_query
 // gives as the fourth (JSON):
-//   php css-cases.php <seed> <count> [options] [queries]
+// With a sixth argument GeneratePress is the active theme, the JSON its
+// generate_settings option ({} for none):
+//   php css-cases.php <seed> <count> [options] [queries] [rtl] [theme]
+if ( ! empty( $argv[6] ) ) {
+	// Hooks set before WordPress loads, so that it loads the theme.
+	$gb_theme = array( 'template' => 'generatepress', 'stylesheet' => 'generatepress' );
+	$gb_set   = json_decode( $argv[6], true );
+	if ( $gb_set ) {
+		$gb_theme['generate_settings'] = $gb_set;
+	}
+	foreach ( $gb_theme as $gb_option => $gb_value ) {
+		$GLOBALS['wp_filter'][ "pre_option_$gb_option" ][10][] = array(
+			'function'      => fn() => $gb_value,
+			'accepted_args' => 1,
+		);
+	}
+}
 require '/var/www/html/wp-load.php';
+if ( ! empty( $argv[6] ) && ! function_exists( 'generate_get_option' ) ) {
+	exit( 'GeneratePress did not load' );
+}
 
 $seed    = (int) ( $argv[1] ?? 1 );
 $count   = (int) ( $argv[2] ?? 100 );

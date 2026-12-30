@@ -32,7 +32,7 @@ $call = function ( $name, ...$args ) use ( &$site ) {
 	}
 	$site['calls'][ $key ] = $value;
 };
-foreach ( array( 'date_format', 'posts_per_page', 'sticky_posts', 'widget_block', 'generateblocks' ) as $option ) {
+foreach ( array( 'date_format', 'posts_per_page', 'sticky_posts', 'widget_block', 'generateblocks', 'template', 'generate_settings' ) as $option ) {
 	$site['options'][ $option ] = get_option( $option );
 }
 $site['calls'][ 'home_url[]' ] = home_url();

@@ -2,6 +2,14 @@
 
 Every release note of this port carries the credit line below.
 
+## 2.5.2-3 (unreleased)
+
+Drop-in port for GenerateBlocks 2.5.2 by Tom Usborne, GPLv2 or later.
+
+- With GeneratePress active, the container width is the theme's `container_width` (1200px by default) instead of 1100px, both in `--gb-container-width` and as the v1 Container's default, and v1 Headlines take the theme's margins and font sizes, as GenerateBlocks's compatibility code does in PHP. The plugin now asks to read `generate_settings`.
+- Excerpts keep the text inside GenerateBlocks's blocks: the port adds them on `excerpt_allowed_blocks` and `excerpt_allowed_wrapper_blocks`.
+- The goldens record GeneratePress 3.6.1 active, which `reference/golden.sh` pins from wordpress.org; `reference/e2e.sh` installs GeneratePress's port with `GP_HYX`.
+
 ## 2.5.2-2 (unreleased)
 
 Drop-in port for GenerateBlocks 2.5.2 by Tom Usborne, GPLv2 or later.
