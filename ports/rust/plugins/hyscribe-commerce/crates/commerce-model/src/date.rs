@@ -5,6 +5,7 @@
 
 use alloc::format;
 use alloc::string::String;
+use alloc::vec::Vec;
 
 use hyscribe_sdk::{SdkError, Value, dates, options};
 
