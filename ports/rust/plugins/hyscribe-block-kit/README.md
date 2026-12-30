@@ -18,7 +18,7 @@ HyScribe Block Kit is an independent port. It is not made, endorsed, sponsored o
 
 ## What is ported and what is left out
 
-Getwid 3.0.4's front end for three blocks (`hyscribe-plugin-block-kit`, SDK 0.8): Media & Text Slider (`getwid/media-text-slider`, with its slides `getwid/media-text-slider-slide` and `getwid/media-text-slider-slide-content`), Testimonial (`getwid/testimonial`) and Banner (`getwid/banner`). Their saved markup is printed by the host as it is; the port loads what Getwid loads for them, on the pages that show them and on no other:
+Getwid 3.0.4's front end for three blocks (`hyscribe-plugin-block-kit`, SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later): Media & Text Slider (`getwid/media-text-slider`, with its slides `getwid/media-text-slider-slide` and `getwid/media-text-slider-slide-content`), Testimonial (`getwid/testimonial`) and Banner (`getwid/banner`). Their saved markup is printed by the host as it is; the port loads what Getwid loads for them, on the pages that show them and on no other:
 
 - on every front page, the common stylesheet `getwid-blocks-common` (`assets/common-styles/style.css`), with its inline rules for the section width (`getwid_section_content_width`, read as PHP's `is_numeric()` and float printing read it) and the smooth animation (`getwid_smooth_animation`), and `rtl` data as Getwid gives it
 - when a block renders (`render_block_{name}`, so also in a listing, a synced pattern or a block inside another), its stylesheet (`getwid-media-text-slider-style-4`, `getwid-testimonial-style`, `getwid-banner-style`, version 7.2 as block.json gives none)

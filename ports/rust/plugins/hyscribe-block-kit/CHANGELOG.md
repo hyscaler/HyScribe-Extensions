@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## 3.0.4-1 (unreleased)
+
+Drop-in port for Getwid 3.0.4 by MotoPress, GPLv2 or later.
+
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
+
 ## 3.0.4 (2026-12-19)
 
 Drop-in port for Getwid 3.0.4 by MotoPress, GPLv2 or later.

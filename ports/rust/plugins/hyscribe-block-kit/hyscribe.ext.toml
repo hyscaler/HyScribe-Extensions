@@ -6,8 +6,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-block-kit"
-version = "3.0.4"
-sdk = "0.8"
+version = "3.0.4-1"
+sdk = "0.9"
 replaces = "getwid/getwid.php"
 replaces_versions = "=3.0.4"
 compatibility = "partial"
