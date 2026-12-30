@@ -18,7 +18,7 @@ HyScribe Page Scroll is an independent port. It is not made, endorsed, sponsored
 
 ## What is ported
 
-Page scroll to id 1.7.9 as a plugin component (`hyscribe-plugin-page-scroll`, SDK 0.8), matched against PHP Page scroll to id 1.7.9 on WordPress 7.2 over five option states (none stored, the defaults, custom settings, values stored as strings, two instances), 795 recorded rows:
+Page scroll to id 1.7.9 as a plugin component (`hyscribe-plugin-page-scroll`, SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later), matched against PHP Page scroll to id 1.7.9 on WordPress 7.2 over five option states (none stored, the defaults, custom settings, values stored as strings, two instances), 795 recorded rows:
 
 - The front end: jQuery and `page-scroll-to-id-plugin-script` (`js/page-scroll-to-id.min.js`, in the footer) with its settings object `mPS2id_params` from the option, and with "Prevent other scripts from handling plugin's links" on, `page-scroll-to-id-plugin-unbind-defer` and `mPS2id_unbindScriptParams`.
 - The dummy offset element printed on `wp_footer` through `wp_kses()`, with the admin bar's offset when the bar shows.

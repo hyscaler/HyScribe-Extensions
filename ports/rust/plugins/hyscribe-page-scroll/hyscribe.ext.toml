@@ -5,8 +5,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-page-scroll"
-version = "1.7.9"
-sdk = "0.8"
+version = "1.7.9-1"
+sdk = "0.9"
 replaces = "page-scroll-to-id/malihu-pagescroll2id.php"
 replaces_versions = "=1.7.9"
 compatibility = "partial"

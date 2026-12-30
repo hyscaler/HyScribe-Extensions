@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Builds Page scroll to id's port into its HyScribe package, hyscribe-page-scroll-<version>.hyx:
+# Builds Page scroll to id's port into its HyScribe package, hyscribe-page-scroll-<package version>.hyx:
 # the manifest, the component built for wasm32-wasip2, the licence, the
 # third party notices (public/THIRD-PARTY-NOTICES) and, as public/, the files of public.sha256 from the
 # verified wordpress.org archive, each checked against its SHA-256 there
@@ -16,6 +16,7 @@ root=$(cd "$here/../../../.." && pwd)
 slug=page-scroll-to-id
 id=hyscribe-page-scroll
 version=1.7.9
+package_version=1.7.9-1
 sha=418f0c963937b390f0e2dd007dff30d198637291abd07b740a2fa51046139c0b
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
@@ -63,7 +64,7 @@ cp "$root/LICENSE" "$package/LICENSE"
 )
 
 mkdir -p "$out"
-hyx="$(cd "$out" && pwd)/$id-$version.hyx"
+hyx="$(cd "$out" && pwd)/$id-$package_version.hyx"
 rm -f "$hyx"
 # Every file dated SOURCE_DATE_EPOCH, 1980 by default, so two builds match.
 find "$package" -exec touch -d "@${SOURCE_DATE_EPOCH:-315532800}" {} +
