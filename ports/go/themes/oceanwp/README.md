@@ -18,7 +18,7 @@ This port is independent. It is not made, endorsed, sponsored or supported by Oc
 
 ## What is ported
 
-OceanWP 4.3.0's front end as a theme component (SDK 0.8, `hyscribe:sdk@0.8.0`), its logic in the package `owp` and checked against PHP OceanWP 4.3.0 on WordPress 7.2.
+OceanWP 4.3.0's front end as a theme component (SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later), its logic in the package `owp` and checked against PHP OceanWP 4.3.0 on WordPress 7.2.
 
 - The templates and partials, byte for byte as PHP prints them: `index.php`, `singular.php`, `page.php`, `search.php`, `image.php`, `404.php`, `header.php`, `footer.php`, `sidebar.php`, `sidebar-left.php`, `comments.php`, `searchform.php`, the landing template and the parts of `partials/` (header, top bar, mobile menus, page header and subheading, entries, single posts, search, footer, scroll to top).
 - Theme setup on `after_setup_theme`: the supports, the menu locations, the sidebars on `widgets_init`, the image sizes, the custom header and logo, the editor style, the emoji and lightbox settings with their migrations, and the installed version option.
@@ -66,7 +66,7 @@ Fonts load from Google: the Google fonts of the typography settings are linked a
 
 ## Hosts
 
-Tested end to end on HyScribe 0.2.8 with `reference/e2e.sh` (the package unpacked into `hyscribe/themes/oceanwp/` and approved by hand, as 0.2.8 installs no theme package; each state's mods and options stored in the fixture database), over the default install and Theme Test Data fixtures in primary mode: 153 default and 84 Theme Test Data pages compared, and 48 more left out, whose states need filters or post meta or whose full page is not kept.
+Tested end to end on HyScribe 0.2.8 with `reference/e2e.sh` (the package unpacked into `hyscribe/themes/oceanwp/` and approved by hand, as 0.2.8 installs no theme package, where HyScribe 0.2.9 and later install it with `hyscribe theme install`; each state's mods and options stored in the fixture database), over the default install and Theme Test Data fixtures in primary mode: 153 default and 84 Theme Test Data pages compared, and 48 more left out, whose states need filters or post meta or whose full page is not kept.
 - The inline CSS matched PHP's on every page but one, where `has_header_image()` is not served.
 - The body classes differed only by `post-in-category-*` (`get_the_category()` of a post, 85) and `has-header-video` (71).
 - The theme's parts matched whole on 9 default and 2 Theme Test Data pages. The rest differed where 0.2.8 does not serve a tag or its arguments, so the port prints WordPress's form without them or nothing: the author's link and the comments link of the entry meta (`the_author_posts_link()`, `comments_popup_link()`), the `entry` post class (core's `post_class()` does not apply the theme's filter), the breadcrumbs of a post and of terms (`get_query_var()`, `single_post_title()`, `wp_get_post_terms()`), `wp_list_comments()` with `format`, `comment_form()` with arguments, numbered pagination (`paginate_links()`), thumbnail captions, the search results count, post formats, and the menus' walker markup (above).
