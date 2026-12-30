@@ -546,3 +546,20 @@ mod css;
 mod failures;
 mod pages;
 mod units;
+
+#[test]
+fn a_tag_outside_a_page_answers_false_as_php_does() {
+    use crate::off_page;
+    use hyscribe_sdk::SdkError;
+    let failed = |why: &str| Err(SdkError::Failed(why.into()));
+    assert_eq!(
+        off_page(failed("no page is being rendered")),
+        Ok(Value::Bool(false))
+    );
+    assert_eq!(off_page(failed("x is not served")), Ok(Value::Null));
+    assert!(off_page(failed("other")).is_err());
+    assert_eq!(
+        off_page(Ok(Value::Text("page".into()))),
+        Ok(Value::Text("page".into()))
+    );
+}

@@ -67,7 +67,7 @@ Build the package with `build.sh [out folder]` (`GP_ZIP=<file>` reads the pinned
 
 ## Release notes
 
-Version 3.6.1-3, unreleased.
+Version 3.6.1-4, unreleased.
 
 - **Fixed:** a child theme's `style.css` is enqueued as `generate-child` after GeneratePress's stylesheet, as GeneratePress does.
 

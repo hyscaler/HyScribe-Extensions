@@ -20,7 +20,7 @@ use crate::site::{Hooked, Site, json_list, php_bool, post_meta, strings};
 use crate::structure::{fire, home};
 use crate::{
     Answer, Made, VERSION, all, bytes, esc_attr, esc_url, filter, filter_text, first, get, is,
-    php_string, served, text, theme_mod, tr, tr_x, why,
+    off_page, php_string, served, text, theme_mod, tr, tr_x, why,
 };
 
 /// `generate_get_editor_color_palette()` as JSON.
@@ -496,7 +496,8 @@ pub(crate) fn body_classes(args: Vec<Value>) -> Answer {
 /// `generate_post_classes()`, on `post_class`.
 pub(crate) fn post_classes(args: Vec<Value>) -> Answer {
     let classes = first(args);
-    let page = php_string(&get("get_post_type", &[])?) == "page";
+    let post_type = off_page(hyscribe_sdk::template::get("get_post_type", &[]))?;
+    let page = php_string(&post_type) == "page";
     let hatom = php_bool(&filter("generate_is_using_hatom", Value::Bool(true), &[]));
     if !page && hatom {
         return Ok(classes);

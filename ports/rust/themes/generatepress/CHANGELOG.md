@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## 3.6.1-4 (unreleased)
+
+Drop-in port for GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later.
+
+- `post_class` outside a rendered page, as in a REST answer or on an hs-admin screen, no longer fails: `get_post_type()` answers false there, as PHP's does with no global post, so the classes pass through as GeneratePress leaves them.
+
 ## 3.6.1-3 (unreleased)
 
 Drop-in port for GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later.

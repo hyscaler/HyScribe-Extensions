@@ -203,6 +203,16 @@ pub(crate) fn get(name: &str, args: &[Value]) -> Answer {
     served(template::get(name, args), Value::Null)
 }
 
+/// What a template tag answers outside a page, as PHP's tags answer with no
+/// global post: false. The host refuses such a call, for example where
+/// `post_class` runs in a REST answer or on an hs-admin screen.
+pub(crate) fn off_page(answer: Result<Value, SdkError>) -> Answer {
+    match answer {
+        Err(SdkError::Failed(why)) if why == "no page is being rendered" => Ok(Value::Bool(false)),
+        answer => served(answer, Value::Null),
+    }
+}
+
 /// `get_theme_mod( $name )`: from the option PHP keeps the active
 /// stylesheet's mods in, as hosts that do not serve theme mods yet leave
 /// it to the port; a child theme's option is not in the manifest, so its
