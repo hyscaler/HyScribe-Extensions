@@ -5,13 +5,18 @@
 [extension]
 kind = "theme"
 id = "royal-elementor-kit"
-version = "1.0.152"
-sdk = "0.8"
+version = "1.0.152-1"
+sdk = "0.9"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 
 [capabilities]
-options = ["rek_activation_time", "thread_comments", "page_comments", "date_format", "stylesheet"]
+# Added once, as rek_activation_time() adds it.
+options = ["rek_activation_time"]
+
+[options]
+# Only read, never written.
+read = ["thread_comments", "page_comments"]
 
 [hooks]
 actions = ["after_setup_theme", "wp_enqueue_scripts", "after_switch_theme"]
