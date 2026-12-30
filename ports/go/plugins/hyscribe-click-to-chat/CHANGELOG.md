@@ -8,7 +8,7 @@ Drop-in port for Click to Chat 4.49 by HoliThemes, GPLv2 or later.
 
 - Asks for less: `permalink_structure` and `gmt_offset`, which every plugin may read, are no longer asked for.
 - Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
-- On a block theme the chat, group and share buttons print on `wp_footer` as on a classic theme, as HyScribe fires it for extensions there from v0.2.10 on.
+- On a block theme the chat, group and share buttons print on `wp_footer` as on a classic theme, as HyScribe fires it for extensions there from v0.2.9 on.
 
 ## 4.49 (Unreleased)
 

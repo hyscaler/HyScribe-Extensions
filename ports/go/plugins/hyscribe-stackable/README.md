@@ -50,7 +50,7 @@ No icon prints empty: Stackable saves each icon's SVG in the post's markup, and 
 
 Tested end to end on HyScribe 0.2.8 (installed unsigned, activated from the Plugins screen) beside PHP WordPress 7.2 with Stackable active over the same default install fixture with the four golden pages (`reference/e2e.sh`): in 15 states (the classic themes left out) the 60 pages' Stackable tags, body classes and main content, and the optimized CSS the port saves through the REST API for each page, 248 comparisons, all match PHP's with the URLs mapped, once the following v0.2.8 gaps are counted apart:
 
-- A block theme's pages do not fire `wp_footer` (hyscaler/HyScribe#81), so the Google Fonts link, the FAQ and video schemas and the `stackable` script variables are missing there (54 tags). HyScribe fires it for extensions on block themes from v0.2.10 on.
+- A block theme's pages do not fire `wp_footer` (hyscaler/HyScribe#81), so the Google Fonts link, the FAQ and video schemas and the `stackable` script variables are missing there (54 tags). HyScribe fires it for extensions on block themes from v0.2.9 on.
 - A style registered without a file prints a link to the package's folder beside its inline style (94 links).
 - A featured image's loading attributes are not counted from the content around it (28 pages).
 - A post's local date is not served, so the Posts block rebuilds it from the GMT one in the zone now (2 pages after the zone changed).
