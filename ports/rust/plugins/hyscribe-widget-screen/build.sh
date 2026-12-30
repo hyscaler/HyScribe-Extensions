@@ -55,6 +55,8 @@ cp "$work/archive/$slug/readme.txt" "$work/archive/$slug/LICENSE.md" "$package/p
 mkdir -p "$out"
 hyx="$(cd "$out" && pwd)/hyscribe-widget-screen-$version.hyx"
 rm -f "$hyx"
+# Every file dated SOURCE_DATE_EPOCH, 1980 by default, so two builds match.
+find "$package" -exec touch -d "@${SOURCE_DATE_EPOCH:-315532800}" {} +
 # No folder entries and no extra attributes: only the files.
-(cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
+(cd "$package" && TZ=UTC zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
 echo "$hyx"

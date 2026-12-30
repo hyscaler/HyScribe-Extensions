@@ -58,6 +58,8 @@ cp "$work/archive/$slug/css/admin-style.css" "$package/public/css/admin-style.cs
 mkdir -p "$out"
 hyx="$(cd "$out" && pwd)/$id-$version.hyx"
 rm -f "$hyx"
+# Every file dated SOURCE_DATE_EPOCH, 1980 by default, so two builds match.
+find "$package" -exec touch -d "@${SOURCE_DATE_EPOCH:-315532800}" {} +
 # No folder entries and no extra attributes: only the files.
-(cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
+(cd "$package" && TZ=UTC zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
 echo "$hyx"
