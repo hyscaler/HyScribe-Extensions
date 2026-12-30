@@ -34,7 +34,7 @@ All logic is implemented as pure Go in the `ae` package, testable natively with 
 - Nonce verification on save with `check_admin_referer`
 - The "Settings" plugin action link on the Plugins screen
 - Activation stores default options when none exist
-- Fuzz targets `FuzzTextExcerpt`, `FuzzStripTags`, `FuzzBalanceTags` and `FuzzParseSettings`
+- Fuzz targets `FuzzTextExcerpt`, `FuzzEscHTML`, `FuzzBalanceTags` and `FuzzParseSettings`
 
 ## Wired today
 

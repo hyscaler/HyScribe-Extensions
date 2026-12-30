@@ -107,25 +107,31 @@ func hostBalanceTags(s string) string {
 }
 
 // hostKses passes a saved value through wp_kses_post so a stored script
-// cannot run on every listing page.
+// cannot run on every listing page. Returns "" on host failure rather than
+// the saved string, so a stored script never runs when the host is unwell.
 func hostKses(s string) string {
-	r := hostText("wp_kses_post", hs.Text(s))
-	if r == "" {
-		return s
+	v, err := hs.Get("wp_kses_post", hs.Text(s))
+	if err != nil {
+		return ""
 	}
-	return r
+	return fromHost(v)
 }
 
 // isExcluded checks if the current page type is in the exclude_pages list.
 // The saved values are page kinds like "home", "feed", "search", "author",
 // "category", "tag", matched against WordPress conditionals.
+// Returns false on host errors so content is left alone, not silently cut.
 func isExcluded(s *ae.Settings) bool {
 	if len(s.ExcludePages) == 0 {
 		return false
 	}
 	for _, p := range s.ExcludePages {
 		if cond, ok := ae.ExcludeConditionals[p]; ok {
-			if hs.Is(cond) {
+			match, err := hs.IsErr(cond)
+			if err != nil {
+				return false
+			}
+			if match {
 				return true
 			}
 		}
@@ -200,8 +206,8 @@ func filterExcerpt(content string, s *ae.Settings) string {
 	if content != "" && !s.NoCustom {
 		if !s.NoCustomFromCustom {
 			if s.LinkOnCustomExcerpt && s.AddLink {
-				permalink := hostText("get_permalink", hs.Int(postID))
-				title := hostText("get_post_field", hs.Text("post_title"), hs.Int(postID))
+				permalink := hostText("esc_url", hs.Text(hostText("get_permalink", hs.Int(postID))))
+				title := ae.EscHTML(hostText("get_post_field", hs.Text("post_title"), hs.Int(postID)))
 				return ae.TextAddMore(content, "", hostKses(s.ReadMore), permalink, title, s.LinkNewTab, s.LinkScreenReader)
 			}
 			return content
@@ -233,8 +239,8 @@ func filterExcerpt(content string, s *ae.Settings) string {
 	lenAfter := len(strings.TrimSpace(text))
 
 	if !s.LinkExcludeLength || lenAfter < lenBefore {
-		permalink := hostText("get_permalink", hs.Int(postID))
-		title := hostText("get_post_field", hs.Text("post_title"), hs.Int(postID))
+		permalink := hostText("esc_url", hs.Text(hostText("get_permalink", hs.Int(postID))))
+		title := ae.EscHTML(hostText("get_post_field", hs.Text("post_title"), hs.Int(postID)))
 		readMore := ""
 		if s.AddLink {
 			readMore = hostKses(s.ReadMore)
@@ -244,7 +250,7 @@ func filterExcerpt(content string, s *ae.Settings) string {
 
 	// Link whole excerpt
 	if s.LinkExcerpt {
-		permalink := hostText("get_permalink", hs.Int(postID))
+		permalink := hostText("esc_url", hs.Text(hostText("get_permalink", hs.Int(postID))))
 		text = `<a href="` + permalink + `">` + text + `</a>`
 	}
 

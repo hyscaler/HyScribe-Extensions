@@ -158,9 +158,9 @@ func TestTextAddMoreInsideTag(t *testing.T) {
 func TestTextAddMoreAfterNonAppendableTag(t *testing.T) {
 	text := "<ul><li>item</li></ul>"
 	got := TextAddMore(text, "...", "", "", "", false, false)
-	// Should append after </ul>, not inside
+	// The ellipsis should appear after the closing </ul>, not inside <li>.
 	if !strings.HasSuffix(got, "...</ul>") && !strings.HasSuffix(got, "</ul>...") {
-		// Either is fine, but it should not be inside <li>
+		t.Errorf("ellipsis not in expected position: %q", got)
 	}
 }
 
