@@ -1,0 +1,15 @@
+Third party notices for the files of CF7 to Webhook 5.3.1 and Select2 4.0.9 this package ships unchanged in public/.
+
+CF7 to Webhook 5.3.1 is by Mário Valney, under the GNU General Public License, version 2 or any later version: its plugin header and readme.txt state "License: GPLv2 or later" with the licence's URI (https://www.gnu.org/licenses/gpl-2.0.html in the header, its http form in the readme), and the archive carries the licence as LICENSE.txt. The archive holds no copyright line of its own. public/modules/cf7/admin/assets/admin.css is the style of its Webhook tab and public/modules/cf7/admin/assets/admin.js the tab's script (its accordions, the template list and the Delete all files dialog). Neither bundles third party code.
+
+public/select2/select2.min.js and public/select2/select2.min.css are Select2 4.0.9, the files the plugin loads from cdnjs.cloudflare.com, taken from the select2 4.0.9 package of the npm registry, which holds the same bytes. Select2 is Copyright (c) 2012-2017 Kevin Brown, Igor Vaynberg, and Select2 contributors, under the MIT License; its text is public/select2/LICENSE.md.
+
+public/templates.json is the port's own: an empty list of templates, in place of the community templates the plugin loads from its author's website.
+
+The port's own code, in extension.wasm, is AGPL-3.0-or-later (LICENSE), a licence version 3 of the GPL allows it to be combined with; it is a translation of the plugin's PHP.
+
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.

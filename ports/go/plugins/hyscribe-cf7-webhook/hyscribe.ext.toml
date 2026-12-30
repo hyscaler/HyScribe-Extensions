@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# CF7 to Webhook's manifest (HyScribe's ADR 0022): the Contact Forms hooks it
+# adds to, the form meta it keeps, the error mail and the approved hosts.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-cf7-webhook"
+version = "5.3.1-1"
+sdk = "0.9"
+replaces = "cf7-to-zapier/cf7-to-zapier.php"
+replaces_versions = "=5.3.1"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe CF7 Webhook"
+description = "Drop-in port for CF7 to Webhook. Sends Contact Form 7 submissions to the webhooks each form names, with its own method, headers and body, and mails the site when one fails."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+# Contact Form 7's forms, whose type a save checks.
+post_types = ["wpcf7_contact_form"]
+# The mail sent when a webhook fails.
+mail = true
+
+[meta]
+# A form's webhook settings, the older key without the underscore, and its
+# template, read for its fields.
+keys = ["_ctz_zapier"]
+read = ["ctz_zapier", "_form"]
+
+[options]
+# The charset of the content type sent, and the default address of the
+# error mail.
+read = ["blog_charset", "admin_email"]
+
+[http]
+# Each webhook's host is the site owner's to approve.
+hosts = []
+dynamic = true
+
+[hooks]
+actions = ["wpcf7_mail_sent", "wpcf7_after_save", "admin_enqueue_scripts", "admin_notices", "wp_ajax_ctz_delete_uploads", "ctz_delete_expired_uploads"]
+filters = ["wpcf7_editor_panels", "wpcf7_skip_mail", "wpcf7_submission_result", "wpcf7_copy"]
