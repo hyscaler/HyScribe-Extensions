@@ -15,6 +15,7 @@ import (
 	"hyscribe-post-cloner/internal/hyscribe/sdk/attachments"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/auth"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/clock"
+	"hyscribe-post-cloner/internal/hyscribe/sdk/content"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/context"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/guest"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/hooks"
@@ -250,8 +251,22 @@ func GetPostField(field string, postID int64) string {
 }
 
 // InsertPost is wp_insert_post( $postarr ): the new post's ID.
+// Tries posts.Insert first; falls back to context.Get("wp_insert_post")
+// for core post types the SDK's posts interface does not serve.
 func InsertPost(postarrJSON string) (uint64, error) {
-	return answer(posts.Insert(postarrJSON))
+	id, err := answer(posts.Insert(postarrJSON))
+	if err == nil {
+		return id, nil
+	}
+	// Fallback: try context.Get which may serve wp_insert_post.
+	v, err2 := Get("wp_insert_post", JSON(postarrJSON))
+	if err2 != nil {
+		return 0, err // return original error
+	}
+	if v.F0 == types.ValueKindInt && v.F1 > 0 {
+		return uint64(v.F1), nil
+	}
+	return 0, err
 }
 
 // CurrentUserID is get_current_user_id().
@@ -350,6 +365,12 @@ func AdminURL(path string) string {
 // WpSafeRedirect is wp_safe_redirect( $location, $status ).
 func WpSafeRedirect(location string, status int) {
 	Get("wp_safe_redirect", Text(location), Int(int64(status)))
+}
+
+// RegisterPostType is register_post_type(). Used to declare the
+// extension works with a core type so posts.Insert serves it.
+func RegisterPostType(name, argsJSON string) error {
+	return check(content.RegisterPostType(name, argsJSON))
 }
 
 // RegisterScript registers a script handle with no file.
