@@ -254,6 +254,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyscribe-plugin-cf7-honeypot"
+version = "3.10.0"
+dependencies = [
+ "hyscribe-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "hyscribe-plugin-classic-editing"
 version = "1.7.0"
 dependencies = [

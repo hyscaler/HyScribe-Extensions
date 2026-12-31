@@ -1,0 +1,25 @@
+HyScribe CF7 Honeypot
+Copyright HyScaler
+
+This package is a port of the honeypot of CF7 Apps 3.10.0
+(https://wordpress.org/plugins/contact-form-7-honeypot/), by CF7 Apps
+(readme contributor: wpexpertsio), which grew out of Honeypot for Contact
+Form 7 by Ryan McLaughlin (2011-2021). The original is licensed under the
+GNU General Public License, version 2 or (at your option) any later
+version: its plugin header and readme.txt say "GPLv2 or later" and its
+license.txt carries the same terms.
+
+The port's code is licensed under the GNU Affero General Public License,
+version 3 or (at your option) any later version (LICENSE).
+
+The package also carries, unchanged, from the original's archive
+(contact-form-7-honeypot.3.10.0.zip, SHA-256
+dac64aa60b170a634e4ccba910c4657108453a2af378140ffd4eef6d4b1dbf52), under
+the original's licence, GPL-2.0-or-later:
+
+- public/readme.txt
+- public/legacy-honeypot/includes/css/honeypot-frontend.css
+
+HyScribe CF7 Honeypot is an independent port. It is not made, endorsed,
+sponsored or supported by CF7 Apps, by Ryan McLaughlin or by the authors
+of Contact Form 7, and their names and marks belong to them.

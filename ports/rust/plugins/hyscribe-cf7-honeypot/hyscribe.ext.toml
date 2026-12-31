@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The honeypot of CF7 Apps' manifest (HyScribe's ADR 0022): the options it
+# reads and writes, the contact form messages it reads and the hooks it
+# adds to, all of them HyScribe Contact Forms'.
+
+[extension]
+kind = "plugin"
+id = "hyscribe-cf7-honeypot"
+version = "3.10.0-1"
+sdk = "0.9"
+replaces = "contact-form-7-honeypot/honeypot.php"
+replaces_versions = "=3.10.0"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe CF7 Honeypot"
+description = "Drop-in port for the honeypot of CF7 Apps. Adds a [honeypot] form-tag to Contact Form 7 forms and refuses the spam that fills it in or sends too fast."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+# The app's settings and count, the older settings, and the weekly counts.
+options = ["cf7apps_settings", "honeypot4cf7_config", "cf7apps_honeypot_weekly_counts"]
+
+[meta]
+# A form's messages, for the silent answer to spam; only read.
+read = ["_messages"]
+
+[hooks]
+actions = ["wpcf7_enqueue_scripts"]
+filters = ["hyscribe_wpcf7_form_tag_types", "hyscribe_wpcf7_form_tag_html", "wpcf7_spam", "wpcf7_feedback_response"]

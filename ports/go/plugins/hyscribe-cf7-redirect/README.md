@@ -31,7 +31,7 @@ A Go plugin component built with TinyGo (SDK 0.9, `hyscribe:sdk@0.9.0`, so it ne
 ## Not ported
 
 - The actions other than the redirect: Send Mail (an HTML mail by default, which the host does not send), Fire Script (only offered with the legacy option), Save Lead and its leads list, the GDPR data erase request and Send to API.
-- The honeypot's field and its check: they are added through `wpcf7_contact_form_properties` and a form tag of their own, which the Contact Forms port does not fire or take from extensions.
+- The honeypot's field and its check: they are added through `wpcf7_contact_form_properties` and a form tag of their own. Contact Forms fires the first and, since 6.2.6-7, takes form-tag types from other extensions, but this port does not use them yet. A honeypot for HyScribe's forms is HyScribe CF7 Honeypot (`hyscribe-cf7-honeypot`), the port of CF7 Apps' `[honeypot]`.
 - Editing actions: the settings page lists the stored actions and does not change them; SDK 0.9 lets an extension write its posts from its admin pages (`post_writes`), which the port does not use yet. Actions are made on a PHP site, or written to those posts and meta.
 - The paid add-ons and their licence checks, the Themeisle SDK, its survey and feedback screens, the AI features, the debug mode, the admin notices and the migration screens.
 - The filters `wpcf7r_manipulate_cf7_response_object` (its argument is the PHP object) and `shortcode_atts_wpcf7-redirect`.
