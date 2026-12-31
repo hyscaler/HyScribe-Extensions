@@ -56,6 +56,8 @@ if ( 'setup' === ( $argv[1] ?? '' ) ) {
 
 $base = array( 'your-name' => 'Ann Lee', 'your-email' => 'ann@example.com', 'your-subject' => 'a&b=c d/é', 'fruits' => array( 'Apple', 'Pear' ), 'menu' => 'One' );
 $redirect = static fn ( $meta ) => array( 'action_type' => 'redirect' ) + $meta;
+// A honeypot action with its field names saved, as its first page view saves them.
+$trap = array( 'action_type' => 'honeypot', 'honeypot_names' => array( 'zuxeke', 'bodagi' ) );
 $cases = array(
 	'none' => array( array(), $base ),
 	'page' => array( array( $redirect( array( 'page_id' => $thanks ) ) ), $base ),
@@ -79,6 +81,12 @@ $cases = array(
 	'types' => array( array( array( 'action_type' => 'Redirect', 'page_id' => $thanks ), array( 'action_type' => 'no such', 'page_id' => $thanks ), array( 'action_type' => 'send_to_api' ), $redirect( array( 'page_id' => $other ) ) ), $base ),
 	'inactive' => array( array( $redirect( array( 'page_id' => $thanks, 'action_status' => 'off' ) ), $redirect( array( 'page_id' => $other, 'wpcf7_rule_id' => 'other' ) ) ), $base ),
 	'invalid' => array( array( $redirect( array( 'page_id' => $thanks ) ) ), array( 'your-email' => 'not an email' ) + $base ),
+	'honeypot-empty' => array( array( $trap, $redirect( array( 'page_id' => $thanks ) ) ), array( 'zuxeke' => '', 'bodagi' => '' ) + $base ),
+	'honeypot-filled' => array( array( $trap, $redirect( array( 'page_id' => $thanks ) ) ), array( 'zuxeke' => '', 'bodagi' => 'I am a bot' ) + $base ),
+	'honeypot-both' => array( array( $trap, $redirect( array( 'page_id' => $thanks ) ) ), array( 'zuxeke' => 'x', 'bodagi' => 'y', 'your-email' => 'not an email' ) + $base ),
+	'honeypot-one' => array( array( array( 'action_type' => 'honeypot', 'honeypot_names' => array( 'kivapo' ) ) ), array( 'kivapo' => '0' ) + $base ),
+	'honeypot-off' => array( array( array( 'action_status' => 'off' ) + $trap ), array( 'zuxeke' => 'x', 'bodagi' => 'y' ) + $base ),
+	'honeypot-two' => array( array( $trap, array( 'action_type' => 'honeypot', 'honeypot_names' => array( 'kivapo' ) ) ), array( 'zuxeke' => '', 'bodagi' => '', 'kivapo' => 'z' ) + $base ),
 );
 $many = array();
 for ( $i = 0; $i < 12; $i++ ) {
@@ -98,7 +106,12 @@ $query = static function () use ( $form_id, $fields ) {
 				$meta[ $key ] = $custom[ $key ][0];
 			}
 		}
-		$found[] = array( 'id' => $post->ID, 'title' => $post->post_title, 'fields' => $meta );
+		$entry = array( 'id' => $post->ID, 'title' => $post->post_title, 'fields' => $meta );
+		$names = get_post_meta( $post->ID, 'honeypot_names', true );
+		if ( $names ) {
+			$entry['honeypot_names'] = $names;
+		}
+		$found[] = $entry;
 	}
 	return $found;
 };
@@ -146,10 +159,61 @@ foreach ( $cases as $name => list( $actions, $posted ) ) {
 		'submission' => $log['submission'] ?? null,
 		'before'     => $log['before'] ?? null,
 		'after'      => $log['after'] ?? null,
+		'properties_before' => $log['properties_before'] ?? null,
+		'properties_after'  => $log['properties_after'] ?? null,
+		'invalid_before'    => $log['invalid_before'] ?? null,
+		'invalid_after'     => $log['invalid_after'] ?? null,
 		'answer'     => json_decode( $body, true ),
 		'host'       => $host,
 	);
 	echo $json( $line ), "\n";
+	foreach ( $ids as $id ) {
+		wp_delete_post( $id, true );
+	}
+}
+
+// The page of the form, its honeypot fields and the footer's styles,
+// with the honeypot actions saved and their names, and the footer of a
+// page without the form.
+$form_page = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'The form', 'post_content' => "[contact-form-7 id=\"$form_id\"]" ) );
+$made[]    = $form_page;
+$views     = array(
+	'two' => array( $trap, array( 'action_type' => 'honeypot', 'honeypot_names' => array( 'kivapo' ) ), $redirect( array( 'page_id' => $thanks ) ) ),
+	'off' => array( array( 'action_status' => 'off' ) + $trap ),
+	'none' => array(),
+);
+foreach ( $views as $name => $actions ) {
+	$ids = array();
+	foreach ( $actions as $order => $meta ) {
+		$id    = wp_insert_post( array( 'post_type' => 'wpcf7r_action', 'post_status' => 'private', 'post_title' => "Action $order", 'menu_order' => $order ) );
+		$ids[] = $id;
+		$meta += array( 'action_status' => 'on', 'wpcf7_id' => $form_id, 'wpcf7_rule_id' => 'default' );
+		foreach ( $meta as $key => $value ) {
+			update_post_meta( $id, $key, $value );
+		}
+	}
+	$found = $query();
+	@unlink( LOG );
+	$curl = curl_init( "http://127.0.0.1/?page_id=$form_page" );
+	curl_setopt_array( $curl, array( CURLOPT_RETURNTRANSFER => true, CURLOPT_USERAGENT => 'golden', CURLOPT_HTTPHEADER => array( 'Host: 127.0.0.1:8081' ) ) );
+	$body = curl_exec( $curl );
+	$log  = array();
+	foreach ( file_exists( LOG ) ? file( LOG, FILE_IGNORE_NEW_LINES ) : array() as $line ) {
+		$log += json_decode( $line, true );
+	}
+	preg_match( '#<form .*?</form>#s', $body, $form_html );
+	preg_match_all( '#<style>\.[a-z]+\{[^<]*</style>#', $body, $styles );
+	echo $json(
+		array(
+			'kind'              => 'page',
+			'name'              => $name,
+			'actions'           => $found,
+			'properties_before' => $log['properties_before'] ?? null,
+			'properties_after'  => $log['properties_after'] ?? null,
+			'form_html'         => $form_html[0] ?? '',
+			'styles'            => $styles[0],
+		)
+	), "\n";
 	foreach ( $ids as $id ) {
 		wp_delete_post( $id, true );
 	}

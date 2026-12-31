@@ -12,7 +12,13 @@
 # are typed and the form sent, and where the browser went is kept: to a
 # page of the site, to an external test site on the same network with
 # the fields as a query or posted, in a new tab, after a delay, nowhere
-# for an invalid submission, and without JavaScript.
+# for an invalid submission, and without JavaScript. Then the form
+# editor's Actions panel on each side (browser.py editor): a redirect
+# action made and edited through the screen, the form sent, and a
+# honeypot added and the form sent with an invalid email; then actions
+# stored beforehand edited, one deleted and the form sent with the
+# honeypot empty and filled. The actions' rows each part leaves are kept
+# as <side>-editor-<part>-rows.tsv.
 #   reference/browser.sh <HyScribe checkout> <release archive> <contact forms .hyx> <package> [report folder]
 # The checkout gives db.sh and php.sh (start nothing yourself; this script
 # runs a fresh db.sh up for each side and removes its containers after),
@@ -54,9 +60,9 @@ SITE=wp.test
 URL="http://$SITE"
 PAGE='/?page_id=100'
 cf7_zip="${CF7_ZIP:-$root/target/original/contact-form-7.6.2.6.zip}"
-red_zip="${RED_ZIP:-$root/target/original/wpcf7-redirect.3.2.20.zip}"
+red_zip="${RED_ZIP:-$root/target/original/wpcf7-redirect.3.2.21.zip}"
 for pair in "888061ac9498860ea6576ef1f82548e2ecbf55bb8dfaa0631f16149605d1247a $cf7_zip" \
-  "1910e424624415c5472c43fa372b0a91b96c175a5b13dfed22a5ee815d159158 $red_zip"; do
+  "d4c405861f4e1ed617b78fb4ccd64dc98745d6c658b1e143f555bffa5d561b65 $red_zip"; do
   echo "${pair%% *}  ${pair#* }" | sha256sum --check --status \
     || { echo "${pair#* }: SHA-256 differs from the pinned one" >&2; exit 1; }
 done
@@ -75,7 +81,7 @@ cleanup() {
 trap cleanup EXIT
 unzip -q -d "$work" "$cf7_zip"
 unzip -q -d "$work" "$red_zip"
-rm -f "$OUT"/*.json "$OUT"/*.log
+rm -f "$OUT"/*.json "$OUT"/*.log "$OUT"/*.tsv
 
 # Rootless Docker maps the container's root to the caller.
 AS_USER=(--user "$(id -u):$(id -g)")
@@ -111,6 +117,18 @@ scenarios() {
     browser run "$URL" "$PAGE" "$scenario" "$form" "/out/$1-$scenario.json"
     echo "  $scenario"
   done
+  for part in made stored; do
+    browser clear | sql
+    [ "$part" = made ] || browser stored "$form" | sql
+    browser editor "$URL" "$2" "$part" "/out/$1-editor-$part.json"
+    echo "  editor $part"
+    # The rows the editor wrote, without their IDs, the form's, the
+    # honeypot's random names and the time of a trash.
+    echo "SELECT p.post_title, p.post_name, p.post_status, p.menu_order, m.meta_key,
+        IF(m.meta_key IN ('wpcf7_id', 'honeypot_names', '_wp_trash_meta_time'), '%', m.meta_value)
+      FROM wp_posts p JOIN wp_postmeta m ON m.post_id = p.ID
+      WHERE p.post_type = 'wpcf7r_action' ORDER BY p.ID, m.meta_id;" | sql > "$OUT/$1-editor-$part-rows.tsv"
+  done
 }
 
 "$DOCKER" rm -fv "$EXT_NAME" >/dev/null 2>&1 || true
@@ -134,7 +152,7 @@ WP=/var/www/html
 "$DOCKER" exec -i -w "$WP" "$PHP_NAME" php -r \
   "require 'wp-load.php'; wp_set_current_user( 1 ); var_dump( activate_plugin( 'contact-form-7/wp-contact-form-7.php' ), activate_plugin( 'wpcf7-redirect/wpcf7-redirect.php' ) );" > "$OUT/php-activate.log"
 wait_for PHP "$URL/"
-scenarios php
+scenarios php /wp-admin/admin.php
 "$DOCKER" exec "$PHP_NAME" sh -c 'cat /tmp/cf7-browser-mail.log 2>/dev/null' > "$OUT/php-mail.log" || true
 "$DOCKER" rm -fv "$PHP_NAME" >/dev/null
 
@@ -165,13 +183,20 @@ chmod 600 "$home/.env"
    exec setpriv --reuid=1000 --regid=1000 --clear-groups sh -c "
      python3 -I browser.py sink 2525 /run/hyscribe/mail.log &
      ./hyscribe plugin install --unsigned contact-forms.hyx &&
-     ./hyscribe plugin install --unsigned package.hyx && exec ./hyscribe start"' >/dev/null
+     ./hyscribe plugin install --unsigned package.hyx &&
+     ./hyscribe plugin grants hyscribe-contact-forms --approve-all &&
+     ./hyscribe plugin grants hyscribe-cf7-redirect --approve-all && exec ./hyscribe start"' >/dev/null
 wait_for HyScribe "$URL/"
 browser activate "$URL" /out/hyscribe-activate.json
-scenarios hyscribe
+scenarios hyscribe /hs-admin/admin
 "$DOCKER" exec "$HS_NAME" sh -c 'cat /run/hyscribe/mail.log 2>/dev/null' > "$OUT/hyscribe-mail.log" || true
 "$DOCKER" logs "$HS_NAME" > "$OUT/hyscribe.log" 2>&1 || true
 "$DOCKER" exec "$HS_NAME" sh -c 'cat /run/hyscribe/logs/*.log 2>/dev/null' >> "$OUT/hyscribe.log" || true
 "$DOCKER" rm -fv "$HS_NAME" >/dev/null
 
+# The rows each side's editor left; what differs shows in the panels
+# browser.py compares, and fails there unless it is known.
+for part in made stored; do
+  diff "$OUT/php-editor-$part-rows.tsv" "$OUT/hyscribe-editor-$part-rows.tsv" || echo "rows of editor-$part differ"
+done
 browser compare /out

@@ -95,3 +95,33 @@ func FuzzJSON(f *testing.F) {
 		}
 	})
 }
+
+func FuzzScan(f *testing.F) {
+	for _, s := range []string{`[text* a "x|y"]`, `[select s "A|1" "B"] [submit]`, `[text`, `[[text a]]`} {
+		f.Add(s)
+	}
+	f.Fuzz(func(t *testing.T, s string) {
+		for _, tag := range Scan(s) {
+			if tag.Name != "" && !isName(tag.RawName) {
+				t.Fatalf("%q: name %q", s, tag.Name)
+			}
+			if len(tag.Values) != len(tag.RawValues) {
+				t.Fatalf("%q: values", s)
+			}
+		}
+		_ = Footer(FormMailTags(s))
+	})
+}
+
+func FuzzOrderIDs(f *testing.F) {
+	for _, s := range []string{"post[]=1&post[]=2", "a[b][c]=1&a[]=2", "[]=1&x=2", "p%5B%5D=3"} {
+		f.Add(s)
+	}
+	f.Fuzz(func(t *testing.T, s string) {
+		for _, id := range orderIDs(s) {
+			if id.K != String && id.K != Arr {
+				t.Fatalf("%q: %v", s, id)
+			}
+		}
+	})
+}

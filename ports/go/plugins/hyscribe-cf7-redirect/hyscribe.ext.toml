@@ -1,30 +1,46 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Redirection for Contact Form 7's manifest (HyScribe's ADR 0022): the
-# actions it stores as private posts with their meta, the hooks of the
-# Contact Form 7 port it adds to, its shortcodes and its front end script.
+# actions it stores as private posts with their meta and edits in the form
+# editor, the hooks of the Contact Form 7 port it adds to, its Ajax
+# actions, its shortcodes and its scripts.
 
 [extension]
 kind = "plugin"
 id = "hyscribe-cf7-redirect"
-version = "3.2.20-1"
+version = "3.2.21-1"
 sdk = "0.9"
 replaces = "wpcf7-redirect/wpcf7-redirect.php"
-replaces_versions = "=3.2.20"
+replaces_versions = "=3.2.21"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 name = "HyScribe CF7 Redirect"
-description = "Drop-in port for Redirection for Contact Form 7. The redirect action of each form, to a page or a URL, with the submitted fields, a delay or a new tab, its query argument and date shortcodes and a page of the stored actions."
+description = "Drop-in port for Redirection for Contact Form 7. The redirect and honeypot actions of each form, made and edited in the form editor's Actions panel: the redirect to a page or a URL, with the submitted fields, a delay or a new tab, the honeypot's hidden fields that mark a filled submission invalid, its query argument and date shortcodes and a page of the stored actions."
 author = "HyScaler"
 author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
 
 [capabilities]
-post_types = ["wpcf7r_action"]
+# Its actions, and Contact Form 7's forms, whose type a save checks.
+post_types = ["wpcf7r_action", "wpcf7_contact_form"]
+# The actions are written from the form editor (admin) and its Ajax
+# actions (page).
+post_writes = ["admin", "page"]
 
 [meta]
-read = ["action_type", "action_status", "wpcf7_id", "wpcf7_rule_id", "page_id", "external_url", "use_external_url", "url_encode", "delay_redirect_seconds", "redirect_as_x_form_encoded_url", "http_build_query", "http_build_query_selectively", "http_build_query_selectively_fields", "after_sent_script", "open_in_new_tab"]
+# The actions' fields, their own keys, the honeypot's names and the form's
+# settings the editor saves.
+keys = ["post_title", "action_type", "action_status", "wpcf7_id", "wpcf7_rule_id", "honeypot_names", "page_id", "external_url", "use_external_url", "url_encode", "delay_redirect_seconds", "redirect_as_x_form_encoded_url", "http_build_query", "http_build_query_selectively", "http_build_query_selectively_fields", "open_in_new_tab", "open_in_new_tab_notice", "get_param_shortcode", "disable_default_email", "conditional_logic_upsell", "blocks", "general-alert", "_wpcf7_redirect_redirect_type", "_wpcf7_redirect_blocks"]
+# A script field the free plugin no longer edits, and the form's template
+# for its mail tags.
+read = ["after_sent_script", "_form"]
+
+[database]
+# The order of an action's meta rows, which a copy keeps, and the menu
+# order the panel's reordering writes as $wpdb->update() writes it.
+read = ["postmeta"]
+write = ["posts"]
 
 [hooks]
-actions = ["wpcf7_before_send_mail", "wp_enqueue_scripts"]
-filters = ["wpcf7_feedback_response"]
+actions = ["wpcf7_before_send_mail", "wp_enqueue_scripts", "wpcf7_after_save", "wp_footer", "admin_enqueue_scripts", "wp_ajax_wpcf7r_add_action", "wp_ajax_wpcf7r_delete_action", "wp_ajax_wpcf7r_duplicate_action", "wp_ajax_wpcf7r_set_action_menu_order"]
+filters = ["wpcf7_feedback_response", "wpcf7_editor_panels", "wpcf7_admin_footer", "wpcf7_contact_form_properties", "wpcf7_validate"]
 shortcodes = ["get_param", "wpcf7r_posted_param", "qs_date"]
