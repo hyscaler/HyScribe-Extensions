@@ -1,0 +1,2 @@
+defaults	stored	{"wpm":300,"exclude_images":true,"include_shortcodes":false}
+defaults	stored_type	"array"

@@ -1,0 +1,2 @@
+page	stored_options	{"label":"Read Time: ","postfix":"mins","postfix_singular":"min","wpm":250,"before_content":true,"before_excerpt":false,"exclude_images":true,"include_shortcodes":false}
+page	options_type	"array"
