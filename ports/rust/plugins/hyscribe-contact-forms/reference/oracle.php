@@ -42,7 +42,8 @@ function wp_hash( $data, $scheme = 'auth', $algo = 'md5' ) {
 	return hash_hmac( $algo, $data, wp_salt( $scheme ) );
 }
 
-// A test add-on: it logs the arguments of the hooks Contact Form 7 fires for
+// A test add-on: it adds form-tag types and hooks the submissions of the
+// form titled "Golden types" (see the end of this file). It logs the arguments of the hooks Contact Form 7 fires for
 // other plugins to /tmp/cf7-golden/hooks.log, objects as the port passes
 // them, changes the submission when `your-subject` asks it to, and changes
 // the properties and hidden fields of the form titled "Golden addon". In the
@@ -266,5 +267,93 @@ if ( is_dir( '/tmp/cf7-golden' ) && ( 'cli' !== PHP_SAPI || defined( 'CF7_GOLDEN
 		},
 		10,
 		3
+	);
+	// Form-tag types of its own, after Contact Form 7's: a type naming
+	// one of Contact Form 7's is left out, a type's name is sanitized, the
+	// first of a name wins and `true` stands for `name-attr`. Each prints
+	// the form-tag as JSON and its validation error.
+	$cf7_tag = static function ( $tag ) {
+		return array(
+			'type' => $tag->type,
+			'basetype' => $tag->basetype,
+			'name' => $tag->name,
+			'options' => $tag->options,
+			'raw_values' => $tag->raw_values,
+			'values' => $tag->values,
+			'labels' => $tag->labels,
+			'attr' => $tag->attr,
+			'content' => $tag->content,
+		);
+	};
+	$cf7_handler = static function ( $tag ) use ( $cf7_tag ) {
+		$tag_json = wp_json_encode( $cf7_tag( $tag ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		return '<span class="golden" data-tag="' . esc_attr( $tag_json ) . '">' . wpcf7_get_validation_error( $tag->name ) . '</span>';
+	};
+	add_action(
+		'wpcf7_init',
+		function () use ( $cf7_handler ) {
+			wpcf7_add_form_tag( array( 'golden', 'golden*' ), $cf7_handler, array( 'name-attr' => true ) );
+			wpcf7_add_form_tag( 'golden_list', $cf7_handler, array( 'name-attr' => true, 'selectable-values' => true ) );
+			wpcf7_add_form_tag( 'golden_note', $cf7_handler, array( 'name-attr' => true, 'not-for-mail' => true ) );
+			wpcf7_add_form_tag( 'golden_block', $cf7_handler, array( 'display-block' => true, 'name-attr' => 0 ) );
+			wpcf7_add_form_tag( 'golden_one', $cf7_handler, array( 'singular' => 1 ) );
+			wpcf7_add_form_tag( 'Golden Odd!', $cf7_handler, true );
+			wpcf7_add_form_tag( 'golden_odd', $cf7_handler, array() );
+			wpcf7_add_form_tag( 'text', $cf7_handler, array() );
+		},
+		11,
+		0
+	);
+	$cf7_types = static function () {
+		$form = WPCF7_ContactForm::get_current();
+		return $form && 'Golden types' === $form->title();
+	};
+	$cf7_field = static function ( $name ) {
+		$submission = WPCF7_Submission::get_instance();
+		return $submission ? $submission->get_posted_data( $name ) : null;
+	};
+	foreach ( array( 'golden', 'golden*' ) as $cf7_type ) {
+		add_filter(
+			"wpcf7_validate_$cf7_type",
+			function ( $result, $tag ) use ( $cf7_log, $cf7_tag, $cf7_field, $cf7_type ) {
+				$cf7_log( "wpcf7_validate_$cf7_type", (object) $result->get_invalid_fields(), $cf7_tag( $tag ) );
+				$value = (string) $cf7_field( $tag->name );
+				if ( 'bad' === $value ) {
+					$result->invalidate( $tag, 'Golden: not that.' );
+				} elseif ( '' === $value && 'golden*' === $tag->type ) {
+					$result->invalidate( $tag, 'Golden: required.' );
+				}
+				return $result;
+			},
+			10,
+			2
+		);
+	}
+	add_filter(
+		'wpcf7_posted_data',
+		function ( $data ) use ( $cf7_log, $cf7_types ) {
+			if ( ! $cf7_types() ) {
+				return $data;
+			}
+			$cf7_log( 'wpcf7_posted_data', (object) $data );
+			if ( isset( $data['g'] ) && 'change' === $data['g'] ) {
+				$data['g'] = 'changed';
+				$data['added'] = 'by the add-on';
+			}
+			return $data;
+		}
+	);
+	add_filter(
+		'wpcf7_spam',
+		function ( $spam, $submission ) use ( $cf7_log, $cf7_types ) {
+			if ( ! $cf7_types() ) {
+				return $spam;
+			}
+			$cf7_log( 'wpcf7_spam', $spam, $submission->get_status(), $submission->get_spam_log() );
+			$g = $submission->get_posted_data( 'g' );
+			return 'spam' === $g ? true : ( 'ham' === $g ? false : $spam );
+		},
+		10,
+		2
 	);
 }

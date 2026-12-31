@@ -203,3 +203,125 @@ fn line_breaks_end_lines_only() {
         "a<br />b <brx> <br"
     );
 }
+
+/// The types of the test add-on of `reference/oracle.php`, and the
+/// features `tag_type_supports()` answers for them, `reference/addon-golden.php`.
+const ADDON: &str = include_str!("../../tests/golden/addon.tsv");
+
+#[test]
+fn added_types_have_the_features_php_registers() {
+    let added = Added::of(&crate::json::Json::parse(crate::rest::tests::ADDED_TYPES).unwrap());
+    let lines: Vec<Vec<&str>> = ADDON
+        .lines()
+        .filter_map(|line| line.strip_prefix("type\t"))
+        .map(|line| line.split('\t').collect())
+        .collect();
+    let names: Vec<&str> = lines.iter().map(|f| f[0]).collect();
+    assert_eq!(added.kinds()[TYPES.len()..], names);
+    let features = [
+        ("name-attr", Feature::NameAttr),
+        ("singular", Feature::Singular),
+        ("selectable-values", Feature::SelectableValues),
+        ("multiple-controls-container", Feature::MultipleControls),
+        ("zero-controls-container", Feature::ZeroControls),
+        ("not-for-mail", Feature::NotForMail),
+        ("do-not-store", Feature::DoNotStore),
+        ("file-uploading", Feature::FileUploading),
+    ];
+    for f in &lines {
+        let php: Vec<&str> = f[1].split(',').collect();
+        for (name, feature) in features {
+            assert_eq!(
+                supported(f[0], feature, &added),
+                php.contains(&name),
+                "{f:?} {name}"
+            );
+        }
+        let block = php.contains(&"display-block") || php.contains(&"display-hidden");
+        assert_eq!(supported(f[0], Feature::Block, &added), block, "{f:?}");
+    }
+    assert!(
+        !supported("text", Feature::Singular, &added),
+        "Contact Form 7's own"
+    );
+}
+
+#[test]
+fn added_types_are_asked_for_once_and_kept_within_their_room() {
+    use hyscribe_sdk::Value;
+    use hyscribe_sdk::test::Host;
+    let host = Host::<crate::ContactForm7>::new();
+    let asked = std::rc::Rc::new(std::cell::Cell::new(0));
+    let counting = asked.clone();
+    let answer = std::rc::Rc::new(std::cell::RefCell::new(Value::Json(
+        r#"{"wide":true}"#.into(),
+    )));
+    let given = answer.clone();
+    host.add("hyscribe_wpcf7_form_tag_types", 10, move |args| {
+        assert_eq!(args, [Value::Json("{}".into())]);
+        counting.set(counting.get() + 1);
+        given.borrow().clone()
+    });
+    forget_added();
+    assert!(supports("wide", Feature::NameAttr));
+    assert_eq!(scan("[wide w]")[0].name, "w");
+    assert_eq!(asked.get(), 1);
+    for kept in [
+        Value::Text("x".into()),
+        Value::Json("nope".into()),
+        Value::Json("[1]".into()),
+    ] {
+        *answer.borrow_mut() = kept;
+        forget_added();
+        assert_eq!(Added::request(), Added::default());
+    }
+    let many: Vec<String> = (0..100).map(|n| format!("\"t{n}\":true")).collect();
+    *answer.borrow_mut() = Value::Json(format!("{{{}}}", many.join(",")));
+    forget_added();
+    assert_eq!(Added::request().0.len(), MOST_ADDED);
+    let long = "l".repeat(1000);
+    let wide: Vec<String> = (0..9).map(|n| format!("\"{long}{n}\":true")).collect();
+    *answer.borrow_mut() = Value::Json(format!("{{{}}}", wide.join(",")));
+    forget_added();
+    let kept = Added::request();
+    assert_eq!(kept.0.len(), 4, "what fits in the room");
+    assert!(
+        kept.0
+            .iter()
+            .all(|(name, bits)| name.len() == 1001 && *bits == 1)
+    );
+    assert_eq!(Added::decode("not kept"), None);
+    let odd = Added::decode("+\nno tab\nx\tnot bits\ny\t3").unwrap();
+    assert_eq!(odd, Added(vec![("y".into(), 3)]));
+    forget_added();
+}
+
+#[test]
+fn type_names_are_sanitized_as_php_sanitizes_them() {
+    for (given, sanitized) in [
+        ("Golden Odd!", "golden_odd"),
+        ("a--b**", "a_b**"),
+        ("é-x", "_x"),
+        ("__", ""),
+        ("A_B", "a_b"),
+    ] {
+        assert_eq!(sanitize_tag_type(given), sanitized, "{given}");
+    }
+    let added = Added::of(
+        &crate::json::Json::parse(r#"{"__":true,"x":1,"y":{"name-attr":"0","bogus":true}}"#)
+            .unwrap(),
+    );
+    assert_eq!(added, Added(vec![("x".into(), 0), ("y".into(), 0)]));
+    let given = r#"{"z":{"multiple-controls-container":true,"zero-controls-container":1,"do-not-store":"1","file-uploading":true,"display-hidden":true}}"#;
+    let added = Added::of(&crate::json::Json::parse(given).unwrap());
+    for feature in [
+        Feature::MultipleControls,
+        Feature::ZeroControls,
+        Feature::DoNotStore,
+        Feature::FileUploading,
+        Feature::Block,
+    ] {
+        assert!(supported("z", feature, &added), "{feature:?}");
+    }
+    assert!(!supported("z", Feature::NameAttr, &added));
+}

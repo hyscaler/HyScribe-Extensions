@@ -2,6 +2,14 @@
 
 Every release note of this port carries the credit line below.
 
+## 6.2.6-7 (Unreleased)
+
+Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.
+
+- Other extensions add form-tag types, as PHP plugins do with `wpcf7_add_form_tag()`: the filter `hyscribe_wpcf7_form_tag_types` asks once per request, from an empty object, for each type's features (`{"type": {"name-attr": true, ...}}`, or `true` for `name-attr`), each name sanitized as `sanitize_tag_type()` does, a type naming one of Contact Form 7's or one already added left out; the scanner, autop's placeholders, `singular`, the posted data (`selectable-values` through the pipes, `not-for-mail` kept as posted) and the editor's mail-tags read their features as they read Contact Form 7's, and a type with `file-uploading` answers 501 as a file field does. Each form-tag of an added type is printed by `hyscribe_wpcf7_form_tag_html`, a filter of an empty string with the form-tag, the form and its validation tip. These two filters are HyScribe's own, as an extension cannot hand another a callback (hyscaler/HyScribe#109).
+- A submission fires `wpcf7_validate_{type}` for each form-tag of an added type with the invalid fields and the form-tag as JSON, read back as `wpcf7_validate` is; `wpcf7_posted_data` of the posted data with the form, whose answer is the data validated, hashed and mailed; and `wpcf7_spam` after the short user agent check, with the submission (its `status` and `spam_log`) and the form as JSON, a true answer refusing the submission as spam, then the `disallowed_keys` check. `wpcf7_refill_response` and `wpcf7_feedback_response` also carry the form as JSON. Matched against PHP Contact Form 7 6.2.6 with a test plugin adding seven types, its form printed (`reference/addon-golden.php`) and seven more submissions: valid, refused by each type's validation, spam by the filter, data changed by the filter, a short user agent with the filter keeping and lifting the spam, and the disallowed list after the filter.
+- The submission's posted data leaves out `not-for-mail` form-tags as `setup_posted_data()` does, and the editor reads `not-for-mail` from the types' features.
+
 ## 6.2.6-6 (Unreleased)
 
 Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.

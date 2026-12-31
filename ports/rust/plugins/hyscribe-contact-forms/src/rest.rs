@@ -12,8 +12,8 @@ use alloc::vec::Vec;
 use hyscribe_sdk::i18n::translate;
 use hyscribe_sdk::{Value, auth, hooks, rest};
 
-use crate::form::{ContactForm, form_json, tags_json};
-use crate::form_tag::is_name;
+use crate::form::{ContactForm, form_json, full_form_json, tag_json, tags_json};
+use crate::form_tag::{FormTag, is_builtin, is_name, scan};
 use crate::json::Json;
 use crate::mail::compose;
 use crate::submission::{Invalid, Submission, idref, sanitize_unit_tag};
@@ -63,9 +63,27 @@ fn invalid_json(invalid: &[Invalid]) -> Json {
 /// `0` as PHP's scan filter takes them, the first reason given and the
 /// form-tag's own `id` option as its `idref`.
 fn filter_validation(submission: &mut Submission<'_>) {
-    let given = Value::Json(invalid_json(&submission.invalid).encode());
     let tags = Value::Json(tags_json(submission.tags()).encode());
-    let answer = hooks::filter::<ContactForm7>("wpcf7_validate", given, &[tags]);
+    validation_filter(submission, "wpcf7_validate", tags);
+}
+
+/// `wpcf7_validate_{$type}` of each form-tag of a type another extension
+/// adds, in the form's order, with the form-tag as JSON, each answer read
+/// as `wpcf7_validate`'s is. A type that uploads files is not submitted.
+fn filter_added_validation(submission: &mut Submission<'_>) {
+    let added: Vec<FormTag> = submission.tags().to_vec();
+    let added = added.iter().filter(|tag| !is_builtin(&tag.kind));
+    for tag in added {
+        let hook = format!("wpcf7_validate_{}", tag.kind);
+        validation_filter(submission, &hook, Value::Json(tag_json(tag).encode()));
+    }
+}
+
+/// A filter of the validation's result as `invalid_json()` gives it with
+/// `arg`, its answer read as `invalidate()` reads it.
+fn validation_filter(submission: &mut Submission<'_>, hook: &str, arg: Value) {
+    let given = Value::Json(invalid_json(&submission.invalid).encode());
+    let answer = hooks::filter::<ContactForm7>(hook, given, &[arg]);
     let fields = match answer {
         Value::Json(json) => match Json::parse(&json) {
             Some(Json::Map(fields)) => fields,
@@ -111,12 +129,13 @@ pub(crate) fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> 
     let mut submission = Submission::new(form)?;
     let contact_form = form_json(form, submission.tags());
     submission.validate()?;
+    filter_added_validation(&mut submission);
     filter_validation(&mut submission);
     let (status, message) = if !submission.invalid.is_empty() {
         ("validation_failed", "validation_error")
     } else if !submission.accepted() {
         ("acceptance_missing", "accept_terms")
-    } else if submission.spam()? {
+    } else if spam(&submission)? {
         ("spam", "spam")
     } else {
         ("", "")
@@ -165,6 +184,37 @@ pub(crate) fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> 
     ];
     hooks::fire::<ContactForm7>("wpcf7_submit", &args);
     Ok(result)
+}
+
+/// `spam()`: a short user agent, then `wpcf7_spam` with the submission
+/// as JSON, its `spam_log` what `add_spam_log()` logged so far, and the
+/// form as JSON, its answer taken as PHP's `if` takes it; last the
+/// disallowed list, which Contact Form 7 checks on `wpcf7_spam` after
+/// the filters other plugins add as they load. The nonce is checked only
+/// for `subscribers_only`, whose submitters `submit()` let through and
+/// this skips, as PHP returns before the filter.
+pub(crate) fn spam(submission: &Submission<'_>) -> Result<bool, String> {
+    if submission.form.is_true("subscribers_only") {
+        return Ok(false);
+    }
+    let short = submission.meta.user_agent.len() < 2;
+    let reason = || translate("User-Agent string is unnaturally short.");
+    let log = short.then(|| {
+        let entry = [
+            ("agent", Json::text("wpcf7")),
+            ("reason", Json::Text(reason())),
+        ];
+        Json::map(Vec::from(entry))
+    });
+    let mut crossing = submission_entries(submission, "init", "")?;
+    crossing.push(("spam_log", Json::List(log.into_iter().collect())));
+    let form = full_form_json(submission.form, submission.tags());
+    let args = [
+        Value::Json(Json::map(crossing).encode()),
+        Value::Json(form.encode()),
+    ];
+    let spam = hooks::filter::<ContactForm7>("wpcf7_spam", Value::Bool(short), &args);
+    Ok(crate::assets::truthy(&spam) || submission.disallowed()?)
 }
 
 /// `before_send_mail()` then `mail()`: whether the mail went. The mails
@@ -232,6 +282,15 @@ fn submission_json(
     status: &str,
     response: &str,
 ) -> Result<Json, String> {
+    submission_entries(submission, status, response).map(Json::map)
+}
+
+/// [`submission_json`]'s entries.
+fn submission_entries(
+    submission: &Submission<'_>,
+    status: &str,
+    response: &str,
+) -> Result<Vec<(&'static str, Json)>, String> {
     let mut entries = Vec::from([
         ("posted_data", Json::Map(submission.posted.clone())),
         ("uploaded_files", Json::Map(Vec::new())),
@@ -244,7 +303,7 @@ fn submission_json(
         let failed = Json::text(&submission.message("mail_sent_ng")?);
         entries.push(("messages", Json::map(Vec::from([("mail_sent_ng", failed)]))));
     }
-    Ok(Json::map(entries))
+    Ok(entries)
 }
 
 /// The status and message of a submission whose mail was sent or not.
@@ -307,22 +366,27 @@ pub(crate) fn get_schema(args: Vec<Value>) -> Answer {
 }
 
 /// `WPCF7_REST_Controller::get_refill()`: what `wpcf7_refill_response`
-/// answers for an empty array, which the quiz and CAPTCHA modules fill;
-/// they are not ported. The deprecated `wpcf7_ajax_onload`, whose answer
+/// answers for an empty array, which the quiz and CAPTCHA modules fill
+/// (they are not ported), with the form as JSON as PHP's filters read the
+/// current form. The deprecated `wpcf7_ajax_onload`, whose answer
 /// PHP drops, is not fired.
 pub(crate) fn get_refill(args: Vec<Value>) -> Answer {
-    if let Err(missing) = requested_form(&request_of(&args))? {
-        return Ok(missing);
-    }
+    let form = match requested_form(&request_of(&args))? {
+        Ok(form) => form,
+        Err(missing) => return Ok(missing),
+    };
     let empty = Value::Json("[]".into());
+    let form = Value::Json(full_form_json(&form, &scan(&form.form)).encode());
     Ok(hooks::filter::<ContactForm7>(
         "wpcf7_refill_response",
         empty,
-        &[],
+        &[form],
     ))
 }
 
-/// `WPCF7_REST_Controller::create_feedback()`.
+/// `WPCF7_REST_Controller::create_feedback()`: the response through
+/// `wpcf7_feedback_response` with the result and, as PHP's filters read
+/// the current form, the form as JSON.
 pub(crate) fn create_feedback(args: Vec<Value>) -> Answer {
     let request = request_of(&args);
     let content_type = request
@@ -356,7 +420,11 @@ pub(crate) fn create_feedback(args: Vec<Value>) -> Answer {
             *value = invalid_fields(fields, &unit_tag);
         }
     }
-    let args = [Value::Json(Json::Map(result).encode())];
+    let full = full_form_json(&form, &scan(&form.form));
+    let args = [
+        Value::Json(Json::Map(result).encode()),
+        Value::Json(full.encode()),
+    ];
     let response = Value::Json(Json::Map(response).encode());
     Ok(hooks::filter::<ContactForm7>(
         "wpcf7_feedback_response",

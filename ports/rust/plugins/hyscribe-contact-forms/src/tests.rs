@@ -342,5 +342,5 @@ fn other_extensions_change_a_form_as_php_lets_them() {
         assert_eq!(log.take(), php.lines().collect::<Vec<_>>(), "{}", f[1]);
         cases += 1;
     }
-    assert_eq!(cases, 2);
+    assert_eq!(cases, 3);
 }

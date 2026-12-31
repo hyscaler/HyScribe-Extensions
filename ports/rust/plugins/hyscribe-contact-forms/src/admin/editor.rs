@@ -15,7 +15,7 @@ use super::{Here, Site, link, nonce_field, notices, request, taggen};
 use crate::escape::esc_textarea;
 use crate::escape::esc_url;
 use crate::form::{ContactForm, admin_json};
-use crate::form_tag::scan;
+use crate::form_tag::{Feature, scan, supports};
 use crate::formatter::Formatter;
 use crate::json::Json;
 use crate::text::{Att, trim};
@@ -94,16 +94,6 @@ const MESSAGES: [(&str, &str); 22] = [
     ),
 ];
 
-/// The form-tag types `collect_mail_tags()` leaves out: `not-for-mail`.
-const NOT_FOR_MAIL: [&str; 6] = [
-    "count",
-    "quiz",
-    "captchac",
-    "captchar",
-    "reflection",
-    "output",
-];
-
 /// `wpcf7_format_atts()`' reading of a PHP value.
 fn att(value: Option<&Json>) -> Att {
     match value {
@@ -114,11 +104,12 @@ fn att(value: Option<&Json>) -> Att {
     }
 }
 
-/// `collect_mail_tags()`.
+/// `collect_mail_tags()`: the form-tags of the types that are not
+/// `not-for-mail`.
 fn mail_tags(form: &ContactForm) -> Vec<String> {
     let mut tags: Vec<String> = Vec::new();
     for tag in scan(&form.form) {
-        let kept = !NOT_FOR_MAIL.contains(&tag.basetype.as_str());
+        let kept = !supports(&tag.kind, Feature::NotForMail);
         if kept && !tag.name.is_empty() && !tags.contains(&tag.name) {
             tags.push(tag.name);
         }

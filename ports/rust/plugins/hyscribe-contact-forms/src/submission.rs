@@ -10,15 +10,15 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use hyscribe_sdk::i18n::translate;
-use hyscribe_sdk::{Value, auth, clock, format::wp_hash_scheme, options, superglobals};
+use hyscribe_sdk::{Value, auth, clock, format::wp_hash_scheme, hooks, options, superglobals};
 
-use crate::form::ContactForm;
-use crate::form_tag::{Feature, FormTag, Pattern, scan, supports};
+use crate::form::{ContactForm, full_form_json};
+use crate::form_tag::{Feature, FormTag, Pattern, is_builtin, scan, supports};
 use crate::install::MESSAGES;
 use crate::json::Json;
 use crate::mail::{self, Mail};
 use crate::text::strip_ws;
-use crate::why;
+use crate::{ContactForm7, why};
 
 /// The base types whose submissions are ported.
 const PORTED: [&str; 14] = [
@@ -348,14 +348,17 @@ impl Rule {
     }
 }
 
-/// `scan_form_tags()` of a form whose form-tags are all ported.
+/// `scan_form_tags()` of a form whose form-tags are all ported: of
+/// Contact Form 7's types those of `PORTED`, of the types other extensions
+/// add those that upload no file.
 fn ported_tags(form: &ContactForm) -> Result<Vec<FormTag>, String> {
     let tags = scan(&form.form);
-    match tags
-        .iter()
-        .find(|tag| !PORTED.contains(&tag.basetype.as_str()))
-    {
-        Some(tag) => Err(format!("submissions of [{}] are not ported", tag.basetype)),
+    let unported = |tag: &&FormTag| match is_builtin(&tag.kind) {
+        true => !PORTED.contains(&tag.basetype.as_str()),
+        false => supports(&tag.kind, Feature::FileUploading),
+    };
+    match tags.iter().find(unported) {
+        Some(tag) => Err(format!("submissions of [{}] are not ported", tag.kind)),
         None => Ok(tags),
     }
 }
@@ -435,7 +438,9 @@ impl<'a> Submission<'a> {
         self.tags.iter().find(|tag| tag.name == name)
     }
 
-    /// `setup_posted_data()`.
+    /// `setup_posted_data()`, its data through `wpcf7_posted_data` with the
+    /// form as JSON, as PHP's filters read the current form; an answer
+    /// that is no array keeps the data, where PHP keeps what it answers.
     fn setup_posted_data(&mut self) -> Result<(), String> {
         let entries = match &self.post {
             Json::Map(entries) => entries.clone(),
@@ -448,14 +453,16 @@ impl<'a> Submission<'a> {
             .collect();
         let mut named: Vec<&FormTag> = Vec::new();
         for tag in &self.tags {
-            if supports(&tag.kind, Feature::NameAttr) && !named.iter().any(|t| t.name == tag.name) {
+            let kept =
+                supports(&tag.kind, Feature::NameAttr) && !supports(&tag.kind, Feature::NotForMail);
+            if kept && !named.iter().any(|t| t.name == tag.name) {
                 named.push(tag);
             }
         }
         for tag in named {
             let held = posted.iter().find(|(key, _)| *key == tag.name);
             let mut value = held.map_or(Json::text(""), |(_, value)| value.clone());
-            if ["checkbox", "radio", "select", "acceptance"].contains(&tag.basetype.as_str()) {
+            if supports(&tag.kind, Feature::SelectableValues) {
                 let items = match value {
                     Json::Text(text) if text.is_empty() => Vec::new(),
                     Json::List(_) | Json::Map(_) => value.items().into_iter().cloned().collect(),
@@ -466,7 +473,9 @@ impl<'a> Submission<'a> {
                     .map(|item| self.pipe(&tag.name, item))
                     .collect();
                 value = Json::List(piped?);
-                if tag.has_option("free_text") && tag.basetype != "select" {
+                // Contact Form 7's own `wpcf7_posted_data_{$type}` filters.
+                let own = is_builtin(&tag.kind) && tag.basetype != "select";
+                if own && tag.has_option("free_text") {
                     value = self.free_text(&tag.name, value);
                 }
             }
@@ -475,7 +484,20 @@ impl<'a> Submission<'a> {
                 None => posted.push((tag.name.clone(), value)),
             }
         }
-        self.posted = posted;
+        let form = Value::Json(full_form_json(self.form, &self.tags).encode());
+        let given = Value::Json(Json::Map(posted.clone()).encode());
+        let answer = hooks::filter::<ContactForm7>("wpcf7_posted_data", given, &[form]);
+        self.posted = match answer {
+            Value::Json(json) => match Json::parse(&json) {
+                Some(Json::Map(entries)) => entries,
+                Some(Json::List(items)) => {
+                    let keyed = items.into_iter().enumerate();
+                    keyed.map(|(n, item)| (n.to_string(), item)).collect()
+                }
+                _ => posted,
+            },
+            _ => posted,
+        };
         Ok(())
     }
 
@@ -688,17 +710,9 @@ impl<'a> Submission<'a> {
             })
     }
 
-    /// `spam()`: a short user agent, or a word of the disallowed list in
-    /// the posted data or the client's details. The nonce is checked only
-    /// for `subscribers_only`, whose submitters `submit()` let through and
-    /// this skips.
-    pub(crate) fn spam(&self) -> Result<bool, String> {
-        if self.form.is_true("subscribers_only") {
-            return Ok(false);
-        }
-        if self.meta.user_agent.len() < 2 {
-            return Ok(true);
-        }
+    /// `wpcf7_disallowed_list()`: a word of the disallowed list in the
+    /// posted data or the client's details.
+    pub(crate) fn disallowed(&self) -> Result<bool, String> {
         let keys = match options::get("disallowed_keys").map_err(why)? {
             Some(Value::Text(text)) => text,
             Some(Value::Int(n)) => n.to_string(),

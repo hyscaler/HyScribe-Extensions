@@ -31,6 +31,8 @@ pub(crate) struct Render {
     used_ids: Vec<String>,
     /// `responses_count`.
     pub(crate) responses: u32,
+    /// The form, as `hyscribe_wpcf7_form_tag_html` hands it on.
+    pub(crate) form: Json,
 }
 
 /// A form-tag's markup, or why the port cannot print it.
@@ -236,6 +238,9 @@ impl Render {
 
     /// The handler of `tag`'s type: what replaces it in the form.
     pub(crate) fn tag(&mut self, tag: &FormTag) -> Markup {
+        if !crate::form_tag::is_builtin(&tag.kind) {
+            return Ok(self.added(tag));
+        }
         match tag.basetype.as_str() {
             "text" | "email" | "url" | "tel" => self.text(tag),
             "textarea" => self.textarea(tag),
@@ -249,6 +254,28 @@ impl Render {
             "response" => Ok(self.response()),
             "turnstile" => Ok(String::new()),
             other => Err(format!("the [{other}] form-tag is not ported")),
+        }
+    }
+
+    /// The handler of a type another extension adds:
+    /// `hyscribe_wpcf7_form_tag_html` of an empty string with the form-tag
+    /// and the form as JSON and the tip `wpcf7_get_validation_error()`
+    /// gives its name, the answer printed where PHP prints what the
+    /// type's callback returns; an answer that is no string prints
+    /// nothing.
+    fn added(&self, tag: &FormTag) -> String {
+        let tip = self.validation_error(&tag.name);
+        let args = [
+            Value::Json(crate::form::tag_json(tag).encode()),
+            Value::Json(self.form.encode()),
+            Value::Text(tip.unwrap_or_default()),
+        ];
+        let empty = Value::Text(String::new());
+        let html =
+            hooks::filter::<crate::ContactForm7>("hyscribe_wpcf7_form_tag_html", empty, &args);
+        match html {
+            Value::Text(html) => html,
+            _ => String::new(),
         }
     }
 

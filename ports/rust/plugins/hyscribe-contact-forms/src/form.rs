@@ -13,7 +13,7 @@ use hyscribe_sdk::i18n::translate;
 use hyscribe_sdk::{ObjectKind, Value, auth, hooks, meta, options, query};
 
 use crate::escape::esc_url;
-use crate::form_tag::{Feature, FormTag, Piece, pieces, scan, supports};
+use crate::form_tag::{FormTag, Piece, pieces, scan};
 use crate::formatter::{
     Formatter, PLACEHOLDER_BLOCK, PLACEHOLDER_INLINE, autop, normalize_start_tag,
 };
@@ -228,10 +228,20 @@ impl ContactForm {
 /// `id` (`null` for one not saved yet, as `id()` answers), `title`,
 /// `locale` and `form_tags`.
 pub(crate) fn form_json(form: &ContactForm, tags: &[FormTag]) -> Json {
+    Json::map(form_entries(form, tags_json(tags)))
+}
+
+/// The form as the hooks HyScribe adds hand it to other extensions
+/// (`hyscribe_wpcf7_form_tag_html`, and `wpcf7_posted_data`, `wpcf7_spam`,
+/// `wpcf7_refill_response` and `wpcf7_feedback_response`, where PHP's
+/// extensions read `WPCF7_ContactForm::get_current()`): as [`form_json`],
+/// each form-tag in full as [`tag_json`] gives it.
+pub(crate) fn full_form_json(form: &ContactForm, tags: &[FormTag]) -> Json {
+    let tags = Json::List(tags.iter().map(tag_json).collect());
     Json::map(form_entries(form, tags))
 }
 
-fn form_entries(form: &ContactForm, tags: &[FormTag]) -> Vec<(&'static str, Json)> {
+fn form_entries(form: &ContactForm, tags: Json) -> Vec<(&'static str, Json)> {
     let id = match form.id {
         0 => Json::Null,
         id => Json::Number(id.to_string()),
@@ -240,16 +250,34 @@ fn form_entries(form: &ContactForm, tags: &[FormTag]) -> Vec<(&'static str, Json
         ("id", id),
         ("title", Json::text(&form.title)),
         ("locale", Json::text(form.locale())),
-        ("form_tags", tags_json(tags)),
+        ("form_tags", tags),
     ])
 }
 
 /// The form as the admin's hooks hand it to other extensions: as
 /// [`form_json`], with its `properties` as `get_properties()` answers them.
 pub(crate) fn admin_json(form: &ContactForm) -> Json {
-    let mut entries = form_entries(form, &scan(&form.form));
+    let mut entries = form_entries(form, tags_json(&scan(&form.form)));
     entries.push(("properties", form.properties()));
     Json::map(entries)
+}
+
+/// A form-tag in full, as `WPCF7_FormTag` has it: its `type`,
+/// `basetype`, `name`, `options`, `raw_values`, `values`, `labels`,
+/// `attr` and `content`.
+pub(crate) fn tag_json(tag: &FormTag) -> Json {
+    let texts = |items: &[String]| Json::List(items.iter().map(|item| Json::text(item)).collect());
+    Json::map(Vec::from([
+        ("type", Json::text(&tag.kind)),
+        ("basetype", Json::text(&tag.basetype)),
+        ("name", Json::text(&tag.name)),
+        ("options", texts(&tag.options)),
+        ("raw_values", texts(&tag.raw_values)),
+        ("values", texts(&tag.values)),
+        ("labels", texts(&tag.labels)),
+        ("attr", Json::text(&tag.attr)),
+        ("content", Json::text(&tag.content)),
+    ]))
 }
 
 /// Form-tags as other extensions get them: each one's `type`, `basetype`
@@ -416,6 +444,7 @@ pub fn form_html(
     html.push_str(&hidden_fields(form, &unit_tag, page));
     let mut render = Render::new(atts.clone());
     render.posted = posted;
+    render.form = full_form_json(form, &scan(&form.form));
     html.push_str(&replace_all_form_tags(&form.form, &mut render)?);
     if render.responses == 0 {
         html.push_str(&render.response());
@@ -532,8 +561,8 @@ fn replace_all_form_tags(form: &str, render: &mut Render) -> Result<String, Stri
     for piece in crate::form_tag::matches(form) {
         match piece {
             (text, None) => held.push_str(text),
-            (whole, Some(kind)) => {
-                let name = if supports(kind, Feature::Block) {
+            (whole, Some(block)) => {
+                let name = if block {
                     PLACEHOLDER_BLOCK
                 } else {
                     PLACEHOLDER_INLINE

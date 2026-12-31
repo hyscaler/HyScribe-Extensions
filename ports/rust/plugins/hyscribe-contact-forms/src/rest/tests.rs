@@ -403,7 +403,7 @@ pub(crate) fn add_on(host: &Host<ContactForm7>, asked: &Rc<RefCell<String>>, log
     host.add("wpcf7_feedback_response", 10, move |args| {
         logging
             .borrow_mut()
-            .push(logged("wpcf7_feedback_response", &args));
+            .push(logged("wpcf7_feedback_response", &args[..2]));
         let asked = asking.borrow();
         if !asked.starts_with("addon-") {
             return args[0].clone();
@@ -412,6 +412,101 @@ pub(crate) fn add_on(host: &Host<ContactForm7>, asked: &Rc<RefCell<String>>, log
         let seen = Json::map(vec![("seen", Json::text(&asked))]);
         set(&mut response, "addon", seen);
         Value::Json(response.encode())
+    });
+    types_add_on(host, log);
+}
+
+/// What the test add-on of `reference/oracle.php` registers on
+/// `wpcf7_init` with `wpcf7_add_form_tag()`, as an extension names it.
+pub(crate) const ADDED_TYPES: &str = r#"{"golden":{"name-attr":true},"golden*":{"name-attr":true},"golden_list":{"name-attr":true,"selectable-values":true},"golden_note":{"name-attr":true,"not-for-mail":true},"golden_block":{"display-block":true,"name-attr":0},"golden_one":{"singular":1},"Golden Odd!":true,"golden_odd":{},"text":{}}"#;
+
+/// Whether a form as JSON is the one the types add-on hooks.
+fn types_form(form: &Value) -> bool {
+    let form = Json::parse(json(form)).unwrap();
+    form.get("title").unwrap().string() == "Golden types"
+}
+
+/// The form-tag types of the test add-on of `reference/oracle.php` and its
+/// hooks on the form titled "Golden types", logging into `log`.
+fn types_add_on(host: &Host<ContactForm7>, log: &Log) {
+    host.add("hyscribe_wpcf7_form_tag_types", 10, |_| {
+        Value::Json(ADDED_TYPES.into())
+    });
+    host.add("hyscribe_wpcf7_form_tag_html", 10, |args| {
+        let tip = match &args[3] {
+            Value::Text(tip) => tip.clone(),
+            other => panic!("{other:?}"),
+        };
+        let tag = hyscribe_sdk::format::esc_attr(json(&args[1]));
+        Value::Text(format!(
+            "<span class=\"golden\" data-tag=\"{tag}\">{tip}</span>"
+        ))
+    });
+    // The posted data as the add-on leaves it, which its other hooks read.
+    let data = Rc::new(RefCell::new(Json::Null));
+    let (held, logging) = (data.clone(), log.clone());
+    host.add("wpcf7_posted_data", 10, move |args| {
+        if !types_form(&args[1]) {
+            return args[0].clone();
+        }
+        logging
+            .borrow_mut()
+            .push(logged("wpcf7_posted_data", &args[..1]));
+        let mut posted = Json::parse(json(&args[0])).unwrap();
+        if posted.get("g").map(Json::string).as_deref() == Some("change") {
+            set(&mut posted, "g", Json::text("changed"));
+            set(&mut posted, "added", Json::text("by the add-on"));
+        }
+        *held.borrow_mut() = posted.clone();
+        Value::Json(posted.encode())
+    });
+    for kind in ["golden", "golden*"] {
+        let (held, logging) = (data.clone(), log.clone());
+        let hook = format!("wpcf7_validate_{kind}");
+        host.add(&hook.clone(), 10, move |args| {
+            logging.borrow_mut().push(logged(&hook, &args));
+            let tag = Json::parse(json(&args[1])).unwrap();
+            let name = tag.get("name").unwrap().string();
+            let posted = held.borrow();
+            let value = posted.get(&name).map(Json::string).unwrap_or_default();
+            let reason = match value.as_str() {
+                "bad" => "Golden: not that.",
+                "" if kind == "golden*" => "Golden: required.",
+                _ => return args[0].clone(),
+            };
+            let mut invalid = Json::parse(json(&args[0])).unwrap();
+            if invalid == Json::List(Vec::new()) {
+                invalid = Json::Map(Vec::new());
+            }
+            set(
+                &mut invalid,
+                &name,
+                Json::map(vec![("reason", Json::text(reason))]),
+            );
+            Value::Json(invalid.encode())
+        });
+    }
+    let (held, logging) = (data, log.clone());
+    host.add("wpcf7_spam", 10, move |args| {
+        if !types_form(&args[2]) {
+            return args[0].clone();
+        }
+        let submission = Json::parse(json(&args[1])).unwrap();
+        let entry = Json::List(vec![
+            Json::text("wpcf7_spam"),
+            match args[0] {
+                Value::Bool(spam) => Json::Bool(spam),
+                ref other => panic!("{other:?}"),
+            },
+            submission.get("status").unwrap().clone(),
+            submission.get("spam_log").unwrap().clone(),
+        ]);
+        logging.borrow_mut().push(entry.encode());
+        match held.borrow().get("g").map(Json::string).as_deref() {
+            Some("spam") => Value::Bool(true),
+            Some("ham") => Value::Bool(false),
+            _ => args[0].clone(),
+        }
     });
 }
 
@@ -506,7 +601,7 @@ fn submissions_answer_and_mail_as_php_s() {
         assert_eq!(log.take(), php, "{line}");
         cases += 1;
     }
-    assert_eq!(cases, 32);
+    assert_eq!(cases, 39);
 }
 
 #[test]

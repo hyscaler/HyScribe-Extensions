@@ -204,3 +204,28 @@ fn an_array_posted_to_a_textarea_is_refused_as_php_fails_on_it() {
     };
     assert!(render.tag(&scan("[textarea m]").remove(0)).is_err());
 }
+
+#[test]
+fn types_other_extensions_add_print_what_they_answer() {
+    let host = Host::<ContactForm7>::new();
+    host.add("hyscribe_wpcf7_form_tag_types", 10, |_| {
+        Value::Json(r#"{"wide":true}"#.into())
+    });
+    let answer = std::rc::Rc::new(std::cell::RefCell::new(Value::Null));
+    let given = answer.clone();
+    host.add("hyscribe_wpcf7_form_tag_html", 10, move |args| {
+        assert_eq!(args[0], Value::Text(String::new()));
+        assert!(matches!(&args[1], Value::Json(tag) if tag.contains("\"name\":\"w\"")));
+        assert_eq!(args[3], Value::Text(String::new()), "no tip");
+        given.borrow().clone()
+    });
+    crate::form_tag::forget_added();
+    assert_eq!(
+        render("[wide w]"),
+        Ok(String::new()),
+        "an answer that is no text"
+    );
+    *answer.borrow_mut() = Value::Text("<i>w</i>".into());
+    assert_eq!(render("[wide w]"), Ok("<i>w</i>".into()));
+    crate::form_tag::forget_added();
+}

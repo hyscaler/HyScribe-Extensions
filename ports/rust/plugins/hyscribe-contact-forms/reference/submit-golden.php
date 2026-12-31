@@ -68,6 +68,28 @@ $pipes_mail = array(
 	'use_html' => 0,
 	'exclude_blank' => 1,
 );
+$types = <<<'FORM'
+<p>[golden g placeholder "Hi"]</p>
+[golden* req class:x]
+[golden_list pick "A|a@example.com" "B"]
+[golden_note note]
+[golden_block "v1" "v2"]Some <b>inner</b>
+text[/golden_block]
+<p>[golden_one] [golden_one]</p>
+[golden_odd odd]
+[text t]
+[submit "Send"]
+FORM;
+$types_mail = array(
+	'subject' => 'Types [g]',
+	'sender' => '[_site_title] <[_site_admin_email]>',
+	'body' => "G: [g]\nReq: [req]\nPick: [pick] / [_raw_pick]\nNote: [note]\nOdd: [odd]\nAdded: [added]\nT: [t]",
+	'recipient' => '[_site_admin_email]',
+	'additional_headers' => '',
+	'attachments' => '',
+	'use_html' => 0,
+	'exclude_blank' => 0,
+);
 $forms = array(
 	'default' => array(),
 	'rich' => array( 'form' => $rich, 'mail' => $rich_mail, 'mail_2' => $rich_mail_2 ),
@@ -76,6 +98,7 @@ $forms = array(
 	'skip' => array( 'additional_settings' => "skip_mail: on\nacceptance_as_validation: off" ),
 	'pipes' => array( 'form' => $pipes, 'mail' => $pipes_mail ),
 	'addon' => array(),
+	'types' => array( 'form' => $types, 'mail' => $types_mail ),
 );
 $ids = array();
 foreach ( $forms as $key => $properties ) {
@@ -104,6 +127,7 @@ $rich_ok = array(
 	'msg' => 'Short', 'color' => 'Green', 'fruits[0]' => 'Apple', 'fruits[1]' => 'Pear', 'size' => 'M',
 	'terms' => '1', 'ref' => 'h1',
 );
+$types_ok = array( 'g' => 'hello', 'req' => 'yes', 'pick' => 'A', 'note' => 'n', 'odd' => 'o', 't' => 'plain' );
 $ua = 'Mozilla/5.0 (golden)';
 $cases = array(
 	array( 'default', $ua, array() ),
@@ -138,6 +162,13 @@ $cases = array(
 	array( 'addon', $ua, array( 'your-email' => 'nope' ) + $default ),
 	array( 'default', $ua, array( 'your-subject' => 'addon-result' ) + $default ),
 	array( 'demo', $ua, array( 'your-subject' => 'addon-result' ) + $default ),
+	array( 'types', $ua, $types_ok ),
+	array( 'types', $ua, array( 'g' => 'bad', 'req' => '' ) + $types_ok ),
+	array( 'types', $ua, array( 'g' => 'spam' ) + $types_ok ),
+	array( 'types', $ua, array( 'g' => 'change', 'pick' => array( 'A', 'B' ) ) + $types_ok ),
+	array( 'types', 'x', $types_ok ),
+	array( 'types', 'x', array( 'g' => 'ham' ) + $types_ok ),
+	array( 'types', $ua, array( 'g' => 'ham', 't' => 'Buy viagra' ) + $types_ok ),
 );
 @mkdir( dirname( MAIL_LOG ), 0777, true );
 chmod( dirname( MAIL_LOG ), 0777 );
