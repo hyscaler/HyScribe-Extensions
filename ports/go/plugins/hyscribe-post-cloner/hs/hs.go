@@ -11,13 +11,19 @@ import (
 
 	"go.bytecodealliance.org/cm"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/admin"
+	"hyscribe-post-cloner/internal/hyscribe/sdk/attachments"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/auth"
+	"hyscribe-post-cloner/internal/hyscribe/sdk/clock"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/context"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/guest"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/hooks"
+	"hyscribe-post-cloner/internal/hyscribe/sdk/meta"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/options"
+	"hyscribe-post-cloner/internal/hyscribe/sdk/posts"
+	"hyscribe-post-cloner/internal/hyscribe/sdk/query"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/roles"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/superglobals"
+	"hyscribe-post-cloner/internal/hyscribe/sdk/terms"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/types"
 )
 
@@ -216,4 +222,151 @@ func WPDie(message, title string, status uint16) error {
 func NonceField(action string) string {
 	nonce := CreateNonce(action)
 	return `<input type="hidden" id="_wpnonce" name="_wpnonce" value="` + nonce + `" />`
+}
+
+// QueryPost is the SDK's query.Post record.
+type QueryPost = query.Post
+
+// GetQueryPost is get_post( $id ): nil when the post does not exist.
+func GetQueryPost(id uint64) *QueryPost {
+	opt, err := answer(query.GetPost(id))
+	if err != nil {
+		return nil
+	}
+	if p := opt.Some(); p != nil {
+		return p
+	}
+	return nil
+}
+
+// GetPostField is get_post_field( $field, $post_id ).
+func GetPostField(field string, postID int64) string {
+	v, err := Get("get_post_field", Text(field), Int(postID))
+	if err != nil {
+		return ""
+	}
+	return ValueText(v)
+}
+
+// InsertPost is wp_insert_post( $postarr ): the new post's ID.
+func InsertPost(postarrJSON string) (uint64, error) {
+	return answer(posts.Insert(postarrJSON))
+}
+
+// CurrentUserID is get_current_user_id().
+func CurrentUserID() int64 { return int64(auth.CurrentUser()) }
+
+// CanWith is current_user_can( $cap, ...args ).
+func CanWith(capability string, args ...Value) bool {
+	return auth.UserCan(capability, cm.ToList(args))
+}
+
+// VerifyNonce is wp_verify_nonce(): 1 or 2 for valid, 0 for invalid.
+func VerifyNonce(nonce, action string) uint8 {
+	return auth.VerifyNonce(nonce, action)
+}
+
+// GetMeta is get_post_meta( $id, $key, true ): a single meta value.
+func GetMeta(id uint64, key string) string {
+	list, err := answer(meta.Get(types.ObjectKindPost, id, key))
+	if err != nil {
+		return ""
+	}
+	vals := list.Slice()
+	if len(vals) == 0 {
+		return ""
+	}
+	return ValueText(vals[0])
+}
+
+// GetMetaAll is get_post_meta( $id, $key, false ): all values.
+func GetMetaAll(id uint64, key string) []string {
+	list, err := answer(meta.Get(types.ObjectKindPost, id, key))
+	if err != nil {
+		return nil
+	}
+	vals := list.Slice()
+	out := make([]string, len(vals))
+	for i, v := range vals {
+		out[i] = ValueText(v)
+	}
+	return out
+}
+
+// AddMeta is add_post_meta( $id, $key, $value ).
+func AddMeta(id uint64, key, value string) {
+	meta.Add(types.ObjectKindPost, id, key, Text(value), false)
+}
+
+// DeleteMeta is delete_post_meta( $id, $key ).
+func DeleteMeta(id uint64, key string) {
+	meta.Delete(types.ObjectKindPost, id, key, cm.None[Value]())
+}
+
+// UpdateMeta is update_post_meta( $id, $key, $value ).
+func UpdateMeta(id uint64, key string, v Value) {
+	meta.Update(types.ObjectKindPost, id, key, v, cm.None[Value]())
+}
+
+// GetPostThumbnailID is get_post_thumbnail_id( $post ): 0 for none.
+func GetPostThumbnailID(postID uint64) int64 {
+	id, err := answer(attachments.ThumbnailID(postID))
+	if err != nil {
+		return 0
+	}
+	return int64(id)
+}
+
+// SetPostThumbnail is set_post_thumbnail( $post, $thumbnail_id ).
+// Implemented as update_post_meta( $id, '_thumbnail_id', $thumb_id ).
+func SetPostThumbnail(postID uint64, thumbID int64) {
+	UpdateMeta(postID, "_thumbnail_id", Int(thumbID))
+}
+
+// SetObjectTerms is wp_set_object_terms( $object_id, $terms, $taxonomy ).
+func SetObjectTerms(objectID uint64, termIDsJSON string, taxonomy string) {
+	terms.SetObjectTerms(objectID, termIDsJSON, taxonomy, false)
+}
+
+// CurrentTimeMysql is current_time( 'mysql' ).
+func CurrentTimeMysql() string {
+	v, err := answer(clock.CurrentTime("mysql", false))
+	if err != nil {
+		return ""
+	}
+	return ValueText(v)
+}
+
+// AdminURL is admin_url( $path ).
+func AdminURL(path string) string {
+	v, err := Get("admin_url", Text(path))
+	if err != nil {
+		return ""
+	}
+	return ValueText(v)
+}
+
+// WpSafeRedirect is wp_safe_redirect( $location, $status ).
+func WpSafeRedirect(location string, status int) {
+	Get("wp_safe_redirect", Text(location), Int(int64(status)))
+}
+
+// ValueText extracts a string from a Value.
+func ValueText(v Value) string {
+	switch v.F0 {
+	case types.ValueKindText:
+		return v.F3
+	case types.ValueKindJSON:
+		return v.F3
+	case types.ValueKindInt:
+		return strconv.FormatInt(v.F1, 10)
+	case types.ValueKindBoolean:
+		if v.F1 != 0 {
+			return "1"
+		}
+		return ""
+	case types.ValueKindFloat:
+		return strconv.FormatInt(int64(v.F2), 10)
+	}
+	return ""
 }

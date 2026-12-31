@@ -346,3 +346,122 @@ type failingInsertWp struct {
 func (f *failingInsertWp) InsertPost(*NewPost) (int64, error) {
 	return 0, errors.New("database error")
 }
+
+func TestRowActionShown(t *testing.T) {
+	wp := newFakeWp()
+	settings := DefaultSettings()
+	post := &Post{
+		ID: 1, Author: 1, Title: "Test", PostType: "post", Status: "publish",
+	}
+	link := RowAction(wp, &settings, post)
+	if link == "" {
+		t.Fatal("expected a row action link")
+	}
+	if !contains(link, "admin-post.php") {
+		t.Errorf("link does not contain admin-post.php: %s", link)
+	}
+	if !contains(link, "mtphr_quick_duplicate") {
+		t.Errorf("link does not contain mtphr_quick_duplicate: %s", link)
+	}
+	if !contains(link, "Duplicate") {
+		t.Errorf("link does not contain 'Duplicate': %s", link)
+	}
+}
+
+func TestRowActionHiddenNoCap(t *testing.T) {
+	wp := newFakeWp()
+	wp.caps["duplicate_posts"] = false
+	settings := DefaultSettings()
+	post := &Post{
+		ID: 1, Author: 1, Title: "Test", PostType: "post", Status: "publish",
+	}
+	link := RowAction(wp, &settings, post)
+	if link != "" {
+		t.Fatalf("expected empty link, got: %s", link)
+	}
+}
+
+func TestDuplicateCopiesTaxonomies(t *testing.T) {
+	wp := newFakeWp()
+	wp.posts[1] = &Post{
+		ID: 1, Author: 1, Title: "Test", PostType: "post",
+	}
+	wp.terms["category"] = []Term{
+		{ID: 10, Name: "Cat A", Slug: "cat-a", Taxonomy: "category"},
+		{ID: 20, Name: "Cat B", Slug: "cat-b", Taxonomy: "category"},
+	}
+	settings := DefaultSettings()
+	req := &DuplicateRequest{OriginalID: 1, FeaturedImageID: -1}
+	result := Duplicate(wp, &settings, req)
+	if result.Error != "" {
+		t.Fatalf("unexpected error: %s", result.Error)
+	}
+	newID := result.NewID
+	termIDs, ok := wp.setTerms[newID]["category"]
+	if !ok {
+		t.Fatal("category terms were not set on the new post")
+	}
+	if len(termIDs) != 2 {
+		t.Errorf("expected 2 category terms, got %d", len(termIDs))
+	}
+}
+
+func TestDuplicateCopiesThumbnail(t *testing.T) {
+	wp := newFakeWp()
+	wp.posts[1] = &Post{
+		ID: 1, Author: 1, Title: "Test", PostType: "post",
+	}
+	wp.thumbnails[1] = 42
+	settings := DefaultSettings()
+	req := &DuplicateRequest{OriginalID: 1, FeaturedImageID: -1}
+	result := Duplicate(wp, &settings, req)
+	if result.Error != "" {
+		t.Fatalf("unexpected error: %s", result.Error)
+	}
+	newID := result.NewID
+	if wp.thumbnails[newID] != 42 {
+		t.Errorf("thumbnail = %d, want 42", wp.thumbnails[newID])
+	}
+}
+
+func TestDuplicateOriginalAuthor(t *testing.T) {
+	wp := newFakeWp()
+	wp.userID = 2
+	wp.posts[1] = &Post{
+		ID: 1, Author: 5, Title: "Test", PostType: "post", Status: "publish",
+	}
+	settings := DefaultSettings()
+	settings.PostAuthor = "original_user"
+	req := &DuplicateRequest{OriginalID: 1, FeaturedImageID: -1}
+	result := Duplicate(wp, &settings, req)
+	if result.Error != "" {
+		t.Fatalf("unexpected error: %s", result.Error)
+	}
+	if wp.inserted[0].Author != 5 {
+		t.Errorf("author = %d, want 5 (original)", wp.inserted[0].Author)
+	}
+}
+
+func TestUserCanDuplicateOthersFuture(t *testing.T) {
+	wp := newFakeWp()
+	wp.userID = 2
+	post := &Post{ID: 1, Author: 1, Status: "future", PostType: "post"}
+	settings := DefaultSettings()
+	settings.DuplicateOtherFuture = "disabled"
+	if UserCanDuplicate(wp, post, &settings) {
+		t.Error("expected duplication to be denied for other's future post")
+	}
+	settings.DuplicateOtherFuture = "enabled"
+	if !UserCanDuplicate(wp, post, &settings) {
+		t.Error("expected duplication to be allowed for other's future post when enabled")
+	}
+}
+
+func contains(s, substr string) bool {
+	for i := 0; i+len(substr) <= len(s); i++ {
+		if s[i:i+len(substr)] == substr {
+			return true
+		}
+	}
+	return false
+}

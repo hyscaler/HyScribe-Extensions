@@ -33,37 +33,29 @@ All logic is implemented as pure Go in the `pc` package, testable natively with 
 
 ## Wired today
 
-SDK 0.8 wires:
+SDK 0.9 wires:
 
 - Activation stores the default settings and grants the `duplicate_posts` and `duplicate_others_posts` capabilities to the standard roles
-- The settings page under Settings > Post Duplicator with 5 tabs (General, Defaults, Post Types, Permissions, Advanced), saved through the form's POST with nonce verification, merging into the stored option so keys the form does not set (like `post_types_config`) are preserved
+- The settings page under Settings > Post Duplicator with 3 tabs (General, Defaults, Advanced), saved through the form's POST with nonce verification, merging into the stored option so keys the form does not set (like `post_types_config`) are preserved
 - The Settings link on the Plugins screen, appended to the host's action links object
 - The `plugin_action_links_post-duplicator/m4c-postduplicator.php` filter
+- The "Duplicate" link in `post_row_actions` and `page_row_actions`, with a nonce-protected URL to `admin-post.php`; shown only when the current user has the `duplicate_posts` capability and the per-status settings allow it
+- The `admin_post_mtphr_quick_duplicate` handler: verifies the nonce, reads the post, duplicates it with the default settings via `pc.Duplicate()`, and redirects to the post list with `?duplicated=1` or `?duplicated=0`
+- The full `hostWp` adapter that implements `pc.Wp` over the SDK: `query.GetPost` for reading posts, `posts.Insert` for creating them, `meta.Get`/`meta.Add`/`meta.Delete` for custom fields, `attachments.ThumbnailID` and `meta.Update` for featured images, `terms.SetObjectTerms` for taxonomies, `auth.CurrentUser` and `auth.UserCan` for permissions, `clock.CurrentTime` for dates, and `context.Get` for `get_post_field`, `get_object_taxonomies`, `wp_get_object_terms`, `get_post_type_object`, `sanitize_title`, `wp_kses_post`, `get_post_custom_keys`, `admin_url` and `wp_safe_redirect`
 
-The REST routes, the row actions, the bulk actions and the Gutenberg button are pure code over `pc.Wp`, whose methods are the WordPress calls the host must offer. Not wired: until the host has them, the plugin does not add the link or serve the route.
-
-Host features HyScribe needs for the duplication, each by its WordPress name:
-
-- `register_rest_route()` with POST callbacks that write posts (the SDK's REST interface today only serves GET routes whose callbacks read)
-- `wp_insert_post()` of any post type (the SDK's `posts.insert` on the development branch only serves an extension's own registered types, not core's `post`, `page` or other plugins' types)
-- `get_post()` with all fields, `get_post_meta()`, `get_post_custom_keys()`, `add_post_meta()`, `delete_post_meta()` under a meta grant that names no keys (it copies every key of a post)
-- `get_object_taxonomies()`, `wp_get_object_terms()`, `wp_set_object_terms()`
-- `set_post_thumbnail()`, `get_post_thumbnail_id()`
-- `get_post_type_object()` with capabilities
-- `current_user_can()` with a post type's capability, `get_current_user_id()`
-- `wp_kses_post()`, `sanitize_title()`, `current_time()`
-- The filters `post_row_actions` and `page_row_actions`
+Manifest grants: `[capabilities] core_posts = ["post", "page"]` and `post_writes = ["admin"]` for inserting posts on admin screens, `[meta] keys = ["_thumbnail_id"]` for featured image handling.
 
 ## Not yet ported
 
 - The React-based modal interface for single, bulk and multiple clone duplication (the port uses a server-rendered settings page)
 - The Gutenberg editor toolbar button (`enqueue_block_editor_assets`)
-- The `admin_post_mtphr_quick_duplicate` PHP fallback handler
 - The settings page's React app (MtphrSettings framework) and its REST route at `MtphrPostDuplicator/v1/settings`
+- Post Types and Permissions tabs (need SDK support for per-post-type configuration and role capability management)
 - The upgrade notices and version tracking
 - Integrations: Divi, WPML, WooCommerce review count exclusion, The Events Calendar, Simple Custom Post Order
 - The date offset feature
 - The search-terms, parent-posts and users REST endpoints
+- The bulk action handler
 - Translations (strings go through the host's translation call when wired)
 
 ## Building and testing

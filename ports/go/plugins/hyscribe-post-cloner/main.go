@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// HyScribe Post Cloner: Post Duplicator 3.0.20's post duplication, its REST
-// routes, row actions and settings page. The plugin's own logic is in package
-// pc; this file wires it to the host.
+// HyScribe Post Cloner: Post Duplicator 3.0.20's post duplication, its
+// row actions, the quick-duplicate handler and settings page. The plugin's
+// own logic is in package pc; this file wires it to the host.
 //
-// SDK 0.8 wires: activation (defaults + capabilities), the settings page
-// under Settings > Post Duplicator, and the Settings link on the Plugins
-// screen. The REST routes, the row actions, the bulk actions and the
-// Gutenberg button need wp_insert_post() for arbitrary post types, which
-// the SDK does not have; they are pure code over pc.Wp, ready to wire when
-// the host adds the calls the README lists.
+// SDK 0.9 wires: activation (defaults + capabilities), the settings page
+// under Settings > Post Duplicator, the Settings link on the Plugins
+// screen, the Duplicate link in post/page row actions, and the
+// admin_post handler for one-click duplication with redirect.
 package main
 
 import (
@@ -27,6 +25,9 @@ const (
 	cbSettingsLink uint32 = iota
 	cbPage
 	cbLoad
+	cbPostRowActions
+	cbPageRowActions
+	cbQuickDuplicate
 )
 
 func main() {}
@@ -36,9 +37,12 @@ func init() {
 		Init:     register,
 		Activate: activate,
 		Callbacks: []hs.Callback{
-			cbSettingsLink: settingsLink,
-			cbPage:         page,
-			cbLoad:         load,
+			cbSettingsLink:   settingsLink,
+			cbPage:           page,
+			cbLoad:           load,
+			cbPostRowActions: rowActions,
+			cbPageRowActions: rowActions,
+			cbQuickDuplicate: quickDuplicate,
 		},
 	})
 }
@@ -59,6 +63,18 @@ func register() error {
 		// Form save runs before the page renders.
 		func() error {
 			return hs.AddAction("load-"+pageHook, cbLoad, 10, 0)
+		},
+		// Duplicate link in post row actions.
+		func() error {
+			return hs.AddFilter("post_row_actions", cbPostRowActions, 10, 2)
+		},
+		// Duplicate link in page row actions.
+		func() error {
+			return hs.AddFilter("page_row_actions", cbPageRowActions, 10, 2)
+		},
+		// One-click duplication handler.
+		func() error {
+			return hs.AddAction("admin_post_mtphr_quick_duplicate", cbQuickDuplicate, 10, 0)
 		},
 	}
 	for _, step := range steps {
@@ -212,6 +228,136 @@ func page([]hs.Value) (hs.Value, error) {
 	html := pc.RenderPage(&settings, saved, nonceField, tab)
 	saved = "" // clear for next request
 	return hs.Text(html), nil
+}
+
+// rowActions appends or returns the "Duplicate" link in the post/page list.
+// The host passes args[0] = current links (JSON), args[1] = the post (JSON
+// with ID).
+func rowActions(args []hs.Value) (hs.Value, error) {
+	raw := ""
+	if len(args) > 0 {
+		raw = trimJSON(fromHost(args[0]))
+	}
+	var postID int64
+	if len(args) > 1 {
+		postID = extractPostID(args[1])
+	}
+	if postID <= 0 {
+		if raw != "" {
+			return hs.JSON(raw), nil
+		}
+		return hs.JSON("{}"), nil
+	}
+	var wp hostWp
+	var settings pc.Settings
+	if v, ok := hs.GetOption(pc.OptionName); ok {
+		settings = pc.ParseSettings(fromHost(v))
+	} else {
+		settings = pc.DefaultSettings()
+	}
+	post := wp.GetPost(postID)
+	if post == nil {
+		if raw != "" {
+			return hs.JSON(raw), nil
+		}
+		return hs.JSON("{}"), nil
+	}
+	link := pc.RowAction(&wp, &settings, post)
+	if link == "" {
+		if raw != "" {
+			return hs.JSON(raw), nil
+		}
+		return hs.JSON("{}"), nil
+	}
+	escaped := jsonEsc(link)
+	if raw == "" || raw == "{}" {
+		return hs.JSON(`{"duplicate":"` + escaped + `"}`), nil
+	}
+	// Append the duplicate link.
+	if len(raw) > 1 && raw[len(raw)-1] == '}' {
+		return hs.JSON(raw[:len(raw)-1] + `,"duplicate":"` + escaped + `"}`), nil
+	}
+	if len(raw) > 1 && raw[len(raw)-1] == ']' {
+		return hs.JSON(raw[:len(raw)-1] + `,"` + escaped + `"]`), nil
+	}
+	return hs.JSON(`{"duplicate":"` + escaped + `"}`), nil
+}
+
+// extractPostID reads the post ID from the second argument of the
+// row_actions filter. The host passes the WP_Post as a Value; it may
+// be an int (the ID) or JSON with an "ID" field.
+func extractPostID(v hs.Value) int64 {
+	switch v.F0 {
+	case hs.KindInt:
+		return v.F1
+	case hs.KindJSON:
+		m := pc.ParsePostData(v.F3)
+		if s, ok := m["ID"]; ok {
+			return atoi64(s)
+		}
+	case hs.KindText:
+		m := pc.ParsePostData(v.F3)
+		if s, ok := m["ID"]; ok {
+			return atoi64(s)
+		}
+	}
+	return 0
+}
+
+// quickDuplicate handles admin_post_mtphr_quick_duplicate: the one-click
+// duplication from the row actions link. It verifies the nonce, duplicates
+// the post with the default settings, and redirects to the post list.
+func quickDuplicate([]hs.Value) (hs.Value, error) {
+	getParams := pc.ParsePostData(hs.GetJSON())
+	postIDStr := getParams["post"]
+	if postIDStr == "" {
+		return hs.Null(), hs.WPDie("Missing post ID.", "Something went wrong.", 400)
+	}
+	postID := atoi64(postIDStr)
+	if postID <= 0 {
+		return hs.Null(), hs.WPDie("Invalid post ID.", "Something went wrong.", 400)
+	}
+
+	// Verify nonce.
+	nonce := getParams["_wpnonce"]
+	nonceAction := "mtphr_post_duplicator_duplicate_" + intStr64(postID)
+	if hs.VerifyNonce(nonce, nonceAction) == 0 {
+		return hs.Null(), hs.WPDie("The link you followed has expired.", "Something went wrong.", 403)
+	}
+
+	var wp hostWp
+	var settings pc.Settings
+	if v, ok := hs.GetOption(pc.OptionName); ok {
+		settings = pc.ParseSettings(fromHost(v))
+	} else {
+		settings = pc.DefaultSettings()
+	}
+
+	post := wp.GetPost(postID)
+	if post == nil {
+		return hs.Null(), hs.WPDie("Post not found.", "Something went wrong.", 404)
+	}
+
+	req := &pc.DuplicateRequest{
+		OriginalID:      postID,
+		FeaturedImageID: -1, // copy from original
+	}
+	result := pc.Duplicate(&wp, &settings, req)
+
+	// Redirect to the post list with a status parameter.
+	postType := post.PostType
+	if postType == "" {
+		postType = "post"
+	}
+	redirectPath := "edit.php?post_type=" + postType
+	if result.Error == "" {
+		redirectPath += "&duplicated=1"
+	} else {
+		redirectPath += "&duplicated=0"
+	}
+	redirectURL := hs.AdminURL(redirectPath)
+	hs.WpSafeRedirect(redirectURL, 302)
+	return hs.Null(), nil
 }
 
 func activate() error {

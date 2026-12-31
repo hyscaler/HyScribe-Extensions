@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Post Duplicator's manifest (HyScribe's ADR 0022): its options, the
-# capabilities it manages, and the hooks it adds to for the settings page
-# and the Plugins screen link.
+# capabilities it manages, the hooks it adds to for the settings page,
+# the Plugins screen link, the row actions and the quick-duplicate handler.
 
 [extension]
 kind = "plugin"
@@ -20,10 +20,22 @@ plugin_uri = "https://hyscribe.com/"
 
 [capabilities]
 options = ["mtphr_post_duplicator_settings"]
+core_posts = ["page"]
+post_writes = ["admin"]
+
+[meta]
+keys = ["_thumbnail_id"]
 
 [roles]
 capabilities = ["duplicate_posts", "duplicate_others_posts"]
 
 [hooks]
-actions = ["load-settings_page_mtphr_post_duplicator"]
-filters = ["plugin_action_links_post-duplicator/m4c-postduplicator.php"]
+actions = [
+    "load-settings_page_mtphr_post_duplicator",
+    "admin_post_mtphr_quick_duplicate",
+]
+filters = [
+    "plugin_action_links_post-duplicator/m4c-postduplicator.php",
+    "post_row_actions",
+    "page_row_actions",
+]
