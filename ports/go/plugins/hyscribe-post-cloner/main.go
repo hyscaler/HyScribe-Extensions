@@ -242,27 +242,18 @@ func rowActions(args []hs.Value) (hs.Value, error) {
 	if len(args) > 1 {
 		postID = extractPostID(args[1])
 	}
-	if postID <= 0 {
-		if raw != "" {
-			return hs.JSON(raw), nil
-		}
-		return hs.JSON("{}"), nil
+
+	// Build the duplicate link directly using the post ID from the filter
+	// argument, without calling back into the host for the post data.
+	// The row actions filter runs in a context where host calls like
+	// query.GetPost may not be served.
+	link := ""
+	if postID > 0 && hs.Can("duplicate_posts") {
+		nonce := hs.CreateNonce("mtphr_post_duplicator_duplicate_" + intStr64(postID))
+		link = `<a href="admin-post.php?action=mtphr_quick_duplicate&amp;post=` +
+			intStr64(postID) + `&amp;_wpnonce=` + nonce + `">Duplicate</a>`
 	}
-	var wp hostWp
-	var settings pc.Settings
-	if v, ok := hs.GetOption(pc.OptionName); ok {
-		settings = pc.ParseSettings(fromHost(v))
-	} else {
-		settings = pc.DefaultSettings()
-	}
-	post := wp.GetPost(postID)
-	if post == nil {
-		if raw != "" {
-			return hs.JSON(raw), nil
-		}
-		return hs.JSON("{}"), nil
-	}
-	link := pc.RowAction(&wp, &settings, post)
+
 	if link == "" {
 		if raw != "" {
 			return hs.JSON(raw), nil
@@ -285,7 +276,7 @@ func rowActions(args []hs.Value) (hs.Value, error) {
 
 // extractPostID reads the post ID from the second argument of the
 // row_actions filter. The host passes the WP_Post as a Value; it may
-// be an int (the ID) or JSON with an "ID" field.
+// be an int (the ID) or JSON with an "ID" or "id" field.
 func extractPostID(v hs.Value) int64 {
 	switch v.F0 {
 	case hs.KindInt:
@@ -295,9 +286,15 @@ func extractPostID(v hs.Value) int64 {
 		if s, ok := m["ID"]; ok {
 			return atoi64(s)
 		}
+		if s, ok := m["id"]; ok {
+			return atoi64(s)
+		}
 	case hs.KindText:
 		m := pc.ParsePostData(v.F3)
 		if s, ok := m["ID"]; ok {
+			return atoi64(s)
+		}
+		if s, ok := m["id"]; ok {
 			return atoi64(s)
 		}
 	}
