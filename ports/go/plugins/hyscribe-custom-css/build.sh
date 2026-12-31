@@ -1,7 +1,16 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Builds Custom CSS's port into its HyScribe package, hyscribe-custom-css-<version>.hyx.
+# Builds Simple Custom CSS's port into its HyScribe package,
+# hyscribe-custom-css-<version>.hyx: the manifest, the component built with
+# TinyGo, the licence and the third party notices
+# (public/THIRD-PARTY-NOTICES). Nothing from the original archive is
+# packaged. Prints the package's path.
+# Needs Go 1.26, TinyGo 0.45, wasm-tools 1.264, git, curl, unzip, zip and
+# sha256sum, and HYSCRIBE_SRC set to a HyScribe checkout with the tag of the
+# SDK's WIT (v0.2.8, hyscribe:sdk@0.8.0):
+#   HYSCRIBE_SRC=../HyScribe ports/go/plugins/hyscribe-custom-css/build.sh [out folder]
+# SIMPLE_CUSTOM_CSS_ZIP=<file> reads the archive from there instead of downloading it.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../../.." && pwd)
@@ -41,6 +50,10 @@ if [ -z "${SIMPLE_CUSTOM_CSS_ZIP:-}" ]; then
 fi
 echo "$sha  $zip" | sha256sum --check --status \
   || { echo "$zip: SHA-256 differs from the pinned one" >&2; exit 1; }
+if unzip -Z1 "$zip" | grep -qv "^$slug/"; then
+  echo "$zip: an entry outside $slug/" >&2
+  exit 1
+fi
 
 package="$work/package"
 mkdir -p "$package/public"
