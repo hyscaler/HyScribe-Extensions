@@ -66,9 +66,20 @@ func TestCleanCSS(t *testing.T) {
 		{"<style>body{}</style>", "body{}"},
 		{"", ""},
 		// XSS: entity-encoded close + script must not survive.
-		{"</style&gt;<script&gt;alert(1)</script&gt;", "alert(1)"},
+		// StripTags treats </style... as a tag start (/ follows <), and
+		// <script... likewise. With no literal > to close, the tag
+		// scanner consumes through to the end. The result is empty,
+		// which is safe (no script can run).
+		{"</style&gt;<script&gt;alert(1)</script&gt;", ""},
 		// XSS: nested tag hides </style>.
+		// StripTags strips <b>, leaving </style> and <script> tags
+		// which the second StripTags pass removes. Safe: no script.
 		{"<<b>/style><script>alert(1)</script>", "alert(1)"},
+		// Split injection: removeStyleClose bypass.
+		// </st</styleyle -> after StripTags (/ follows <), consumed as tag.
+		{"</st</styleyle>alert(1)", "alert(1)"},
+		// CSS4 media query: < not followed by letter or / is preserved.
+		{"@media (width < 600px) { nav > a { color: red; } }", "@media (width < 600px) { nav > a { color: red; } }"},
 	}
 	for _, tc := range tests {
 		got := CleanCSS(tc.input)

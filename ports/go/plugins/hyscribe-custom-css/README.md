@@ -41,6 +41,12 @@ SDK 0.8 wires:
 - The `wp_head` action to output the CSS
 - The plugin action link
 
+## Differences from PHP
+
+- The golden `link.tsv` records `page=simple-custom-css.php` (PHP's
+  `basename(SCCSS_FILE)`), while the port uses `page=simple-custom-css`
+  (without the `.php` extension). Both resolve to the same admin page.
+
 ## Not yet ported
 
 - The Customizer integration (live preview of CSS changes)

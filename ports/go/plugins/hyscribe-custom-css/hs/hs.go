@@ -26,8 +26,11 @@ func Text(s string) Value   { return Value{F0: types.ValueKindText, F3: s} }
 func JSON(raw string) Value { return Value{F0: types.ValueKindJSON, F3: raw} }
 
 const (
-	KindText = types.ValueKindText
-	KindJSON = types.ValueKindJSON
+	KindBool  = types.ValueKindBoolean
+	KindInt   = types.ValueKindInt
+	KindFloat = types.ValueKindFloat
+	KindText  = types.ValueKindText
+	KindJSON  = types.ValueKindJSON
 )
 
 type Callback func(args []Value) (Value, error)

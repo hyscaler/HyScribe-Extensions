@@ -33,13 +33,13 @@ $plugin_file = 'simple-custom-css/simple-custom-css.php';
 if ( 'activate' === $mode ) {
 	// Fresh activation (no option).
 	delete_option( 'sccss_settings' );
-	activate_plugin( $plugin_file, '', false, true );
+	activate_plugin( $plugin_file );
 	out( 'fresh', 'option', get_option( 'sccss_settings' ) );
 	deactivate_plugins( $plugin_file, true );
 
 	// Activation when the option already exists (should not overwrite).
 	update_option( 'sccss_settings', array( 'sccss-content' => 'body { color: red; }' ) );
-	activate_plugin( $plugin_file, '', false, true );
+	activate_plugin( $plugin_file );
 	out( 'kept', 'option', get_option( 'sccss_settings' ) );
 	deactivate_plugins( $plugin_file, true );
 
@@ -62,14 +62,22 @@ if ( 'clean' === $mode ) {
 		'multiline'   => "h1 {\n  color: red;\n}\n.test {\n  margin: 0;\n}",
 		'quotes'      => 'h1 { content: "hello"; }',
 		'backslash'   => 'h1 { content: "a\\b"; }',
+		'media_query' => '@media (width < 600px) { nav > a { color: red; } }',
+		'split_inject' => '</st</styleyle>alert(1)',
 	);
 
 	foreach ( $cases as $name => $css ) {
 		update_option( 'sccss_settings', array( 'sccss-content' => $css ) );
-		$raw     = get_option( 'sccss_settings' );
-		$content = $raw['sccss-content'];
-		$cleaned = strip_tags( $content );
-		$cleaned = str_replace( '&gt;', '>', $cleaned );
+		// Record what the original's own function returns, not reimplemented logic.
+		ob_start();
+		sccss_the_css();
+		$output = ob_get_clean();
+		// Extract the CSS from between the <style> tags if present.
+		if ( preg_match( '/<style[^>]*>(.*?)<\/style>/s', $output, $m ) ) {
+			$cleaned = $m[1];
+		} else {
+			$cleaned = $output;
+		}
 		out( $name, 'input', $css );
 		out( $name, 'output', $cleaned );
 	}

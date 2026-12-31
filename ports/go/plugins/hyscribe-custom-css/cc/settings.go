@@ -32,18 +32,16 @@ func SettingsJSON(css string) string {
 }
 
 // StripTags removes HTML tags (< ... >) from s, matching PHP's strip_tags().
-// A bare > without a preceding < is kept (CSS child selectors).
+// PHP only treats `<` as a tag start when followed by a letter or `/`.
+// This preserves CSS comparison operators like `@media (width < 600px)`.
+// A bare `>` without a preceding tag start is kept (CSS child selectors).
 func StripTags(s string) string {
 	var b strings.Builder
 	inTag := false
 	for i := 0; i < len(s); i++ {
-		if s[i] == '<' {
-			// Only treat as tag if there's a closing > ahead
-			j := i + 1
-			for j < len(s) && s[j] != '>' && s[j] != '<' {
-				j++
-			}
-			if j < len(s) && s[j] == '>' {
+		if s[i] == '<' && !inTag {
+			// PHP only opens a tag when < is followed by a letter or /.
+			if i+1 < len(s) && (isLetter(s[i+1]) || s[i+1] == '/') {
 				inTag = true
 				continue
 			}
@@ -61,6 +59,10 @@ func StripTags(s string) string {
 	return b.String()
 }
 
+func isLetter(c byte) bool {
+	return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+}
+
 // CleanCSS processes the raw CSS for output, matching PHP's sccss_the_css().
 // It strips tags and restores > selectors that wp_kses escapes, then strips
 // again to catch tags that entity replacement revealed (e.g. </style&gt;
@@ -70,7 +72,10 @@ func CleanCSS(raw string) string {
 	css := StripTags(raw)
 	css = strings.ReplaceAll(css, "&gt;", ">")
 	css = StripTags(css)
-	css = removeStyleClose(css)
+	// Replace every </ with <\/ so the CSS cannot close its own <style>
+	// element. This catches split injections like </st</styleyle that
+	// removeStyleClose's single-pass scan would rejoin into </style.
+	css = strings.ReplaceAll(css, "</", `<\/`)
 	return css
 }
 
@@ -256,21 +261,32 @@ func jsonString(s string) string {
 		case '\t':
 			b.WriteString(`\t`)
 		default:
-			b.WriteRune(c)
+			if c < 0x20 {
+				b.WriteString(`\u00`)
+				b.WriteByte("0123456789abcdef"[c>>4])
+				b.WriteByte("0123456789abcdef"[c&0xf])
+			} else {
+				b.WriteRune(c)
+			}
 		}
 	}
 	b.WriteByte('"')
 	return b.String()
 }
 
-// EscHTML escapes a string for safe HTML output.
+// EscHTML escapes a string for safe HTML output without double-escaping
+// valid entities. Matches WordPress esc_html / _wp_specialchars behavior.
 func EscHTML(s string) string {
 	var b strings.Builder
 	b.Grow(len(s))
-	for _, c := range s {
-		switch c {
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
 		case '&':
-			b.WriteString("&amp;")
+			if isEntityAt(s, i) {
+				b.WriteByte('&')
+			} else {
+				b.WriteString("&amp;")
+			}
 		case '<':
 			b.WriteString("&lt;")
 		case '>':
@@ -280,10 +296,49 @@ func EscHTML(s string) string {
 		case '\'':
 			b.WriteString("&#039;")
 		default:
-			b.WriteRune(c)
+			b.WriteByte(s[i])
 		}
 	}
 	return b.String()
+}
+
+func isEntityAt(s string, i int) bool {
+	if len(s)-i < 3 || s[i] != '&' {
+		return false
+	}
+	if s[i+1] == '#' {
+		if len(s)-i > 2 && (s[i+2] == 'x' || s[i+2] == 'X') {
+			for j := i + 3; j < len(s); j++ {
+				if s[j] == ';' && j > i+3 {
+					return true
+				}
+				c := s[j]
+				if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
+					return false
+				}
+			}
+			return false
+		}
+		for j := i + 2; j < len(s); j++ {
+			if s[j] == ';' && j > i+2 {
+				return true
+			}
+			if s[j] < '0' || s[j] > '9' {
+				return false
+			}
+		}
+		return false
+	}
+	for j := i + 1; j < len(s) && j < i+32; j++ {
+		if s[j] == ';' && j > i+1 {
+			return true
+		}
+		c := s[j]
+		if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) {
+			return false
+		}
+	}
+	return false
 }
 
 // ParsePostData reads $_POST JSON into a map.

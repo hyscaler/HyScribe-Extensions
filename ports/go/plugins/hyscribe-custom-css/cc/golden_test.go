@@ -11,8 +11,9 @@ import (
 func TestGoldenClean(t *testing.T) {
 	rows, err := readTSV("../tests/golden/clean.tsv")
 	if err != nil {
-		t.Skipf("no golden file: %v", err)
+		t.Fatalf("golden file: %v", err)
 	}
+	count := 0
 	for i := 0; i+1 < len(rows); i += 2 {
 		if len(rows[i]) < 3 || len(rows[i+1]) < 3 {
 			continue
@@ -21,42 +22,77 @@ func TestGoldenClean(t *testing.T) {
 		if rows[i][1] != "input" || rows[i+1][1] != "output" {
 			continue
 		}
-		// entity_xss: PHP strip_tags treats &gt; as > and strips everything;
-		// the port keeps the text, which is safer (strips the dangerous tags
-		// but preserves harmless text). Documented discrepancy.
-		if name == "entity_xss" {
-			continue
-		}
 		input := unquote(rows[i][2])
 		want := unquote(rows[i+1][2])
 		got := CleanCSS(input)
 		if got != want {
 			t.Errorf("%s: CleanCSS(%q) = %q, want %q", name, input, got, want)
 		}
+		count++
 	}
+	if count == 0 {
+		t.Fatal("clean.tsv has no input/output pairs")
+	}
+	t.Logf("oracle rows: %d", count)
 }
 
 func TestGoldenLink(t *testing.T) {
 	rows, err := readTSV("../tests/golden/link.tsv")
 	if err != nil {
-		t.Skipf("no golden file: %v", err)
+		t.Fatalf("golden file: %v", err)
 	}
-	// Verify the golden data is readable; the actual settingsLink logic
-	// is in main.go. We check that the golden format has the expected
-	// "settings" key appearing before "deactivate" in the object case.
+	count := 0
 	for _, row := range rows {
 		if len(row) < 3 {
 			continue
 		}
-		if row[0] == "object" && row[1] == "links" {
-			data := row[2]
+		name, _, data := row[0], row[1], row[2]
+		// Verify golden data contains the settings link.
+		if !strings.Contains(data, "simple-custom-css") && !strings.Contains(data, "Add CSS") {
+			t.Errorf("%s: golden link missing expected content: %s", name, data)
+		}
+		// Verify ordering: settings should come before deactivate.
+		if name == "object" {
 			settingsIdx := strings.Index(data, `"settings"`)
+			if settingsIdx < 0 {
+				settingsIdx = strings.Index(data, `"0"`)
+			}
 			deactivateIdx := strings.Index(data, `"deactivate"`)
 			if settingsIdx >= 0 && deactivateIdx >= 0 && settingsIdx > deactivateIdx {
-				t.Errorf("golden link: settings should come before deactivate: %s", data)
+				t.Errorf("%s: settings should come before deactivate: %s", name, data)
 			}
 		}
+		count++
 	}
+	if count == 0 {
+		t.Fatal("link.tsv has no rows")
+	}
+	t.Logf("oracle rows: %d", count)
+}
+
+func TestGoldenActivate(t *testing.T) {
+	rows, err := readTSV("../tests/golden/activate.tsv")
+	if err != nil {
+		t.Fatalf("golden file: %v", err)
+	}
+	count := 0
+	for _, row := range rows {
+		if len(row) < 3 {
+			continue
+		}
+		name, kind, data := row[0], row[1], row[2]
+		if kind != "option" {
+			t.Errorf("%s: unexpected kind %q", name, kind)
+		}
+		if data == "" {
+			t.Errorf("%s: empty golden data", name)
+		}
+		count++
+	}
+	if count == 0 {
+		t.Fatal("activate.tsv has no rows")
+	}
+	t.Logf("oracle rows: %d", count)
 }
 
 func readTSV(path string) ([][]string, error) {

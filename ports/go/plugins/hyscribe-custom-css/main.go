@@ -68,8 +68,39 @@ func fromHost(v hs.Value) string {
 		return v.F3
 	case hs.KindJSON:
 		return v.F3
+	case hs.KindInt:
+		return itoa64(v.F1)
+	case hs.KindBool:
+		if v.F1 != 0 {
+			return "1"
+		}
+		return ""
+	case hs.KindFloat:
+		return itoa64(int64(v.F2))
 	}
 	return ""
+}
+
+func itoa64(n int64) string {
+	if n == 0 {
+		return "0"
+	}
+	neg := n < 0
+	if neg {
+		n = -n
+	}
+	var buf [20]byte
+	i := len(buf)
+	for n > 0 {
+		i--
+		buf[i] = byte('0' + n%10)
+		n /= 10
+	}
+	if neg {
+		i--
+		buf[i] = '-'
+	}
+	return string(buf[i:])
 }
 
 func getCSS() string {
@@ -128,8 +159,18 @@ func jsonEsc(s string) string {
 			out = append(out, '\\', '\\')
 		case '\n':
 			out = append(out, '\\', 'n')
+		case '\r':
+			out = append(out, '\\', 'r')
+		case '\t':
+			out = append(out, '\\', 't')
 		default:
-			out = append(out, s[i])
+			if s[i] < 0x20 {
+				out = append(out, '\\', 'u', '0', '0',
+					"0123456789abcdef"[s[i]>>4],
+					"0123456789abcdef"[s[i]&0xf])
+			} else {
+				out = append(out, s[i])
+			}
 		}
 	}
 	return string(out)
