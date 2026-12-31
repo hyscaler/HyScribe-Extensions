@@ -2,6 +2,14 @@
 
 Every release note of this port carries the credit line below.
 
+## 1.4.5-3 (unreleased)
+
+Drop-in port for Contact Form CFDB7 1.4.5 by Arshid, GPL-2.0-or-later.
+
+- The CSV export works: built over several requests in a private file of `uploads/cfdb7_exports/`, with a Preparing your export page between them, then sent with `files::serve`, byte for byte the file PHP sends. Every request checks the nonce and the capability again; an unfinished export is removed an hour later. Matched against PHP's exports of generated forms of up to 20,000 entries.
+- The forms list counts the entries in one statement, and a list by ID reads only its page's entries, so large forms no longer run the page out of time.
+- New permissions: the folder `cfdb7_exports` (uploads and sending), the transients `cfdb7_export_*`, and limits of 500 ms a call and 1 s a request for a search of a large form.
+
 ## 1.4.5-2 (unreleased)
 
 Drop-in port for Contact Form CFDB7 1.4.5 by Arshid, GPL-2.0-or-later.

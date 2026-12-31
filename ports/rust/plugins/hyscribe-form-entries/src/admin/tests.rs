@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use super::*;
-use crate::golden::{Fake, hex, rows};
+use crate::golden::{Fake, hex, rows, sha256};
 
 /// What the oracle answered for a page case: the page, or its `wp_die()`.
 fn answered(fake: &Fake) -> String {
@@ -14,7 +14,7 @@ fn answered(fake: &Fake) -> String {
             died.set("status", Val::Int(i64::from(status)));
             died.json()
         }
-        Load::Csv(..) => unreachable!(),
+        other => unreachable!("{other:?}"),
     }
 }
 
@@ -110,7 +110,77 @@ fn an_export_needs_its_nonce() {
         assert_eq!(load(&Fake::new().at(query)), Load::Show, "{query}");
     }
     let fake = Fake::new().at("fid=7002&csv=true&nonce=%25nonce%3Adnonce%25");
-    assert!(matches!(load(&fake), Load::Csv(..)));
+    assert!(matches!(load(&fake), Load::Serve(..)));
+}
+
+const STEP_QUERY: &str = "page=cfdb7-list&fid=7103&csv=true&nonce=%25nonce%3Adnonce%25";
+
+/// An export's later requests check the nonce and the capability again,
+/// and show its progress only when both pass.
+#[test]
+fn every_request_of_an_export_is_checked() {
+    let fake = Fake::batches().at(STEP_QUERY);
+    assert!(!page(&fake).contains("Preparing your export"));
+    let Load::Redirect(location) = load(&fake) else {
+        panic!("not sent on");
+    };
+    let token = location.rsplit("&export=").next().unwrap().to_string();
+    let step = format!("{STEP_QUERY}&export={token}");
+    let fake = fake.at(&step);
+    assert_eq!(load(&fake), Load::Show);
+    assert!(page(&fake).contains("Preparing your export"));
+    let bad = step.replace("%25nonce%3Adnonce%25", "bad");
+    let fake = fake.at(&bad);
+    assert_eq!(load(&fake), die("Invalid nonce..!!"));
+    assert!(!page(&fake).contains("Preparing your export"));
+    let mut fake = fake.at(&step);
+    fake.capable = false;
+    assert_eq!(load(&fake), die(NOT_ALLOWED));
+    assert!(!page(&fake).contains("Preparing your export"));
+    fake.capable = true;
+    let fake = fake.at(&step.replace("csv=true", "csv=0"));
+    assert!(!page(&fake).contains("Preparing your export"));
+    let fake = fake.at(&step.replace("&nonce=%25nonce%3Adnonce%25", ""));
+    assert!(!page(&fake).contains("Preparing your export"));
+    let other = fake.at(&step.replace("fid=7103", "fid=7102"));
+    assert_eq!(load(&other), crate::csv::expired());
+    let fake = other.at(&step);
+    let mut answer = load(&fake);
+    while answer == Load::Show {
+        answer = load(&fake);
+    }
+    assert_eq!(
+        answer,
+        Load::Serve(
+            format!("cfdb7_exports/{token}.csv"),
+            "cfdb7-2026-12-19.csv".into()
+        )
+    );
+    assert_eq!(load(&fake), crate::csv::expired());
+    assert!(page(&fake).contains("This export has finished or expired."));
+}
+
+/// `fe_bpage_cases()`, whose entries in date order are left out: entries
+/// of the same date come in the database's own order there.
+const BATCH_PAGES: [&str; 7] = [
+    "page=cfdb7-list.php",
+    "page=cfdb7-list.php&paged=2",
+    "page=cfdb7-list.php&fid=7103",
+    "page=cfdb7-list.php&fid=7103&paged=100",
+    "page=cfdb7-list.php&fid=7103&paged=200",
+    "page=cfdb7-list.php&fid=7103&s=Person+1999",
+    "page=cfdb7-list.php&fid=7103&s=beta&paged=3",
+];
+
+#[test]
+fn batch_pages_print_as_php_prints_them() {
+    let cases = rows("batches.tsv", "bpage");
+    assert_eq!(cases.len(), 11);
+    for (case, query) in cases.iter().zip(BATCH_PAGES) {
+        let fake = Fake::batches().at(query);
+        let ours = page(&fake);
+        assert_eq!(sha256(ours.as_bytes()), case[1], "{query}");
+    }
 }
 
 #[test]

@@ -16,7 +16,7 @@ use alloc::vec::Vec;
 
 use hyscribe_sdk::assets::{self, Asset, AssetKind};
 use hyscribe_sdk::{
-    Plugin, SdkError, Value, admin as pages, clock, context, db, hooks, options, roles,
+    Plugin, SdkError, Value, admin as pages, clock, context, db, files, hooks, options, roles,
 };
 
 pub mod admin;
@@ -96,28 +96,14 @@ fn on_send(args: Vec<Value>) -> Answer {
     Ok(Value::Null)
 }
 
-/// The page's load: its export, bulk actions and checks.
+/// The page's load: its export, bulk actions and checks. The export's file
+/// is sent with the host's download headers, as the type its name gives.
 fn on_load(_: Vec<Value>) -> Answer {
     let done = match admin::load(&Host::read()) {
         admin::Load::Show => Ok(()),
         admin::Load::Die(message, title, status) => pages::wp_die(&message, &title, status),
-        admin::Load::Csv(name, body) => {
-            let now = clock::current_time("D, d M Y H:i:s", true).map_err(why)?;
-            let modified = format!("{} GMT", host::val(now).text());
-            let disposition = format!("attachment;filename={name}");
-            let headers = [
-                ("Expires", "Tue, 03 Jul 2001 06:00:00 GMT"),
-                (
-                    "Cache-Control",
-                    "max-age=0, no-cache, must-revalidate, proxy-revalidate",
-                ),
-                ("Last-Modified", modified.as_str()),
-                ("Content-Type", "text/csv; charset=UTF-8"),
-                ("Content-Disposition", disposition.as_str()),
-                ("Content-Transfer-Encoding", "binary"),
-            ];
-            hyscribe_sdk::rewrite::respond(200, &headers, &body)
-        }
+        admin::Load::Redirect(location) => pages::wp_safe_redirect(&location, 302),
+        admin::Load::Serve(path, name) => files::serve(&path, &name, Some("text/csv"), false),
     };
     done.map(|()| Value::Null).map_err(why)
 }

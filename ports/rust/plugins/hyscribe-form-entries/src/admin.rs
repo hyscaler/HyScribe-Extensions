@@ -48,8 +48,10 @@ pub enum Load {
     Show,
     /// `wp_die( $message, $title, $status )`.
     Die(String, String, u16),
-    /// The export: its file name and the CSV.
-    Csv(String, Vec<u8>),
+    /// `wp_safe_redirect( $location )`: the export's next request.
+    Redirect(String),
+    /// The export's file, kept at its path, sent under its name.
+    Serve(String, String),
 }
 
 /// `wp_die( $message )`.
@@ -112,8 +114,11 @@ pub fn load(site: &dyn Site) -> Load {
         if !may_act(site) {
             return die(NOT_ALLOWED);
         }
-        let form = php::intval(&site.request("fid").unwrap_or_default());
-        return csv::export(site, id(form));
+        let form = id(php::intval(&site.request("fid").unwrap_or_default()));
+        return match site.request("export") {
+            Some(token) => csv::resume(site, form, &token, csv::STEP),
+            None => csv::export(site, form, csv::STEP),
+        };
     }
     match view(site) {
         View::Forms => Load::Show,
@@ -175,8 +180,20 @@ fn mark(site: &dyn Site, entry: &Entry, status: &str) {
     }
 }
 
-/// `list_table_page()`: the forms, a form's entries, or an entry.
+/// The token of the export under way a request carries, with its nonce.
+fn exporting(site: &dyn Site) -> Option<String> {
+    let csv = site.request("csv").filter(|csv| !php::empty(Some(csv)));
+    let nonce = site.request("nonce").filter(|_| csv.is_some())?;
+    let token = site.request("export")?;
+    (site.verify_nonce(&nonce, "dnonce") && may_act(site)).then_some(token)
+}
+
+/// `list_table_page()`: the forms, a form's entries, or an entry; or how
+/// far an export is.
 pub fn page(site: &dyn Site) -> String {
+    if let Some(token) = exporting(site) {
+        return csv::progress(site, asked(site), &token);
+    }
     match view(site) {
         View::Forms => forms(site),
         View::Entries(fid) => entries(site, fid),
@@ -188,6 +205,9 @@ pub fn page(site: &dyn Site) -> String {
 fn forms(site: &dyn Site) -> String {
     let start = (table::paged(site).max(1) - 1) * 10;
     let (forms, total) = site.forms(start);
+    let ids: Vec<u64> = forms.iter().map(|(id, _)| *id).collect();
+    let counts = site.counts(&ids);
+    let count = |id: u64| counts.iter().find(|c| c.0 == id).map_or(0, |c| c.1);
     let slug = asked(site);
     let items = forms
         .into_iter()
@@ -196,7 +216,7 @@ fn forms(site: &dyn Site) -> String {
             let link = |text: &str| format!("<a class='row-title' href={href}>{text}</a>");
             let mut item = Val::Arr(Vec::new());
             item.set("name", Val::Str(link(&title)));
-            item.set("count", Val::Str(link(&site.count(id, None).to_string())));
+            item.set("count", Val::Str(link(&count(id).to_string())));
             item
         })
         .collect();

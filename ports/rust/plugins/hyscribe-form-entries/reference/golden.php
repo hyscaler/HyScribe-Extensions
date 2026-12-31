@@ -8,6 +8,9 @@
 //   save <n>      submits save case n through Contact Form 7 and prints the row
 //   page <n>      runs admin case n as admin.php runs the plugin's page
 //   csv <n>       prints the CSV of export case n as the plugin sends it
+//   batches       adds the batch forms and their generated entries
+//   bcsv <n>      prints the CSV of batch export case n
+//   bpage <n>     prints the page of batch admin case n
 // Rows (text fields hex): `delta`, the SQL its activation gives dbDelta();
 // `option`, `cap`; `form`, a form: ID, title, its form-tag names as JSON;
 // `entry`, a stored row: form_id, form_post_id, form_value, form_date;
@@ -88,6 +91,135 @@ function fe_csv_cases() {
 	);
 }
 
+// The batch forms, after every other case: kind, title and entries, made
+// by fe_batch_value() and fe_batch_date(), which the Rust tests mirror.
+const FE_BATCH_FORMS   = 7101;
+const FE_BATCH_ENTRIES = 100001;
+
+function fe_batch_forms() {
+	return array(
+		array( 'mixed', 'Mixed fields', 40 ),
+		array( 'boundary', 'Batch boundary', 2345 ),
+		array( 'large', 'Large form', 20000 ),
+	);
+}
+
+function fe_w( $n ) {
+	$words = array( 'alpha', 'beta', 'Zoë', '日本', '✓ ok', 'a,b', 'x;y', 'p|q', "tab\tin", '"quoted"', "line\nbreak", "cr\rhere", ' lead', '=1+1', '+plus', '-minus', '@at', ';semi', '&quot;ent&quot;', '&#039;s&#039;', 'a&#047;b', 'c&#092;d', '' );
+	return $words[ $n % count( $words ) ];
+}
+
+function fe_batch_value( $kind, $i, $n ) {
+	if ( 'mixed' === $kind ) {
+		if ( $i === $n ) {
+			return array( 'cfdb7_status' => 'unread', 'your-name' => fe_w( $i ), 'your-email' => "p$i@example.test", 'notes' => fe_w( $i + 1 ), 'choices' => array( fe_w( $i + 2 ), fe_w( $i + 3 ) ), '_hidden' => 'underscore', 'your-file-1cfdb7_file' => "f$i.pdf", 7 => $i );
+		}
+		$v = array();
+		if ( 3 !== $i % 7 ) {
+			$v['cfdb7_status'] = $i % 2 ? 'unread' : 'read';
+		}
+		switch ( $i % 4 ) {
+			case 0:
+				$v['your-name']  = fe_w( $i );
+				$v['your-email'] = "p$i@example.test";
+				break;
+			case 1:
+				$v['your-email'] = "p$i@example.test";
+				$v['your-name']  = fe_w( $i + 3 );
+				break;
+			case 2:
+				$v['notes'] = fe_w( $i ) . ' ' . fe_w( $i + 5 );
+				break;
+			default:
+				$v['extra']     = 'not in newest';
+				$v['your-name'] = fe_w( $i + 1 );
+		}
+		if ( 0 === $i % 3 ) {
+			$v['choices'] = array( fe_w( $i ), fe_w( $i + 2 ) );
+		}
+		if ( 0 === $i % 5 ) {
+			$v['_hidden'] = "underscore $i";
+		}
+		if ( 1 === $i % 6 ) {
+			$v['your-file-1cfdb7_file'] = 1 === $i % 12 ? "f$i.pdf" : '';
+		}
+		if ( 0 === $i % 8 ) {
+			$v[7] = $i;
+		}
+		if ( 0 === $i % 9 ) {
+			$v['notes'] = fe_w( $i + 7 );
+		}
+		return $v;
+	}
+	if ( 'boundary' === $kind ) {
+		if ( $i === $n ) {
+			return array( 'cfdb7_status' => 'unread', 'a' => "a$i", 'b' => "b$i", 'c' => "c$i", 'd' => "d$i" );
+		}
+		$v = array( 'cfdb7_status' => 'unread' );
+		if ( $i % 500 < 250 ) {
+			$v['c'] = "c$i";
+		}
+		$v['a'] = "a$i";
+		if ( 0 === $i % 3 ) {
+			$v['b'] = "b, $i";
+		}
+		if ( 400 === $i % 1000 ) {
+			$v['d'] = "d \"$i\"";
+		}
+		return $v;
+	}
+	return array(
+		'cfdb7_status' => $i % 4 ? 'unread' : 'read',
+		'your-name'    => "Person $i",
+		'your-email'   => "person$i@example.test",
+		'your-subject' => fe_w( $i ) . " subject $i",
+		'your-message' => str_repeat( 'Message text ' . fe_w( $i * 3 ) . ', more words. ', 20 ),
+	);
+}
+
+function fe_batch_date( $kind, $i ) {
+	if ( 'mixed' === $kind ) {
+		return sprintf( '2026-12-%02d %02d:00:00', 1 + $i % 28, $i % 24 );
+	}
+	if ( 'boundary' === $kind ) {
+		return sprintf( '2026-11-%02d 12:00:00', 1 + intdiv( $i, 700 ) );
+	}
+	return sprintf( '2026-%02d-%02d %02d:00:00', 1 + intdiv( $i, 2000 ) % 12, 1 + intdiv( $i, 100 ) % 28, intdiv( $i, 10 ) % 24 );
+}
+
+function fe_bcsv_cases() {
+	$f = FE_BATCH_FORMS;
+	return array(
+		array( 'mixed', $f ),
+		array( 'mixed-semicolon', $f, 'semicolon' ),
+		array( 'mixed-pipe', $f, 'pipe' ),
+		array( 'mixed-tab', $f, 'tab' ),
+		array( 'mixed-filtered', $f, 'filter' ),
+		array( 'mixed-underscore', $f, 'underscore' ),
+		array( 'boundary', $f + 1 ),
+		array( 'boundary-tab', $f + 1, 'tab' ),
+		array( 'large', $f + 2 ),
+	);
+}
+
+function fe_bpage_cases() {
+	$f = FE_BATCH_FORMS + 2;
+	$b = FE_BATCH_FORMS + 1;
+	return array(
+		array( 'forms', 'page=cfdb7-list.php' ),
+		array( 'forms-paged', 'page=cfdb7-list.php&paged=2' ),
+		array( 'large-first', "page=cfdb7-list.php&fid=$f" ),
+		array( 'large-middle', "page=cfdb7-list.php&fid=$f&paged=100" ),
+		array( 'large-last', "page=cfdb7-list.php&fid=$f&paged=200" ),
+		array( 'large-search', "page=cfdb7-list.php&fid=$f&s=Person+1999" ),
+		array( 'large-search-paged', "page=cfdb7-list.php&fid=$f&s=beta&paged=3" ),
+		array( 'large-date-asc', "page=cfdb7-list.php&fid=$f&orderby=form-date&order=asc" ),
+		array( 'large-date-desc', "page=cfdb7-list.php&fid=$f&orderby=form-date&order=desc&paged=57" ),
+		array( 'boundary-date-asc', "page=cfdb7-list.php&fid=$b&orderby=form-date&order=asc&paged=7" ),
+		array( 'boundary-date-desc', "page=cfdb7-list.php&fid=$b&orderby=form-date&order=desc&paged=10" ),
+	);
+}
+
 function fe_save_cases() {
 	$f      = FE_FORMS;
 	$person = array(
@@ -109,8 +241,8 @@ function fe_save_cases() {
 	);
 }
 
-if ( 'page' === $mode ) {
-	$case = fe_page_cases()[ $index ];
+if ( 'page' === $mode || 'bpage' === $mode ) {
+	$case = 'page' === $mode ? fe_page_cases()[ $index ] : fe_bpage_cases()[ $index ];
 	parse_str( $case[1], $get );
 	$_GET     = $get;
 	$_POST    = $case[2] ?? array();
@@ -151,6 +283,12 @@ function fe_variant( $variant ) {
 			break;
 		case 'semicolon':
 			update_option( 'cfdb7_csv_delimiter', ';' );
+			break;
+		case 'pipe':
+			update_option( 'cfdb7_csv_delimiter', '|' );
+			break;
+		case 'tab':
+			update_option( 'cfdb7_csv_delimiter', "\t" );
 			break;
 		case 'filter':
 			add_filter( 'cfdb7_csv_delimiter', static fn () => '|', 20 );
@@ -406,11 +544,44 @@ function fe_page( $index ) {
 	$wpdb->query( 'ROLLBACK' );
 }
 
+// The batch forms and their entries, with fixed IDs: a `bform` row each.
+function fe_batches() {
+	global $wpdb;
+	$wpdb->query( "ALTER TABLE $wpdb->posts AUTO_INCREMENT = " . FE_BATCH_FORMS );
+	$table = $wpdb->prefix . 'db7_forms';
+	$id    = FE_BATCH_ENTRIES;
+	foreach ( fe_batch_forms() as $at => list( $kind, $title, $n ) ) {
+		$form = WPCF7_ContactForm::get_template( array( 'title' => $title, 'locale' => 'en_US' ) );
+		$form->set_properties( array( 'form' => '[text your-name] [submit]' ) );
+		$fid = $form->save();
+		$wpdb->update( $wpdb->posts, array( 'post_date' => sprintf( '2026-10-%02d 09:00:00', 20 + $at ), 'post_date_gmt' => sprintf( '2026-10-%02d 09:00:00', 20 + $at ) ), array( 'ID' => $fid ) );
+		fe_row( 'bform', $fid, $kind, fe_hex( get_the_title( $fid ) ), $n, $id );
+		for ( $i = 1; $i <= $n; $i++, $id++ ) {
+			$wpdb->insert( $table, array( 'form_id' => $id, 'form_post_id' => $fid, 'form_value' => serialize( fe_batch_value( $kind, $i, $n ) ), 'form_date' => fe_batch_date( $kind, $i ) ) );
+		}
+	}
+}
+
+// A batch admin case: name, query and what the page printed.
+function fe_bpage( $index ) {
+	global $hook_suffix, $plugin_page, $pagenow;
+	$case = fe_bpage_cases()[ $index ];
+	wp_set_current_user( 1 );
+	$pagenow     = 'admin.php';
+	$plugin_page = 'cfdb7-list.php';
+	$hook_suffix = 'toplevel_page_cfdb7-list';
+	set_current_screen( $hook_suffix );
+	ob_start();
+	CFDB7_Wp_Main_Page::getInstance()->list_table_page();
+	echo fe_mask( ob_get_clean() );
+}
+
 // An export case: the CSV as download_csv_file() prints it, or the
 // wp_die() or fatal error it ends with.
-function fe_csv( $index ) {
-	list( $name, $fid ) = fe_csv_cases()[ $index ];
-	$variant            = fe_csv_cases()[ $index ][2] ?? '';
+function fe_csv( $index, $cases = null ) {
+	$cases              = $cases ?? fe_csv_cases();
+	list( $name, $fid ) = $cases[ $index ];
+	$variant            = $cases[ $index ][2] ?? '';
 	wp_set_current_user( 1 );
 	delete_option( 'cfdb7_csv_delimiter' );
 	fe_variant( $variant );
@@ -454,5 +625,17 @@ switch ( $mode ) {
 		break;
 	case 'count':
 		fe_row( count( fe_save_cases() ), count( fe_page_cases() ), count( fe_csv_cases() ) );
+		break;
+	case 'batches':
+		fe_batches();
+		break;
+	case 'bcsv':
+		fe_csv( $index, fe_bcsv_cases() );
+		break;
+	case 'bpage':
+		fe_bpage( $index );
+		break;
+	case 'bcount':
+		fe_row( count( fe_bcsv_cases() ), count( fe_bpage_cases() ) );
 		break;
 }
