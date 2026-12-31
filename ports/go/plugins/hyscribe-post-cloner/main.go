@@ -27,7 +27,7 @@ const (
 	cbLoad
 	cbPostRowActions
 	cbPageRowActions
-	cbQuickDuplicate
+	cbDuplicate
 	cbEnqueueScripts
 )
 
@@ -45,7 +45,7 @@ func init() {
 			cbLoad:           load,
 			cbPostRowActions: rowActions,
 			cbPageRowActions: rowActions,
-			cbQuickDuplicate: quickDuplicate,
+			cbDuplicate:      duplicateAction,
 			cbEnqueueScripts: enqueueScripts,
 		},
 	})
@@ -78,7 +78,7 @@ func register() error {
 		},
 		// One-click duplication handler.
 		func() error {
-			return hs.AddAction("admin_post_mtphr_quick_duplicate", cbQuickDuplicate, 10, 0)
+			return hs.AddAction("admin_post_mtphr_quick_duplicate", cbDuplicate, 10, 0)
 		},
 		// Enqueue the modal script on admin screens.
 		func() error {
@@ -144,14 +144,32 @@ func settingsLink(args []hs.Value) (hs.Value, error) {
 	if raw == "" || raw == "{}" {
 		return hs.JSON(`{"settings":"` + link + `"}`), nil
 	}
-	// Prepend: the original uses array_unshift, so Settings comes first.
+	// Check if the input already has a "settings" key to avoid duplicates.
 	if len(raw) > 1 && raw[len(raw)-1] == '}' {
+		if hasJSONKey(raw, "settings") {
+			// Already has a settings key; return as-is.
+			return hs.JSON(raw), nil
+		}
+		// Prepend: the original uses array_unshift, so Settings comes first.
 		return hs.JSON(`{"settings":"` + link + `",` + raw[1:]), nil
 	}
 	if len(raw) > 1 && raw[len(raw)-1] == ']' {
 		return hs.JSON(`["` + link + `",` + raw[1:]), nil
 	}
+	// Input is not valid JSON (not an object or array). Return just the
+	// settings link rather than dropping the input silently.
 	return hs.JSON(`{"settings":"` + link + `"}`), nil
+}
+
+// hasJSONKey does a quick check for a key in a JSON object string.
+func hasJSONKey(raw, key string) bool {
+	needle := `"` + key + `"`
+	for i := 0; i+len(needle) <= len(raw); i++ {
+		if raw[i:i+len(needle)] == needle {
+			return true
+		}
+	}
+	return false
 }
 
 func trimJSON(s string) string {
@@ -176,8 +194,18 @@ func jsonEsc(s string) string {
 			out = append(out, '\\', '\\')
 		case '\n':
 			out = append(out, '\\', 'n')
+		case '\r':
+			out = append(out, '\\', 'r')
+		case '\t':
+			out = append(out, '\\', 't')
 		default:
-			out = append(out, s[i])
+			if s[i] < 0x20 {
+				out = append(out, '\\', 'u', '0', '0',
+					"0123456789abcdef"[s[i]>>4],
+					"0123456789abcdef"[s[i]&0xf])
+			} else {
+				out = append(out, s[i])
+			}
 		}
 	}
 	return string(out)
@@ -254,23 +282,52 @@ func rowActions(args []hs.Value) (hs.Value, error) {
 		raw = trimJSON(fromHost(args[0]))
 	}
 	var postID int64
+	var postStatus, postAuthorStr string
 	if len(args) > 1 {
-		postID = extractPostID(args[1])
+		postID, postStatus, postAuthorStr = extractPostInfo(args[1])
 	}
 
-	// Build the duplicate link directly using the post ID from the filter
-	// argument, without calling back into the host for the post data.
-	// The row actions filter runs in a context where host calls like
-	// query.GetPost may not be served.
+	// Check permissions: the user needs duplicate_posts. For other users'
+	// posts, also check the per-status settings.
 	link := ""
 	if postID > 0 && hs.Can("duplicate_posts") {
-		nonce := hs.CreateNonce("mtphr_post_duplicator_duplicate_" + intStr64(postID))
-		dupURL := "options-general.php?page=" + pc.PageSlug +
-			"&amp;mtphr_duplicate=1&amp;post=" + intStr64(postID) +
-			"&amp;_wpnonce=" + nonce
-		link = `<a href="` + dupURL +
-			`" class="mtphr-dup" data-id="` + intStr64(postID) +
-			`" data-nonce="` + nonce + `">Duplicate Post</a>`
+		allowed := true
+		authorID := atoi64(postAuthorStr)
+		uid := hs.CurrentUserID()
+		if authorID > 0 && authorID != uid {
+			if !hs.Can("duplicate_others_posts") {
+				allowed = false
+			} else {
+				// Check per-status settings.
+				var settings pc.Settings
+				if v, ok := hs.GetOption(pc.OptionName); ok {
+					settings = pc.ParseSettings(fromHost(v))
+				} else {
+					settings = pc.DefaultSettings()
+				}
+				if postStatus == "draft" && settings.DuplicateOtherDraft == "disabled" {
+					allowed = false
+				}
+				if postStatus == "pending" && settings.DuplicateOtherPending == "disabled" {
+					allowed = false
+				}
+				if postStatus == "private" && settings.DuplicateOtherPrivate == "disabled" {
+					allowed = false
+				}
+				if postStatus == "future" && settings.DuplicateOtherFuture == "disabled" {
+					allowed = false
+				}
+			}
+		}
+		if allowed {
+			nonce := hs.CreateNonce("mtphr_post_duplicator_duplicate_" + intStr64(postID))
+			dupURL := "admin-post.php?action=mtphr_quick_duplicate" +
+				"&amp;post=" + intStr64(postID) +
+				"&amp;_wpnonce=" + nonce
+			link = `<a href="` + dupURL +
+				`" class="mtphr-dup" data-id="` + intStr64(postID) +
+				`" data-nonce="` + nonce + `">Duplicate Post</a>`
+		}
 	}
 
 	if link == "" {
@@ -292,31 +349,26 @@ func rowActions(args []hs.Value) (hs.Value, error) {
 	return hs.JSON(`{"duplicate_post":"` + escaped + `"}`), nil
 }
 
-// extractPostID reads the post ID from the second argument of the
-// row_actions filter. The host passes the WP_Post as a Value; it may
-// be an int (the ID) or JSON with an "ID" or "id" field.
-func extractPostID(v hs.Value) int64 {
+// extractPostInfo reads the post ID, status and author from the second
+// argument of the row_actions filter. The host passes the WP_Post as a
+// Value; it may be an int (the ID) or JSON with "ID", "post_status" and
+// "post_author" fields.
+func extractPostInfo(v hs.Value) (id int64, status, author string) {
 	switch v.F0 {
 	case hs.KindInt:
-		return v.F1
-	case hs.KindJSON:
+		return v.F1, "", ""
+	case hs.KindJSON, hs.KindText:
 		m := pc.ParsePostData(v.F3)
 		if s, ok := m["ID"]; ok {
-			return atoi64(s)
+			id = atoi64(s)
+		} else if s, ok := m["id"]; ok {
+			id = atoi64(s)
 		}
-		if s, ok := m["id"]; ok {
-			return atoi64(s)
-		}
-	case hs.KindText:
-		m := pc.ParsePostData(v.F3)
-		if s, ok := m["ID"]; ok {
-			return atoi64(s)
-		}
-		if s, ok := m["id"]; ok {
-			return atoi64(s)
-		}
+		status = m["post_status"]
+		author = m["post_author"]
+		return id, status, author
 	}
-	return 0
+	return 0, "", ""
 }
 
 // handleDuplicate performs a duplication from the settings page URL,
@@ -352,6 +404,7 @@ func handleDuplicate(params map[string]string) (hs.Value, error) {
 
 	req := &pc.DuplicateRequest{
 		OriginalID:      postID,
+		ParentID:        -1,
 		FeaturedImageID: -1,
 	}
 	if t := params["dup_title"]; t != "" {
@@ -361,6 +414,9 @@ func handleDuplicate(params map[string]string) (hs.Value, error) {
 		req.Slug = s
 	}
 	if s := params["dup_status"]; s != "" {
+		if !validDupStatus(s) {
+			return hs.Null(), hs.WPDie("Invalid post status.", "Something went wrong.", 400)
+		}
 		req.Status = s
 	}
 	result := pc.Duplicate(&wp, &settings, req)
@@ -376,7 +432,7 @@ func handleDuplicate(params map[string]string) (hs.Value, error) {
 	redirectURL := hs.AdminURL("edit.php?post_type=" + postType + "&duplicated=1")
 	return hs.Null(), hs.WPDie(
 		`Post duplicated. <a href="`+pc.EscAttr(redirectURL)+`">Go to posts</a>.`+
-			`<script>location.replace("`+pc.EscAttr(redirectURL)+`")</script>`,
+			`<script>location.replace(`+pc.EscJS(redirectURL)+`)</script>`,
 		"Post Duplicated", 200)
 }
 
@@ -397,71 +453,16 @@ func enqueueScripts([]hs.Value) (hs.Value, error) {
 	return hs.Null(), nil
 }
 
-// quickDuplicate handles admin_post_mtphr_quick_duplicate: the one-click
-// duplication from the row actions link or the modal form. It verifies
-// the nonce, duplicates the post (with optional overrides from the form),
-// and redirects to the post list.
-func quickDuplicate([]hs.Value) (hs.Value, error) {
-	getParams := pc.ParsePostData(hs.GetJSON())
-	postIDStr := getParams["post"]
-	if postIDStr == "" {
-		return hs.Null(), hs.WPDie("Missing post ID.", "Something went wrong.", 400)
-	}
-	postID := atoi64(postIDStr)
-	if postID <= 0 {
-		return hs.Null(), hs.WPDie("Invalid post ID.", "Something went wrong.", 400)
-	}
+// duplicateAction is the admin_post callback: it reads GET params and
+// delegates to handleDuplicate.
+func duplicateAction([]hs.Value) (hs.Value, error) {
+	return handleDuplicate(pc.ParsePostData(hs.GetJSON()))
+}
 
-	// Verify nonce.
-	nonce := getParams["_wpnonce"]
-	nonceAction := "mtphr_post_duplicator_duplicate_" + intStr64(postID)
-	if hs.VerifyNonce(nonce, nonceAction) == 0 {
-		return hs.Null(), hs.WPDie("The link you followed has expired.", "Something went wrong.", 403)
-	}
-
-	var wp hostWp
-	var settings pc.Settings
-	if v, ok := hs.GetOption(pc.OptionName); ok {
-		settings = pc.ParseSettings(fromHost(v))
-	} else {
-		settings = pc.DefaultSettings()
-	}
-
-	post := wp.GetPost(postID)
-	if post == nil {
-		return hs.Null(), hs.WPDie("Post not found.", "Something went wrong.", 404)
-	}
-
-	req := &pc.DuplicateRequest{
-		OriginalID:      postID,
-		FeaturedImageID: -1, // copy from original
-	}
-	// Apply overrides from the modal form.
-	if t := getParams["dup_title"]; t != "" {
-		req.Title = t
-	}
-	if s := getParams["dup_slug"]; s != "" {
-		req.Slug = s
-	}
-	if s := getParams["dup_status"]; s != "" {
-		req.Status = s
-	}
-	result := pc.Duplicate(&wp, &settings, req)
-
-	// Redirect to the post list with a status parameter.
-	postType := post.PostType
-	if postType == "" {
-		postType = "post"
-	}
-	redirectPath := "edit.php?post_type=" + postType
-	if result.Error == "" {
-		redirectPath += "&duplicated=1"
-	} else {
-		redirectPath += "&duplicated=0"
-	}
-	redirectURL := hs.AdminURL(redirectPath)
-	hs.WpSafeRedirect(redirectURL, 302)
-	return hs.Null(), nil
+// validDupStatus returns true when s is an allowed post status for
+// duplication requests.
+func validDupStatus(s string) bool {
+	return s == "draft" || s == "publish" || s == "pending" || s == "private"
 }
 
 func activate() error {

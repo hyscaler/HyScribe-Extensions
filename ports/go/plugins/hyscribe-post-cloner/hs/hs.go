@@ -310,8 +310,8 @@ func GetMetaAll(id uint64, key string) []string {
 }
 
 // AddMeta is add_post_meta( $id, $key, $value ).
-func AddMeta(id uint64, key, value string) {
-	meta.Add(types.ObjectKindPost, id, key, Text(value), false)
+func AddMeta(id uint64, key, value string) error {
+	return check(meta.Add(types.ObjectKindPost, id, key, Text(value), false))
 }
 
 // DeleteMeta is delete_post_meta( $id, $key ).
@@ -320,8 +320,8 @@ func DeleteMeta(id uint64, key string) {
 }
 
 // UpdateMeta is update_post_meta( $id, $key, $value ).
-func UpdateMeta(id uint64, key string, v Value) {
-	meta.Update(types.ObjectKindPost, id, key, v, cm.None[Value]())
+func UpdateMeta(id uint64, key string, v Value) error {
+	return check(meta.Update(types.ObjectKindPost, id, key, v, cm.None[Value]()))
 }
 
 // GetPostThumbnailID is get_post_thumbnail_id( $post ): 0 for none.
@@ -336,12 +336,12 @@ func GetPostThumbnailID(postID uint64) int64 {
 // SetPostThumbnail is set_post_thumbnail( $post, $thumbnail_id ).
 // Implemented as update_post_meta( $id, '_thumbnail_id', $thumb_id ).
 func SetPostThumbnail(postID uint64, thumbID int64) {
-	UpdateMeta(postID, "_thumbnail_id", Int(thumbID))
+	_ = UpdateMeta(postID, "_thumbnail_id", Int(thumbID))
 }
 
 // SetObjectTerms is wp_set_object_terms( $object_id, $terms, $taxonomy ).
-func SetObjectTerms(objectID uint64, termIDsJSON string, taxonomy string) {
-	terms.SetObjectTerms(objectID, termIDsJSON, taxonomy, false)
+func SetObjectTerms(objectID uint64, termIDsJSON string, taxonomy string) error {
+	return check(terms.SetObjectTerms(objectID, termIDsJSON, taxonomy, false))
 }
 
 // CurrentTimeMysql is current_time( 'mysql' ).

@@ -43,7 +43,9 @@ SDK 0.9 wires:
 - The `admin_post_mtphr_quick_duplicate` handler: verifies the nonce, reads the post, duplicates it with the default settings via `pc.Duplicate()`, and redirects to the post list with `?duplicated=1` or `?duplicated=0`
 - The full `hostWp` adapter that implements `pc.Wp` over the SDK: `query.GetPost` for reading posts, `posts.Insert` for creating them, `meta.Get`/`meta.Add`/`meta.Delete` for custom fields, `attachments.ThumbnailID` and `meta.Update` for featured images, `terms.SetObjectTerms` for taxonomies, `auth.CurrentUser` and `auth.UserCan` for permissions, `clock.CurrentTime` for dates, and `context.Get` for `get_post_field`, `get_object_taxonomies`, `wp_get_object_terms`, `get_post_type_object`, `sanitize_title`, `wp_kses_post`, `get_post_custom_keys`, `admin_url` and `wp_safe_redirect`
 
-Manifest grants: `[capabilities] core_posts = ["post", "page"]` and `post_writes = ["admin"]` for inserting posts on admin screens, `[meta] keys = ["_thumbnail_id"]` for featured image handling.
+Manifest grants: `[capabilities] core_posts = ["page"]` and `post_writes = ["admin"]` for inserting posts on admin screens, `[meta] keys = ["_thumbnail_id"]` for featured image handling.
+
+Note: duplication is wired but not yet validated on a real HyScribe runtime. `posts.Insert` may not work for core types until a future runtime release.
 
 ## Not yet ported
 

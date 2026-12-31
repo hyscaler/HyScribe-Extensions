@@ -18,6 +18,16 @@ func (hostWp) GetPost(id int64) *pc.Post {
 	if qp == nil {
 		return nil
 	}
+	// post_password is not always served by get_post_field. When the call
+	// fails the field returns "". Treat the post as password-protected (safe
+	// default) so UserCanDuplicate blocks it when DuplicateOtherPassword is
+	// disabled, rather than silently stripping the password.
+	password := hs.GetPostField("post_password", id)
+	if password == "" {
+		// The host could not read the field. Use a sentinel so the
+		// password-protected check in UserCanDuplicate fires.
+		password = "\x00protected"
+	}
 	return &pc.Post{
 		ID:            int64(qp.ID),
 		Author:        int64(qp.Author),
@@ -27,7 +37,7 @@ func (hostWp) GetPost(id int64) *pc.Post {
 		Status:        qp.Status,
 		CommentStatus: hs.GetPostField("comment_status", id),
 		PingStatus:    hs.GetPostField("ping_status", id),
-		Password:      hs.GetPostField("post_password", id),
+		Password:      password,
 		Name:          qp.Name,
 		Parent:        int64(qp.Parent),
 		MenuOrder:     int64(qp.MenuOrder),
@@ -62,8 +72,8 @@ func (hostWp) GetPostMetaAll(id int64, key string) []string {
 	return hs.GetMetaAll(uint64(id), key)
 }
 
-func (hostWp) AddPostMeta(id int64, key, value string) {
-	hs.AddMeta(uint64(id), key, value)
+func (hostWp) AddPostMeta(id int64, key, value string) error {
+	return hs.AddMeta(uint64(id), key, value)
 }
 
 func (hostWp) DeletePostMeta(id int64, key string) {
@@ -86,8 +96,8 @@ func (hostWp) WpGetObjectTerms(id int64, taxonomy string) []pc.Term {
 	return parseTermsJSON(fromHost(v))
 }
 
-func (hostWp) WpSetObjectTerms(id int64, termIDs []int64, taxonomy string) {
-	hs.SetObjectTerms(uint64(id), int64ArrayJSON(termIDs), taxonomy)
+func (hostWp) WpSetObjectTerms(id int64, termIDs []int64, taxonomy string) error {
+	return hs.SetObjectTerms(uint64(id), int64ArrayJSON(termIDs), taxonomy)
 }
 
 func (hostWp) SetPostThumbnail(id int64, thumbnailID int64) {
@@ -157,12 +167,12 @@ func (hostWp) SanitizeTitle(title string) string {
 	return fromHost(v)
 }
 
-func (hostWp) WpKsesPost(html string) string {
+func (hostWp) WpKsesPost(html string) (string, error) {
 	v, err := hs.Get("wp_kses_post", hs.Text(html))
 	if err != nil {
-		return html
+		return "", err
 	}
-	return fromHost(v)
+	return fromHost(v), nil
 }
 
 func (hostWp) CurrentTime() string {
@@ -178,6 +188,8 @@ func (hostWp) CreateNonce(action string) string {
 func buildPostArr(p *pc.NewPost) string {
 	var b []byte
 	b = append(b, '{')
+	b = jsonKV(b, "post_author", intStr64(p.Author))
+	b = append(b, ',')
 	b = jsonKVStr(b, "post_title", p.Title)
 	b = append(b, ',')
 	b = jsonKVStr(b, "post_content", p.Content)
@@ -248,7 +260,13 @@ func appendJSONEsc(b []byte, s string) []byte {
 		case '\t':
 			b = append(b, '\\', 't')
 		default:
-			b = append(b, s[i])
+			if s[i] < 0x20 {
+				b = append(b, '\\', 'u', '0', '0',
+					"0123456789abcdef"[s[i]>>4],
+					"0123456789abcdef"[s[i]&0xf])
+			} else {
+				b = append(b, s[i])
+			}
 		}
 	}
 	return b

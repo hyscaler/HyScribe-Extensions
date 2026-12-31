@@ -158,7 +158,7 @@ func HasStatus(json string) bool {
 // ExcludedMetaKeysList returns the list of meta keys that should never be
 // duplicated, combining the built-in defaults with the user's setting.
 func (s *Settings) ExcludedMetaKeysList() []string {
-	defaults := []string{"_elementor_css", "_elementor_element_cache", "_edit_lock"}
+	defaults := []string{"_elementor_css", "_elementor_element_cache", "_edit_lock", "_thumbnail_id"}
 	if s.ExcludedMetaKeys == "" {
 		return defaults
 	}

@@ -112,7 +112,11 @@ func Duplicate(wp Wp, settings *Settings, req *DuplicateRequest) DuplicateResult
 	// Content: apply KSES for users without unfiltered_html.
 	content := source.Content
 	if !wp.Can("unfiltered_html") {
-		content = wp.WpKsesPost(content)
+		filtered, err := wp.WpKsesPost(content)
+		if err != nil {
+			return DuplicateResult{Error: "Content filtering failed: " + err.Error()}
+		}
+		content = filtered
 	}
 
 	newPost := &NewPost{
@@ -152,15 +156,19 @@ func Duplicate(wp Wp, settings *Settings, req *DuplicateRequest) DuplicateResult
 	}
 
 	// Taxonomies.
-	copyTaxonomies(wp, source, newID, postType, req.TaxonomyData)
+	if err := copyTaxonomies(wp, source, newID, postType, req.TaxonomyData); err != nil {
+		return DuplicateResult{Error: "Taxonomy copy failed: " + err.Error()}
+	}
 
 	// Meta.
-	copyMeta(wp, source, newID, settings, req.MetaKeys)
+	if err := copyMeta(wp, source, newID, settings, req.MetaKeys); err != nil {
+		return DuplicateResult{Error: "Meta copy failed: " + err.Error()}
+	}
 
 	return DuplicateResult{NewID: newID}
 }
 
-func copyTaxonomies(wp Wp, source *Post, newID int64, postType string, taxData map[string][]int64) {
+func copyTaxonomies(wp Wp, source *Post, newID int64, postType string, taxData map[string][]int64) error {
 	taxonomies := wp.GetObjectTaxonomies(postType)
 	for _, tax := range taxonomies {
 		if disabledTaxonomies[tax] {
@@ -168,7 +176,9 @@ func copyTaxonomies(wp Wp, source *Post, newID int64, postType string, taxData m
 		}
 		if taxData != nil {
 			if termIDs, ok := taxData[tax]; ok {
-				wp.WpSetObjectTerms(newID, termIDs, tax)
+				if err := wp.WpSetObjectTerms(newID, termIDs, tax); err != nil {
+					return err
+				}
 				continue
 			}
 		}
@@ -179,12 +189,15 @@ func copyTaxonomies(wp Wp, source *Post, newID int64, postType string, taxData m
 			for i, t := range terms {
 				ids[i] = t.ID
 			}
-			wp.WpSetObjectTerms(newID, ids, tax)
+			if err := wp.WpSetObjectTerms(newID, ids, tax); err != nil {
+				return err
+			}
 		}
 	}
+	return nil
 }
 
-func copyMeta(wp Wp, source *Post, newID int64, settings *Settings, metaKeys []string) {
+func copyMeta(wp Wp, source *Post, newID int64, settings *Settings, metaKeys []string) error {
 	excluded := settings.ExcludedMetaKeysList()
 	excludedMap := make(map[string]bool, len(excluded))
 	for _, k := range excluded {
@@ -207,9 +220,12 @@ func copyMeta(wp Wp, source *Post, newID int64, settings *Settings, metaKeys []s
 			if isSerializedObject(val) {
 				continue
 			}
-			wp.AddPostMeta(newID, key, val)
+			if err := wp.AddPostMeta(newID, key, val); err != nil {
+				return err
+			}
 		}
 	}
+	return nil
 }
 
 // isSerializedObject checks if a string looks like a PHP serialized object

@@ -36,6 +36,12 @@ func FuzzEscHTML(f *testing.F) {
 			if c == '<' || c == '>' {
 				t.Errorf("EscHTML(%q) contains raw %c", data, c)
 			}
+			if c == '"' {
+				t.Errorf("EscHTML(%q) contains unescaped double quote", data)
+			}
+			if c == '\'' {
+				t.Errorf("EscHTML(%q) contains unescaped single quote", data)
+			}
 		}
 		// Must not double-escape valid entities.
 		if strings.Contains(data, "&amp;") && strings.Contains(got, "&amp;amp;") {

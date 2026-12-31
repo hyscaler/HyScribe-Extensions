@@ -121,12 +121,12 @@ func TestApplyPostType(t *testing.T) {
 func TestExcludedMetaKeysList(t *testing.T) {
 	s := DefaultSettings()
 	keys := s.ExcludedMetaKeysList()
-	if len(keys) != 3 {
-		t.Fatalf("got %d keys, want 3", len(keys))
+	if len(keys) != 4 {
+		t.Fatalf("got %d keys, want 4", len(keys))
 	}
 	s.ExcludedMetaKeys = "custom_key\nanother_key"
 	keys = s.ExcludedMetaKeysList()
-	if len(keys) != 5 {
-		t.Fatalf("got %d keys, want 5", len(keys))
+	if len(keys) != 6 {
+		t.Fatalf("got %d keys, want 6", len(keys))
 	}
 }

@@ -146,11 +146,13 @@ func readString(s string, i int) (string, int) {
 	return "", -1
 }
 
-// JSONString encodes a Go string as a JSON string with quotes.
+// JSONString encodes a Go string as a JSON string with quotes. All
+// characters below U+0020 are escaped as \uXXXX per RFC 8259.
 func JSONString(s string) string {
 	var b strings.Builder
 	b.WriteByte('"')
-	for _, c := range s {
+	for i := 0; i < len(s); i++ {
+		c := s[i]
 		switch c {
 		case '"':
 			b.WriteString(`\"`)
@@ -163,7 +165,13 @@ func JSONString(s string) string {
 		case '\t':
 			b.WriteString(`\t`)
 		default:
-			b.WriteRune(c)
+			if c < 0x20 {
+				b.WriteString(`\u00`)
+				b.WriteByte("0123456789abcdef"[c>>4])
+				b.WriteByte("0123456789abcdef"[c&0xf])
+			} else {
+				b.WriteByte(c)
+			}
 		}
 	}
 	b.WriteByte('"')
@@ -313,20 +321,11 @@ func mergeJSONObject(storedJSON string, overlay map[string]string) string {
 	if raw == nil {
 		raw = map[string]string{}
 	}
-	// Overwrite with the overlay's values, encoding each as the right JSON type.
+	// Overwrite with the overlay's values. Form inputs are always text, so
+	// store every value as a JSON string. This prevents titles like "2024"
+	// or "007" from being misinterpreted as numbers.
 	for k, v := range overlay {
-		switch v {
-		case "true":
-			raw[k] = "true"
-		case "false":
-			raw[k] = "false"
-		default:
-			if isNumeric(v) {
-				raw[k] = v
-			} else {
-				raw[k] = JSONString(v)
-			}
-		}
+		raw[k] = JSONString(v)
 	}
 	// Serialize with sorted keys.
 	keys := make([]string, 0, len(raw))

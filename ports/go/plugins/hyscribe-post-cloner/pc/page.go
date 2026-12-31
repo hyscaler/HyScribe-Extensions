@@ -71,6 +71,9 @@ func SaveSettings(post map[string]string, storedJSON string) string {
 		// These tabs are not saved yet (they need SDK support for
 		// per-post-type configuration and role capabilities).
 		return ""
+	default:
+		// Unknown tab: do not save anything.
+		return ""
 	}
 	return mergeJSONObject(storedJSON, overlay)
 }
@@ -91,7 +94,9 @@ func RenderPage(s *Settings, saved string, nonceField string, activeTab string) 
 	p.s(`<p style="margin:0;color:#666">Configure default duplication settings, manage user permissions, and set advanced options for post duplication.</p></div>`)
 	p.s(`<span style="border:1px solid #ddd;border-radius:4px;padding:4px 12px;font-size:13px;color:#666">v` + ver + `</span></div>`)
 
-	if saved == "saved" {
+	// Only show the saved notice for known tabs.
+	knownTab := activeTab == "general" || activeTab == "defaults" || activeTab == "advanced"
+	if saved == "saved" && knownTab {
 		p.s(`<div class="notice notice-success is-dismissible"><p><strong>Settings saved.</strong></p></div>`)
 	}
 

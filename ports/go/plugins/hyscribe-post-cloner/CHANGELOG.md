@@ -4,13 +4,15 @@
 
 ## 3.0.20 (SDK 0.9 upgrade)
 
-Upgraded from SDK 0.8 to SDK 0.9. Full duplication wired through the host:
+Upgraded from SDK 0.8 to SDK 0.9. Duplication is wired through the host but
+not yet validated on a real HyScribe runtime (posts.Insert may not work for
+core types until a future runtime release):
 
 - The "Duplicate" link in `post_row_actions` and `page_row_actions`, with nonce-protected URLs; shown when the user has `duplicate_posts` and the per-status settings allow it
 - The `admin_post_mtphr_quick_duplicate` handler: nonce verification, duplication via `pc.Duplicate()`, redirect to the post list
 - The full `hostWp` adapter that implements `pc.Wp` over the SDK, connecting every WordPress call the plugin makes to the host's interfaces
 - Manifest grants: `core_posts`, `post_writes`, `_thumbnail_id` meta key
-- New permissions: `core_posts = ["post", "page"]` for reading core types, `post_writes = ["admin"]` for creating posts on admin screens
+- New permissions: `core_posts = ["page"]` for reading core types, `post_writes = ["admin"]` for creating posts on admin screens
 - Additional tests for row actions, taxonomy copying, thumbnail copying, author settings and permission checks (42 tests, 79% coverage)
 
 ## 3.0.20 (initial port)

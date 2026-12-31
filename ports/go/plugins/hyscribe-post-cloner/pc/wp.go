@@ -23,7 +23,7 @@ type Wp interface {
 	// GetPostMetaAll is get_post_meta( $id, $key, false ): all values.
 	GetPostMetaAll(id int64, key string) []string
 	// AddPostMeta is add_post_meta( $id, $key, $value ).
-	AddPostMeta(id int64, key, value string)
+	AddPostMeta(id int64, key, value string) error
 	// DeletePostMeta is delete_post_meta( $id, $key ).
 	DeletePostMeta(id int64, key string)
 	// GetObjectTaxonomies is get_object_taxonomies( $post_type ).
@@ -31,7 +31,7 @@ type Wp interface {
 	// WpGetObjectTerms is wp_get_object_terms( $id, $taxonomy ).
 	WpGetObjectTerms(id int64, taxonomy string) []Term
 	// WpSetObjectTerms is wp_set_object_terms( $id, $term_ids, $taxonomy ).
-	WpSetObjectTerms(id int64, termIDs []int64, taxonomy string)
+	WpSetObjectTerms(id int64, termIDs []int64, taxonomy string) error
 	// SetPostThumbnail is set_post_thumbnail( $id, $thumbnail_id ).
 	SetPostThumbnail(id int64, thumbnailID int64)
 	// GetPostThumbnailID is get_post_thumbnail_id( $id ).
@@ -46,8 +46,9 @@ type Wp interface {
 
 	// SanitizeTitle is sanitize_title( $title ).
 	SanitizeTitle(title string) string
-	// WpKsesPost is wp_kses_post( $html ).
-	WpKsesPost(html string) string
+	// WpKsesPost is wp_kses_post( $html ). Returns an error when the host
+	// call fails so the caller does not proceed with unfiltered HTML.
+	WpKsesPost(html string) (string, error)
 	// CurrentTime is current_time( 'mysql' ).
 	CurrentTime() string
 	// CreateNonce is wp_create_nonce( $action ).

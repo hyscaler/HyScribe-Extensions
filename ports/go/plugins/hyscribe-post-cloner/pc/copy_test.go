@@ -84,11 +84,12 @@ func (f *fakeWp) GetPostMetaAll(id int64, key string) []string {
 	}
 	return nil
 }
-func (f *fakeWp) AddPostMeta(id int64, key, value string) {
+func (f *fakeWp) AddPostMeta(id int64, key, value string) error {
 	if f.addedMeta[id] == nil {
 		f.addedMeta[id] = map[string][]string{}
 	}
 	f.addedMeta[id][key] = append(f.addedMeta[id][key], value)
+	return nil
 }
 func (f *fakeWp) DeletePostMeta(int64, string)           {}
 func (f *fakeWp) GetObjectTaxonomies(pt string) []string { return f.taxonomies[pt] }
@@ -96,11 +97,12 @@ func (f *fakeWp) WpGetObjectTerms(id int64, tax string) []Term {
 	key := tax
 	return f.terms[key]
 }
-func (f *fakeWp) WpSetObjectTerms(id int64, termIDs []int64, tax string) {
+func (f *fakeWp) WpSetObjectTerms(id int64, termIDs []int64, tax string) error {
 	if f.setTerms[id] == nil {
 		f.setTerms[id] = map[string][]int64{}
 	}
 	f.setTerms[id][tax] = termIDs
+	return nil
 }
 func (f *fakeWp) SetPostThumbnail(id, thumbID int64)        { f.thumbnails[id] = thumbID }
 func (f *fakeWp) GetPostThumbnailID(id int64) int64         { return f.thumbnails[id] }
@@ -108,7 +110,7 @@ func (f *fakeWp) CurrentUserID() int64                      { return f.userID }
 func (f *fakeWp) Can(cap string, _ ...int64) bool           { return f.caps[cap] }
 func (f *fakeWp) GetPostTypeObject(pt string) *PostTypeInfo { return f.typeObjects[pt] }
 func (f *fakeWp) SanitizeTitle(t string) string             { return t }
-func (f *fakeWp) WpKsesPost(h string) string                { return h }
+func (f *fakeWp) WpKsesPost(h string) (string, error)       { return h, nil }
 func (f *fakeWp) CurrentTime() string                       { return "2026-12-23 10:00:00" }
 func (f *fakeWp) CreateNonce(action string) string          { return "test_nonce_" + action }
 

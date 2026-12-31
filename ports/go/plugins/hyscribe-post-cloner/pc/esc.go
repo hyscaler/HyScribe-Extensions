@@ -74,3 +74,41 @@ func isEntity(s string) bool {
 func EscAttr(s string) string {
 	return EscHTML(s)
 }
+
+// EscJS returns a JavaScript string literal (with quotes) safe for use
+// inside a <script> block. Unlike EscAttr, it does not use HTML entities
+// which are not decoded inside script elements.
+func EscJS(s string) string {
+	var b strings.Builder
+	b.WriteByte('"')
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '"':
+			b.WriteString(`\"`)
+		case '\\':
+			b.WriteString(`\\`)
+		case '\'':
+			b.WriteString(`\'`)
+		case '\n':
+			b.WriteString(`\n`)
+		case '\r':
+			b.WriteString(`\r`)
+		case '<':
+			b.WriteString(`\x3c`)
+		case '>':
+			b.WriteString(`\x3e`)
+		case '&':
+			b.WriteString(`\x26`)
+		default:
+			if s[i] < 0x20 {
+				b.WriteString(`\x`)
+				b.WriteByte("0123456789abcdef"[s[i]>>4])
+				b.WriteByte("0123456789abcdef"[s[i]&0xf])
+			} else {
+				b.WriteByte(s[i])
+			}
+		}
+	}
+	b.WriteByte('"')
+	return b.String()
+}
