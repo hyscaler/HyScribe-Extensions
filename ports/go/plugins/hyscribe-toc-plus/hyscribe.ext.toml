@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[extension]
+kind = "plugin"
+id = "hyscribe-toc-plus"
+version = "202609.1"
+sdk = "0.9"
+replaces = "table-of-contents-plus/toc.php"
+replaces_versions = "=202609.1"
+compatibility = "partial"
+license = "AGPL-3.0-or-later"
+name = "HyScribe TOC Plus"
+description = "Drop-in port for Table of Contents Plus. A table of contents made from a post's headings, its [toc] and sitemap shortcodes, its widget and its settings, over the same saved data."
+author = "HyScaler"
+author_uri = "https://hyscaler.com/"
+plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["toc-options"]
+
+[options]
+read = ["page_for_posts"]
+
+[hooks]
+actions = ["wp_enqueue_scripts"]
+filters = ["the_content", "excerpt_allowed_blocks"]
+shortcodes = ["toc", "no_toc", "sitemap", "sitemap_pages", "sitemap_categories", "sitemap_posts"]
+
+[taxonomies]
+read = ["category"]
+
+[widgets]
+registers = ["toc-widget"]
