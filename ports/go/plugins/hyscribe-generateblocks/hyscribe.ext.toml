@@ -1,22 +1,26 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# GenerateBlocks's manifest (HyScribe's ADR 0022): the options it reads,
+# GenerateBlocks's manifest (HyScribe's ADR 0022): the options it reads and
+# the one its Settings screen writes,
 # the meta of the posts and attachments its tags read, the authors and
 # terms its dynamic tags print, and the hooks it adds to.
 
 [extension]
 kind = "plugin"
 id = "hyscribe-generateblocks"
-version = "2.5.2-4"
+version = "2.5.2-5"
 sdk = "0.9"
 replaces = "generateblocks/plugin.php"
 replaces_versions = "=2.5.2"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 name = "HyScribe GenerateBlocks"
-description = "Drop-in port for GenerateBlocks. The front end of its blocks: their markup and generated CSS, the Query and Looper blocks with their pagination, and its dynamic tags."
+description = "Drop-in port for GenerateBlocks. The front end of its blocks: their markup and generated CSS, the Query and Looper blocks with their pagination, its dynamic tags, and its settings screen."
 author = "HyScaler"
 author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
+
+[capabilities]
+options = ["generateblocks"]
 
 [meta]
 read = ["_wp_attachment_image_alt", "_generateblocks_untrusted_dynamic_content"]

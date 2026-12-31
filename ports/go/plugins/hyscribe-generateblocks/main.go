@@ -10,6 +10,9 @@ import (
 	"hyscribe-generateblocks/hs"
 )
 
+// optionName is the option the settings are kept in, and their group.
+const optionName = "generateblocks"
+
 // The callback numbers, the same in every instance.
 const (
 	cbPrint uint32 = iota
@@ -17,6 +20,8 @@ const (
 	cbLate
 	cbExcerptWrappers
 	cbExcerptBlocks
+	cbPage
+	cbSanitize
 )
 
 func main() {}
@@ -31,6 +36,9 @@ func init() {
 
 			cbExcerptWrappers: excerptBlocks(gb.ExcerptWrapperBlocks),
 			cbExcerptBlocks:   excerptBlocks(gb.ExcerptBlocks),
+
+			cbPage:     settingsPage,
+			cbSanitize: sanitize,
 		},
 	})
 }
@@ -43,6 +51,16 @@ func register() error {
 		func() error { return hs.AddFilter("render_block", cbLate, 20, 2) },
 		func() error { return hs.AddFilter("excerpt_allowed_wrapper_blocks", cbExcerptWrappers, 10, 1) },
 		func() error { return hs.AddFilter("excerpt_allowed_blocks", cbExcerptBlocks, 10, 1) },
+		// PHP's top level page is a dashboard of links, which is not
+		// ported: it shows the settings, and Settings goes first so that
+		// the menu leads there.
+		func() error {
+			return hs.AddMenuPage("GenerateBlocks", "GenerateBlocks", "manage_options", "generateblocks", cbPage)
+		},
+		func() error {
+			return hs.AddSubmenuPage("generateblocks", "Settings", "Settings", "manage_options", "generateblocks-settings", cbPage, 0)
+		},
+		func() error { return hs.RegisterSetting(optionName, optionName, cbSanitize) },
 	}
 	for _, step := range steps {
 		if err := step(); err != nil {
@@ -57,7 +75,7 @@ var env *gb.Env
 
 func state() *gb.Env {
 	if env == nil {
-		options, _ := hs.GetOption("generateblocks")
+		options, _ := hs.GetOption(optionName)
 		env = gb.NewEnv(fromHost(options), hs.Is("is_rtl"), host{})
 	}
 	return env
@@ -118,6 +136,36 @@ func excerptBlocks(names []string) hs.Callback {
 		}
 		return toHost(gb.AddExcerptBlocks(fromHost(args[0]), names)), nil
 	}
+}
+
+// settingsPage is the Settings screen.
+func settingsPage([]hs.Value) (hs.Value, error) {
+	fields, err := hs.SettingsFields(optionName)
+	if err != nil {
+		return hs.Null(), err
+	}
+	action, err := hs.Get("admin_url", hs.Text("options.php"))
+	if err != nil {
+		return hs.Null(), err
+	}
+	return hs.Text(state().SettingsPage(fromHost(action).String(), fields)), nil
+}
+
+// sanitize is the setting's sanitize callback. It runs for every write of
+// the option, and checks only a save of the Settings screen's form.
+func sanitize(args []hs.Value) (hs.Value, error) {
+	if len(args) == 0 {
+		return hs.Null(), nil
+	}
+	post, err := hs.PostJSON()
+	if err != nil {
+		return hs.Null(), err
+	}
+	if form, _ := gb.DecodeJSON(post); !form.Get("option_page").Is(optionName) {
+		return args[0], nil
+	}
+	stored, _ := hs.GetOption(optionName)
+	return toHost(gb.SanitizeSettings(fromHost(args[0]), fromHost(stored))), nil
 }
 
 // fromHost is a value the host handed over as gb reads PHP's.

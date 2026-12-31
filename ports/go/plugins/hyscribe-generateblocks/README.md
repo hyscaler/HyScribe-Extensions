@@ -31,6 +31,32 @@ GenerateBlocks 2.5.2's front end as a plugin component (SDK 0.9, `hyscribe:sdk@0
 - The options `generateblocks` with their defaults, and the plugin's `generateblocks_*` filters and actions where PHP applies them (37 hook names).
 - Fuzz targets `FuzzParseBlocks`, `FuzzLegacyCSS`, `FuzzDynamicTags` and `FuzzTagProc`.
 
+### The Settings screen
+
+A GenerateBlocks menu leads to `admin.php?page=generateblocks-settings`, a server drawn form with the 2.5.2 React screen's fields and wording, saved through `options.php` into the `generateblocks` option:
+
+| Field | Key | Saved as | What it changes here |
+| --- | --- | --- | --- |
+| Global max-width | `container_width` (1100) | `absint()` | `--gb-container-width` and the v1 Container's default width |
+| Sync responsive previews | `sync_responsive_previews` (on) | `rest_sanitize_boolean()` | Only the block editor, which does not use it yet (hyscaler/HyScribe#71) |
+| Disable Google Fonts | `disable_google_fonts` (on) | `rest_sanitize_boolean()` | Nothing: the port loads no Google Fonts, and the editor does not use it yet (hyscaler/HyScribe#71) |
+
+A save keeps every other key of the option, such as Pro's, as GenerateBlocks's settings route does. With GeneratePress active the width is the theme's, shown and not saved. Only users with `manage_options` see the screen or save it.
+
+On HyScribe 0.2.14 a save is stored, but the address `options.php` then sends the browser to (`admin.php?page=generateblocks-settings&settings-updated=true`) answers 501, "Not handled by HyScribe": it serves a plugin's page with `settings-updated` only under the Settings menu. Open the screen again from the menu to see the saved values. A host that serves it shows the screen with "Settings saved.".
+
+Where it differs from PHP:
+
+- The screen is a plain WordPress form, so it cannot be compared with the React screen byte for byte. The goldens compare what is stored for what is sent, and the tests that the form shows what PHP hands its screen.
+- PHP's top level page is a dashboard of links with Get Pro buttons, which is not ported. The menu lists Settings first, so it leads there, and a second entry, GenerateBlocks (`page=generateblocks`), shows the same form: SDK 0.9 has no `remove_submenu_page()`. The menu has the default icon, not GeneratePress's mark, whose font is not shipped.
+- PHP shows Sync responsive previews and Disable Google Fonts only where version 1 blocks are enabled. They show here always, so a save on any site stores all three keys.
+- The Use version 1 blocks switch is not ported: it is another option (`gb_use_v1_blocks`), which only the editor and the pattern library read.
+- There is no Edit in Customizer link with GeneratePress, as hs-admin has no Customizer.
+
+### Permissions
+
+The manifest asks to write the `generateblocks` option, for the Settings screen's save, and to read `widget_block`, `sticky_posts` and `generate_settings` (and `generateblocks`, so the front end works before the write is approved). The admin pages need no permission. The rest of `hyscribe.ext.toml` is what the front end reads: two meta keys, three taxonomies and authors' public profiles.
+
 ### How the CSS is printed
 
 PHP adds its CSS to the `generateblocks` style handle on `wp_enqueue_scripts` at priority 25 (`generateblocks_dynamic_css_priority`). The port does the same: it registers `generateblocks` with no file, enqueues it and adds the CSS inline. On HyScribe 0.2.8 that prints the same `<style id="generateblocks-inline-css">`, followed by core's `sourceURL` comment, and also a `<link>` to the package's folder for the handle with no file (a host difference, listed for HyScribe).
@@ -43,7 +69,7 @@ PHP adds its CSS to the `generateblocks` style handle on `wp_enqueue_scripts` at
 
 - The block editor: its scripts, styles and block registration for the editor, the editor-only REST routes and settings (hyscaler/HyScribe#71).
 - The pattern library and its REST routes, the only outbound calls of the original: `wp_remote_get()` to `https://patterns.generateblocks.com` and `https://patterns.generatepress.com` for the pattern collections and their previews. The port makes no outbound call.
-- The settings and dashboard screens, the Pro hooks and upsells, and the admin notices. (2.5 prints its CSS inline only, so there is no CSS file mode to port.)
+- The dashboard screen, the Pro hooks and upsells, and the admin notices. (2.5 prints its CSS inline only, so there is no CSS file mode to port.)
 - The legacy Query Loop block's loop and the v1 dynamic content system (`useDynamicData` and `class-dynamic-content.php`): their blocks print their static markup and CSS only.
 - A Query block that inherits the main query (`inheritQuery`): the main query is not served to extensions, so it prints as an empty query.
 - The Google Fonts stylesheet of v1 blocks: off by default since 1.x (`disable_google_fonts` is true unless a site upgraded from an older version).
@@ -58,13 +84,15 @@ Tested end to end on HyScribe 0.2.13 (installed unsigned, activated from the Plu
 - 4 pages (a search, `page_id=109` and both views of `page_id=120`) differ in Query blocks and their CSS, and `page_id=107` in its inline CSS. 2.5.2-2 and 2.5.2-3 differ on the same five.
 - 5 pages with GeneratePress active print the same CSS rules as PHP, with the same widths, in another order.
 
+On HyScribe 0.2.14, `reference/e2e.sh` also saves the Settings screen as the administrator, reads the stored option and the front end's new container width on a site without GeneratePress, and finds an editor refused the screen and `options.php`.
+
 An RSS feed's excerpt of a post made of GenerateBlocks blocks reads as PHP's.
 
 Query and Grid items get their post classes without the `post_class` filter, so what a theme changes there is missed: GeneratePress takes `hentry` off a page.
 
 ## Building and testing
 
-See [../../AGENTS.md](../../AGENTS.md). In short, from this folder: `go test -cover ./gb/` and `HYSCRIBE_SRC=<HyScribe checkout> ./build.sh [out folder]`. The goldens (`tests/golden/`): `css.tsv.gz` (3,840 rows of random v1 attribute sets: 480 in each of four option states and in two with GeneratePress 3.6.1 active), `functions.tsv.gz` (6,132 rows of the PHP and WordPress helpers the port reimplements) and `pages.tsv.gz` (48 pages in six states, two with GeneratePress active, each with its blocks, queries, CSS and scripts, the last three a long page of v1 Containers from `reference/long-page.py` and a site's home and Headlines pages from `reference/site-pages.py`), recorded by `reference/golden.sh`; `reference/e2e.sh` compares a HyScribe release with the package installed against them.
+See [../../AGENTS.md](../../AGENTS.md). In short, from this folder: `go test -cover ./gb/` and `HYSCRIBE_SRC=<HyScribe checkout> ./build.sh [out folder]`. The goldens (`tests/golden/`): `settings.tsv.gz` (what GenerateBlocks's settings route stores and its screen is given, `reference/settings.php`), `css.tsv.gz` (3,840 rows of random v1 attribute sets: 480 in each of four option states and in two with GeneratePress 3.6.1 active), `functions.tsv.gz` (6,132 rows of the PHP and WordPress helpers the port reimplements) and `pages.tsv.gz` (48 pages in six states, two with GeneratePress active, each with its blocks, queries, CSS and scripts, the last three a long page of v1 Containers from `reference/long-page.py` and a site's home and Headlines pages from `reference/site-pages.py`), recorded by `reference/golden.sh`; `reference/e2e.sh` compares a HyScribe release with the package installed against them.
 
 ## Release notes
 

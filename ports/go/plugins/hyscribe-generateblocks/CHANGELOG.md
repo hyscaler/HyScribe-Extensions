@@ -2,6 +2,15 @@
 
 Every release note of this port carries the credit line below.
 
+## 2.5.2-5 (unreleased)
+
+Drop-in port for GenerateBlocks 2.5.2 by Tom Usborne, GPLv2 or later.
+
+- The Settings screen (`admin.php?page=generateblocks-settings`, under a GenerateBlocks menu, for `manage_options`): the Global max-width, Sync responsive previews and Disable Google Fonts settings of the `generateblocks` option, saved through `options.php` and sanitized as GenerateBlocks's settings route sanitizes them. Keys it does not know, such as Pro's, are kept.
+- On HyScribe 0.2.14 the page a save is sent back to answers 501; the settings are stored (see the README).
+- The plugin now asks to write the `generateblocks` option, which the Permissions screen or `hyscribe plugin grants` has to approve before a save works.
+- The goldens record what PHP's settings route stores for what it is sent, and that it refuses an editor (`reference/settings.php`), and `reference/e2e.sh` saves the screen on a HyScribe release.
+
 ## 2.5.2-4 (unreleased)
 
 Drop-in port for GenerateBlocks 2.5.2 by Tom Usborne, GPLv2 or later.

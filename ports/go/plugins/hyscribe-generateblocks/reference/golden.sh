@@ -10,7 +10,9 @@
 # locale, and GeneratePress 3.6.1 active without and with its own settings
 # (css-cases.php);
 # tests/golden/functions.tsv.gz what the PHP functions the port redoes answer
-# over random inputs (functions.php). The test
+# over random inputs (functions.php); tests/golden/settings.tsv.gz what the
+# settings route stores for what it is sent, and refuses an editor
+# (settings.php). The test
 # content of content.sql, and before their requests the long page of long-page.py and the site's pages of site-pages.py, are added and deleted after. Needs php.sh up over a
 # fresh db.sh up, unzip, sha256sum, gzip, curl and python3; GB_ZIP=<file>
 # reads the pinned archive from there instead of
@@ -38,7 +40,7 @@ work=$(mktemp -d)
 sql() { "$DOCKER" exec -i "$DB" mariadb -uwordpress -preference-only wordpress; }
 cleanup() {
   sql < "$here/content-delete.sql" || true
-  "$DOCKER" exec "$NAME" rm -rf /tmp/gb-states.json /tmp/gb-site.php /tmp/gb-css-cases.php /tmp/gb-functions.php \
+  "$DOCKER" exec "$NAME" rm -rf /tmp/gb-states.json /tmp/gb-site.php /tmp/gb-css-cases.php /tmp/gb-functions.php /tmp/gb-settings.php \
     "$WP/wp-content/plugins/generateblocks" "$WP/wp-content/themes/generatepress" \
     "$WP/wp-content/mu-plugins/gb-golden-oracle.php"
   rm -rf "$work"
@@ -61,6 +63,7 @@ unzip -q -d "$work" "$gp"
 "$DOCKER" exec -i "$NAME" sh -c "cat > /tmp/gb-site.php" < "$here/site.php"
 "$DOCKER" exec -i "$NAME" sh -c "cat > /tmp/gb-css-cases.php" < "$here/css-cases.php"
 "$DOCKER" exec -i "$NAME" sh -c "cat > /tmp/gb-functions.php" < "$here/functions.php"
+"$DOCKER" exec -i "$NAME" sh -c "cat > /tmp/gb-settings.php" < "$here/settings.php"
 "$DOCKER" exec -i "$NAME" sh -c "cat > $WP/wp-content/mu-plugins/gb-golden-oracle.php" < "$here/oracle.php"
 sql < "$here/content.sql"
 out="$here/../tests/golden"
@@ -77,6 +80,7 @@ mkdir -p "$out"
   "$DOCKER" exec -w "$WP" "$NAME" php /tmp/gb-css-cases.php 6 80 '' '' '' "$typography" | sed 's/^/gpset\t/'
 } | gzip -n -9 > "$out/css.tsv.gz"
 "$DOCKER" exec -w "$WP" "$NAME" php /tmp/gb-functions.php 1 400 | gzip -n -9 > "$out/functions.tsv.gz"
+"$DOCKER" exec -w "$WP" "$NAME" php /tmp/gb-settings.php | gzip -n -9 > "$out/settings.tsv.gz"
 
 : > "$work/pages.tsv"
 while read -r state path; do

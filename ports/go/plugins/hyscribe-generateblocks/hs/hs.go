@@ -10,6 +10,7 @@ import (
 	"strconv"
 
 	"go.bytecodealliance.org/cm"
+	"hyscribe-generateblocks/internal/hyscribe/sdk/admin"
 	"hyscribe-generateblocks/internal/hyscribe/sdk/assets"
 	"hyscribe-generateblocks/internal/hyscribe/sdk/attachments"
 	"hyscribe-generateblocks/internal/hyscribe/sdk/auth"
@@ -337,3 +338,36 @@ func IsEnqueued(handle string) bool {
 	ok, err := answer(assets.Is(assets.AssetKindScript, handle, "enqueued"))
 	return err == nil && ok
 }
+
+// AddMenuPage is add_menu_page() without an icon or a position.
+func AddMenuPage(pageTitle, menuTitle, capability, slug string, cb uint32) error {
+	return check(admin.AddPage(admin.Page{
+		Parent: cm.None[string](), PageTitle: pageTitle, MenuTitle: menuTitle,
+		Capability: capability, Slug: slug, Callback: cb, Position: cm.None[int32](),
+	}))
+}
+
+// AddSubmenuPage is add_submenu_page().
+func AddSubmenuPage(parent, pageTitle, menuTitle, capability, slug string, cb uint32, position int32) error {
+	return check(admin.AddPage(admin.Page{
+		Parent: cm.Some(parent), PageTitle: pageTitle, MenuTitle: menuTitle,
+		Capability: capability, Slug: slug, Callback: cb, Position: cm.Some(position),
+	}))
+}
+
+// RegisterSetting is register_setting() with a sanitize callback.
+func RegisterSetting(group, name string, sanitize uint32) error {
+	return check(admin.RegisterSetting(group, name, "{}", cm.Some(sanitize)))
+}
+
+// SettingsFields is what settings_fields( $group ) prints.
+func SettingsFields(group string) (string, error) {
+	out, err := answer(admin.SettingsFields(group))
+	if err != nil {
+		return "", err
+	}
+	return string(out.Slice()), nil
+}
+
+// PostJSON is wp_unslash( $_POST ) as JSON.
+func PostJSON() (string, error) { return answer(superglobals.Post()) }
