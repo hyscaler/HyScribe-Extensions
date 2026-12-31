@@ -3,6 +3,7 @@
 package ae
 
 import (
+	"errors"
 	"strings"
 	"testing"
 )
@@ -104,6 +105,36 @@ func TestTextExcerptPasswordProtected(t *testing.T) {
 	}
 	if !strings.Contains(got, "password") {
 		t.Errorf("excerpt should contain password form text: %q", got)
+	}
+}
+
+// TestPasswordProtectedContentStays verifies that when
+// post_password_required returns true (the post is still protected),
+// MayUseCustomExcerpt returns false so the filter content (the
+// password form) stays as it was given and the stored excerpt is
+// never used.
+func TestPasswordProtectedContentStays(t *testing.T) {
+	if MayUseCustomExcerpt(true, true, true, nil) {
+		t.Error("MayUseCustomExcerpt should be false when post is password-protected")
+	}
+	// The excerpt function on the password form must return the form
+	// text, not leak stored content.
+	passwordForm := `<form><p>This content is password protected.</p></form>`
+	got := TextExcerpt(passwordForm, 55, "words", "exact", BalanceTags)
+	if got != passwordForm {
+		t.Errorf("content should stay as given for protected post, got %q", got)
+	}
+}
+
+// TestPasswordCheckRefusedContentStays verifies that when the host
+// refuses to answer post_password_required (returns an error), the
+// filter content stays as given. This is the safe default: the post
+// might be protected and we cannot tell, so we must not replace the
+// content with the stored excerpt.
+func TestPasswordCheckRefusedContentStays(t *testing.T) {
+	err := errors.New("invalid: post_password_required is not served")
+	if MayUseCustomExcerpt(true, true, false, err) {
+		t.Error("MayUseCustomExcerpt should be false when host refuses post_password_required")
 	}
 }
 

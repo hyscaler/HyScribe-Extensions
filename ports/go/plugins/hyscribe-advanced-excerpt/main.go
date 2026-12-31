@@ -208,7 +208,7 @@ func filterExcerpt(content string, s *ae.Settings) string {
 	// the host does not answer post_password_required for plugins, so
 	// this path has no effect until the host serves it.
 	passwordRequired, pwErr := hs.IsErr("post_password_required")
-	if s.NoCustom && s.NoCustomFromCustom && pwErr == nil && !passwordRequired {
+	if ae.MayUseCustomExcerpt(s.NoCustom, s.NoCustomFromCustom, passwordRequired, pwErr) {
 		customExcerpt := hostText("get_post_field", hs.Text("post_excerpt"), hs.Int(postID))
 		if strings.TrimSpace(customExcerpt) != "" {
 			text = customExcerpt

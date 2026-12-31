@@ -7,6 +7,24 @@ import (
 	"unicode/utf8"
 )
 
+// MayUseCustomExcerpt reports whether the custom excerpt (the stored
+// post_excerpt) may replace the filter content. It returns false when
+// the post is password-protected or the host could not answer
+// post_password_required, so the filter content (which is the password
+// form for a protected post) stays as given.
+func MayUseCustomExcerpt(noCustom, noCustomFromCustom bool, passwordRequired bool, pwErr error) bool {
+	if !noCustom || !noCustomFromCustom {
+		return false
+	}
+	if pwErr != nil {
+		return false
+	}
+	if passwordRequired {
+		return false
+	}
+	return true
+}
+
 // TextExcerpt trims text to the given length by words or characters,
 // optionally finishing at a word or sentence boundary. Matches PHP's
 // Advanced_Excerpt::text_excerpt().
