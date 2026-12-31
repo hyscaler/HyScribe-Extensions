@@ -1039,34 +1039,81 @@ func searchForm() {
 	}
 }
 
-// commentForm is comments.php's comment_form(), less logged_in_as (the SDK has no
-// display name); a host serving fewer arguments gets the title, then none.
+// commentForm is comments.php's comment_form(). The host takes only the title
+// of a theme's arguments and never runs a theme's own callbacks in the call it
+// makes, so core's form, with the commenter's fields filled from the cookies and
+// the comment_form hooks run, is printed with Inspiro's arguments put in.
 func commentForm() {
-	c := ctx("wp_get_current_commenter")
-	req := ""
+	w(inspiroForm(tag("comment_form", Map("title_reply", S(__("Leave a Comment"))))))
+}
+
+// inspiroForm replaces in core's form what Inspiro's arguments change: the
+// fields, the comment field, the greeting and the cancel link. A field another
+// extension's filter changed is left as that filter made it.
+func inspiroForm(form string) string {
+	req, required, mark := "", "", ""
 	if Truthy(optionValue("require_name_email")) {
-		req = " aria-required='true'"
+		req, required, mark = " aria-required='true'", " required", ` <span class="required">*</span>`
 	}
-	consent := ""
-	if Truthy(c.Get("comment_author_email")) {
-		consent = ` checked="checked"`
+	// The values are core's, escaped as esc_attr() leaves them.
+	author, email, url := fieldValue(form, "author", "text"), fieldValue(form, "email", "email"), fieldValue(form, "url", "url")
+	consent, checked := "", ""
+	if Truthy(S(email)) {
+		consent, checked = ` checked="checked"`, " checked"
 	}
-	field := func(key string) string { return EscHTML(c.Get(key).String()) }
-	fields := applyFilters("comment_form_default_fields", Map(
-		"author", S(`<div class="form_fields"><p class="comment-form-author"><label for="author">`+__("Name:")+`</label> <input id="author" name="author" type="text" value="`+field("comment_author")+`" size="30"`+req+` class="required" /></p>`),
-		"email", S(`<p class="comment-form-email"><label for="email">`+__("Email Address:")+`</label> <input id="email" name="email" type="text" value="`+field("comment_author_email")+`" size="30"`+req+` class="required email" /></p>`),
-		"url", S(`<p class="comment-form-url"><label for="url">`+__("Website:")+`</label> <input id="url" name="url" type="text" value="`+field("comment_author_url")+`" size="30"`+req+` /></p></div><div class="clear"></div>`),
-		"cookies", S(`<p class="comment-form-cookies-consent"><input id="wp-comment-cookies-consent" name="wp-comment-cookies-consent" type="checkbox" value="yes"`+consent+` /><label for="wp-comment-cookies-consent">`+__("Save my name, email, and website in this browser for the next time I comment.")+`</label></p>`),
-	))
-	title := Map("title_reply", S(__("Leave a Comment")))
-	n := len(site.Unserved)
-	out := tag("comment_form", Map("fields", fields,
-		"comment_field", S(`<p class="comment-form-comment"><label for="comment">`+__("Message:")+`</label> <textarea id="comment" name="comment" cols="35" rows="5" aria-required="true" class="required"></textarea></p><div class="clear"></div>`),
-		"title_reply", title.Get("title_reply"), "cancel_reply_link", S(__("Cancel")),
-		"label_submit", S(__("Post Comment")), "comment_form_after", S(`<div class="clear"></div>`)))
-	if len(site.Unserved) > n {
-		try("comment_form", title)
-		return
+	// last is where the last of the visitor's fields ends.
+	last := -1
+	replace := func(core, own string) bool {
+		at := strings.Index(form, core)
+		if at < 0 {
+			return false
+		}
+		form = form[:at] + own + form[at+len(core):]
+		last = at + len(own)
+		return true
 	}
-	w(out)
+	replace(`<p class="comment-form-author"><label for="author">Name`+mark+`</label> <input id="author" name="author" type="text" value="`+author+`" size="30" maxlength="245" autocomplete="name"`+required+` /></p>`,
+		`<div class="form_fields"><p class="comment-form-author"><label for="author">`+__("Name:")+`</label> <input id="author" name="author" type="text" value="`+author+`" size="30"`+req+` class="required" /></p>`)
+	replace(`<p class="comment-form-email"><label for="email">Email`+mark+`</label> <input id="email" name="email" type="email" value="`+email+`" size="30" maxlength="100" aria-describedby="email-notes" autocomplete="email"`+required+` /></p>`,
+		`<p class="comment-form-email"><label for="email">`+__("Email Address:")+`</label> <input id="email" name="email" type="text" value="`+email+`" size="30"`+req+` class="required email" /></p>`)
+	replace(`<p class="comment-form-url"><label for="url">Website</label> <input id="url" name="url" type="url" value="`+url+`" size="30" maxlength="200" autocomplete="url" /></p>`,
+		`<p class="comment-form-url"><label for="url">`+__("Website:")+`</label> <input id="url" name="url" type="text" value="`+url+`" size="30"`+req+` /></p></div><div class="clear"></div>`)
+	cookies := `<p class="comment-form-cookies-consent"><input id="wp-comment-cookies-consent" name="wp-comment-cookies-consent" type="checkbox" value="yes"` + consent +
+		` /><label for="wp-comment-cookies-consent">` + __("Save my name, email, and website in this browser for the next time I comment.") + `</label></p>`
+	after := last
+	if !replace(`<p class="comment-form-cookies-consent"><input id="wp-comment-cookies-consent" name="wp-comment-cookies-consent" type="checkbox" value="yes"`+checked+` /> <label for="wp-comment-cookies-consent">Save my name, email, and website in this browser for the next time I comment.</label></p>`, cookies) && after >= 0 {
+		// Inspiro has the field also where the site offers no cookies.
+		form = form[:after] + "\n" + cookies + form[after:]
+	}
+	replace(`<p class="comment-form-comment"><label for="comment">Comment <span class="required">*</span></label> <textarea id="comment" name="comment" cols="45" rows="8" maxlength="65525" required></textarea></p>`,
+		`<p class="comment-form-comment"><label for="comment">`+__("Message:")+`</label> <textarea id="comment" name="comment" cols="35" rows="5" aria-required="true" class="required"></textarea></p><div class="clear"></div>`)
+	if before, link, ok := strings.Cut(form, `id="cancel-comment-reply-link"`); ok {
+		form = before + `id="cancel-comment-reply-link"` + strings.Replace(link, ">Cancel reply</a>", ">"+__("Cancel")+"</a>", 1)
+	}
+	return loggedInAs(form)
+}
+
+// fieldValue is the value of a field of core's form, "" without the field.
+func fieldValue(form, name, kind string) string {
+	_, rest, _ := strings.Cut(form, `id="`+name+`" name="`+name+`" type="`+kind+`" value="`)
+	value, _, _ := strings.Cut(rest, `"`)
+	return value
+}
+
+// loggedInAs puts Inspiro's greeting of a logged in user in place of core's,
+// with core's name and log out link.
+func loggedInAs(form string) string {
+	const open = `<p class="logged-in-as">Logged in as `
+	before, rest, ok := strings.Cut(form, open)
+	if !ok {
+		return form
+	}
+	greeting, after, ended := strings.Cut(rest, "</p>")
+	name, links, named := strings.Cut(greeting, `. <a href="`)
+	_, links, edited := strings.Cut(links, `">Edit your profile</a>. <a href="`)
+	logout, _, out := strings.Cut(links, `">Log out?</a>`)
+	if !ended || !named || !edited || !out {
+		return form
+	}
+	return before + open + `<a href="` + ctx("admin_url", S("profile.php")).String() + `">` + name + `</a>. <a href="` + logout + `">Log out?</a></p>` + after
 }

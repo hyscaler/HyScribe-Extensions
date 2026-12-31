@@ -18,7 +18,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../../.." && pwd)
 slug=inspiro
 version=2.3.8
-package_version=2.3.8-1
+package_version=2.3.8-2
 sha=aa8ee1558852f00bf4a0a292d0325423469612db4007ca2f3f62331a38441d48
 wit_tag=v0.2.13
 wit_sha=2c85fc17609b7e6ff410a64d40e6c9c0e1420c7f836212d47047fab001e5679f
@@ -80,8 +80,9 @@ cp "$root/LICENSE" "$package/LICENSE"
   done < "$here/public.sha256"
 )
 
-# 6. A reproducible zip: every file dated SOURCE_DATE_EPOCH, in a fixed order,
-#    no folder entries and no extra attributes.
+# 6. A reproducible zip: every file dated SOURCE_DATE_EPOCH, mode 644 whatever
+#    the umask, in a fixed order, no folder entries and no extra attributes.
+find "$package" -type f -exec chmod 644 {} +
 find "$package" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 mkdir -p "$out"
 hyx="$(cd "$out" && pwd)/$slug-$package_version.hyx"

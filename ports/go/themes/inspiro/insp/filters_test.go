@@ -4,6 +4,8 @@ package insp
 
 import (
 	"errors"
+	"fmt"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -69,6 +71,9 @@ func (h *stub) Get(name string, args ...V) (V, error) {
 	return none, h.err(name)
 }
 func (h *stub) Context(name string, args ...V) (V, error) {
+	if !slices.Contains(granted, name) {
+		return V{}, fmt.Errorf("%s is not a context read an extension may make", name)
+	}
 	if v, ok := h.gets[key("context", name, args)]; ok {
 		return v, h.err(name)
 	}

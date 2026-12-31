@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# End to end: unpacks the package into a HyScribe release's themes/inspiro/
-# and approves it by hand (a release installs no theme package yet), makes
-# it the active theme of a fixture database, then e2e.py stores each state of
-# the goldens that only mods and options make and compares the theme's parts
-# of each page with PHP's. Needs db.sh up from HYSCRIBE_SRC (fresh), the
-# oracle's PHP container of golden.sh (for the variants), curl, unzip and
-# python3:
+# End to end: installs the package into a HyScribe release with `hyscribe theme
+# install`, approves it, makes it the active theme of a fixture database, then e2e.py stores
+# each state of the goldens that only mods and options make and compares the
+# theme's parts of each page with PHP's, then each single post and its comment
+# form with and without a commenter's cookies. Fails also when the server logs
+# a denied context read. Needs db.sh up from HYSCRIBE_SRC (fresh), the
+# oracle's PHP container as golden.sh leaves it with INSP_KEEP=1, on the same
+# fixture, curl and python3:
 #   HYSCRIBE_BIN=<hyscribe> reference/e2e.sh <package.hyx> default|ttd
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -26,10 +27,8 @@ case "$fixture" in
 esac
 work=$(mktemp -d)
 site="$work/hyscribe"
-mkdir -p "$site/themes/inspiro"
+mkdir -p "$site"
 cp "$HYSCRIBE_BIN" "$site/hyscribe"
-unzip -q -d "$site/themes/inspiro" "$hyx"
-cp "$site/themes/inspiro/hyscribe.ext.toml" "$site/themes/inspiro/approved.ext.toml"
 key() { head -c 48 /dev/urandom | base64 | tr -d '/+=\n'; }
 {
   printf 'DB_HOST=127.0.0.1\nDB_PORT=%s\nDB_NAME=%s\nDB_USER=wordpress\nDB_PASSWORD=reference-only\n' "$DB_PORT" "$name"
@@ -49,6 +48,9 @@ foreach ( glob( '/var/www/html/wp-content/mu-plugins/inspiro/variants-*.php' ) a
 }
 echo json_encode( $all );
 PHP
+(cd "$site" && ./hyscribe theme install --unsigned "$hyx")
+# What activating the theme on the Themes screen approves.
+cp "$site/themes/inspiro/hyscribe.ext.toml" "$site/themes/inspiro/approved.ext.toml"
 pid=
 cleanup() {
   [ -z "$pid" ] || kill "$pid" 2>/dev/null || true
@@ -62,4 +64,9 @@ echo "UPDATE wp_options SET option_value = 'inspiro' WHERE option_name IN ('styl
 (cd "$site" && exec ./hyscribe > "$work/server.log" 2>&1) &
 pid=$!
 for _ in $(seq 60); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 1; done
-python3 -I "$here/e2e.py" "http://127.0.0.1:$PORT" "$host" "http://127.0.0.1:$PHP_PORT" "$fixture" "$work" "$DOCKER" "$DB" "$name"
+status=0
+python3 -I "$here/e2e.py" "http://127.0.0.1:$PORT" "$host" "http://127.0.0.1:$PHP_PORT" "$fixture" "$work" "$DOCKER" "$DB" "$name" || status=$?
+if grep -n "is not a context read" "$work/server.log"; then
+  status=1
+fi
+exit "$status"

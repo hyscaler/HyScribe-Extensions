@@ -2,6 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
+## 2.3.8-2 (unreleased)
+
+Drop-in port for Inspiro 2.3.8 by WPZOOM, GNU General Public License v2 or later.
+
+- Fixes a 500 on every single post and page showing comments: the theme read `wp_get_current_commenter`, which the host does not let an extension make (HyScribe 0.2.9 and later).
+- The comment form now has Inspiro's fields, labels, comment field, cancel link and greeting on HyScribe: it is the host's `comment_form`, with a returning commenter's fields filled in, rewritten to Inspiro's markup. Before, the port could print no more than core's fields under Inspiro's title.
+
 ## 2.3.8-1 (unreleased)
 
 Drop-in port for Inspiro 2.3.8 by WPZOOM, GNU General Public License v2 or later.

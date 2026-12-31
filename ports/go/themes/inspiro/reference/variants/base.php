@@ -4,7 +4,8 @@
 // The states golden.sh records pages in, by the name a request sends in
 // X-INSP-Variant: theme mods added to the stored ones ('mods'), options
 // answered by pre_option_ ('options'), filters at priority 20 returning
-// their value ('filters') and post meta each post lacks ('meta'). The menu
+// their value ('filters'), post meta each post lacks ('meta') and the comment
+// cookies a returning commenter sends ('cookies'). The menu
 // term ids are the Theme Test Data's (Testing Menu 183, Short 182); the
 // default install has none, so its pages show the fallback menus.
 
@@ -246,6 +247,24 @@ return array(
 	// Every query empty: the templates' nothing found parts.
 	'no-posts'      => array( 'filters' => array( 'posts_results' => array() ) ),
 	'thread-off'    => array( 'options' => array( 'thread_comments' => '0' ) ),
+	// The comment form of a returning commenter and of other discussion settings.
+	'commenter'     => array(
+		'cookies' => array(
+			'comment_author'       => 'Ann "Q" O\'Brien & Co',
+			'comment_author_email' => 'ann@example.test',
+			'comment_author_url'   => 'http://example.test/?a=1&b=2',
+		),
+	),
+	'commenter-plain' => array(
+		'cookies' => array(
+			'comment_author'       => 'Ann',
+			'comment_author_email' => 'ann@example.test',
+		),
+		'options' => array( 'require_name_email' => '0', 'show_comments_cookies_opt_in' => '0' ),
+	),
+	'no-require'    => array( 'options' => array( 'require_name_email' => '0' ) ),
+	'no-optin'      => array( 'options' => array( 'show_comments_cookies_opt_in' => '0' ) ),
+	'registration'  => array( 'options' => array( 'comment_registration' => '1' ) ),
 	'static'        => array( 'options' => array( 'show_on_front' => 'page', 'page_on_front' => '2' ) ),
 	'static-ttd'    => array( 'options' => array( 'show_on_front' => 'page', 'page_on_front' => '703', 'page_for_posts' => '701' ) ),
 	'tpl-no-title'  => array( 'meta' => array( '_wp_page_template' => 'page-templates/no-title.php' ) ),

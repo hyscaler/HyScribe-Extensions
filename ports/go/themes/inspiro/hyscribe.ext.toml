@@ -5,7 +5,7 @@
 [extension]
 kind = "theme"
 id = "inspiro"
-version = "2.3.8-1"
+version = "2.3.8-2"
 sdk = "0.9"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"

@@ -121,3 +121,36 @@ func TestSearchFormAnswers(t *testing.T) {
 		t.Errorf("no echo printed %q", out)
 	}
 }
+
+// A single post renders although the host denies the theme the commenter's
+// cookies, and a host serving no comment_form leaves the page without it.
+func TestCommentFormNeedsNoContextRead(t *testing.T) {
+	h := newStub(NewArray())
+	h.gets["option require_name_email"] = S("1")
+	Bind(h)
+	if out := capture(commentForm); Err() != nil || out != "[comment_form]" {
+		t.Errorf("printed %q, error %v", out, Err())
+	}
+}
+
+// Core's greeting of a logged in user becomes Inspiro's, the cancel link takes
+// its label and a field another extension changed stays.
+func TestInspiroForm(t *testing.T) {
+	h := newStub(NewArray())
+	h.gets[`context admin_url ["profile.php"]`] = S("http://a.test/hs-admin/profile")
+	Bind(h)
+	form := `<a rel="nofollow" id="cancel-comment-reply-link" href="#respond">Cancel reply</a>` +
+		`<p class="logged-in-as">Logged in as Ann B. Cee. <a href="http://a.test/p">Edit your profile</a>. <a href="http://a.test/out">Log out?</a> <span class="required-field-message">x</span></p>` +
+		`<p class="comment-form-author">changed</p>`
+	want := `<a rel="nofollow" id="cancel-comment-reply-link" href="#respond">Cancel</a>` +
+		`<p class="logged-in-as">Logged in as <a href="http://a.test/hs-admin/profile">Ann B. Cee</a>. <a href="http://a.test/out">Log out?</a></p>` +
+		`<p class="comment-form-author">changed</p>`
+	if got := inspiroForm(form); got != want || Err() != nil {
+		t.Errorf("form %q, error %v", got, Err())
+	}
+	for _, other := range []string{`<p class="logged-in-as">Signed in</p>`, `<p class="logged-in-as">Logged in as Ann`} {
+		if got := inspiroForm(other); got != other {
+			t.Errorf("form %q became %q", other, got)
+		}
+	}
+}

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // A must-use plugin for golden.sh. X-INSP-Variant names a state of
-// variants/*.php: theme mods added to the stored ones, options, post meta
-// and filters, all answered by filters so that nothing is written. After a
+// variants/*.php: theme mods added to the stored ones, options, post meta,
+// comment cookies and filters, all answered by filters so that nothing is written. After a
 // page Inspiro printed, it appends what the port asks of WordPress on it as
 // a comment, <!--inspiro-facts {json}-->: the answer of every call of
 // calls/*.list, once for the page and once for each post of the main query,
@@ -25,6 +25,16 @@ add_filter(
 add_filter(
 	'default_option_theme_mods_inspiro',
 	fn( $mods ) => empty( $GLOBALS['insp_variant']['mods'] ) ? $mods : $GLOBALS['insp_variant']['mods'],
+	1
+);
+// A returning commenter's cookies, set as a browser's before core reads them.
+add_action(
+	'sanitize_comment_cookies',
+	function () {
+		foreach ( $GLOBALS['insp_variant']['cookies'] ?? array() as $name => $value ) {
+			$_COOKIE[ $name . '_' . COOKIEHASH ] = $value;
+		}
+	},
 	1
 );
 foreach ( $insp_variant['options'] ?? array() as $insp_option => $insp_value ) {
@@ -135,6 +145,12 @@ function insp_facts( $scope ) {
 			$out[ 'get get_post_thumbnail_id [' . $previous->ID . ']' ] = $thumb;
 			$out[ 'get wp_get_attachment_image_src [' . wp_json_encode( $thumb ) . ',"inspiro-featured-image"]' ] = wp_get_attachment_image_src( $thumb, 'inspiro-featured-image' );
 		}
+	}
+	// comment_form() as the host prints it for the theme, the title its one
+	// argument: the form comments.php's arguments are put into.
+	if ( 'post' === $scope && is_singular() ) {
+		$args = array( 'title_reply' => 'Leave a Comment' );
+		$out[ 'print comment_form [' . wp_json_encode( $args ) . ']' ] = insp_fact( 'print', 'comment_form', array( $args ) );
 	}
 	return $out;
 }
