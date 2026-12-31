@@ -11,6 +11,7 @@ import (
 
 	"go.bytecodealliance.org/cm"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/admin"
+	"hyscribe-post-cloner/internal/hyscribe/sdk/assets"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/attachments"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/auth"
 	"hyscribe-post-cloner/internal/hyscribe/sdk/clock"
@@ -349,6 +350,28 @@ func AdminURL(path string) string {
 // WpSafeRedirect is wp_safe_redirect( $location, $status ).
 func WpSafeRedirect(location string, status int) {
 	Get("wp_safe_redirect", Text(location), Int(int64(status)))
+}
+
+// RegisterScript registers a script handle with no file.
+func RegisterScript(handle string) error {
+	return check(assets.Register(assets.Asset{
+		Kind:      assets.AssetKindScript,
+		Handle:    handle,
+		Src:       "",
+		Deps:      cm.ToList([]string{}),
+		Version:   cm.None[string](),
+		Placement: "in_footer",
+	}))
+}
+
+// EnqueueScript enqueues a registered script handle.
+func EnqueueScript(handle string) error {
+	return check(assets.Enqueue(assets.AssetKindScript, handle))
+}
+
+// AddInlineScript adds inline JS to a registered script handle.
+func AddInlineScript(handle, code string) error {
+	return check(assets.AddInline(assets.AssetKindScript, handle, code, false))
 }
 
 // ValueText extracts a string from a Value.

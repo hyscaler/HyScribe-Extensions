@@ -28,7 +28,10 @@ const (
 	cbPostRowActions
 	cbPageRowActions
 	cbQuickDuplicate
+	cbEnqueueScripts
 )
+
+const scriptHandle = "mtphr-post-duplicator"
 
 func main() {}
 
@@ -43,6 +46,7 @@ func init() {
 			cbPostRowActions: rowActions,
 			cbPageRowActions: rowActions,
 			cbQuickDuplicate: quickDuplicate,
+			cbEnqueueScripts: enqueueScripts,
 		},
 	})
 }
@@ -75,6 +79,10 @@ func register() error {
 		// One-click duplication handler.
 		func() error {
 			return hs.AddAction("admin_post_mtphr_quick_duplicate", cbQuickDuplicate, 10, 0)
+		},
+		// Enqueue the modal script on admin screens.
+		func() error {
+			return hs.AddAction("admin_enqueue_scripts", cbEnqueueScripts, 10, 0)
 		},
 	}
 	for _, step := range steps {
@@ -179,7 +187,14 @@ func jsonEsc(s string) string {
 var saved string
 
 // load handles the form submission before the settings page renders.
+// It also handles duplication requests routed through the settings page.
 func load([]hs.Value) (hs.Value, error) {
+	// Check for a duplication request first (routed via ?mtphr_duplicate=1).
+	getParams := pc.ParsePostData(hs.GetJSON())
+	if getParams["mtphr_duplicate"] == "1" {
+		return handleDuplicate(getParams)
+	}
+
 	if !hs.Can("manage_options") {
 		return hs.Null(), nil
 	}
@@ -250,8 +265,12 @@ func rowActions(args []hs.Value) (hs.Value, error) {
 	link := ""
 	if postID > 0 && hs.Can("duplicate_posts") {
 		nonce := hs.CreateNonce("mtphr_post_duplicator_duplicate_" + intStr64(postID))
-		link = `<a href="admin-post.php?action=mtphr_quick_duplicate&amp;post=` +
-			intStr64(postID) + `&amp;_wpnonce=` + nonce + `">Duplicate</a>`
+		dupURL := "options-general.php?page=" + pc.PageSlug +
+			"&amp;mtphr_duplicate=1&amp;post=" + intStr64(postID) +
+			"&amp;_wpnonce=" + nonce
+		link = `<a href="` + dupURL +
+			`" class="mtphr-dup" data-id="` + intStr64(postID) +
+			`" data-nonce="` + nonce + `">Duplicate Post</a>`
 	}
 
 	if link == "" {
@@ -262,16 +281,15 @@ func rowActions(args []hs.Value) (hs.Value, error) {
 	}
 	escaped := jsonEsc(link)
 	if raw == "" || raw == "{}" {
-		return hs.JSON(`{"duplicate":"` + escaped + `"}`), nil
+		return hs.JSON(`{"duplicate_post":"` + escaped + `"}`), nil
 	}
-	// Append the duplicate link.
 	if len(raw) > 1 && raw[len(raw)-1] == '}' {
-		return hs.JSON(raw[:len(raw)-1] + `,"duplicate":"` + escaped + `"}`), nil
+		return hs.JSON(raw[:len(raw)-1] + `,"duplicate_post":"` + escaped + `"}`), nil
 	}
 	if len(raw) > 1 && raw[len(raw)-1] == ']' {
 		return hs.JSON(raw[:len(raw)-1] + `,"` + escaped + `"]`), nil
 	}
-	return hs.JSON(`{"duplicate":"` + escaped + `"}`), nil
+	return hs.JSON(`{"duplicate_post":"` + escaped + `"}`), nil
 }
 
 // extractPostID reads the post ID from the second argument of the
@@ -301,9 +319,88 @@ func extractPostID(v hs.Value) int64 {
 	return 0
 }
 
+// handleDuplicate performs a duplication from the settings page URL,
+// verifies the nonce, duplicates the post, and redirects.
+func handleDuplicate(params map[string]string) (hs.Value, error) {
+	postIDStr := params["post"]
+	if postIDStr == "" {
+		return hs.Null(), hs.WPDie("Missing post ID.", "Something went wrong.", 400)
+	}
+	postID := atoi64(postIDStr)
+	if postID <= 0 {
+		return hs.Null(), hs.WPDie("Invalid post ID.", "Something went wrong.", 400)
+	}
+
+	nonce := params["_wpnonce"]
+	nonceAction := "mtphr_post_duplicator_duplicate_" + intStr64(postID)
+	if hs.VerifyNonce(nonce, nonceAction) == 0 {
+		return hs.Null(), hs.WPDie("The link you followed has expired.", "Something went wrong.", 403)
+	}
+
+	var wp hostWp
+	var settings pc.Settings
+	if v, ok := hs.GetOption(pc.OptionName); ok {
+		settings = pc.ParseSettings(fromHost(v))
+	} else {
+		settings = pc.DefaultSettings()
+	}
+
+	post := wp.GetPost(postID)
+	if post == nil {
+		return hs.Null(), hs.WPDie("Post not found.", "Something went wrong.", 404)
+	}
+
+	req := &pc.DuplicateRequest{
+		OriginalID:      postID,
+		FeaturedImageID: -1,
+	}
+	if t := params["dup_title"]; t != "" {
+		req.Title = t
+	}
+	if s := params["dup_slug"]; s != "" {
+		req.Slug = s
+	}
+	if s := params["dup_status"]; s != "" {
+		req.Status = s
+	}
+	result := pc.Duplicate(&wp, &settings, req)
+
+	if result.Error != "" {
+		return hs.Null(), hs.WPDie("Duplication failed: "+result.Error, "Post Duplicator", 500)
+	}
+	// Redirect via a meta refresh since wp_safe_redirect is not served.
+	postType := post.PostType
+	if postType == "" {
+		postType = "post"
+	}
+	redirectURL := hs.AdminURL("edit.php?post_type=" + postType + "&duplicated=1")
+	return hs.Null(), hs.WPDie(
+		`Post duplicated. <a href="`+pc.EscAttr(redirectURL)+`">Go to posts</a>.`+
+			`<script>location.replace("`+pc.EscAttr(redirectURL)+`")</script>`,
+		"Post Duplicated", 200)
+}
+
+// enqueueScripts runs on admin_enqueue_scripts and injects the modal JS
+// for the duplication dialog when the mode is "advanced".
+func enqueueScripts([]hs.Value) (hs.Value, error) {
+	mode := "advanced"
+	if v, ok := hs.GetOption(pc.OptionName); ok {
+		s := pc.ParseSettings(fromHost(v))
+		mode = s.Mode
+	}
+	if mode != "advanced" {
+		return hs.Null(), nil
+	}
+	hs.RegisterScript(scriptHandle)
+	hs.EnqueueScript(scriptHandle)
+	hs.AddInlineScript(scriptHandle, modalJS)
+	return hs.Null(), nil
+}
+
 // quickDuplicate handles admin_post_mtphr_quick_duplicate: the one-click
-// duplication from the row actions link. It verifies the nonce, duplicates
-// the post with the default settings, and redirects to the post list.
+// duplication from the row actions link or the modal form. It verifies
+// the nonce, duplicates the post (with optional overrides from the form),
+// and redirects to the post list.
 func quickDuplicate([]hs.Value) (hs.Value, error) {
 	getParams := pc.ParsePostData(hs.GetJSON())
 	postIDStr := getParams["post"]
@@ -338,6 +435,16 @@ func quickDuplicate([]hs.Value) (hs.Value, error) {
 	req := &pc.DuplicateRequest{
 		OriginalID:      postID,
 		FeaturedImageID: -1, // copy from original
+	}
+	// Apply overrides from the modal form.
+	if t := getParams["dup_title"]; t != "" {
+		req.Title = t
+	}
+	if s := getParams["dup_slug"]; s != "" {
+		req.Slug = s
+	}
+	if s := getParams["dup_status"]; s != "" {
+		req.Status = s
 	}
 	result := pc.Duplicate(&wp, &settings, req)
 
@@ -381,3 +488,50 @@ func addCaps() error {
 	}
 	return hs.AddCap("administrator", "duplicate_others_posts")
 }
+
+// modalJS is the inline JavaScript that creates the duplication modal
+// when the user clicks "Duplicate Post" in advanced mode.
+const modalJS = `(function(){
+document.addEventListener("click",function(e){
+var a=e.target.closest(".mtphr-dup");
+if(!a)return;
+e.preventDefault();
+var id=a.dataset.id,nonce=a.dataset.nonce;
+var row=a.closest("tr");
+var tl=row?row.querySelector(".row-title"):null;
+var origTitle=tl?tl.textContent:"";
+var copyTitle=origTitle?origTitle+" Copy":"";
+var ov=document.createElement("div");
+ov.id="mtphr-dup-overlay";
+ov.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:100000;display:flex;align-items:center;justify-content:center";
+var m=document.createElement("div");
+m.style.cssText="background:#fff;border-radius:8px;width:700px;max-height:85vh;overflow:auto;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.3)";
+m.innerHTML='<div style="padding:24px 28px 0"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><h2 style="margin:0;font-size:20px;font-weight:400">'+esc(copyTitle||"Duplicate Post")+'</h2><button type="button" class="mtphr-close" style="background:none;border:none;font-size:28px;cursor:pointer;color:#666;line-height:1">&times;</button></div></div>'+
+'<form method="get" action="options-general.php" style="padding:0 28px 24px">'+
+'<input type="hidden" name="page" value="mtphr_post_duplicator">'+
+'<input type="hidden" name="mtphr_duplicate" value="1">'+
+'<input type="hidden" name="post" value="'+id+'">'+
+'<input type="hidden" name="_wpnonce" value="'+nonce+'">'+
+'<div style="margin-bottom:16px"><label style="display:block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;color:#333">TITLE</label>'+
+'<input type="text" name="dup_title" value="'+attr(copyTitle)+'" style="width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:4px;font-size:14px"></div>'+
+'<div style="margin-bottom:16px"><label style="display:block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;color:#333">SLUG</label>'+
+'<input type="text" name="dup_slug" placeholder="Leave empty for auto-generated" style="width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:4px;font-size:14px"></div>'+
+'<div style="display:flex;gap:16px;margin-bottom:16px">'+
+'<div style="flex:1"><label style="display:block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;color:#333">POST STATUS</label>'+
+'<select name="dup_status" style="width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:4px;font-size:14px;background:#fff">'+
+'<option value="draft">Draft</option><option value="publish">Publish</option><option value="pending">Pending</option><option value="private">Private</option></select></div>'+
+'</div>'+
+'<div style="display:flex;justify-content:flex-end;gap:12px;margin-top:24px;padding-top:16px;border-top:1px solid #eee">'+
+'<button type="button" class="mtphr-cancel" style="padding:10px 20px;border:1px solid #ddd;border-radius:4px;background:#fff;cursor:pointer;font-size:14px">Cancel</button>'+
+'<button type="submit" style="padding:10px 20px;border:none;border-radius:4px;background:#4f46e5;color:#fff;cursor:pointer;font-size:14px;font-weight:500">Duplicate Post</button>'+
+'</div></form>';
+ov.appendChild(m);
+document.body.appendChild(ov);
+ov.addEventListener("click",function(ev){if(ev.target===ov)ov.remove()});
+m.querySelector(".mtphr-close").addEventListener("click",function(){ov.remove()});
+m.querySelector(".mtphr-cancel").addEventListener("click",function(){ov.remove()});
+m.querySelector("input[name=dup_title]").focus();
+});
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function attr(s){return s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+})();`

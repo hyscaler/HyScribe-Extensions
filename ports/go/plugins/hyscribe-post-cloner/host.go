@@ -115,14 +115,38 @@ func (hostWp) Can(cap string, args ...int64) bool {
 
 func (hostWp) GetPostTypeObject(postType string) *pc.PostTypeInfo {
 	v, err := hs.Get("get_post_type_object", hs.Text(postType))
-	if err != nil {
-		return nil
+	if err == nil {
+		raw := fromHost(v)
+		if raw != "" && raw != "null" {
+			if info := parsePostTypeInfoJSON(raw); info != nil {
+				return info
+			}
+		}
 	}
-	raw := fromHost(v)
-	if raw == "" || raw == "null" {
-		return nil
+	// Fall back to defaults for core types the host may not serve.
+	return corePostTypeInfo(postType)
+}
+
+// corePostTypeInfo returns default PostTypeInfo for core WordPress types.
+func corePostTypeInfo(pt string) *pc.PostTypeInfo {
+	switch pt {
+	case "post":
+		return &pc.PostTypeInfo{
+			Name: "Post", ShowUI: true,
+			CreatePosts: "edit_posts", PublishPosts: "publish_posts", EditPosts: "edit_posts",
+		}
+	case "page":
+		return &pc.PostTypeInfo{
+			Name: "Page", ShowUI: true, Hierarchical: true,
+			CreatePosts: "edit_pages", PublishPosts: "publish_pages", EditPosts: "edit_pages",
+		}
+	case "attachment":
+		return &pc.PostTypeInfo{
+			Name: "Media", ShowUI: true,
+			CreatePosts: "upload_files", PublishPosts: "upload_files", EditPosts: "upload_files",
+		}
 	}
-	return parsePostTypeInfoJSON(raw)
+	return nil
 }
 
 func (hostWp) SanitizeTitle(title string) string {
@@ -150,37 +174,44 @@ func (hostWp) CreateNonce(action string) string {
 }
 
 // buildPostArr encodes a NewPost as a JSON object for wp_insert_post().
+// Only includes fields the host's posts.Insert is known to serve.
 func buildPostArr(p *pc.NewPost) string {
 	var b []byte
 	b = append(b, '{')
-	b = jsonKV(b, "post_author", intStr64(p.Author))
+	b = jsonKVStr(b, "post_title", p.Title)
 	b = append(b, ',')
 	b = jsonKVStr(b, "post_content", p.Content)
-	b = append(b, ',')
-	b = jsonKVStr(b, "post_title", p.Title)
 	b = append(b, ',')
 	b = jsonKVStr(b, "post_excerpt", p.Excerpt)
 	b = append(b, ',')
 	b = jsonKVStr(b, "post_status", p.Status)
 	b = append(b, ',')
-	b = jsonKVStr(b, "comment_status", p.CommentStatus)
-	b = append(b, ',')
-	b = jsonKVStr(b, "ping_status", p.PingStatus)
-	b = append(b, ',')
-	b = jsonKVStr(b, "post_password", p.Password)
-	b = append(b, ',')
 	b = jsonKVStr(b, "post_name", p.Name)
 	b = append(b, ',')
-	b = jsonKV(b, "post_parent", intStr64(p.Parent))
-	b = append(b, ',')
-	b = jsonKV(b, "menu_order", intStr64(p.MenuOrder))
-	b = append(b, ',')
 	b = jsonKVStr(b, "post_type", p.PostType)
-	b = append(b, ',')
-	b = jsonKVStr(b, "post_mime_type", p.MimeType)
 	if p.PostDate != "" {
 		b = append(b, ',')
 		b = jsonKVStr(b, "post_date", p.PostDate)
+	}
+	if p.Parent != 0 {
+		b = append(b, ',')
+		b = jsonKV(b, "post_parent", intStr64(p.Parent))
+	}
+	if p.MenuOrder != 0 {
+		b = append(b, ',')
+		b = jsonKV(b, "menu_order", intStr64(p.MenuOrder))
+	}
+	if p.CommentStatus != "" {
+		b = append(b, ',')
+		b = jsonKVStr(b, "comment_status", p.CommentStatus)
+	}
+	if p.PingStatus != "" {
+		b = append(b, ',')
+		b = jsonKVStr(b, "ping_status", p.PingStatus)
+	}
+	if p.Password != "" {
+		b = append(b, ',')
+		b = jsonKVStr(b, "post_password", p.Password)
 	}
 	b = append(b, '}')
 	return string(b)

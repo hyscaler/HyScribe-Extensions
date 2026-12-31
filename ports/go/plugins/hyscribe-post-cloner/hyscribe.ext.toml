@@ -20,6 +20,7 @@ plugin_uri = "https://hyscribe.com/"
 
 [capabilities]
 options = ["mtphr_post_duplicator_settings"]
+post_types = ["post", "page"]
 core_posts = ["page"]
 post_writes = ["admin"]
 
@@ -33,6 +34,7 @@ capabilities = ["duplicate_posts", "duplicate_others_posts"]
 actions = [
     "load-settings_page_mtphr_post_duplicator",
     "admin_post_mtphr_quick_duplicate",
+    "admin_enqueue_scripts",
 ]
 filters = [
     "plugin_action_links_post-duplicator/m4c-postduplicator.php",
