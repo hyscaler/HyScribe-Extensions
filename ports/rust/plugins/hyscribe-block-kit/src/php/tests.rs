@@ -47,3 +47,21 @@ fn floats_print_as_php_prints_them() {
         assert_eq!(float(value), printed, "{value:?}");
     }
 }
+
+#[test]
+fn values_cast_to_strings_as_php_casts_them() {
+    use hyscribe_sdk::Value;
+    for (value, text) in [
+        (None, ""),
+        (Some(Value::Null), ""),
+        (Some(Value::Bool(false)), ""),
+        (Some(Value::Bool(true)), "1"),
+        (Some(Value::Int(-7)), "-7"),
+        (Some(Value::Float(1.5)), "1.5"),
+        (Some(Value::from("x")), "x"),
+        (Some(Value::Json("[1]".into())), "Array"),
+    ] {
+        assert_eq!(string(value.as_ref()), text, "{value:?}");
+    }
+    assert!(empty("") && empty("0") && !empty("00"));
+}

@@ -2,6 +2,14 @@
 
 Every release note of this port carries the credit line below.
 
+## 3.0.4-2 (unreleased)
+
+Drop-in port for Getwid 3.0.4 by MotoPress, GPLv2 or later.
+
+- Ports Getwid's settings screen, Settings > Getwid, with its General, Appearance, Blocks and Post Templates tabs, every field and section as WordPress prints them for an administrator, and its notices; anyone without `manage_options` is refused.
+- Registers every Getwid setting with its group, type and sanitizer, so options.php saves them as WordPress does, a block turned off on the Blocks tab included.
+- Stores the Instagram token as typed, where Getwid encrypts it with the site's salt (see the README's known differences).
+
 ## 3.0.4-1 (unreleased)
 
 Drop-in port for Getwid 3.0.4 by MotoPress, GPLv2 or later.

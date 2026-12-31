@@ -21,7 +21,7 @@ use crate::{BlockKit, Callback, VERSION, settings};
 /// The handle of `assets/common-styles/style.css`.
 const COMMON: &str = "getwid-blocks-common";
 
-fn why(error: SdkError) -> String {
+pub(crate) fn why(error: SdkError) -> String {
     format!("{error:?}")
 }
 
@@ -107,13 +107,22 @@ pub(crate) fn enqueue(_: Vec<Value>) -> Result<Value, String> {
     Ok(Value::Null)
 }
 
-/// `AbstractBlock::is_disabled()`.
-fn disabled(block: Block) -> Result<bool, String> {
-    let stored = options::get(&format!("{}::disabled", block.name)).map_err(why)?;
+/// `AbstractBlock::is_disabled()` of the block `name`: what the filter
+/// answers.
+pub(crate) fn is_disabled(name: &str) -> Result<Value, String> {
+    let stored = options::get(&format!("{name}::disabled")).map_err(why)?;
     let disabled = Value::Bool(settings::sanitize_boolean(stored.as_ref()));
-    let name = [Value::from(block.name)];
-    let filtered = hooks::filter::<BlockKit>("getwid/blocks/is_disabled", disabled, &name);
-    Ok(settings::truthy(Some(&filtered)))
+    let name = [Value::from(name)];
+    Ok(hooks::filter::<BlockKit>(
+        "getwid/blocks/is_disabled",
+        disabled,
+        &name,
+    ))
+}
+
+/// Whether the block is disabled, as `if ( $this->is_disabled() )` reads it.
+fn disabled(block: Block) -> Result<bool, String> {
+    is_disabled(block.name).map(|filtered| settings::truthy(Some(&filtered)))
 }
 
 /// `sprintf()` of `%1$s` and `%2$s`.

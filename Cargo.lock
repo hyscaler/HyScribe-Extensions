@@ -243,6 +243,7 @@ name = "hyscribe-plugin-block-kit"
 version = "3.0.4"
 dependencies = [
  "hyscribe-sdk",
+ "serde_json",
 ]
 
 [[package]]

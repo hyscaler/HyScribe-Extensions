@@ -4,7 +4,8 @@
 //! and scripts of its Media & Text Slider, Testimonial and Banner blocks,
 //! enqueued when a block renders as WordPress enqueues a block's `style` and
 //! `viewScript`, its disabled blocks setting, and the common stylesheet it
-//! loads on every page with the inline rules of its settings.
+//! loads on every page with the inline rules of its settings; and its
+//! settings screen, Settings > Getwid.
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
@@ -15,6 +16,7 @@ use alloc::vec::Vec;
 
 use hyscribe_sdk::{Plugin, Value};
 
+pub mod admin;
 pub mod blocks;
 mod live;
 pub mod php;
@@ -29,6 +31,20 @@ hyscribe_sdk::callbacks! {
         Slider => live::slider,
         Testimonial => live::testimonial,
         Banner => live::banner,
+        Page => admin::on_page,
+        Width => admin::on_width,
+        Animation => admin::on_animation,
+        Token => admin::on_token,
+        Timeout => admin::on_timeout,
+        Google => admin::on_google,
+        Email => admin::on_email,
+        SiteKey => admin::on_site_key,
+        SecretKey => admin::on_secret_key,
+        Mailchimp => admin::on_mailchimp,
+        Blocks => admin::on_blocks,
+        Sanitize => admin::on_sanitize,
+        Notices => admin::on_notices,
+        TokenSaved => admin::on_token_saved,
     }
 }
 
@@ -37,7 +53,7 @@ pub struct BlockKit;
 
 impl Plugin for BlockKit {
     fn init() -> Result<(), String> {
-        live::init()
+        live::init().and_then(|()| admin::init())
     }
 
     fn activate() -> Result<(), String> {

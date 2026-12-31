@@ -1,26 +1,30 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Getwid's manifest (ADR 0022): it stands in for getwid/getwid.php, reads the
-# settings its front end reads and adds to the hooks its blocks' assets load
-# from.
+# Getwid's manifest (ADR 0022): it stands in for getwid/getwid.php, keeps
+# Getwid's settings (`getwid_*` and each block's `getwid/<block>::disabled`),
+# reads the admin email its recipient field shows as a placeholder, and adds
+# to the hooks its blocks' assets load from and its settings screen's.
 
 [extension]
 kind = "plugin"
 id = "hyscribe-block-kit"
-version = "3.0.4-1"
+version = "3.0.4-2"
 sdk = "0.9"
 replaces = "getwid/getwid.php"
 replaces_versions = "=3.0.4"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 name = "HyScribe Block Kit"
-description = "Drop-in port for Getwid. Loads the stylesheets and scripts of its Media & Text Slider, Testimonial and Banner blocks on the pages that show them."
+description = "Drop-in port for Getwid. Loads the stylesheets and scripts of its Media & Text Slider, Testimonial and Banner blocks on the pages that show them, with its settings screen."
 author = "HyScaler"
 author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
 
+[capabilities]
+options = ["getwid_*", "getwid/*"]
+
 [options]
-read = ["getwid_smooth_animation", "getwid_section_content_width", "getwid/media-text-slider::disabled", "getwid/testimonial::disabled", "getwid/banner::disabled"]
+read = ["admin_email"]
 
 [hooks]
-actions = ["wp_enqueue_scripts"]
+actions = ["wp_enqueue_scripts", "admin_notices", "update_option_getwid_instagram_token"]
 filters = ["render_block_getwid/media-text-slider", "render_block_getwid/testimonial", "render_block_getwid/banner"]
