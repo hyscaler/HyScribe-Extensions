@@ -1,0 +1,10 @@
+administrator	duplicate_posts	false
+administrator	duplicate_others_posts	false
+editor	duplicate_posts	false
+editor	duplicate_others_posts	false
+author	duplicate_posts	false
+author	duplicate_others_posts	false
+contributor	duplicate_posts	false
+contributor	duplicate_others_posts	false
+subscriber	duplicate_posts	false
+subscriber	duplicate_others_posts	false

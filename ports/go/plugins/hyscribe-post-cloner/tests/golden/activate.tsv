@@ -1,0 +1,14 @@
+fresh	before	null
+fresh	option_after	false
+fresh	cap:administrator	{"duplicate_posts":false,"duplicate_others_posts":false}
+fresh	cap:editor	{"duplicate_posts":false,"duplicate_others_posts":false}
+fresh	cap:author	{"duplicate_posts":false,"duplicate_others_posts":false}
+fresh	cap:contributor	{"duplicate_posts":false,"duplicate_others_posts":false}
+fresh	cap:subscriber	{"duplicate_posts":false,"duplicate_others_posts":false}
+kept	before	{"mode":"basic","status":"publish","post_types_config":{"post":true}}
+kept	option_after	{"mode":"basic","status":"publish","post_types_config":{"post":true}}
+kept	cap:administrator	{"duplicate_posts":false,"duplicate_others_posts":false}
+kept	cap:editor	{"duplicate_posts":false,"duplicate_others_posts":false}
+kept	cap:author	{"duplicate_posts":false,"duplicate_others_posts":false}
+kept	cap:contributor	{"duplicate_posts":false,"duplicate_others_posts":false}
+kept	cap:subscriber	{"duplicate_posts":false,"duplicate_others_posts":false}
