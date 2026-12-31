@@ -1,0 +1,11 @@
+activate	wsp_posts_by_category	"<a href=\"{permalink}\">{title}</a>"
+activate	wsp_exclude_pages	false
+activate	wsp_exclude_cpt_page	false
+activate	wsp_exclude_cpt_post	false
+activate	wsp_exclude_cpt_archive	"1"
+activate	wsp_exclude_cpt_author	"1"
+activate	wsp_add_nofollow	false
+activate	wsp_is_display_copyright	false
+activate	wsp_is_display_post_multiple_time	false
+activate	wsp_is_exclude_password_protected	false
+activate	wsp_version_key	false

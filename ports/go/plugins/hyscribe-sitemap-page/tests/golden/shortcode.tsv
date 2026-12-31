@@ -1,0 +1,11 @@
+default	has_container	true
+default	length	773
+page_only	has_pages	1
+page_only	length	232
+post_only	has_posts	1
+post_only	length	574
+category_only	length	206
+tag_only	length	33
+archive_only	length	185
+author_only	length	185
+nofollow	has_nofollow	0
