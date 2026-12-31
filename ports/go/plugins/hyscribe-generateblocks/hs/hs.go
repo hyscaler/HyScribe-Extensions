@@ -21,6 +21,7 @@ import (
 	"hyscribe-generateblocks/internal/hyscribe/sdk/meta"
 	"hyscribe-generateblocks/internal/hyscribe/sdk/options"
 	"hyscribe-generateblocks/internal/hyscribe/sdk/query"
+	"hyscribe-generateblocks/internal/hyscribe/sdk/rest"
 	"hyscribe-generateblocks/internal/hyscribe/sdk/superglobals"
 	"hyscribe-generateblocks/internal/hyscribe/sdk/types"
 )
@@ -261,6 +262,9 @@ func GetJSON() string {
 // Can is current_user_can().
 func Can(capability string) bool { return auth.UserCan(capability, cm.ToList([]Value{})) }
 
+// CanFor is current_user_can( $capability, ...$args ), as of a post.
+func CanFor(capability string, args ...Value) bool { return auth.UserCan(capability, cm.ToList(args)) }
+
 // PostMeta is get_post_meta( $id, $key, true ) of a key the manifest grants.
 func PostMeta(id int64, key string) (Value, bool) {
 	if id <= 0 {
@@ -316,13 +320,38 @@ const (
 // Register is wp_register_script() or wp_register_style(); an empty src
 // registers an alias, a script's placement "true" prints it in the footer.
 func Register(kind assets.AssetKind, handle, src, version, placement string) error {
+	return RegisterDeps(kind, handle, src, nil, version, placement)
+}
+
+// RegisterDeps is Register with the handles the asset needs.
+func RegisterDeps(kind assets.AssetKind, handle, src string, deps []string, version, placement string) error {
 	v := cm.None[string]()
 	if version != "" {
 		v = cm.Some(version)
 	}
+	if deps == nil {
+		deps = []string{}
+	}
 	return check(assets.Register(assets.Asset{
-		Kind: kind, Handle: handle, Src: src, Deps: cm.ToList([]string{}), Version: v, Placement: placement,
+		Kind: kind, Handle: handle, Src: src, Deps: cm.ToList(deps), Version: v, Placement: placement,
 	}))
+}
+
+// AddInline is wp_add_inline_script() or wp_add_inline_style().
+func AddInline(kind assets.AssetKind, handle, data string, before bool) error {
+	return check(assets.AddInline(kind, handle, data, before))
+}
+
+// Localize is wp_localize_script() of a JSON object.
+func Localize(handle, object, l10n string) error {
+	_, err := answer(assets.Localize(handle, object, l10n))
+	return err
+}
+
+// SetScriptTranslations is wp_set_script_translations() in the plugin's
+// text domain. Its answer is not read, as PHP's callers do not read it.
+func SetScriptTranslations(handle, domain string) {
+	assets.SetScriptTranslations(handle, domain, cm.None[string]())
 }
 
 // Enqueue is wp_enqueue_script() or wp_enqueue_style() of a handle.
@@ -330,7 +359,7 @@ func Enqueue(kind assets.AssetKind, handle string) error { return check(assets.E
 
 // AddInlineStyle is wp_add_inline_style().
 func AddInlineStyle(handle, data string) error {
-	return check(assets.AddInline(assets.AssetKindStyle, handle, data, false))
+	return AddInline(assets.AssetKindStyle, handle, data, false)
 }
 
 // IsEnqueued is wp_script_is( $handle, 'enqueued' ).
@@ -371,3 +400,56 @@ func SettingsFields(group string) (string, error) {
 
 // PostJSON is wp_unslash( $_POST ) as JSON.
 func PostJSON() (string, error) { return answer(superglobals.Post()) }
+
+// CurrentUser is get_current_user_id().
+func CurrentUser() int64 { return int64(auth.CurrentUser()) }
+
+// UserMeta is get_user_meta( $id, $key, true ) of a key the manifest grants.
+func UserMeta(id int64, key string) (Value, bool) {
+	if id <= 0 {
+		return Value{}, false
+	}
+	list, err := answer(meta.Get(types.ObjectKindUser, uint64(id), key))
+	if err != nil || len(list.Slice()) == 0 {
+		return Value{}, false
+	}
+	return list.Slice()[0], true
+}
+
+// UpdateUserMeta is update_user_meta( $id, $key, $value ).
+func UpdateUserMeta(id int64, key string, value Value) error {
+	_, err := answer(meta.Update(types.ObjectKindUser, uint64(id), key, value, cm.None[Value]()))
+	return err
+}
+
+// Route is register_rest_route(), its args as JSON.
+func Route(namespace, path string, methods []string, callback, permission uint32, args string) error {
+	return check(rest.Register(rest.Route{
+		Namespace: namespace, Path: path, Methods: cm.ToList(methods),
+		Callback: callback, Permission: permission, Args: args,
+	}))
+}
+
+// SetOption is update_option( $name, $value ).
+func SetOption(name string, value Value) error {
+	_, err := answer(options.Update(name, value, cm.None[bool]()))
+	return err
+}
+
+// AttachmentID is attachment_url_to_postid(), 0 for none.
+func AttachmentID(url string) int64 {
+	id, err := answer(attachments.URLToPostid(url))
+	if err != nil {
+		return 0
+	}
+	return int64(id)
+}
+
+// AttachmentMetadata is wp_get_attachment_metadata() as JSON, "" for false.
+func AttachmentMetadata(id int64) string {
+	o, err := answer(attachments.Metadata(uint64(id)))
+	if err != nil || o.Some() == nil {
+		return ""
+	}
+	return *o.Some()
+}

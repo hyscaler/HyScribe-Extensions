@@ -1,20 +1,21 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # GenerateBlocks's manifest (HyScribe's ADR 0022): the options it reads and
-# the one its Settings screen writes,
-# the meta of the posts and attachments its tags read, the authors and
-# terms its dynamic tags print, and the hooks it adds to.
+# the one its Settings screen and settings route write, the meta of the
+# posts and attachments its tags read, the users' onboarding meta of the
+# editor, the authors and terms its dynamic tags print, its REST namespace
+# and the hooks it adds to.
 
 [extension]
 kind = "plugin"
 id = "hyscribe-generateblocks"
-version = "2.5.2-5"
+version = "2.5.2-6"
 sdk = "0.9"
 replaces = "generateblocks/plugin.php"
 replaces_versions = "=2.5.2"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 name = "HyScribe GenerateBlocks"
-description = "Drop-in port for GenerateBlocks. The front end of its blocks: their markup and generated CSS, the Query and Looper blocks with their pagination, its dynamic tags, and its settings screen."
+description = "Drop-in port for GenerateBlocks. The front end of its blocks: their markup and generated CSS, the Query and Looper blocks with their pagination, its dynamic tags, its settings screen, and its blocks in the block editor."
 author = "HyScaler"
 author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
@@ -30,10 +31,14 @@ read = ["category", "post_tag", "post_format"]
 
 [users]
 profiles = true
+meta = ["generateblocks_onboarding"]
+
+[rest]
+namespaces = ["generateblocks/v1"]
 
 [options]
-read = ["generateblocks", "widget_block", "sticky_posts", "generate_settings"]
+read = ["generateblocks", "widget_block", "sticky_posts", "generate_settings", "gb_use_v1_blocks"]
 
 [hooks]
-actions = ["wp_enqueue_scripts"]
+actions = ["wp_enqueue_scripts", "enqueue_block_editor_assets"]
 filters = ["render_block", "excerpt_allowed_wrapper_blocks", "excerpt_allowed_blocks"]

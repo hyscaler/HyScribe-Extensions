@@ -75,6 +75,8 @@ func Map(pairs ...any) V {
 			v = S(x)
 		case int:
 			v = I(int64(x))
+		case int64:
+			v = I(x)
 		case bool:
 			v = B(x)
 		case float64:

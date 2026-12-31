@@ -2,6 +2,16 @@
 
 Every release note of this port carries the credit line below.
 
+## 2.5.2-6 (unreleased)
+
+Drop-in port for GenerateBlocks 2.5.2 by Tom Usborne, GPLv2 or later.
+
+- Block editor support: hs-admin's block editor knows GenerateBlocks's blocks, with no "Your site doesn't include support for" warning. The package now ships GenerateBlocks 2.5.2's compiled editor scripts and stylesheets and four placeholder images, copied unchanged from the verified wordpress.org archive by `build.sh` (`public.sha256`), and enqueues them on `enqueue_block_editor_assets` with PHP's handles, dependencies, versions, inline and localized data and translations.
+- The editor's REST routes of `generateblocks/v1`: `settings`, `onboarding`, `get-attachment-by-url`, `dynamic-tag-replacements` and `get-wp-query`, with PHP's permission checks. The pattern library's routes (remote), the dashboard's `setting`, the post and user pickers and the `meta/*` routes are left out (see the README).
+- Where HyScribe 0.2.15 fires no `block_categories_all` or `block_editor_settings_all` and shows no `generateblocks_onboarding` user meta in the REST API, small inline scripts and a style handle give the editor the same category, styles and meta.
+- The plugin now asks to read `gb_use_v1_blocks`, to read and write the users' `generateblocks_onboarding` meta and to serve the REST namespace `generateblocks/v1`, which the Permissions screen or `hyscribe plugin grants` has to approve.
+- The goldens record the editor's assets in seven states (`reference/editor-golden.sh`), and `reference/editor-e2e.sh` compares the editor page's tags, the blocks' validity and the content saved with no change and after a Container padding change in a headless browser, and the routes' answers for the administrator, an editor and a visitor, with PHP's.
+
 ## 2.5.2-5 (unreleased)
 
 Drop-in port for GenerateBlocks 2.5.2 by Tom Usborne, GPLv2 or later.

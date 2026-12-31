@@ -22,7 +22,19 @@ const (
 	cbExcerptBlocks
 	cbPage
 	cbSanitize
+	cbEditorPermissions
+	cbEditorAssets
+	cbCanManage
+	cbCanEdit
+	cbSettingsRoute
+	cbOnboardingRoute
+	cbAttachmentRoute
+	cbTagsRoute
+	cbQueryRoute
 )
+
+// namespace is the plugin's REST namespace.
+const namespace = "generateblocks/v1"
 
 func main() {}
 
@@ -39,6 +51,16 @@ func init() {
 
 			cbPage:     settingsPage,
 			cbSanitize: sanitize,
+
+			cbEditorPermissions: editorPermissions,
+			cbEditorAssets:      editorAssets,
+			cbCanManage:         can("manage_options"),
+			cbCanEdit:           can("edit_posts"),
+			cbSettingsRoute:     settingsRoute,
+			cbOnboardingRoute:   onboardingRoute,
+			cbAttachmentRoute:   attachmentRoute,
+			cbTagsRoute:         tagsRoute,
+			cbQueryRoute:        queryRoute,
 		},
 	})
 }
@@ -61,6 +83,23 @@ func register() error {
 			return hs.AddSubmenuPage("generateblocks", "Settings", "Settings", "manage_options", "generateblocks-settings", cbPage, 0)
 		},
 		func() error { return hs.RegisterSetting(optionName, optionName, cbSanitize) },
+		func() error { return hs.AddAction("enqueue_block_editor_assets", cbEditorPermissions, 0, 0) },
+		func() error { return hs.AddAction("enqueue_block_editor_assets", cbEditorAssets, 10, 0) },
+		func() error {
+			return hs.Route(namespace, "/settings", editable, cbSettingsRoute, cbCanManage, "{}")
+		},
+		func() error {
+			return hs.Route(namespace, "/onboarding", editable, cbOnboardingRoute, cbCanEdit, "{}")
+		},
+		func() error {
+			return hs.Route(namespace, "/get-attachment-by-url", []string{"GET"}, cbAttachmentRoute, cbCanEdit, "{}")
+		},
+		func() error {
+			return hs.Route(namespace, "/dynamic-tag-replacements", []string{"POST"}, cbTagsRoute, cbCanEdit, "{}")
+		},
+		func() error {
+			return hs.Route(namespace, "/get-wp-query", []string{"POST"}, cbQueryRoute, cbCanEdit, "{}")
+		},
 	}
 	for _, step := range steps {
 		if err := step(); err != nil {
@@ -285,7 +324,7 @@ var served = map[string]bool{
 	"get_the_ID": true, "esc_url": true, "esc_js": true, "get_permalink": true, "get_post_field": true,
 	"the_title_attribute": true, "get_term_link": true, "get_author_posts_url": true, "get_the_terms": true,
 	"get_the_author_meta": true, "get_avatar_url": true, "get_the_excerpt": true, "wp_kses_post": true,
-	"get_bloginfo": true,
+	"get_bloginfo": true, "sanitize_text_field": true, "is_plugin_active": true,
 }
 
 func (h host) Call(name string, args ...gb.V) gb.V {
@@ -309,6 +348,9 @@ func (h host) Call(name string, args ...gb.V) gb.V {
 	case name == "is_home" || name == "is_paged":
 		return gb.B(hs.Is(name))
 	case name == "current_user_can":
+		if len(args) > 1 {
+			return gb.B(hs.CanFor(args[0].String(), toHost(args[1])))
+		}
 		return gb.B(hs.Can(args[0].String()))
 	case name == "get_post_meta":
 		v, ok := hs.PostMeta(args[0].Int(), args[1].String())

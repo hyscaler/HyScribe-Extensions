@@ -95,6 +95,12 @@ func (e *Env) ReplaceTags(content string, b *Block, ctx *Ctx) string {
 	if b.Name == "" || !InArray(b.Name, allowed) {
 		return content
 	}
+	return e.replaceTags(content, b, b.PHP(), ctx)
+}
+
+// replaceTags is GenerateBlocks_Register_Dynamic_Tag::replace_tags(), with
+// the block as PHP's callbacks are handed it.
+func (e *Env) replaceTags(content string, b *Block, block V, ctx *Ctx) string {
 	html := b.InnerHTML
 	if html == "" {
 		html = content
@@ -117,7 +123,6 @@ func (e *Env) ReplaceTags(content string, b *Block, ctx *Ctx) string {
 	}
 	present := newReplacements()
 	kinds := map[string]string{}
-	block := b.PHP()
 	for _, m := range matches {
 		def := findTag(m[1])
 		full := maybePrependProtocol(html, m[0])
