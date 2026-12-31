@@ -55,6 +55,10 @@ if [ -z "${POST_DUPLICATOR_ZIP:-}" ]; then
 fi
 echo "$sha  $zip" | sha256sum --check --status \
   || { echo "$zip: SHA-256 differs from the pinned one" >&2; exit 1; }
+if unzip -Z1 "$zip" | grep -qv "^$slug/"; then
+  echo "$zip: an entry outside $slug/" >&2
+  exit 1
+fi
 
 package="$work/package"
 mkdir -p "$package/public"
