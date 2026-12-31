@@ -50,6 +50,8 @@ type Wp interface {
 	WpKsesPost(html string) string
 	// CurrentTime is current_time( 'mysql' ).
 	CurrentTime() string
+	// CreateNonce is wp_create_nonce( $action ).
+	CreateNonce(action string) string
 }
 
 // Post is the source post's fields, as WP_Post holds them.

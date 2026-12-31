@@ -48,32 +48,6 @@ func TestDefaultsTab(t *testing.T) {
 	}
 }
 
-func TestPostTypesTab(t *testing.T) {
-	s := DefaultSettings()
-	html := RenderPage(&s, "", "", "posttypes")
-	for _, want := range []string{
-		"Post Types Configuration", "Allow Duplication", "Allow Switch",
-		"post", "page", "Save Settings",
-	} {
-		if !strings.Contains(html, want) {
-			t.Errorf("Post Types tab missing %q", want)
-		}
-	}
-}
-
-func TestPermissionsTab(t *testing.T) {
-	s := DefaultSettings()
-	html := RenderPage(&s, "", "", "permissions")
-	for _, want := range []string{
-		"ADMINISTRATOR", "EDITOR", "AUTHOR", "CONTRIBUTOR", "SUBSCRIBER",
-		"duplicate_posts", "duplicate_others_posts", "Save Settings",
-	} {
-		if !strings.Contains(html, want) {
-			t.Errorf("Permissions tab missing %q", want)
-		}
-	}
-}
-
 func TestAdvancedTab(t *testing.T) {
 	s := DefaultSettings()
 	html := RenderPage(&s, "", "", "advanced")
@@ -217,15 +191,5 @@ func TestSaveSettingsPreservesUnknownKeys(t *testing.T) {
 	// Status should be preserved from stored since we only saved the general tab.
 	if s.Status != "draft" {
 		t.Errorf("status = %q, want draft (preserved from stored)", s.Status)
-	}
-}
-
-func TestSaveSettingsPostTypesTabReturnsEmpty(t *testing.T) {
-	post := map[string]string{
-		"mtphr_pd_save": "1",
-		"mtphr_pd_tab":  "posttypes",
-	}
-	if SaveSettings(post, DefaultsJSON) != "" {
-		t.Error("posttypes tab should return empty (not yet supported)")
 	}
 }

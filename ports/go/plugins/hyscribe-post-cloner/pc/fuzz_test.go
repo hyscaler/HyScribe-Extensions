@@ -2,7 +2,10 @@
 
 package pc
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // FuzzParseSettings fuzzes the JSON settings parser with arbitrary input.
 func FuzzParseSettings(f *testing.F) {
@@ -14,8 +17,6 @@ func FuzzParseSettings(f *testing.F) {
 	f.Add(`{"time_offset":true,"time_offset_days":7}`)
 	f.Fuzz(func(t *testing.T, data string) {
 		s := ParseSettings(data)
-		// The parser must never panic and must always return valid defaults
-		// for fields not in the input.
 		if s.Status == "" && HasStatus(data) {
 			t.Errorf("status is empty but HasStatus is true for %q", data)
 		}
@@ -28,15 +29,18 @@ func FuzzEscHTML(f *testing.F) {
 	f.Add(`<script>alert("xss")</script>`)
 	f.Add(`"quotes" & 'apostrophes'`)
 	f.Add("")
+	f.Add("Q&amp;A")
 	f.Fuzz(func(t *testing.T, data string) {
 		got := EscHTML(data)
-		// Output must never contain raw < or > or unescaped quotes.
 		for _, c := range got {
 			if c == '<' || c == '>' {
 				t.Errorf("EscHTML(%q) contains raw %c", data, c)
 			}
 		}
-		_ = got
+		// Must not double-escape valid entities.
+		if strings.Contains(data, "&amp;") && strings.Contains(got, "&amp;amp;") {
+			t.Errorf("EscHTML(%q) double-escaped &amp;", data)
+		}
 	})
 }
 
@@ -47,6 +51,14 @@ func FuzzIsSerializedObject(f *testing.F) {
 	f.Add(`normal string`)
 	f.Add(``)
 	f.Fuzz(func(t *testing.T, data string) {
-		_ = isSerializedObject(data)
+		result := isSerializedObject(data)
+		// If input starts with O: and has braces, should return true.
+		if strings.HasPrefix(data, "O:") && strings.Contains(data, "{") && strings.Contains(data, "}") && !result {
+			// Acceptable: not all O:...{} patterns are valid PHP serialized
+		}
+		// If input is empty, must return false.
+		if data == "" && result {
+			t.Errorf("isSerializedObject(\"\") should be false")
+		}
 	})
 }

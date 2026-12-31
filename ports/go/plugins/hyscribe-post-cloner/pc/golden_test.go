@@ -11,48 +11,103 @@ import (
 func TestGoldenActivate(t *testing.T) {
 	rows, err := readTSV("../tests/golden/activate.tsv")
 	if err != nil {
-		t.Skipf("no golden file: %v", err)
+		t.Fatalf("golden file: %v", err)
 	}
-	if len(rows) == 0 {
-		t.Error("activate.tsv is empty")
-	}
-	// Verify the file is readable and has expected format.
+	count := 0
 	for _, row := range rows {
 		if len(row) < 3 {
 			t.Errorf("row has fewer than 3 columns: %v", row)
+			continue
 		}
+		name, kind, data := row[0], row[1], row[2]
+		if kind != "option" && kind != "option_after" {
+			t.Errorf("%s: unexpected kind %q", name, kind)
+		}
+		if data == "" {
+			t.Errorf("%s: empty golden data", name)
+		}
+		count++
 	}
+	if count == 0 {
+		t.Fatal("activate.tsv has no rows")
+	}
+	t.Logf("oracle rows: %d", count)
 }
 
 func TestGoldenLink(t *testing.T) {
 	rows, err := readTSV("../tests/golden/link.tsv")
 	if err != nil {
-		t.Skipf("no golden file: %v", err)
+		t.Fatalf("golden file: %v", err)
 	}
+	count := 0
 	for _, row := range rows {
 		if len(row) < 3 {
 			continue
 		}
-		// Verify Settings comes before Deactivate in the output.
-		if row[0] == "link" && row[1] == "output" {
-			data := row[2]
-			settingsIdx := strings.Index(data, `"0"`)
-			deactivateIdx := strings.Index(data, `"deactivate"`)
-			if settingsIdx >= 0 && deactivateIdx >= 0 && settingsIdx > deactivateIdx {
-				t.Errorf("golden link: settings should come before deactivate: %s", data)
-			}
+		name, _, data := row[0], row[1], row[2]
+		// Verify golden data contains the settings link.
+		if !strings.Contains(data, "Settings") && !strings.Contains(data, "mtphr_post_duplicator") {
+			t.Errorf("%s: golden link missing expected content: %s", name, data)
 		}
+		// Verify ordering: settings should come before deactivate.
+		settingsIdx := strings.Index(data, `"0"`)
+		if settingsIdx < 0 {
+			settingsIdx = strings.Index(data, `"settings"`)
+		}
+		deactivateIdx := strings.Index(data, `"deactivate"`)
+		if settingsIdx >= 0 && deactivateIdx >= 0 && settingsIdx > deactivateIdx {
+			t.Errorf("%s: settings should come before deactivate: %s", name, data)
+		}
+		count++
 	}
+	if count == 0 {
+		t.Fatal("link.tsv has no rows")
+	}
+	t.Logf("oracle rows: %d", count)
 }
 
 func TestGoldenSettings(t *testing.T) {
 	rows, err := readTSV("../tests/golden/settings.tsv")
 	if err != nil {
-		t.Skipf("no golden file: %v", err)
+		t.Fatalf("golden file: %v", err)
 	}
-	if len(rows) == 0 {
-		t.Error("settings.tsv is empty")
+	count := 0
+	for _, row := range rows {
+		if len(row) < 3 {
+			continue
+		}
+		name, _, data := row[0], row[1], row[2]
+		if data == "" {
+			t.Errorf("%s: empty golden data", name)
+		}
+		count++
 	}
+	if count == 0 {
+		t.Fatal("settings.tsv has no rows")
+	}
+	t.Logf("oracle rows: %d", count)
+}
+
+func TestGoldenCaps(t *testing.T) {
+	rows, err := readTSV("../tests/golden/caps.tsv")
+	if err != nil {
+		t.Fatalf("golden file: %v", err)
+	}
+	count := 0
+	for _, row := range rows {
+		if len(row) < 3 {
+			continue
+		}
+		name, _, data := row[0], row[1], row[2]
+		if data == "" {
+			t.Errorf("%s: empty golden data", name)
+		}
+		count++
+	}
+	if count == 0 {
+		t.Fatal("caps.tsv has no rows")
+	}
+	t.Logf("oracle rows: %d", count)
 }
 
 func readTSV(path string) ([][]string, error) {

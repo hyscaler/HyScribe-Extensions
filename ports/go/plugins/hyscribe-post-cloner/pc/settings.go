@@ -5,9 +5,6 @@ package pc
 // OptionName is the WordPress option that stores the plugin's settings.
 const OptionName = "mtphr_post_duplicator_settings"
 
-// VersionOption tracks the installed version.
-const VersionOption = "mtphr_postduplicator_version"
-
 // DefaultsJSON is the default settings as JSON, stored on activation.
 const DefaultsJSON = `{"mode":"advanced","status":"draft","type":"same","post_author":"current_user","timestamp":"current","title":"Copy","slug":"copy","time_offset":false,"time_offset_days":0,"time_offset_hours":0,"time_offset_minutes":0,"time_offset_seconds":0,"time_offset_direction":"newer","duplicate_other_draft":"enabled","duplicate_other_pending":"enabled","duplicate_other_private":"enabled","duplicate_other_password":"enabled","duplicate_other_future":"enabled","excluded_meta_keys":"","additional_screens":"","single_after_duplication_action":"notice","list_single_after_duplication_action":"notice","list_multiple_after_duplication_action":"notice"}`
 

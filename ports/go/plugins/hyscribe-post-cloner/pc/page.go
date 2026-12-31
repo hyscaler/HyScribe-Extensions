@@ -17,23 +17,6 @@ const NonceName = "mtphr_post_duplicator_save"
 const ver = "3.0.20"
 const pageURL = "options-general.php?page=" + PageSlug
 
-// Standard WordPress roles, in display order.
-var standardRoles = []string{
-	"administrator", "editor", "author", "contributor", "subscriber",
-}
-
-// Standard post types excluded from duplication config (same as PHP).
-var excludedPostTypes = map[string]bool{
-	"attachment": true, "revision": true, "nav_menu_item": true, "wooframework": true,
-}
-
-// Default post types every WordPress install has.
-var defaultPostTypes = []string{
-	"post", "page", "wp_block", "wp_template", "wp_template_part",
-	"wp_navigation", "wp_global_styles", "wp_font_face", "wp_font_family",
-	"custom_css", "customize_changeset", "oembed_cache", "user_request",
-}
-
 // SaveSettings merges the posted form fields into the stored option JSON and
 // returns the updated JSON for update_option, or "" when the form was not
 // submitted. Keys in storedJSON that the form does not set (such as
@@ -59,11 +42,18 @@ func SaveSettings(post map[string]string, storedJSON string) string {
 		overlay["timestamp"] = stringOr(post, "timestamp", "current")
 		overlay["title"] = stringOr(post, "title", "Copy")
 		overlay["slug"] = stringOr(post, "slug", "copy")
-		overlay["time_offset_days"] = intToStr(atoi(post["time_offset_days"]))
-		overlay["time_offset_hours"] = intToStr(atoi(post["time_offset_hours"]))
-		overlay["time_offset_minutes"] = intToStr(atoi(post["time_offset_minutes"]))
-		overlay["time_offset_seconds"] = intToStr(atoi(post["time_offset_seconds"]))
-		overlay["time_offset_direction"] = stringOr(post, "time_offset_direction", "newer")
+		// Only write time-offset fields when the form sends them.
+		// The Defaults tab does not render these inputs, so writing
+		// them from an empty POST would zero stored values.
+		if _, ok := post["time_offset_days"]; ok {
+			overlay["time_offset_days"] = intToStr(atoi(post["time_offset_days"]))
+			overlay["time_offset_hours"] = intToStr(atoi(post["time_offset_hours"]))
+			overlay["time_offset_minutes"] = intToStr(atoi(post["time_offset_minutes"]))
+			overlay["time_offset_seconds"] = intToStr(atoi(post["time_offset_seconds"]))
+		}
+		if _, ok := post["time_offset_direction"]; ok {
+			overlay["time_offset_direction"] = stringOr(post, "time_offset_direction", "newer")
+		}
 		if post["time_offset"] == "1" {
 			overlay["time_offset"] = "true"
 		} else {
@@ -134,10 +124,6 @@ func RenderPage(s *Settings, saved string, nonceField string, activeTab string) 
 		p.generalTab(s)
 	case "defaults":
 		p.defaultsTab(s)
-	case "posttypes":
-		p.postTypesTab(s)
-	case "permissions":
-		p.permissionsTab()
 	case "advanced":
 		p.advancedTab(s)
 	default:
@@ -216,61 +202,6 @@ func (p *pb) defaultsTab(s *Settings) {
 		ck = ` checked`
 	}
 	p.s(`<label><input type="checkbox" name="time_offset" value="1"` + ck + `> Offset Date</label>`)
-}
-
-// === Post Types Tab ===
-
-func (p *pb) postTypesTab(s *Settings) {
-	p.s(`<h2>Post Types Configuration</h2>`)
-	p.s(`<p class="description">Configure which post types can be duplicated and which appear in the "Post Type" dropdown menu.</p>`)
-
-	p.s(`<table class="widefat striped" style="margin-top:16px"><thead><tr>`)
-	p.s(`<th></th>`)
-	p.s(`<th><strong>Allow Duplication</strong><br><small>Allow this post type to be duplicated.</small></th>`)
-	p.s(`<th><strong>Allow Switch</strong><br><small>Allow duplicated posts to be switched to this post type.</small></th>`)
-	p.s(`</tr></thead><tbody>`)
-
-	for _, pt := range defaultPostTypes {
-		if excludedPostTypes[pt] {
-			continue
-		}
-		dupChecked := ` checked`
-		swChecked := ""
-		if pt == "post" || pt == "page" {
-			swChecked = ` checked`
-		}
-		p.s(`<tr>`)
-		p.s(`<td>` + EscHTML(pt) + `</td>`)
-		p.s(`<td><input type="checkbox" name="pt_dup_` + pt + `" value="1"` + dupChecked + `></td>`)
-		p.s(`<td><input type="checkbox" name="pt_sw_` + pt + `" value="1"` + swChecked + `></td>`)
-		p.s(`</tr>`)
-	}
-
-	p.s(`</tbody></table>`)
-}
-
-// === Permissions Tab ===
-
-func (p *pb) permissionsTab() {
-	p.s(`<h2>Permissions</h2>`)
-
-	for _, role := range standardRoles {
-		title := EscHTML(upper(role)) + " PERMISSIONS"
-		p.heading(title)
-		dupID := "perm_dup_" + role
-		othID := "perm_oth_" + role
-		dupChecked := ""
-		othChecked := ""
-		switch role {
-		case "administrator":
-			dupChecked = ` checked`
-			othChecked = ` checked`
-		case "editor", "author", "contributor":
-			dupChecked = ` checked`
-		}
-		p.s(`<label style="display:block;margin-bottom:4px"><input type="checkbox" id="` + dupID + `" name="` + dupID + `" value="1"` + dupChecked + `> duplicate_posts</label>`)
-		p.s(`<label style="display:block"><input type="checkbox" id="` + othID + `" name="` + othID + `" value="1"` + othChecked + `> duplicate_others_posts</label>`)
-	}
 }
 
 // === Advanced Tab ===
@@ -376,21 +307,6 @@ func stringOr(m map[string]string, key, fallback string) string {
 		return v
 	}
 	return fallback
-}
-
-func upper(s string) string {
-	if len(s) == 0 {
-		return s
-	}
-	out := make([]byte, len(s))
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c >= 'a' && c <= 'z' {
-			c -= 32
-		}
-		out[i] = c
-	}
-	return string(out)
 }
 
 // === JSON builder ===

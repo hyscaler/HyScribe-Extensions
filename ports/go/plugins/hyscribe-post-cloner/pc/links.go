@@ -22,11 +22,11 @@ func RowAction(wp Wp, settings *Settings, post *Post) string {
 	return `<a href="` + quickDuplicateURL(wp, post.ID) + `">` + EscHTML(label) + `</a>`
 }
 
-// quickDuplicateURL builds the PHP fallback URL for one-click duplication:
-// admin_post.php?action=mtphr_quick_duplicate&post={id}&_wpnonce={nonce}
+// quickDuplicateURL builds the URL for one-click duplication with a nonce
+// for CSRF protection, as the PHP original does.
 func quickDuplicateURL(wp Wp, postID int64) string {
-	_ = wp // nonce creation would go here when wired
-	return "admin-post.php?action=mtphr_quick_duplicate&amp;post=" + strconv.FormatInt(postID, 10)
+	nonce := wp.CreateNonce("mtphr_post_duplicator_duplicate_" + strconv.FormatInt(postID, 10))
+	return "admin-post.php?action=mtphr_quick_duplicate&amp;post=" + strconv.FormatInt(postID, 10) + "&amp;_wpnonce=" + nonce
 }
 
 // SettingsLink returns the HTML for the "Settings" link on the Plugins

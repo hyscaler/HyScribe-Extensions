@@ -110,6 +110,7 @@ func (f *fakeWp) GetPostTypeObject(pt string) *PostTypeInfo { return f.typeObjec
 func (f *fakeWp) SanitizeTitle(t string) string             { return t }
 func (f *fakeWp) WpKsesPost(h string) string                { return h }
 func (f *fakeWp) CurrentTime() string                       { return "2026-12-23 10:00:00" }
+func (f *fakeWp) CreateNonce(action string) string          { return "test_nonce_" + action }
 
 func TestDuplicateBasic(t *testing.T) {
 	wp := newFakeWp()
