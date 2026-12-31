@@ -152,6 +152,13 @@ fn without_referer(page: &str) -> String {
     }
 }
 
+/// PHP's page with the port's note under the token field, the one
+/// difference the port makes on purpose.
+fn with_note(page: &str) -> String {
+    let next = "</td></tr><tr><th scope=\"row\">Instagram Cache Timeout</th>";
+    page.replacen(next, &format!("{}{next}", token_note()), 1)
+}
+
 #[test]
 fn every_tab_of_every_state_prints_what_php_printed() {
     let recorded = rows("page");
@@ -164,7 +171,7 @@ fn every_tab_of_every_state_prints_what_php_printed() {
             get.push_str(&format!("&active_tab={tab}"));
         }
         let page = answer(&host, Callback::Page, &query_json(&get));
-        let recorded = without_referer(&text_of(&row[2]));
+        let recorded = with_note(&without_referer(&text_of(&row[2])));
         assert_eq!(without_referer(&page), recorded, "{state} {tab}");
     }
 }
@@ -244,7 +251,8 @@ fn the_screen_registers_getwid_s_page_sections_fields_and_settings() {
             ]
         );
         assert_eq!(s.fields.len(), 10);
-        assert_eq!(s.settings.len(), 67);
+        assert_eq!(s.settings.len(), 66);
+        assert!(s.settings.iter().all(|setting| setting.option != TOKEN));
         let sanitized = s
             .settings
             .iter()
@@ -292,14 +300,6 @@ fn another_extension_s_filter_decides_what_the_blocks_tab_shows() {
 }
 
 #[test]
-fn a_saved_token_clears_the_refresh_error() {
-    let host = site("changed");
-    let saved = BlockKit::invoke(Callback::TokenSaved.into(), Vec::new());
-    assert_eq!(saved, Ok(Value::Null));
-    assert!(host.state(|s| !s.options.contains_key(TOKEN_ERROR)));
-}
-
-#[test]
 fn a_query_that_is_not_an_object_asks_for_the_general_tab() {
     let host = site("default");
     let page = answer(&host, Callback::Page, "not json");
@@ -329,11 +329,9 @@ fn a_failing_host_fails_each_callback() {
         Callback::Mailchimp,
         Callback::Blocks,
         Callback::Notices,
-        Callback::TokenSaved,
     ];
     for call in [
         "options.get",
-        "options.delete",
         "superglobals.get",
         "context.get",
         "admin.settings-fields",

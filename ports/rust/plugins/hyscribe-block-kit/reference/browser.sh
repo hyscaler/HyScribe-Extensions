@@ -98,7 +98,7 @@ php_cli() { "$DOCKER" exec -i -u www-data -w "$WP" "$PHP_NAME" php "$@"; }
 token() {
   php_cli -r "require 'wp-load.php'; \$t = get_option( 'getwid_instagram_token' );
     echo ( new Getwid\\StringEncryption() )->decrypt( \$t ) === 'test-instagram-token' ? 'reads test-instagram-token' : 'reads another token',
-      \$t === 'test-instagram-token' ? ', stored as typed' : ', stored encrypted', \"\\n\";"
+      \$t === 'test-instagram-token' ? ', stored as typed' : ( '' === \$t ? ', stored empty' : ', stored encrypted' ), \"\\n\";"
 }
 
 echo "PHP WordPress"
@@ -159,7 +159,8 @@ echo "the screens, the saves, the page and the editor"
 browser compare /out/php.json /out/hyscribe.json || status=1
 echo "the stored options"
 # Known differences (README): the token PHP stores encrypted with the
-# site's salt, which HyScribe stores as typed, and the autoload of a row
+# site's salt, which HyScribe never saves, so its row stays as it was at
+# the start (checked below), and the autoload of a row
 # whose stored value was the default Getwid registers for it, which PHP's
 # update_option() adds again as `auto` where HyScribe updates it, keeping
 # its `on`.
@@ -174,8 +175,14 @@ else
 fi
 echo "the token, as PHP reads it"
 echo "PHP's: $(cat "$OUT/php-token.txt"); HyScribe's: $(cat "$OUT/hyscribe-token.txt")"
-grep -q '^reads test-instagram-token' "$OUT/php-token.txt" || status=1
-grep -q '^reads test-instagram-token, stored as typed' "$OUT/hyscribe-token.txt" || status=1
+grep -q '^reads test-instagram-token, stored encrypted' "$OUT/php-token.txt" || status=1
+grep -q '^reads another token, stored empty' "$OUT/hyscribe-token.txt" || status=1
+echo "the token row on HyScribe, against the start"
+if diff <(grep '^getwid_instagram_token	' "$OUT/start-rows.txt") <(grep '^getwid_instagram_token	' "$OUT/hyscribe-rows.txt"); then
+  echo 'unchanged'
+else
+  status=1
+fi
 echo "secrets in HyScribe's log"
 if grep -q -e test-instagram-token -e test-recaptcha-secret-key -e test-google-maps-key -e test-mailchimp-key "$OUT/hyscribe.log"; then
   echo 'a token or key is logged'; status=1

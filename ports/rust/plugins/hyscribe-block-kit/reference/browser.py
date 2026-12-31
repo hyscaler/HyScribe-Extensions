@@ -13,7 +13,11 @@
 #       the page <page> of the site as a visitor after the saves, and the
 #       screen as an editor
 #   browser.py compare <php.json> <hyscribe.json>
-#       exit 1 when the sides differ
+#       exit 1 when the sides differ, apart from the token field: HyScribe
+#       shows its note under it and never saves it, so after the General
+#       save PHP shows the typed token and HyScribe the stored one; the
+#       field's value on each screen is kept apart as `token` and checked
+#       for that
 # What a person saw is written into <out.json>: each screen's .wrap, its
 # notices, its status and address, and the console's errors.
 
@@ -191,6 +195,7 @@ def seen(browser, since, status):
         'status': status,
         'url': browser.js('location.pathname.replace(/\\.php$/, "") + location.search'),
         'wrap': browser.js('(document.querySelector(".wrap") || {}).outerHTML || null'),
+        'token': browser.js('(document.querySelector("#getwid_instagram_token") || {}).value ?? null'),
         'notices': browser.js('Array.from(document.querySelectorAll("#wpbody-content .notice p,'
                               ' #wpbody-content .updated p, #wpbody-content .error p"),'
                               ' p => p.textContent.trim())'),
@@ -283,13 +288,20 @@ def run(site, screen, page, out):
         json.dump(result, stream, indent=1, sort_keys=True)
 
 
+# HyScribe's note under the token field, and the refresh link the field
+# shows for a token that is not empty.
+NOTE = re.compile(r'<p class="description">The Instagram access token can only be changed on a WordPress site for now\.</p>\n\t\t')
+TOKEN = re.compile(r'(id="getwid_instagram_token" name="getwid_instagram_token" class="regular-text" value=")[^"]*')
+REFRESH = re.compile(r'\t\t\t<a href="[^"]*refresh_instagram_token2[^"]*" class="button button-default">Refresh Access Token</a>\n\t\t\t')
+
+
 def normalized(value):
     """A side's result with what differs by design made the same: hs-admin's
     addresses (its folder, and its screens without `.php`, the form's
     `options.php` among them), nonces, the referer settings_fields() keeps,
     and the plugin's folder in its files' URLs."""
     if isinstance(value, dict):
-        return {key: normalized(item) for key, item in value.items()}
+        return {key: normalized(item) for key, item in value.items() if key != 'token'}
     if isinstance(value, list):
         return [normalized(item) for item in value]
     if isinstance(value, str):
@@ -298,15 +310,34 @@ def normalized(value):
         value = value.replace('<form action="options.php"', '<form action="options"')
         value = re.sub(r'nonce=[0-9a-f]{10}', 'nonce=%nonce%', value)
         value = re.sub(r'(name="_wpnonce" value=")[0-9a-f]{10}', r'\1%nonce%', value)
+        value = REFRESH.sub('', TOKEN.sub(r'\1%token%', NOTE.sub('', value)))
         return re.sub(r'(name="_wp_http_referer" value=")[^"]*', r'\1%referer%', value)
     return value
 
 
+def tokens(result):
+    return {key: item['token'] for key, item in result.items() if isinstance(item, dict) and 'token' in item}
+
+
 def compare(php, hyscribe):
-    sides = []
+    sides, results = [], []
     for path in (php, hyscribe):
         with open(path) as stream:
-            sides.append(json.dumps(normalized(json.load(stream)), indent=1, sort_keys=True).splitlines())
+            results.append(json.load(stream))
+        sides.append(json.dumps(normalized(results[-1]), indent=1, sort_keys=True).splitlines())
+    # The token field: the same before the General save (empty, as stored
+    # at the start), then the typed token on PHP and the stored one, left
+    # unchanged, on HyScribe; HyScribe's note on each screen of the tab.
+    php_tokens, hs_tokens = tokens(results[0]), tokens(results[1])
+    saved = {'save-general', 'save-appearance-odd', 'save-appearance', 'save-blocks', 'after-general', 'after-appearance'}
+    expected = {key: ('' if key in saved and item is not None else item) for key, item in php_tokens.items()}
+    general = [key for key, item in results[0].items() if isinstance(item, dict) and item.get('token') is not None]
+    notes = all(NOTE.search(results[1][key]['wrap'] or '') for key in general)
+    typed = all(php_tokens[key] == 'test-instagram-token' for key in saved if php_tokens.get(key) is not None)
+    if hs_tokens != expected or not notes or not typed or not general:
+        print(f'token field: PHP {php_tokens}, HyScribe {hs_tokens}, note on every General screen: {notes}')
+        sys.exit(1)
+    print('token field: HyScribe shows the stored token with its note, PHP the typed one after its save')
     if sides[0] == sides[1]:
         print('PHP and HyScribe match')
         return

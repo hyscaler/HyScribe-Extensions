@@ -26,5 +26,5 @@ options = ["getwid_*", "getwid/*"]
 read = ["admin_email"]
 
 [hooks]
-actions = ["wp_enqueue_scripts", "admin_notices", "update_option_getwid_instagram_token"]
+actions = ["wp_enqueue_scripts", "admin_notices"]
 filters = ["render_block_getwid/media-text-slider", "render_block_getwid/testimonial", "render_block_getwid/banner"]

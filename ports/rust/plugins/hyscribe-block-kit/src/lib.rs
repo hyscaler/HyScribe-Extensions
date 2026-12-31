@@ -44,7 +44,6 @@ hyscribe_sdk::callbacks! {
         Blocks => admin::on_blocks,
         Sanitize => admin::on_sanitize,
         Notices => admin::on_notices,
-        TokenSaved => admin::on_token_saved,
     }
 }
 

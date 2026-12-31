@@ -4,6 +4,9 @@
 //! `options-general.php?page=getwid`): its tabs, sections and fields as
 //! PHP prints them, the settings `options.php` saves with their
 //! sanitizers, and the notices `InstagramTokenManager` and the page print.
+//! The Instagram token is shown but never saved: Getwid stores it
+//! encrypted with the site's salt, which an extension can neither read nor
+//! apply, so it is not registered and `options.php` leaves its row as it is.
 //! The markup keeps the white space of Getwid's templates.
 
 use alloc::format;
@@ -30,16 +33,15 @@ pub const TABS: [(&str, &str); 4] = [
     ("post_templates", "Post Templates"),
 ];
 
-/// The settings of the General and Appearance tabs, `registerFields()`:
-/// group, option and `type`.
-pub const SETTINGS: [(&str, &str, &str); 9] = [
+/// The settings of the General and Appearance tabs, `registerFields()`,
+/// but the token (see the module): group, option and `type`.
+pub const SETTINGS: [(&str, &str, &str); 8] = [
     (
         "getwid_appearance",
         "getwid_section_content_width",
         "number",
     ),
     ("getwid_appearance", SMOOTH, "boolean"),
-    ("getwid_general", TOKEN, "text"),
     ("getwid_general", "getwid_instagram_cache_timeout", "number"),
     ("getwid_general", "getwid_google_api_key", "text"),
     (
@@ -205,12 +207,6 @@ pub(crate) fn init() -> Result<(), String> {
         ));
     }
     done.push(hooks::on_action("admin_notices", Callback::Notices, 10, 0));
-    done.push(hooks::on_action(
-        "update_option_getwid_instagram_token",
-        Callback::TokenSaved,
-        10,
-        3,
-    ));
     done.into_iter()
         .collect::<Result<Vec<()>, _>>()
         .map(drop)
@@ -394,7 +390,17 @@ pub fn token_field(value: &str, connect: &str, refresh: Option<&str>) -> String 
         ));
     }
     out.push_str("\t\t</p>\n\t\t");
+    out.push_str(&token_note());
     out
+}
+
+/// The port's note under the token field, in Getwid's description markup:
+/// the token is not saved here.
+pub fn token_note() -> String {
+    format!(
+        "<p class=\"description\">{}</p>\n\t\t",
+        esc_html_t("The Instagram access token can only be changed on a WordPress site for now.")
+    )
 }
 
 /// The two Instagram links of the token field, before escaping: connect,
@@ -475,7 +481,8 @@ pub(crate) fn on_animation(_: Vec<Value>) -> Result<Value, String> {
 }
 
 /// The token field. Getwid decrypts the stored token with the site's salt,
-/// which an extension cannot read: a token is shown as stored.
+/// which an extension cannot read: a token is shown as stored, as PHP's
+/// decryption shows a token it cannot decrypt.
 pub(crate) fn on_token(_: Vec<Value>) -> Result<Value, String> {
     let token = stored(TOKEN, "")?;
     let nonce = auth::create_nonce(TOKEN_NONCE);
@@ -588,13 +595,6 @@ pub(crate) fn on_notices(_: Vec<Value>) -> Result<Value, String> {
         out.push_str(&instagram_notice("error", "Instagram: access denied."));
     }
     Ok(Value::from(out))
-}
-
-/// `InstagramTokenManager::update_option()`: a changed token clears the
-/// refresh's error.
-pub(crate) fn on_token_saved(_: Vec<Value>) -> Result<Value, String> {
-    options::delete(TOKEN_ERROR).map_err(why)?;
-    Ok(Value::Null)
 }
 
 #[cfg(test)]

@@ -257,7 +257,6 @@ fn the_plugin_hooks_the_enqueue_and_its_blocks() {
             ("render_block_getwid/testimonial".to_string(), 10, 1),
             ("render_block_getwid/banner".to_string(), 10, 1),
             ("admin_notices".to_string(), 10, 0),
-            ("update_option_getwid_instagram_token".to_string(), 10, 3),
         ]
     );
     assert_eq!(host.activate(), Ok(()));
