@@ -238,11 +238,25 @@ impl Added {
             hyscribe_sdk::Value::Json(json) => Json::parse(&json).unwrap_or_default(),
             _ => Json::Null,
         };
-        let added = Added::of(&answer);
+        let mut added = Added::of(&answer);
+        added.serve(&crate::services::Services::read().unwrap_or_default());
         let kept = added.encode();
         // `encode()` keeps within the room.
         let _kept = added_held(|held| held.put(&kept));
         Added::decode(&kept).unwrap_or_default()
+    }
+
+    /// The types the services register at `wpcf7_init`: `recaptcha`, a
+    /// block, while reCAPTCHA is active, ahead of another extension's, and
+    /// `turnstile` singular while Turnstile is.
+    fn serve(&mut self, services: &crate::services::Services) {
+        if services.recaptcha.is_some() {
+            self.0.retain(|(name, _)| name != "recaptcha");
+            self.0.insert(0, ("recaptcha".into(), Feature::Block.bit()));
+        }
+        if services.turnstile.is_some() {
+            self.0.push(("turnstile".into(), Feature::Singular.bit()));
+        }
     }
 
     /// `tag_type_supports( $type, $feature )` of a type this adds.
@@ -254,8 +268,8 @@ impl Added {
     /// Every type's name the scanner matches: Contact Form 7's, then these.
     fn kinds(&self) -> Vec<&str> {
         let own = TYPES.iter().map(|(kind, _)| *kind);
-        own.chain(self.0.iter().map(|(name, _)| name.as_str()))
-            .collect()
+        let added = self.0.iter().map(|(name, _)| name.as_str());
+        own.chain(added.filter(|name| !is_builtin(name))).collect()
     }
 }
 
@@ -267,10 +281,7 @@ pub fn supports(kind: &str, feature: Feature) -> bool {
 
 fn supported(kind: &str, feature: Feature, added: &Added) -> bool {
     let own = TYPES.iter().find(|(known, _)| *known == kind);
-    match own {
-        Some((_, features)) => features.contains(&feature),
-        None => added.supports(kind, feature),
-    }
+    own.is_some_and(|(_, features)| features.contains(&feature)) || added.supports(kind, feature)
 }
 
 /// A `WPCF7_FormTag`.

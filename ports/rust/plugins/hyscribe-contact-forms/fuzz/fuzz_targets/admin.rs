@@ -7,6 +7,7 @@
 
 use hyscribe_plugin_contact_forms::admin::list::{Listed, page};
 use hyscribe_plugin_contact_forms::admin::{Kses, Site};
+use hyscribe_plugin_contact_forms::services::Services;
 use libfuzzer_sys::fuzz_target;
 
 struct Fuzzed(String);
@@ -50,6 +51,18 @@ impl Site for Fuzzed {
     }
     fn bulk_validate(&self) -> (String, u64) {
         (String::new(), 0)
+    }
+    fn editor_panels(&self, panels: String, _: String) -> String {
+        panels
+    }
+    fn admin_footer(&self, _: String) -> String {
+        String::new()
+    }
+    fn copy(&self, new: String, _: String) -> String {
+        new
+    }
+    fn services(&self) -> Services {
+        Services::default()
     }
 }
 

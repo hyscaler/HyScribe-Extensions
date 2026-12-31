@@ -78,6 +78,8 @@ pub trait Site {
     /// `apply_filters( 'wpcf7_copy', $new, $this )` of the copy and the
     /// original as JSON: the copy other extensions answer, as JSON.
     fn copy(&self, new: String, original: String) -> String;
+    /// The services as their instances read the `wpcf7` option.
+    fn services(&self) -> crate::services::Services;
 }
 
 /// `wp_kses_no_null( $text )`: control characters but tabs and line
@@ -141,7 +143,7 @@ pub(crate) fn link(url: &str, text: &str, class: Option<&str>) -> String {
 }
 
 /// `wp_admin_notice( $message, array( 'type' => $type ) )`.
-fn notice(kind: &str, message: &str) -> String {
+pub(crate) fn notice(kind: &str, message: &str) -> String {
     format!("<div class=\"notice notice-{kind}\"><p>{message}</p></div>")
 }
 
@@ -182,7 +184,10 @@ fn version_le(a: &str, b: &str) -> bool {
 }
 
 /// The `wpcf7_admin_warnings` and `wpcf7_admin_notices` actions of `$page`,
-/// `$action` and the form shown, as Contact Form 7 hooks them.
+/// `$action` and the form shown, as Contact Form 7 hooks them: the
+/// configuration validator's reminder, reCAPTCHA's v2 keys on the
+/// Integration page, a form the user may not edit, then the warnings about
+/// Constant Contact and reCAPTCHA while they are active.
 pub(crate) fn notices(
     site: &dyn Site,
     here: &Here,
@@ -205,10 +210,38 @@ pub(crate) fn notices(
             ),
         ));
     }
+    let services = site.services();
+    if page == "wpcf7-integration" && services.v2v3 {
+        let text = translate(
+            "API keys for reCAPTCHA v3 are different from those for v2; keys for v2 do not work with the v3 API. You need to register your sites again to get new keys for v3. For details, see <a href=\"%s\">reCAPTCHA (v3)</a>.",
+        );
+        out.push_str(&notice(
+            "warning",
+            &text.replace("%s", "https://contactform7.com/recaptcha/"),
+        ));
+    }
     if form.is_some_and(|id| !site.can("wpcf7_edit_contact_form", Some(id))) {
         out.push_str(&notice(
             "warning",
             &translate("You are not allowed to edit this contact form."),
+        ));
+    }
+    if services.constant_contact.is_some() {
+        let text = translate(
+            "Contact Form 7 has completed the <a href=\"%1$s\">removal of the Constant Contact integration</a>. We recommend <a href=\"%2$s\">Brevo</a> as an alternative.",
+        );
+        let text = text
+            .replace("%1$s", "https://contactform7.com/2025/01/08/complete-removal-of-constant-contact-integration/")
+            .replace("%2$s", "https://contactform7.com/sendinblue-integration/");
+        out.push_str(&notice("warning", &text));
+    }
+    if services.recaptcha.is_some() {
+        let text = translate(
+            "<strong>Attention reCAPTCHA users:</strong> Google attempts to make all reCAPTCHA users migrate to reCAPTCHA Enterprise, meaning Google charges you for API calls exceeding the free tier. Contact Form 7 supports <a href=\"%s\">Cloudflare Turnstile</a>, and we recommend it unless you have reasons to use reCAPTCHA.",
+        );
+        out.push_str(&notice(
+            "warning",
+            &text.replace("%s", "https://contactform7.com/turnstile-integration/"),
         ));
     }
     let message = request(site, "message");

@@ -58,6 +58,9 @@ pub(crate) enum Plan {
     Write(Box<Write>, Then),
     /// The forms deleted, one after another, then what follows.
     Delete(Vec<u64>, Box<Plan>),
+    /// `WPCF7::update_option( $name, $value )` of each entry in order, then
+    /// what follows.
+    Update(Vec<(String, Json)>, Box<Plan>),
 }
 
 /// `wpcf7_superglobal()`' reading of a value: whitespace and NUL bytes off
@@ -270,7 +273,7 @@ fn save_form(site: &dyn Site, id: i64, form: Option<ContactForm>) -> Result<Opti
 
 /// `check_admin_referer( $action )`'s refusal of a nonce that is not the
 /// action's.
-fn expired(site: &dyn Site, action: &str) -> Option<Plan> {
+pub(crate) fn expired(site: &dyn Site, action: &str) -> Option<Plan> {
     let nonce = site.arg("_wpnonce").unwrap_or_default();
     match site.verify_nonce(&nonce, action) {
         true => None,

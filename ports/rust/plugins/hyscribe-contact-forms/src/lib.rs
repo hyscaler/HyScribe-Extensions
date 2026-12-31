@@ -5,9 +5,11 @@
 //! `[contact-form-7]` shortcode's forms, its styles and scripts, the
 //! feedback route's submissions and those posted without JavaScript, with
 //! their validation, spam checks and mail, the first form its activation
-//! saves, and its admin screens with their saves, scripts and styles. Its
-//! configuration validator and the modules for files, quizzes, CAPTCHAs and
-//! the services it talks to are not ported.
+//! saves, its admin screens with their saves, scripts and styles, and the
+//! Integration page with reCAPTCHA v3 and Cloudflare Turnstile. Its
+//! configuration validator, the modules for files, quizzes and its own
+//! CAPTCHA, and the other services it talks to (Brevo, Stripe, Constant
+//! Contact, Akismet) are not ported.
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
@@ -35,6 +37,7 @@ mod json;
 mod mail;
 mod posted;
 mod rest;
+pub mod services;
 mod sha256;
 mod submission;
 mod tags;
@@ -63,6 +66,10 @@ hyscribe_sdk::callbacks! {
         AdminScripts => admin::scripts::enqueue,
         UpdateForm => rest::update_contact_form,
         CanEdit => rest::can_edit,
+        RecaptchaScripts => services::enqueue_recaptcha,
+        ServiceTags => services::footer,
+        LoadIntegration => admin::host::load_integration,
+        Integration => admin::host::integration,
     }
 }
 
@@ -264,6 +271,14 @@ impl Plugin for ContactForm7 {
             hooks::on_action("load-contact_page_wpcf7", Cb::LoadAdmin, 10, 0),
             hooks::on_action("load-contact_page_wpcf7-new", Cb::LoadAdmin, 10, 0),
             hooks::on_action("admin_enqueue_scripts", Cb::AdminScripts, 10, 1),
+            hooks::on_action("wp_enqueue_scripts", Cb::RecaptchaScripts, 20, 0),
+            hooks::on_action("wp_footer", Cb::ServiceTags, 19, 0),
+            hooks::on_action(
+                "load-contact_page_wpcf7-integration",
+                Cb::LoadIntegration,
+                10,
+                0,
+            ),
         ];
         done.into_iter()
             .collect::<Result<Vec<()>, SdkError>>()

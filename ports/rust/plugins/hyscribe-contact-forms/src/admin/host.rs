@@ -32,6 +32,9 @@ pub(crate) struct Host {
     validated: (String, u64),
     /// The `admin_email` and `home` options.
     site: [String; 2],
+    /// The `wpcf7` option, and its services as their filters answer.
+    option: Json,
+    services: crate::services::Services,
 }
 
 fn text(value: Value) -> String {
@@ -67,13 +70,13 @@ impl Host {
         let read: Result<Vec<Option<Value>>, SdkError> =
             names.iter().map(|name| options::get(name)).collect();
         let mut read = read?.into_iter().map(|value| value.unwrap_or(Value::Null));
-        let bulk = match read.next() {
+        let option = match read.next() {
             Some(Value::Json(json)) => Json::parse(&json).unwrap_or_default(),
-            _ => Json::Null,
+            _ => Json::default(),
         };
         let mut text_of = || read.next().map(text).unwrap_or_default();
         let site = [text_of(), text_of()];
-        let bulk = bulk.get("bulk_validate").cloned().unwrap_or_default();
+        let bulk = option.get("bulk_validate").cloned().unwrap_or_default();
         let version = bulk.get("version").map(Json::string).unwrap_or_default();
         let invalid = bulk
             .get("count_invalid")
@@ -87,6 +90,8 @@ impl Host {
             locale: locale()?,
             site,
             validated: (version, invalid),
+            services: crate::services::Services::filtered(&option),
+            option,
         })
     }
 }
@@ -164,6 +169,9 @@ impl Site for Host {
             hooks::filter::<ContactForm7>("wpcf7_copy", Value::Json(new), &[Value::Json(original)]);
         json_of(answer)
     }
+    fn services(&self) -> crate::services::Services {
+        self.services.clone()
+    }
 }
 
 /// A filter's answer as JSON, `null` for one that is not.
@@ -174,8 +182,7 @@ fn json_of(answer: Value) -> String {
     }
 }
 
-/// `wpcf7_admin_menu()`: Contact and its pages; the Integration page waits
-/// for a service, as Contact Form 7 adds it only with one.
+/// `wpcf7_admin_menu()`: Contact and its pages, the Integration page last.
 pub(crate) fn menu() -> Result<(), SdkError> {
     let (read, edit) = ("wpcf7_read_contact_forms", "wpcf7_edit_contact_forms");
     let (forms, add) = (translate("Contact Forms"), translate("Add Contact Form"));
@@ -192,6 +199,15 @@ pub(crate) fn menu() -> Result<(), SdkError> {
         ),
         admin::add_submenu_page(parent, &forms, &forms, read, "wpcf7", Cb::Forms, None),
         admin::add_submenu_page(parent, &add, &add, edit, "wpcf7-new", Cb::AddNew, None),
+        admin::add_submenu_page(
+            parent,
+            &translate("Integration with External API"),
+            &translate("Integration"),
+            "wpcf7_manage_integration",
+            super::integration::SLUG,
+            Cb::Integration,
+            None,
+        ),
     ];
     added.into_iter().collect()
 }
@@ -269,7 +285,27 @@ fn run(site: &Host, plan: Plan) -> Result<(), String> {
             let then = delete(ids, *then, |id| posts::delete(id, true))?;
             run(site, then)
         }
+        Plan::Update(entries, then) => {
+            let option = super::integration::update(site.option.clone(), entries);
+            options::set("wpcf7", &Value::Json(option.encode()), None).map_err(why)?;
+            run(site, *then)
+        }
     }
+}
+
+/// `wpcf7_load_integration_page()`: a service's setup saved or reset.
+pub(crate) fn load_integration(_: Vec<Value>) -> Answer {
+    let done = Host::read()
+        .map_err(why)
+        .and_then(|site| super::integration::load(&site)?.map_or(Ok(()), |plan| run(&site, plan)));
+    let ended = done.or_else(|error| admin::wp_die(&wp::esc_html(&error), "", 501).map_err(why));
+    ended.map(|()| Value::Null)
+}
+
+/// `wpcf7_admin_integration_page()`.
+pub(crate) fn integration(_: Vec<Value>) -> Answer {
+    let site = Host::read().map_err(why)?;
+    super::integration::page(&site).map(Value::Text)
 }
 
 /// The forms deleted in order, then `then`; one that `one` does not delete

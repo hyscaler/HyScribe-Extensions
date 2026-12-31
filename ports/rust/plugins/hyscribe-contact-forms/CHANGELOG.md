@@ -2,6 +2,17 @@
 
 Every release note of this port carries the credit line below.
 
+## 6.2.6-9 (Unreleased)
+
+Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.
+
+- The Integration page is ported: each service's card as Contact Form 7 shows it, a service's own card with its notices, and the warnings about reCAPTCHA's v2 keys, Constant Contact's removal and reCAPTCHA Enterprise. reCAPTCHA's and Turnstile's setup forms save and reset their keys into the `wpcf7` option as PHP stores them, with their nonces and redirects; the secret key is shown masked and never printed or logged. The setup of Brevo, Stripe and Constant Contact answers 501.
+- reCAPTCHA v3 on forms: its scripts and inline settings, the token field and, on `wpcf7_spam`, the check against Google's `siteverify` with `wpcf7_recaptcha_threshold` and `wpcf7_recaptcha_verify_response`, as PHP scores and logs it.
+- Cloudflare Turnstile on forms: its scripts, the widget at the form's `[turnstile]` or before its fields, and the check against Cloudflare's `siteverify`.
+- Matched against PHP Contact Form 7 6.2.6 on WordPress 7.2 with test keys and a test verify server (`reference/integration-golden.php`, `reference/services-golden.php`). New fuzz target `verify`.
+- `reference/integration-browser.sh` checks both services end to end in a headless Chromium on a HyScribe release: the administrator sets them up through the Integration page, the form is sent with passing and failing tokens to a test verify server, and an editor is refused the page.
+- New permissions: `[http] hosts` `www.google.com` and `challenges.cloudflare.com`, the `wp_footer` action and `load-contact_page_wpcf7-integration`.
+
 ## 6.2.6-8 (Unreleased)
 
 Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.

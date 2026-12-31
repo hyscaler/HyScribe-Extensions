@@ -8,7 +8,10 @@
 // also defines wp_hash() as pluggable.php does, logging what it signs
 // under `wpcf7_submission` to /tmp/cf7-golden/hash.log the same way. Last,
 // a test add-on on the hooks Contact Form 7 fires for other plugins, over
-// HTTP or where a script defines CF7_GOLDEN_ADDON.
+// HTTP or where a script defines CF7_GOLDEN_ADDON. And a test server for
+// the verify requests of reCAPTCHA and Turnstile, which never reach the
+// real services: `pre_http_request` answers each by its token and logs it
+// to /tmp/cf7-golden/verify.log, for services-golden.php.
 
 add_filter(
 	'option_active_plugins',
@@ -352,6 +355,121 @@ if ( is_dir( '/tmp/cf7-golden' ) && ( 'cli' !== PHP_SAPI || defined( 'CF7_GOLDEN
 			$cf7_log( 'wpcf7_spam', $spam, $submission->get_status(), $submission->get_spam_log() );
 			$g = $submission->get_posted_data( 'g' );
 			return 'spam' === $g ? true : ( 'ham' === $g ? false : $spam );
+		},
+		10,
+		2
+	);
+}
+
+// The answers of the verify services' test server, by service and token:
+// status (0 for a request that fails) and body.
+function cf7_golden_verify_answers() {
+	$recaptcha = static fn ( $score ) => wp_json_encode( array( 'success' => true, 'challenge_ts' => '2026-12-31T00:00:00Z', 'hostname' => 'wp.test', 'score' => $score, 'action' => 'contactform' ) );
+	return array(
+		'recaptcha' => array(
+			'pass' => array( 200, $recaptcha( 0.9 ) ),
+			'low' => array( 200, $recaptcha( 0.1 ) ),
+			'equal' => array( 200, $recaptcha( 0.5 ) ),
+			'strscore' => array( 200, $recaptcha( '0.7' ) ),
+			'noscore' => array( 200, '{"success":true}' ),
+			'http-500' => array( 500, '{"success":true,"score":0.9}' ),
+			'wp-error' => array( 0, '' ),
+			'bad-json' => array( 200, '<html>not json</html>' ),
+		),
+		'turnstile' => array(
+			'pass' => array( 200, '{"success":true,"challenge_ts":"2026-12-31T00:00:00Z","hostname":"wp.test","error-codes":[],"action":"","cdata":""}' ),
+			'low' => array( 200, '{"success":false,"error-codes":["invalid-input-response"]}' ),
+			'strsuccess' => array( 200, '{"success":"false"}' ),
+			'http-500' => array( 500, '{"success":true}' ),
+			'wp-error' => array( 0, '' ),
+		),
+	);
+}
+
+add_filter(
+	'pre_http_request',
+	function ( $pre, $args, $url ) {
+		$services = array(
+			'https://www.google.com/recaptcha/api/siteverify' => 'recaptcha',
+			'https://challenges.cloudflare.com/turnstile/v0/siteverify' => 'turnstile',
+		);
+		if ( ! isset( $services[ $url ] ) ) {
+			return $pre;
+		}
+		$service = $services[ $url ];
+		$body = $args['body'];
+		$token = is_array( $body ) && is_string( $body['response'] ?? null ) ? $body['response'] : '';
+		list( $status, $answer ) = cf7_golden_verify_answers()[ $service ][ $token ] ?? array( 200, '{"success":false}' );
+		if ( is_dir( '/tmp/cf7-golden' ) ) {
+			$entry = array(
+				'url' => $url,
+				'method' => $args['method'],
+				'timeout' => $args['timeout'],
+				'body' => is_array( $body ) ? http_build_query( $body, '', '&' ) : $body,
+				'status' => $status,
+				'answer' => $answer,
+			);
+			file_put_contents( '/tmp/cf7-golden/verify.log', wp_json_encode( $entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n", FILE_APPEND );
+		}
+		if ( 0 === $status ) {
+			return new WP_Error( 'http_request_failed', 'The test server refused the request.' );
+		}
+		return array(
+			'headers' => array( 'content-type' => 'application/json' ),
+			'body' => $answer,
+			'response' => array( 'code' => $status, 'message' => get_status_header_desc( $status ) ),
+			'cookies' => array(),
+			'filename' => null,
+		);
+	},
+	10,
+	3
+);
+
+// The services' add-on, on the forms titled "Golden services ...": it logs
+// what reaches `wpcf7_spam` after the services' checks, and the verify
+// filters, and changes the threshold or the answer when `your-subject` asks.
+if ( is_dir( '/tmp/cf7-golden' ) && 'cli' !== PHP_SAPI ) {
+	$cf7_services_log = static function ( ...$entry ) {
+		file_put_contents( '/tmp/cf7-golden/hooks.log', wp_json_encode( $entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n", FILE_APPEND );
+	};
+	$cf7_services_form = static function () {
+		$form = WPCF7_ContactForm::get_current();
+		return $form && str_starts_with( $form->title(), 'Golden services' );
+	};
+	$cf7_services_asked = static function () {
+		$submission = WPCF7_Submission::get_instance();
+		return $submission ? (string) $submission->get_posted_data( 'your-subject' ) : '';
+	};
+	add_filter(
+		'wpcf7_spam',
+		function ( $spam, $submission ) use ( $cf7_services_log, $cf7_services_form ) {
+			if ( $cf7_services_form() ) {
+				$cf7_services_log( 'wpcf7_spam', $spam, $submission->get_spam_log() );
+			}
+			return $spam;
+		},
+		10,
+		2
+	);
+	add_filter(
+		'wpcf7_recaptcha_threshold',
+		function ( $threshold ) use ( $cf7_services_log, $cf7_services_form, $cf7_services_asked ) {
+			if ( ! $cf7_services_form() ) {
+				return $threshold;
+			}
+			$cf7_services_log( 'wpcf7_recaptcha_threshold', $threshold );
+			return 'addon-threshold' === $cf7_services_asked() ? 0.95 : $threshold;
+		}
+	);
+	add_filter(
+		'wpcf7_recaptcha_verify_response',
+		function ( $is_human, $response ) use ( $cf7_services_log, $cf7_services_form, $cf7_services_asked ) {
+			if ( ! $cf7_services_form() ) {
+				return $is_human;
+			}
+			$cf7_services_log( 'wpcf7_recaptcha_verify_response', $is_human, $response );
+			return 'addon-human' === $cf7_services_asked() ? true : $is_human;
 		},
 		10,
 		2

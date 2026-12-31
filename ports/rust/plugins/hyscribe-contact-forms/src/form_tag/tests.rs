@@ -325,3 +325,21 @@ fn type_names_are_sanitized_as_php_sanitizes_them() {
     }
     assert!(!supported("z", Feature::NameAttr, &added));
 }
+
+#[test]
+fn the_services_types_take_the_place_of_another_extension_s() {
+    let mut added = Added(Vec::from([("recaptcha".into(), 0), ("other".into(), 0)]));
+    let keys = crate::services::Keys::default();
+    let services = crate::services::Services {
+        recaptcha: Some(keys.clone()),
+        turnstile: Some(keys),
+        ..Default::default()
+    };
+    added.serve(&services);
+    let served = [
+        ("recaptcha".into(), Feature::Block.bit()),
+        ("other".into(), 0),
+        ("turnstile".into(), Feature::Singular.bit()),
+    ];
+    assert_eq!(added.0, served);
+}

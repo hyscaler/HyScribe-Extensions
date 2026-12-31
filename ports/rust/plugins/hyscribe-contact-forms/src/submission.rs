@@ -21,7 +21,7 @@ use crate::text::strip_ws;
 use crate::{ContactForm7, why};
 
 /// The base types whose submissions are ported.
-const PORTED: [&str; 14] = [
+const PORTED: [&str; 15] = [
     "text",
     "email",
     "url",
@@ -36,6 +36,7 @@ const PORTED: [&str; 14] = [
     "submit",
     "response",
     "hidden",
+    "turnstile",
 ];
 
 /// What `setup_meta_data()` keeps of the request.

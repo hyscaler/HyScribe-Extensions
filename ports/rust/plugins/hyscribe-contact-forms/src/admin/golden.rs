@@ -20,6 +20,7 @@ use crate::tests::unhex;
 const GOLDEN: &str = include_str!("../../tests/golden/admin.tsv");
 const ADDON: &str = include_str!("../../tests/golden/admin-addon.tsv");
 const SCRIPTS: &str = include_str!("../../tests/golden/admin-scripts.tsv");
+const INTEGRATION: &str = include_str!("../../tests/golden/integration.tsv");
 
 /// A form of the run: the form, its author's display name, its date, its
 /// stored `_config_validation` and its `_hash`.
@@ -219,6 +220,42 @@ fn saves_of(golden: &str) -> Vec<Case> {
     .collect()
 }
 
+/// `integration.tsv` (`reference/integration-golden.php`): its screens and
+/// saves, each with the `wpcf7` option it was recorded over.
+pub(crate) fn integration() -> Vec<(Case, Json)> {
+    let state = |name: &str| {
+        let rows = INTEGRATION
+            .lines()
+            .filter_map(|line| line.strip_prefix("state\t"));
+        let found = rows
+            .filter_map(|row| row.split_once('\t'))
+            .find(|(held, _)| *held == name);
+        Json::parse(&unhex(found.unwrap().1)).unwrap()
+    };
+    let rows = INTEGRATION
+        .lines()
+        .map(|line| line.split('\t').collect::<Vec<&str>>());
+    let cases = rows.filter_map(|f| {
+        let (page, query, posted) = match f[0] {
+            "page" => (f[3].into(), unhex(f[4]), "[]".into()),
+            "save" => (String::from("wpcf7-integration"), unhex(f[3]), unhex(f[4])),
+            _ => return None,
+        };
+        let case = Case {
+            name: f[1].into(),
+            user: f[2].parse().unwrap(),
+            page,
+            query,
+            posted,
+            filtered: f[5] == "1",
+            answer: unhex(f[6]),
+            hooks: None,
+        };
+        Some((case, state(f[7])))
+    });
+    cases.collect()
+}
+
 /// The case's query with the run's form IDs in place of `%form:<n>%`.
 pub(crate) fn fill(text: &str) -> String {
     let mut out = String::from(text);
@@ -247,6 +284,8 @@ pub(crate) struct Golden {
     pub(crate) log: core::cell::RefCell<Vec<String>>,
     /// What another extension answers `wpcf7_copy`, in place of the add-on.
     pub(crate) copy_answer: Option<String>,
+    /// The services of the case's `wpcf7` option.
+    pub(crate) services: crate::services::Services,
 }
 
 impl Golden {
@@ -289,6 +328,7 @@ impl Golden {
             addon: case.hooks.is_some(),
             log: Default::default(),
             copy_answer: None,
+            services: Default::default(),
         }
     }
 }
@@ -313,7 +353,8 @@ impl Site for Golden {
         self.uri.clone()
     }
     fn origin(&self) -> String {
-        "http://127.0.0.1:8081".into()
+        let origin = self.admin.split("/wp-admin/").next();
+        origin.unwrap_or_default().into()
     }
     fn arg(&self, name: &str) -> Option<String> {
         match self.posted.get(name) {
@@ -448,6 +489,9 @@ impl Site for Golden {
             ("addon_unknown", Json::text("kept out")),
         ]));
         Json::map(Vec::from([("properties", properties)])).encode()
+    }
+    fn services(&self) -> crate::services::Services {
+        self.services.clone()
     }
 }
 

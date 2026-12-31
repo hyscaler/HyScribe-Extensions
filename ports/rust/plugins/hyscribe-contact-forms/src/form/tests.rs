@@ -80,26 +80,6 @@ fn what_is_not_ported_refuses() {
         html.contains(" lang=\"\" dir=\"rtl\" "),
         "the site's direction"
     );
-    for keys in [r#"{"recaptcha":{"k":"s"}}"#, r#"{"turnstile":{"k":"s"}}"#] {
-        host.state(|state| {
-            state
-                .options
-                .insert("wpcf7".into(), Value::Json(keys.into()))
-        });
-        assert!(refused("[text t]"));
-    }
-    host.state(|state| {
-        state
-            .options
-            .insert("wpcf7".into(), Value::Json(r#"{"recaptcha":[]}"#.into()))
-    });
-    assert!(!refused("[text t]"));
-    host.state(|state| {
-        state
-            .options
-            .insert("wpcf7".into(), Value::Json("[".into()))
-    });
-    assert!(!refused("[text t]"));
     host.state(|state| state.fails.insert("options.get"));
     assert!(refused("[text t]"));
 }

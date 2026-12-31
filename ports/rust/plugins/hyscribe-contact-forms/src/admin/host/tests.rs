@@ -110,10 +110,14 @@ fn the_menu_and_capabilities_are_registered() {
     host.init().unwrap();
     host.state(|state| {
         let slugs: Vec<&str> = state.pages.iter().map(|page| page.slug.as_str()).collect();
-        assert_eq!(slugs, ["wpcf7-dashboard", "wpcf7", "wpcf7-new"]);
+        let integration = "wpcf7-integration";
+        assert_eq!(
+            slugs,
+            ["wpcf7-dashboard", "wpcf7", "wpcf7-new", integration]
+        );
         // `$admin_page_hooks` is the sanitized title of the parent menu.
         assert_eq!(state.pages[0].menu_title, "Contact");
-        for slug in ["wpcf7", "wpcf7-new"] {
+        for slug in ["wpcf7", "wpcf7-new", "wpcf7-integration"] {
             let load = format!("load-contact_page_{slug}");
             assert!(state.hooks().iter().any(|hook| hook.hook == load), "{load}");
         }
@@ -564,4 +568,81 @@ fn other_extensions_add_panels_and_print_at_the_foot() {
     host.add("wpcf7_admin_footer", 10, |_| Value::Null);
     let editor = shown(&host, "{\"post\":\"7001\"}", forms);
     assert!(!editor.contains("contact-form-editor-tabs"), "{editor}");
+}
+
+/// `$_REQUEST`: the query and what was posted.
+fn merged(posted: &str, request: &str) -> String {
+    let mut both = Json::parse(request).unwrap();
+    if let (Json::Map(held), Some(Json::Map(more))) = (&mut both, Json::parse(posted)) {
+        held.extend(more);
+    }
+    both.encode()
+}
+
+/// The Integration page's `load-` with `$_POST` and the query `request`,
+/// the host failing `fails`.
+fn integration_load(
+    posted: &str,
+    request: &str,
+    fails: &[&'static str],
+) -> (TestHost<ContactForm7>, Answer) {
+    let host = site(&["manage_options"], posted);
+    ask(&host, request, &merged(posted, request));
+    host.state(|state| state.fails.extend(fails));
+    let ended = load_integration(Vec::new());
+    (host, ended)
+}
+
+#[test]
+fn a_service_s_setup_is_stored_as_php_stores_it() {
+    let posted = r#"{"_wpnonce":"nonce-wpcf7-recaptcha-setup","sitekey":"test-site","secret":"test-secret"}"#;
+    let request = r#"{"page":"wpcf7-integration","service":"recaptcha","action":"setup"}"#;
+    let (host, ended) = integration_load(posted, request, &[]);
+    assert_eq!(ended, Ok(Value::Null));
+    host.state(|state| {
+        let stored = r#"{"bulk_validate":{"version":"6.2.6","count_invalid":1},"recaptcha":{"test-site":"test-secret"}}"#;
+        assert_eq!(state.options.get("wpcf7"), Some(&Value::Json(stored.into())));
+        let to = "http://127.0.0.1:8081/wp-admin/admin.php?page=wpcf7-integration&service=recaptcha&message=success";
+        let sent = state.answer.take();
+        assert_eq!(sent, Some(Sent::Redirect(to.into(), 302, "WordPress".into())));
+    });
+    // A page with nothing posted goes on to the screen.
+    let (host, ended) = integration_load("{}", request, &[]);
+    assert_eq!(ended, Ok(Value::Null));
+    assert_eq!(host.state(|state| state.answer.take()), None);
+    // Setting up a service the port does not talk to ends the request.
+    let brevo = r#"{"page":"wpcf7-integration","service":"sendinblue","action":"setup"}"#;
+    let (host, _) = integration_load("{}", brevo, &[]);
+    let ended = host.state(|state| state.answer.take());
+    assert!(matches!(ended, Some(Sent::Died(_, _, 501))), "{ended:?}");
+    // What the host fails ends it as well.
+    for fails in [&["options.update"][..], &["options.get"]] {
+        let (host, ended) = integration_load(posted, request, fails);
+        assert_eq!(ended, Ok(Value::Null));
+        let died = host.state(|state| state.answer.take());
+        assert!(matches!(died, Some(Sent::Died(_, _, 501))), "{died:?}");
+    }
+    let (_, ended) = integration_load(posted, request, &["options.get", "admin.wp-die"]);
+    assert!(ended.is_err());
+    // A request URI the port cannot read ends it too.
+    let host = site(&["manage_options"], posted);
+    let uri = b"/wp-admin/admin.php?page=wpcf7-integration&x[]=1".to_vec();
+    host.state(|state| state.server.insert("REQUEST_URI".into(), Some(uri)));
+    ask(&host, request, &merged(posted, request));
+    assert_eq!(load_integration(Vec::new()), Ok(Value::Null));
+    let died = host.state(|state| state.answer.take());
+    assert!(matches!(died, Some(Sent::Died(_, _, 501))), "{died:?}");
+}
+
+#[test]
+fn the_integration_page_is_printed_for_its_menu() {
+    let host = site(&["manage_options"], "{}");
+    let request = r#"{"page":"wpcf7-integration"}"#;
+    let printed = shown(&host, request, integration);
+    assert!(
+        printed.starts_with("<div class=\"wrap\" id=\"wpcf7-integration\">"),
+        "{printed}"
+    );
+    host.state(|state| state.fails.insert("options.get"));
+    assert!(integration(Vec::new()).is_err());
 }

@@ -35,6 +35,15 @@
 // and `errors` rows: what WPCF7_ConfigValidator's restore() and
 // collect_error_messages(), entities decoded, make of a stored
 // `_config_validation` (case, stored value as JSON, messages as JSON).
+//
+// Run by integration-golden.php, which defines CF7_GOLDEN_INTEGRATION, it
+// runs the Integration page's cases, each over a state of the `wpcf7`
+// option that the run commits before the case's process starts, as the
+// services read it when they load, and puts back after: `state` rows
+// first (name, the option as JSON), then `page` and `save` rows whose
+// last field is the state; a save's answer has the option as it is
+// stored after it (`option`, serialized, hex) in place of the forms'
+// rows. A user who may not open the page gets admin.php's refusal.
 
 const USERS = array(
 	1 => 'administrator',
@@ -51,6 +60,9 @@ function cf7_golden_mask( $text ) {
 	$new = (int) get_option( 'cf7_golden_new' );
 	$ids = array_merge( array( -1, 999999 ), cf7_golden_forms(), $new ? array( $new ) : array() );
 	$actions = array( 'bulk-posts', 'wpcf7-bulk-validate', 'closedpostboxes', 'meta-box-order' );
+	foreach ( array( 'recaptcha', 'turnstile', 'sendinblue', 'stripe', 'constant-contact' ) as $service ) {
+		$actions[] = "wpcf7-$service-setup";
+	}
 	foreach ( $ids as $id ) {
 		foreach ( array( 'save', 'copy', 'delete' ) as $verb ) {
 			$actions[] = "wpcf7-$verb-contact-form_$id";
@@ -149,6 +161,9 @@ function cf7_golden_cases() {
 	$cases[] = array( 'delete-bulk-author', 802, 'wpcf7', 'action=delete&post[]=%form:1%&_wpnonce=%nonce:bulk-posts%', array() );
 	$cases[] = array( 'delete-bulk-none', 1, 'wpcf7', 'action=delete&post[]=999999&_wpnonce=%nonce:bulk-posts%', array() );
 	$cases[] = array( 'delete-bad-nonce', 1, 'wpcf7', 'action=delete', array( 'post_ID' => '%form:1%', '_wpnonce' => 'bad' ) );
+	if ( defined( 'CF7_GOLDEN_INTEGRATION' ) ) {
+		return cf7_golden_integration_cases();
+	}
 	if ( defined( 'CF7_GOLDEN_SCRIPTS' ) ) {
 		$cases = array();
 		foreach ( array( 1, 801, 802 ) as $user ) {
@@ -335,13 +350,20 @@ function cf7_golden_case( $case ) {
 	$printed = cf7_golden_raw( ob_get_clean(), $raw );
 	if ( null === $posted ) {
 		$out = null === $answer ? $printed : cf7_golden_json( $answer );
-		echo "page\t$name\t$user\t$page\t", bin2hex( $query ), "\t", $filtered ? 1 : 0, "\t", bin2hex( cf7_golden_mask( $out ) ), cf7_golden_hooks(), "\n";
+		$state = isset( $case[10] ) ? "\t" . $case[10] : '';
+		echo "page\t$name\t$user\t$page\t", bin2hex( $query ), "\t", $filtered ? 1 : 0, "\t", bin2hex( cf7_golden_mask( $out ) ), cf7_golden_hooks(), $state, "\n";
 	} else {
 		$new = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(ID) FROM $wpdb->posts WHERE ID > %d AND post_type = 'wpcf7_contact_form'", $before ) );
 		if ( $new ) {
 			update_option( 'cf7_golden_new', $new );
 		}
 		$answer = $answer ?? array( 'printed' => $printed );
+		if ( defined( 'CF7_GOLDEN_INTEGRATION' ) ) {
+			$answer['option'] = bin2hex( (string) $wpdb->get_var( "SELECT option_value FROM $wpdb->options WHERE option_name = 'wpcf7'" ) );
+			echo "save\t$name\t$user\t", bin2hex( $query ), "\t", bin2hex( cf7_golden_mask( cf7_golden_json( $posted ) ) ), "\t0\t", bin2hex( cf7_golden_mask( cf7_golden_json( $answer ) ) ), "\t", $case[10], "\n";
+			$wpdb->query( 'ROLLBACK' );
+			return;
+		}
 		$answer['rows'] = array();
 		foreach ( array_filter( array_merge( cf7_golden_forms(), array( $new ) ) ) as $id ) {
 			$post = get_post( $id );
@@ -634,14 +656,38 @@ if ( isset( $argv[1] ) ) {
 	require '/var/www/html/wp-load.php';
 	$cf7_golden = cf7_golden_request( (int) $argv[1] );
 	require_once ABSPATH . 'wp-admin/includes/admin.php';
-	require ABSPATH . 'wp-admin/menu.php';
+	try {
+		require ABSPATH . 'wp-admin/menu.php';
+	} catch ( CF7_Golden_Stop $stop ) {
+		// admin.php's refusal of a page the user may not open.
+		list( $name, $user, $page, $query ) = $cf7_golden;
+		$state = isset( $cf7_golden[10] ) ? "\t" . $cf7_golden[10] : '';
+		if ( null === ( $cf7_golden[4] ?? null ) ) {
+			echo "page\t$name\t$user\t$page\t", bin2hex( $query ), "\t0\t", bin2hex( $stop->getMessage() ), $state, "\n";
+		} else {
+			echo "save\t$name\t$user\t", bin2hex( $query ), "\t", bin2hex( cf7_golden_mask( cf7_golden_json( $cf7_golden[4] ) ) ), "\t0\t", bin2hex( $stop->getMessage() ), $state, "\n";
+		}
+		return;
+	}
 	cf7_golden_case( $cf7_golden );
 	return;
 }
 require '/var/www/html/wp-load.php';
 cf7_golden_setup();
-foreach ( array_keys( cf7_golden_cases() ) as $index ) {
+$cf7_golden_option = get_option( 'wpcf7' );
+if ( defined( 'CF7_GOLDEN_INTEGRATION' ) ) {
+	foreach ( cf7_golden_states() as $state => $entries ) {
+		echo "state\t$state\t", bin2hex( cf7_golden_json( cf7_golden_state( $cf7_golden_option, $state ) ) ), "\n";
+	}
+}
+foreach ( cf7_golden_cases() as $index => $case ) {
+	if ( isset( $case[10] ) ) {
+		update_option( 'wpcf7', cf7_golden_state( $cf7_golden_option, $case[10] ) );
+	}
 	passthru( 'php ' . escapeshellarg( $argv[0] ) . ' ' . $index );
+	if ( isset( $case[10] ) ) {
+		false === $cf7_golden_option ? delete_option( 'wpcf7' ) : update_option( 'wpcf7', $cf7_golden_option );
+	}
 }
 if ( defined( 'CF7_GOLDEN_SCRIPTS' ) ) {
 	passthru( 'php ' . escapeshellarg( $argv[0] ) . ' rest' );

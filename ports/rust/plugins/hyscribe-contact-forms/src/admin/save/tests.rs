@@ -20,6 +20,7 @@ fn compare(plan: &Plan, php: &Json, (name, filtered): (&str, bool)) {
                 "{name}"
             );
         }
+        Plan::Update(..) => panic!("{name}: no form save updates the option"),
         Plan::Redirect(url) => {
             assert_eq!(
                 php.get("redirect"),

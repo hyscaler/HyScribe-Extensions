@@ -194,30 +194,50 @@ pub(crate) fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> 
 /// as JSON, its `spam_log` what `add_spam_log()` logged so far, and the
 /// form as JSON, its answer taken as PHP's `if` takes it; last the
 /// disallowed list, which Contact Form 7 checks on `wpcf7_spam` after
-/// the filters other plugins add as they load. The nonce is checked only
-/// for `subscribers_only`, whose submitters `submit()` let through and
-/// this skips, as PHP returns before the filter.
+/// the filters other plugins add as they load. reCAPTCHA's check and then
+/// Turnstile's run first, at 9, each where nothing marked the submission
+/// spam before it. The nonce is checked only for `subscribers_only`,
+/// whose submitters `submit()` let through and this skips, as PHP returns
+/// before the filter.
 pub(crate) fn spam(submission: &Submission<'_>) -> Result<bool, String> {
     if submission.form.is_true("subscribers_only") {
         return Ok(false);
     }
     let short = submission.meta.user_agent.len() < 2;
-    let reason = || translate("User-Agent string is unnaturally short.");
-    let log = short.then(|| {
-        let entry = [
+    let mut log = Vec::new();
+    if short {
+        let reason = translate("User-Agent string is unnaturally short.");
+        log.push(Json::map(Vec::from([
             ("agent", Json::text("wpcf7")),
-            ("reason", Json::Text(reason())),
-        ];
-        Json::map(Vec::from(entry))
-    });
+            ("reason", Json::Text(reason)),
+        ])));
+    } else {
+        let services = crate::services::Services::read()?;
+        let token = |name: &str| match submission.post.get(name) {
+            Some(Json::Text(text)) => {
+                String::from(crate::text::strip_ws(&crate::admin::no_null(text)))
+            }
+            _ => String::new(),
+        };
+        let (recaptcha, turnstile) = (&services.recaptcha, &services.turnstile);
+        let recaptcha = recaptcha.as_ref().and_then(|keys| {
+            crate::services::recaptcha_spam(keys, &token("_wpcf7_recaptcha_response"))
+        });
+        let entry = recaptcha.or_else(|| {
+            let keys = turnstile.as_ref()?;
+            crate::services::turnstile_spam(keys, &token("_wpcf7_turnstile_response"))
+        });
+        log.extend(entry);
+    }
+    let marked = !log.is_empty();
     let mut crossing = submission_entries(submission, "init", "")?;
-    crossing.push(("spam_log", Json::List(log.into_iter().collect())));
+    crossing.push(("spam_log", Json::List(log)));
     let form = full_form_json(submission.form, submission.tags());
     let args = [
         Value::Json(Json::map(crossing).encode()),
         Value::Json(form.encode()),
     ];
-    let spam = hooks::filter::<ContactForm7>("wpcf7_spam", Value::Bool(short), &args);
+    let spam = hooks::filter::<ContactForm7>("wpcf7_spam", Value::Bool(marked), &args);
     Ok(crate::assets::truthy(&spam) || submission.disallowed()?)
 }
 

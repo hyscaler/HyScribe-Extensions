@@ -22,6 +22,13 @@
 #                                           alert and the dry run; or a save
 #                                           of the first form as it is, or
 #                                           after a text field's tag
+#   browser.py integration <site> <out.json>
+#                                           the Integration page as the
+#                                           administrator: reCAPTCHA and
+#                                           Turnstile set up through their
+#                                           forms, then the form sent with
+#                                           passing and failing tokens, and
+#                                           the page refused to an editor
 #   browser.py sink <port> <log>            a mail relay on 127.0.0.1 that
 #                                           keeps each message's envelope
 #   browser.py compare <php.json> <hyscribe.json>
@@ -36,9 +43,11 @@
 import json
 import os
 import re
+import shutil
 import socketserver
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -53,11 +62,14 @@ class Browser:
     """One headless Chromium and one page, driven over the DevTools pipe."""
 
     def __init__(self):
+        # A profile of its own: one left by an earlier browser of the same
+        # run would hand the new one over to it.
+        self.profile = tempfile.mkdtemp(prefix='cf7-browser-')
         to_chrome, self.commands = os.pipe()
         self.answers, from_chrome = os.pipe()
         flags = ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run',
                  '--disable-background-networking', '--disable-extensions',
-                 '--remote-debugging-pipe', '--user-data-dir=/tmp/cf7-browser', 'about:blank']
+                 '--remote-debugging-pipe', f'--user-data-dir={self.profile}', 'about:blank']
         # Chromium reads the protocol from descriptor 3 and writes to 4.
         line = f'exec "$0" "$@" 3<&{to_chrome} 4>&{from_chrome}'
         self.process = subprocess.Popen(['sh', '-c', line, CHROME, *flags],
@@ -162,6 +174,7 @@ class Browser:
     def close(self):
         self.process.kill()
         self.process.wait()
+        shutil.rmtree(self.profile, ignore_errors=True)
 
 
 def fields(form, values):
@@ -169,10 +182,10 @@ def fields(form, values):
     return [(f'{form} [name="{name}"]', value) for name, value in values]
 
 
-def log_in(browser, site):
+def log_in(browser, site, user=ADMIN):
     browser.goto(f'{site}/wp-login.php')
-    browser.type('#user_login', ADMIN[0])
-    browser.type('#user_pass', ADMIN[1])
+    browser.type('#user_login', user[0])
+    browser.type('#user_pass', user[1])
     since = len(browser.events)
     browser.click('#wp-submit')
     browser.wait_event('Page.loadEventFired', since)
@@ -560,6 +573,148 @@ def compare(php, hyscribe):
     sys.exit(1)
 
 
+# The services' test keys; integration-browser.sh's verify server answers
+# for them, and no real key is used.
+KEYS = {'recaptcha': ('test-recaptcha-site-key', 'test-recaptcha-secret-key-0123'),
+        'turnstile': ('test-turnstile-site-key', 'test-turnstile-secret-key-4567')}
+
+# The services' API scripts, which load from their own hosts, are blocked;
+# these stand in for them: reCAPTCHA's execute() answers the run's token and
+# each Turnstile widget gets the hidden field the real one adds.
+STUBS = """
+window.grecaptcha = {ready: f => f(), execute: () => Promise.resolve(window.cf7Tokens.recaptcha)};
+window.turnstile = {reset: () => {}};
+document.addEventListener('DOMContentLoaded', () => {
+  for (const box of document.querySelectorAll('.cf-turnstile')) {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = box.dataset.responseFieldName;
+    input.value = window.cf7Tokens.turnstile;
+    box.appendChild(input);
+  }
+});
+"""
+
+SERVICE_TAGS = re.compile(r'<script\b[^>]*\bid=["\'](google-recaptcha-js|wpcf7-recaptcha-js(?:-before)?|cloudflare-turnstile-js(?:-after)?)["\']')
+
+
+def loaded(browser, since):
+    """The status of the document a navigation from `since` loaded."""
+    try:
+        browser.wait_event('Page.loadEventFired', since)
+    except RuntimeError:
+        state = browser.js('[location.href, document.readyState, document.body.innerText.slice(0, 600)]')
+        raise RuntimeError(f'no page loaded: {state}')
+    answered = [event['params']['response']['status'] for event in browser.events[since:]
+                if event.get('method') == 'Network.responseReceived'
+                and event['params'].get('type') == 'Document']
+    return answered[-1] if answered else None
+
+
+def setup(browser, admin, service):
+    """A service set up from its card, then its setup form again."""
+    sitekey, secret = KEYS[service]
+    # The card's link is followed by address: a page the admin's own link
+    # opens starts a cross-document view transition, which headless
+    # Chromium leaves running, so the page under it takes no clicks.
+    browser.goto(f'{admin}?page=wpcf7-integration')
+    link = browser.js(f'document.querySelector("#{service} .inside a.button").href')
+    since = len(browser.events)
+    browser.call('Page.navigate', {'url': link})
+    done = {'form_status': loaded(browser, since),
+            'form_url': browser.js('location.search')}
+    browser.type('#sitekey', sitekey)
+    browser.type('#secret', secret)
+    since = len(browser.events)
+    browser.click('#submit')
+    done['saved_status'] = loaded(browser, since)
+    done['saved_url'] = browser.js('location.search')
+    done['notices'] = browser.js('Array.from(document.querySelectorAll(".notice p"), p => p.textContent.trim())')
+    done['card'] = browser.js(f'document.querySelector("#{service}").className')
+    browser.goto(f'{admin}?page=wpcf7-integration&service={service}&action=setup')
+    done['shown'] = browser.js('Array.from(document.querySelectorAll(".form-table td"), td => td.textContent.trim())')
+    done['secret_in_page'] = secret in browser.js('document.documentElement.outerHTML')
+    done['reset'] = browser.js('!!document.querySelector("#reset")')
+    return done
+
+
+def integration(site, out):
+    """reCAPTCHA and Turnstile set up through the Integration page, the form
+    sent with each pair of tokens, and the page as an editor; exit 1 when
+    what the browser saw is not what Contact Form 7 shows."""
+    result = {}
+    # One browser for the whole run, its cookies cleared between the
+    # administrator, the visitor and the editor.
+    browser = Browser()
+    admin = f'{site}/hs-admin/admin'
+    try:
+        log_in(browser, site)
+        browser.goto(f'{admin}?page=wpcf7-integration')
+        result['cards'] = browser.js('Array.from(document.querySelectorAll(".card"), c => [c.id, c.className])')
+        for service in KEYS:
+            result[service] = setup(browser, admin, service)
+        browser.goto(f'{admin}?page=wpcf7-integration')
+        result['cards_after'] = browser.js('Array.from(document.querySelectorAll(".card"), c => [c.id, c.className])')
+        result['warnings'] = browser.js('Array.from(document.querySelectorAll(".notice-warning p"), p => p.textContent.trim())')
+        with urllib.request.urlopen(site + '/?page_id=100', timeout=30) as answer:
+            result['tags'] = SERVICE_TAGS.findall(answer.read().decode())
+        browser.call('Network.clearBrowserCookies')
+        blocked = ['*www.google.com/recaptcha/api.js*', '*challenges.cloudflare.com/turnstile/v0/api.js*']
+        browser.call('Network.setBlockedURLs', {'urls': blocked})
+        result['submissions'] = []
+        for recaptcha, turnstile in (('pass', 'pass'), ('low', 'pass'), ('pass', 'fail')):
+            tokens = json.dumps({'recaptcha': recaptcha, 'turnstile': turnstile})
+            script = browser.call('Page.addScriptToEvaluateOnNewDocument',
+                                  {'source': f'window.cf7Tokens = {tokens};' + STUBS})['identifier']
+            sent = submission(browser, site, '/?page_id=100', VALID)
+            sent['tokens'] = [recaptcha, turnstile]
+            result['submissions'].append(sent)
+            browser.call('Page.removeScriptToEvaluateOnNewDocument', {'identifier': script})
+        log_in(browser, site, ('editor', ADMIN[1]))
+        since = len(browser.events)
+        browser.call('Page.navigate', {'url': f'{admin}?page=wpcf7-integration'})
+        result['editor'] = {'status': loaded(browser, since),
+                            'text': browser.js('document.body.textContent.trim()')}
+    finally:
+        browser.close()
+    with open(out, 'w') as stream:
+        json.dump(result, stream, indent=1)
+    # The saves send back to `message=success`, which the admin's canonical
+    # URL then takes out of the address bar, as in WordPress.
+    expected = {
+        'recaptcha': {'form_status': 200, 'form_url': '?page=wpcf7-integration&service=recaptcha&action=setup',
+                      'saved_status': 200, 'saved_url': '?page=wpcf7-integration&service=recaptcha',
+                      'saved': True, 'card': 'card active',
+                      'shown': ['test-recaptcha-site-key', 'test**********************0123'],
+                      'secret_in_page': False, 'reset': True},
+        'turnstile': {'form_status': 200, 'form_url': '?page=wpcf7-integration&service=turnstile&action=setup',
+                      'saved_status': 200, 'saved_url': '?page=wpcf7-integration&service=turnstile',
+                      'saved': True, 'card': 'card active',
+                      'shown': ['test-turnstile-site-key', 'test**********************4567'],
+                      'secret_in_page': False, 'reset': True},
+    }
+    failed = []
+    for service, want in expected.items():
+        seen = dict(result[service], saved='Settings saved.' in result[service]['notices'])
+        seen.pop('notices')
+        if seen != want:
+            failed.append(service)
+    statuses = [sent['after']['status'] for sent in result['submissions']]
+    if statuses != ['sent', 'spam', 'spam']:
+        failed.append(f'submissions {statuses}')
+    tags = ['cloudflare-turnstile-js', 'cloudflare-turnstile-js-after', 'google-recaptcha-js',
+            'wpcf7-recaptcha-js-before', 'wpcf7-recaptcha-js']
+    if result['tags'] != tags:
+        failed.append(f'tags {result["tags"]}')
+    editor = result['editor']
+    if editor['status'] != 403 or 'Sorry, you are not allowed to access this page.' not in editor['text']:
+        failed.append(f'editor {editor}')
+    if failed:
+        print('differs:', ', '.join(failed))
+        sys.exit(1)
+    print('the Integration page, both services and the editor\'s refusal are as Contact Form 7 shows them')
+
+
 class Relay(socketserver.StreamRequestHandler):
     """Enough of SMTP to take a message: each one's sender and recipients
     are appended to the log as a JSON line."""
@@ -606,4 +761,6 @@ def sink(port, log):
 
 if __name__ == '__main__':
     command, *args = sys.argv[1:]
-    {'activate': activate, 'check': check, 'admin': admin, 'compare': compare, 'sink': sink}[command](*args)
+    commands = {'activate': activate, 'check': check, 'admin': admin, 'compare': compare,
+                'integration': integration, 'sink': sink}
+    commands[command](*args)

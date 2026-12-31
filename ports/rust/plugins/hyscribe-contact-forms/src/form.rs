@@ -10,7 +10,7 @@ use alloc::vec::Vec;
 
 use hyscribe_sdk::format::{esc_attr, esc_html};
 use hyscribe_sdk::i18n::translate;
-use hyscribe_sdk::{ObjectKind, Value, auth, hooks, meta, options, query};
+use hyscribe_sdk::{ObjectKind, Value, auth, hooks, meta, query};
 
 use crate::escape::esc_url;
 use crate::form_tag::{FormTag, Piece, pieces, scan};
@@ -19,6 +19,7 @@ use crate::formatter::{
 };
 use crate::json::Json;
 use crate::posted::Posted;
+use crate::services::Services;
 use crate::tags::{Render, reference};
 use crate::text::{Att, sanitize_html_class};
 use crate::{ContactForm7, VERSION, why};
@@ -352,15 +353,7 @@ pub fn form_html(
             esc_html(&notice)
         ));
     }
-    let integrations = options::get("wpcf7").map_err(why)?;
-    if let Some(Value::Json(json)) = integrations {
-        let option = Json::parse(&json).unwrap_or(Json::Null);
-        let keyed =
-            |name: &str| matches!(option.get(name), Some(Json::Map(keys)) if !keys.is_empty());
-        if keyed("recaptcha") || keyed("turnstile") {
-            return Err("reCAPTCHA and Turnstile are not ported".into());
-        }
-    }
+    let services = crate::services::Services::read()?;
     *found += 1;
     let unit_tag = match page.in_loop {
         Some(post) => format!("wpcf7-f{}-p{post}-o{found}", form.id),
@@ -441,11 +434,27 @@ pub fn form_html(
         "<form {}>\n",
         crate::text::format_atts(&form_atts)
     ));
-    html.push_str(&hidden_fields(form, &unit_tag, page));
+    html.push_str(&hidden_fields(form, &unit_tag, page, &services));
     let mut render = Render::new(atts.clone());
     render.posted = posted;
-    render.form = full_form_json(form, &scan(&form.form));
-    html.push_str(&replace_all_form_tags(&form.form, &mut render)?);
+    let tags = scan(&form.form);
+    render.form = full_form_json(form, &tags);
+    render.services = services;
+    let elements = replace_all_form_tags(&form.form, &mut render)?;
+    // `wpcf7_turnstile_prepend_widget()` on `wpcf7_form_elements`.
+    if let (Some(keys), false) = (
+        &render.services.turnstile,
+        tags.iter().any(|tag| tag.kind == "turnstile"),
+    ) {
+        let tag = FormTag {
+            kind: "turnstile".into(),
+            basetype: "turnstile".into(),
+            ..FormTag::default()
+        };
+        html.push_str(&crate::services::turnstile_widget(keys, &tag));
+        html.push_str("\n\n");
+    }
+    html.push_str(&elements);
     if render.responses == 0 {
         html.push_str(&render.response());
     }
@@ -486,7 +495,7 @@ fn short_lang(lang: &str) -> Option<&str> {
 }
 
 /// `form_hidden_fields()`: with `subscribers_only` the nonce is active.
-fn hidden_fields(form: &ContactForm, unit_tag: &str, page: &Page) -> String {
+fn hidden_fields(form: &ContactForm, unit_tag: &str, page: &Page, services: &Services) -> String {
     let mut fields = Vec::from([
         ("_wpcf7", form.id.to_string()),
         ("_wpcf7_version", VERSION.into()),
@@ -505,7 +514,16 @@ fn hidden_fields(form: &ContactForm, unit_tag: &str, page: &Page) -> String {
         .into_iter()
         .map(|(name, value)| (name.into(), Att::Text(value)))
         .collect();
-    for (name, value) in filtered_hidden_fields() {
+    let mut filtered = filtered_hidden_fields();
+    // `wpcf7_recaptcha_add_hidden_fields()` at 100: `array_merge()`.
+    if services.recaptcha.is_some() {
+        let name = "_wpcf7_recaptcha_response";
+        match filtered.iter_mut().find(|(held, _)| held == name) {
+            Some(field) => field.1 = Att::Text(String::new()),
+            None => filtered.push((name.into(), Att::Text(String::new()))),
+        }
+    }
+    for (name, value) in filtered {
         if !fields.iter().any(|(held, _)| *held == name) {
             fields.push((name, value));
         }

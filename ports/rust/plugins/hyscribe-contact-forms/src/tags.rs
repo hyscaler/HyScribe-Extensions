@@ -33,6 +33,8 @@ pub(crate) struct Render {
     pub(crate) responses: u32,
     /// The form, as `hyscribe_wpcf7_form_tag_html` hands it on.
     pub(crate) form: Json,
+    /// The services' keys, for their form-tags.
+    pub(crate) services: crate::services::Services,
 }
 
 /// A form-tag's markup, or why the port cannot print it.
@@ -238,6 +240,9 @@ impl Render {
 
     /// The handler of `tag`'s type: what replaces it in the form.
     pub(crate) fn tag(&mut self, tag: &FormTag) -> Markup {
+        if tag.kind == "recaptcha" && self.services.recaptcha.is_some() {
+            return Ok(String::new());
+        }
         if !crate::form_tag::is_builtin(&tag.kind) {
             return Ok(self.added(tag));
         }
@@ -252,7 +257,13 @@ impl Render {
             "submit" => Ok(self.submit(tag)),
             "hidden" => self.hidden(tag),
             "response" => Ok(self.response()),
-            "turnstile" => Ok(String::new()),
+            "turnstile" => Ok(self
+                .services
+                .turnstile
+                .as_ref()
+                .map_or_else(String::new, |keys| {
+                    crate::services::turnstile_widget(keys, tag)
+                })),
             other => Err(format!("the [{other}] form-tag is not ported")),
         }
     }
