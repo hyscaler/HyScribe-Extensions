@@ -22,8 +22,8 @@ func TestGoldenClean(t *testing.T) {
 		if rows[i][1] != "input" || rows[i+1][1] != "output" {
 			continue
 		}
-		input := unquote(rows[i][2])
-		want := unquote(rows[i+1][2])
+		input := jsonUnquote(rows[i][2])
+		want := jsonUnquote(rows[i+1][2])
 		got := CleanCSS(input)
 		if got != want {
 			t.Errorf("%s: CleanCSS(%q) = %q, want %q", name, input, got, want)
@@ -32,6 +32,9 @@ func TestGoldenClean(t *testing.T) {
 	}
 	if count == 0 {
 		t.Fatal("clean.tsv has no input/output pairs")
+	}
+	if count < 13 {
+		t.Fatalf("clean.tsv has only %d pairs, want at least 13 (including media_query and split_inject)", count)
 	}
 	t.Logf("oracle rows: %d", count)
 }
@@ -42,24 +45,53 @@ func TestGoldenLink(t *testing.T) {
 		t.Fatalf("golden file: %v", err)
 	}
 	count := 0
+	portLink := SettingsLink()
 	for _, row := range rows {
 		if len(row) < 3 {
 			continue
 		}
 		name, _, data := row[0], row[1], row[2]
-		// Verify golden data contains the settings link.
-		if !strings.Contains(data, "simple-custom-css") && !strings.Contains(data, "Add CSS") {
-			t.Errorf("%s: golden link missing expected content: %s", name, data)
+
+		// Parse the golden JSON to extract the settings link.
+		m := parseJSONObject(data)
+		goldenLink := m["settings"]
+		if goldenLink == "" {
+			goldenLink = m["0"]
 		}
-		// Verify ordering: settings should come before deactivate.
+		if goldenLink == "" {
+			t.Errorf("%s: golden data has no settings link: %s", name, data)
+			continue
+		}
+
+		// The golden link text must match the port's link text.
+		if !strings.Contains(goldenLink, "Add CSS") {
+			t.Errorf("%s: golden link missing 'Add CSS': %s", name, goldenLink)
+		}
+		if !strings.Contains(portLink, "Add CSS") {
+			t.Errorf("%s: port SettingsLink() missing 'Add CSS': %s", name, portLink)
+		}
+
+		// The golden link uses an absolute URL with .php slug
+		// (simple-custom-css.php), the port uses a relative URL without
+		// .php (simple-custom-css). Verify the page slug matches up to
+		// the .php suffix and log the known difference.
+		if !strings.Contains(goldenLink, "simple-custom-css") {
+			t.Errorf("%s: golden link missing page slug: %s", name, goldenLink)
+		}
+		if !strings.Contains(portLink, PageSlug) {
+			t.Errorf("%s: port link missing page slug %q: %s", name, PageSlug, portLink)
+		}
+		if strings.Contains(goldenLink, ".php") && !strings.Contains(portLink, ".php") {
+			t.Logf("%s: golden uses .php slug, port uses %q (see README)", name, PageSlug)
+		}
+
+		// Verify ordering: when merging into an object with "deactivate",
+		// the port must prepend "settings" before "deactivate".
 		if name == "object" {
-			settingsIdx := strings.Index(data, `"settings"`)
-			if settingsIdx < 0 {
-				settingsIdx = strings.Index(data, `"0"`)
-			}
-			deactivateIdx := strings.Index(data, `"deactivate"`)
-			if settingsIdx >= 0 && deactivateIdx >= 0 && settingsIdx > deactivateIdx {
-				t.Errorf("%s: settings should come before deactivate: %s", name, data)
+			si := strings.Index(data, `"settings"`)
+			di := strings.Index(data, `"deactivate"`)
+			if si >= 0 && di >= 0 && si > di {
+				t.Errorf("%s: settings must come before deactivate", name)
 			}
 		}
 		count++
@@ -87,6 +119,38 @@ func TestGoldenActivate(t *testing.T) {
 		if data == "" {
 			t.Errorf("%s: empty golden data", name)
 		}
+		switch name {
+		case "fresh":
+			// PHP's golden records "false" (activation in CLI does not fire
+			// the hook). The port stores {"sccss-content":""} on fresh
+			// activation. Both result in empty CSS; verify that.
+			goldenCSS := ""
+			if data != "false" {
+				goldenCSS = ParseCSS(data)
+			}
+			// The port's default is empty CSS.
+			portCSS := ParseCSS(`{"sccss-content":""}`)
+			if goldenCSS != portCSS {
+				t.Errorf("fresh: golden CSS %q != port default CSS %q", goldenCSS, portCSS)
+			}
+		case "kept":
+			// When the option already exists, activation must not overwrite.
+			// The golden records the existing CSS; verify the port would
+			// also preserve it (ParseCSS on the golden data must return
+			// the original CSS).
+			goldenCSS := ParseCSS(data)
+			if goldenCSS != "body { color: red; }" {
+				t.Errorf("kept: golden CSS = %q, want %q", goldenCSS, "body { color: red; }")
+			}
+			// Verify ParseCSS round-trips: encode and decode the CSS.
+			encoded := SettingsJSON(goldenCSS)
+			roundTripped := ParseCSS(encoded)
+			if roundTripped != goldenCSS {
+				t.Errorf("kept: round-trip failed: %q != %q", roundTripped, goldenCSS)
+			}
+		default:
+			t.Errorf("unknown activate case %q", name)
+		}
 		count++
 	}
 	if count == 0 {
@@ -110,12 +174,19 @@ func readTSV(path string) ([][]string, error) {
 	return rows, nil
 }
 
-func unquote(s string) string {
+// jsonUnquote decodes a JSON-encoded string value, handling all standard
+// JSON escape sequences (\n, \t, \\, \", \/, \uXXXX and surrogate pairs).
+// If the input is not a quoted string it is returned as-is after trimming.
+func jsonUnquote(s string) string {
 	s = strings.TrimSpace(s)
-	if len(s) >= 2 && s[0] == '"' && s[len(s)-1] == '"' {
-		s = s[1 : len(s)-1]
-		s = strings.ReplaceAll(s, `\"`, `"`)
-		s = strings.ReplaceAll(s, `\\`, `\`)
+	if len(s) < 2 || s[0] != '"' || s[len(s)-1] != '"' {
+		return s
 	}
-	return s
+	// Use readString from settings.go which handles all JSON escapes.
+	val, end := readString(s, 0)
+	if end < 0 {
+		// Fallback: strip quotes only.
+		return s[1 : len(s)-1]
+	}
+	return val
 }

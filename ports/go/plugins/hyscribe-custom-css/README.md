@@ -46,6 +46,8 @@ SDK 0.8 wires:
 - The golden `link.tsv` records `page=simple-custom-css.php` (PHP's
   `basename(SCCSS_FILE)`), while the port uses `page=simple-custom-css`
   (without the `.php` extension). Both resolve to the same admin page.
+  Old bookmarks or links with the `.php` suffix may not resolve to the
+  port's page.
 
 ## Not yet ported
 

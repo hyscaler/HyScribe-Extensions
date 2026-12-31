@@ -79,28 +79,6 @@ func CleanCSS(raw string) string {
 	return css
 }
 
-// removeStyleClose removes every occurrence of </style (case-insensitive)
-// so the CSS cannot close its own <style> element.
-func removeStyleClose(s string) string {
-	lower := strings.ToLower(s)
-	if !strings.Contains(lower, "</style") {
-		return s
-	}
-	var b strings.Builder
-	i := 0
-	for i < len(s) {
-		rest := strings.ToLower(s[i:])
-		idx := strings.Index(rest, "</style")
-		if idx < 0 {
-			b.WriteString(s[i:])
-			break
-		}
-		b.WriteString(s[i : i+idx])
-		i += idx + 7 // skip "</style" (7 chars)
-	}
-	return b.String()
-}
-
 // RenderStyle returns the <style> element for wp_head output.
 func RenderStyle(css string) string {
 	cleaned := CleanCSS(css)
@@ -339,6 +317,32 @@ func isEntityAt(s string, i int) bool {
 		}
 	}
 	return false
+}
+
+// EscTextarea escapes a string for safe output inside a <textarea>,
+// matching WordPress esc_textarea(). Unlike EscHTML, this always encodes
+// every '&' so that entities like &gt; do not get decoded by the browser
+// and then sent back as '>' on the next save.
+func EscTextarea(s string) string {
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '&':
+			b.WriteString("&amp;")
+		case '<':
+			b.WriteString("&lt;")
+		case '>':
+			b.WriteString("&gt;")
+		case '"':
+			b.WriteString("&quot;")
+		case '\'':
+			b.WriteString("&#039;")
+		default:
+			b.WriteByte(s[i])
+		}
+	}
+	return b.String()
 }
 
 // ParsePostData reads $_POST JSON into a map.

@@ -158,3 +158,34 @@ func TestEscHTML(t *testing.T) {
 		t.Errorf("EscHTML should escape angle brackets, got %q", got)
 	}
 }
+
+func TestEscTextarea(t *testing.T) {
+	tests := []struct {
+		input string
+		want  string
+	}{
+		{`<script>`, "&lt;script&gt;"},
+		{`"hello"`, "&quot;hello&quot;"},
+		// EscTextarea always encodes &, even in valid entities.
+		{"&gt;", "&amp;gt;"},
+		{"&amp;", "&amp;amp;"},
+		{"Q&A", "Q&amp;A"},
+		// CSS with &gt; should encode the & so it round-trips correctly.
+		{"h1 &gt; h2 { color: red; }", "h1 &amp;gt; h2 { color: red; }"},
+	}
+	for _, tc := range tests {
+		got := EscTextarea(tc.input)
+		if got != tc.want {
+			t.Errorf("EscTextarea(%q) = %q, want %q", tc.input, got, tc.want)
+		}
+	}
+}
+
+func TestEscTextareaInPage(t *testing.T) {
+	// When stored CSS contains &gt;, the textarea must show &amp;gt; so the
+	// browser sends back &gt; unchanged on the next save.
+	html := RenderPage("h1 &gt; h2 {}", "", "")
+	if strings.Contains(html, `>h1 &gt;`) || !strings.Contains(html, "&amp;gt;") {
+		t.Errorf("textarea should encode & in &gt; as &amp;gt;, got page containing the textarea value unescaped")
+	}
+}

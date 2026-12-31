@@ -52,3 +52,18 @@ func FuzzEscHTML(f *testing.F) {
 		}
 	})
 }
+
+func FuzzEscTextarea(f *testing.F) {
+	f.Add("hello")
+	f.Add(`<script>"xss"</script>`)
+	f.Add("Q&amp;A")
+	f.Add("h1 &gt; h2 {}")
+	f.Fuzz(func(t *testing.T, data string) {
+		result := EscTextarea(data)
+		for _, c := range result {
+			if c == '<' || c == '>' {
+				t.Errorf("EscTextarea(%q) contains raw %c", data, c)
+			}
+		}
+	})
+}

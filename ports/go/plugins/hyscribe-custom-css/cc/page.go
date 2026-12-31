@@ -30,9 +30,9 @@ func RenderPage(css, saved, nonceField string) string {
 	b.WriteString(`<div><textarea cols="70" rows="30" name="sccss_content" class="sccss-content" id="sccss_content">`)
 
 	if css == "" {
-		b.WriteString(EscHTML("/* Enter Your Custom CSS Here */"))
+		b.WriteString(EscTextarea("/* Enter Your Custom CSS Here */"))
 	} else {
-		b.WriteString(EscHTML(css))
+		b.WriteString(EscTextarea(css))
 	}
 
 	b.WriteString(`</textarea></div>`)
