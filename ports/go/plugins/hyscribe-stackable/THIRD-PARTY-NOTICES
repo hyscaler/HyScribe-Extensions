@@ -1,6 +1,6 @@
 Third party notices for the files of Stackable 3.20.5 this package ships unchanged in public/, and for blocks/posts/block.json.
 
-public/dist/ (frontend_blocks.css, frontend_blocks_responsive.css, frontend_blocks.js and the frontend_block_*.js scripts) and blocks/posts/block.json are Stackable's own files, by Gambit Technologies, Inc. Stackable's readme.txt states "License: GPLv3" (https://www.gnu.org/licenses/gpl-3.0.html). They keep those terms here, unchanged.
+public/dist/ (frontend_blocks.css, frontend_blocks_responsive.css, frontend_blocks.js and the frontend_block_*.js scripts; the block editor's translation-strings.js, stk.js, editor_blocks.js, editor_blocks.css, chunks/*.js and images/*) and blocks/posts/block.json are Stackable's own files, by Gambit Technologies, Inc. Stackable's readme.txt states "License: GPLv3" (https://www.gnu.org/licenses/gpl-3.0.html). They keep those terms here, unchanged.
 
 public/dist/frontend_image_lightbox.js and frontend_image_lightbox.css bundle GLightbox 3.1.0 (https://github.com/biati-digital/glightbox), which the files carry without its notice:
 
@@ -14,6 +14,8 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-Stackable's archive also holds files this package leaves out: the editor's and the admin's scripts (with their own notices for React, classnames, object-assign and is-buffer, MIT), the Stackable 2 deprecated front end (with Waypoints 4.0.1, MIT), the welcome screens' images and a Font Awesome Free icon (CC BY 4.0), and the design library's previews.
+The block editor's scripts bundle libraries under the MIT licence, whose notices Stackable ships beside them and this package carries unchanged (public/dist/stk.js.LICENSE.txt, editor_blocks.js.LICENSE.txt and chunks/style-guide.*.js.LICENSE.txt): React 17.0.2 and its JSX runtime (Copyright (c) Facebook, Inc. and its affiliates), classnames (Copyright (c) 2018 Jed Watson) and object-assign (Copyright (c) Sindre Sorhus). stk.js and chunks/html-to-image.*.js also bundle html-to-image (https://github.com/bubkoo/html-to-image, MIT, "Copyright (c) 2017-2026 W.Y." in its LICENSE), which the files carry without its notice. The MIT licence's terms are those given above for GLightbox, with each copyright line in place of Biati Digital's.
+
+Stackable's archive also holds files this package leaves out: the admin's scripts (with their own notices for React, classnames, object-assign and is-buffer, MIT), the Stackable 2 deprecated front end (with Waypoints 4.0.1, MIT), the welcome screens' images and a Font Awesome Free icon (CC BY 4.0), and the design library's previews.
 
 The port's own code, in extension.wasm, is GPL-3.0-only (LICENSE). That includes helpers shared with this repository's AGPL-3.0-or-later ports, which their copyright holder also licenses under GPL-3.0-only for this port.

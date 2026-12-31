@@ -2,6 +2,17 @@
 
 Every release note of this port carries the credit line below.
 
+## 3.20.5-3 (unreleased)
+
+Drop-in port for Stackable 3.20.5 (Stackable: Page Builder Gutenberg Blocks) by Gambit Technologies, Inc., GPLv3.
+
+- Block editor support: hs-admin's block editor knows Stackable's free blocks, with no "Your site doesn't include support for" warning. The package now ships Stackable 3.20.5's compiled editor scripts, stylesheet, chunks and images, copied unchanged from the verified wordpress.org archive by `build.sh` (`public.sha256`), and enqueues them on `enqueue_block_editor_assets` with PHP's handles, dependencies, versions, inline styles and scripts, translations and the localized `stackable` object.
+- The editor's REST routes of `stackable/v3`: `settings` and `get_theme_fonts`, for users who may `edit_posts`, each setting validated and sanitized against its schema as WordPress's settings controller does.
+- Left out of the editor: the design library and its remote fetches, Premium's notices, the image optimizer's offer, the global stylesheet and the settings' saves (see the README).
+- On hs-admin the front end assets a block would add while the editor's preloads render it are no longer added, as PHP adds them only on the front end.
+- The plugin now asks to read the 55 settings the editor is given and to serve the REST namespace `stackable/v3`, which the Permissions screen or `hyscribe plugin grants` has to approve.
+- The goldens record the editor's assets in 13 option and theme states (`reference/editor-golden.sh`), and `reference/editor-e2e.sh` compares the editor page's tags, the blocks' validity and the content saved with no change and after a column gap and a text color change in a headless browser, and the routes' answers for the administrator, an editor and a visitor, with PHP's. `reference/e2e.sh` now counts the footer tags apart only where the host leaves them out, as HyScribe 0.2.9 and later print them.
+
 ## 3.20.5-2 (unreleased)
 
 Drop-in port for Stackable 3.20.5 (Stackable: Page Builder Gutenberg Blocks) by Gambit Technologies, Inc., GPLv3.

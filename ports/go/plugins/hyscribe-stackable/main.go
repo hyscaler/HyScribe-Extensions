@@ -2,11 +2,13 @@
 
 // HyScribe Stackable: Stackable 3.20.5's front end, its blocks' styles and
 // scripts, the global settings' CSS, the optimized CSS of each post, its
-// schemas and the Posts block. The plugin's own logic is in package stk;
+// schemas and the Posts block, and its blocks in the block editor. The plugin's own logic is in package stk;
 // this file wires it to the host.
 package main
 
 import (
+	"strings"
+
 	"hyscribe-stackable/hs"
 	"hyscribe-stackable/stk"
 )
@@ -30,6 +32,10 @@ const (
 	cbPosts
 	cbExcerptWrappers
 	cbExcerptBlocks
+	cbEditorAssets
+	cbSettingsRoute
+	cbFontsRoute
+	cbEditPosts
 )
 
 func main() {}
@@ -55,6 +61,10 @@ func init() {
 			cbPosts:            posts,
 			cbExcerptWrappers:  excerptBlocks(stk.ExcerptWrapperBlocks),
 			cbExcerptBlocks:    excerptBlocks(stk.ExcerptBlocks),
+			cbEditorAssets:     editorAssets,
+			cbSettingsRoute:    settingsRoute,
+			cbFontsRoute:       themeFontsRoute,
+			cbEditPosts:        canEditPosts,
 		},
 	})
 }
@@ -82,6 +92,13 @@ func register() error {
 		func() error { return hs.RegisterBlock("blocks/posts", cbPosts) },
 		func() error { return hs.AddFilter("excerpt_allowed_wrapper_blocks", cbExcerptWrappers, 10, 1) },
 		func() error { return hs.AddFilter("excerpt_allowed_blocks", cbExcerptBlocks, 10, 1) },
+		func() error { return hs.AddAction("enqueue_block_editor_assets", cbEditorAssets, 10, 0) },
+		func() error {
+			return hs.Route("stackable/v3", "/settings", []string{"GET"}, cbSettingsRoute, cbEditPosts)
+		},
+		func() error {
+			return hs.Route("stackable/v3", "/get_theme_fonts", []string{"GET"}, cbFontsRoute, cbEditPosts)
+		},
 	}
 	for _, step := range steps {
 		if err := step(); err != nil {
@@ -234,6 +251,12 @@ var styles = map[string]string{
 	"stk-frontend-image-lightbox":           "dist/frontend_image_lightbox.css",
 }
 
+// onAdmin is whether the request is an hs-admin screen's.
+func onAdmin() bool {
+	path, _, _ := strings.Cut(hs.Server("REQUEST_URI"), "?")
+	return strings.Contains(path, "/hs-admin/")
+}
+
 // ensure registers a handle the first time the page uses it, as Stackable
 // registers each just before it enqueues it.
 func ensure(style bool, handle string) {
@@ -258,9 +281,15 @@ func ensure(style bool, handle string) {
 	hs.Register(false, handle, "", false)
 }
 
-// apply makes the host calls of the page's effects so far.
+// apply makes the host calls of the page's effects so far. On an hs-admin
+// screen, where the editor's preloads render blocks, there are none: PHP
+// adds the front end's assets of a block only where is_frontend().
 func apply(p *stk.Page) {
-	for _, e := range p.TakeEffects() {
+	effects := p.TakeEffects()
+	if onAdmin() {
+		return
+	}
+	for _, e := range effects {
 		switch e.Op {
 		case "style", "script":
 			ensure(e.Op == "style", e.Handle)

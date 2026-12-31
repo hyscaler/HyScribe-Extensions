@@ -12,6 +12,7 @@ import (
 	"go.bytecodealliance.org/cm"
 	"hyscribe-stackable/internal/hyscribe/sdk/assets"
 	"hyscribe-stackable/internal/hyscribe/sdk/attachments"
+	"hyscribe-stackable/internal/hyscribe/sdk/auth"
 	"hyscribe-stackable/internal/hyscribe/sdk/blocks"
 	"hyscribe-stackable/internal/hyscribe/sdk/context"
 	"hyscribe-stackable/internal/hyscribe/sdk/dates"
@@ -20,6 +21,7 @@ import (
 	"hyscribe-stackable/internal/hyscribe/sdk/meta"
 	"hyscribe-stackable/internal/hyscribe/sdk/options"
 	"hyscribe-stackable/internal/hyscribe/sdk/query"
+	"hyscribe-stackable/internal/hyscribe/sdk/rest"
 	"hyscribe-stackable/internal/hyscribe/sdk/superglobals"
 	"hyscribe-stackable/internal/hyscribe/sdk/types"
 )
@@ -308,3 +310,38 @@ func AddInlineStyle(handle, css string) error {
 
 // Localize is wp_localize_script(), l10n a JSON object.
 func Localize(handle, name, l10n string) error { return check(assets.Localize(handle, name, l10n)) }
+
+// RegisterDeps is wp_register_script() of a file of public/ with its
+// dependencies, version and in_footer false.
+func RegisterDeps(handle, src string, deps []string, version string) error {
+	if deps == nil {
+		deps = []string{}
+	}
+	return check(assets.Register(assets.Asset{
+		Kind: assets.AssetKindScript, Handle: handle, Src: src, Deps: cm.ToList(deps), Version: cm.Some(version), Placement: "false",
+	}))
+}
+
+// AddInlineScript is wp_add_inline_script( $handle, $data ).
+func AddInlineScript(handle, data string) error {
+	return check(assets.AddInline(assets.AssetKindScript, handle, data, false))
+}
+
+// SetScriptTranslations is wp_set_script_translations( $handle, $domain );
+// its answer is not read, as Stackable does not read it.
+func SetScriptTranslations(handle, domain string) {
+	assets.SetScriptTranslations(handle, domain, cm.None[string]())
+}
+
+// Can is current_user_can( $capability ).
+func Can(capability string) bool { return auth.UserCan(capability, cm.ToList([]Value{})) }
+
+// CreateNonce is wp_create_nonce( $action ).
+func CreateNonce(action string) string { return auth.CreateNonce(action) }
+
+// Route is register_rest_route() of a route with no arguments.
+func Route(namespace, path string, methods []string, callback, permission uint32) error {
+	return check(rest.Register(rest.Route{
+		Namespace: namespace, Path: path, Methods: cm.ToList(methods), Callback: callback, Permission: permission, Args: "{}",
+	}))
+}

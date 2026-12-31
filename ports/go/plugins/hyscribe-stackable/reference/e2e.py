@@ -94,7 +94,8 @@ def same(what, got, want):
 
 # What v0.2.8 does not do yet, counted apart: wp_footer is not fired on a
 # block theme's pages (hyscaler/HyScribe#81), so the Google Fonts link,
-# the schemas and the script variables Stackable prints there are missing;
+# the schemas and the script variables Stackable prints there are missing
+# (counted only where they are: v0.2.9 and later print them);
 # a style registered without a file prints a link to the package's folder;
 # a featured image's loading attributes are not counted from the content
 # around the Posts block; a post's local date is not served, so the port
@@ -157,12 +158,12 @@ for state in states:
         got = extract(html, HOME)
         wstatus, wanted = want[state, page]
         same("%s %s status" % (state, page), status, wstatus)
-        missing = [t for t in wanted["tags"] if footer_only(t)]
+        missing = [t for t in wanted["tags"] if footer_only(t) and t not in got["tags"]]
         extra = [t for t in got["tags"] if no_file(t)]
         gaps["footer"] += len(missing)
         gaps["no-file"] += len(extra)
         got["tags"] = [t for t in got["tags"] if not no_file(t)]
-        wanted = dict(wanted, tags=[t for t in wanted["tags"] if not footer_only(t)])
+        wanted = dict(wanted, tags=[t for t in wanted["tags"] if t not in missing])
         if got["main"] != wanted["main"] and loading(got["main"]) == loading(wanted["main"]):
             gaps["loading"] += 1
             got["main"] = wanted["main"]
