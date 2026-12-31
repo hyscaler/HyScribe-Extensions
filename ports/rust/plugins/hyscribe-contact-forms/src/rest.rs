@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! The REST routes the front end script calls (`includes/rest-api.php`):
-//! the feedback route and `submit()` (`includes/contact-form.php`), the
-//! form's schema and its refill. A submission the port cannot finish as
-//! PHP would answers 501 before it sends anything.
+//! The REST routes the front end and admin scripts call
+//! (`includes/rest-api.php`): the feedback route and `submit()`
+//! (`includes/contact-form.php`), the form's schema and its refill, and
+//! the edit of a form the editor sends as a dry run. A submission the port
+//! cannot finish as PHP would answers 501 before it sends anything.
 
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use hyscribe_sdk::i18n::translate;
-use hyscribe_sdk::{Value, auth, hooks, rest};
+use hyscribe_sdk::{Value, auth, hooks, query, rest};
 
 use crate::form::{ContactForm, form_json, full_form_json, tag_json, tags_json};
 use crate::form_tag::{FormTag, is_builtin, is_name, scan};
@@ -27,6 +28,9 @@ pub(crate) const FEEDBACK: &str = "/contact-forms/(?P<id>\\d+)/feedback";
 
 /// `/contact-forms/(?P<id>\d+)/feedback/schema`'s path.
 pub(crate) const SCHEMA: &str = "/contact-forms/(?P<id>\\d+)/feedback/schema";
+
+/// `/contact-forms/(?P<id>\d+)`'s path.
+pub(crate) const FORM: &str = "/contact-forms/(?P<id>\\d+)";
 
 /// `/contact-forms/(?P<id>\d+)/refill`'s path.
 pub(crate) const REFILL: &str = "/contact-forms/(?P<id>\\d+)/refill";
@@ -431,6 +435,55 @@ pub(crate) fn create_feedback(args: Vec<Value>) -> Answer {
         response,
         &args,
     ))
+}
+
+/// The permission callback of `/contact-forms/<id>`'s edit:
+/// `wpcf7_edit_contact_form` of the ID, else `wpcf7_forbidden` with
+/// `rest_authorization_required_code()`.
+pub(crate) fn can_edit(args: Vec<Value>) -> Answer {
+    let id = post_id(&param(&request_of(&args), "id"));
+    let id = Value::Int(i64::try_from(id).unwrap_or(i64::MAX));
+    if auth::can("wpcf7_edit_contact_form", &[id]) {
+        return Ok(Value::Bool(true));
+    }
+    let status = if auth::current_user() == 0 { 401 } else { 403 };
+    let message = translate("You are not allowed to access the requested contact form.");
+    Ok(rest::error("wpcf7_forbidden", &message, status))
+}
+
+/// `WPCF7_REST_Controller::update_contact_form()` of a context that does
+/// not save, as the editor's `dry-run`: the form's `id`, `slug`, `title`,
+/// `locale` and `config_errors`, the errors it keeps (the validator is not
+/// ported, so a changed field is not validated again), without
+/// `properties`. A `save` answers 501 before anything is written.
+pub(crate) fn update_contact_form(args: Vec<Value>) -> Answer {
+    let request = request_of(&args);
+    let form = match requested_form(&request)? {
+        Ok(form) => form,
+        Err(missing) => return Ok(missing),
+    };
+    if param(&request, "context") == "save" {
+        let message = "Saving a contact form through the REST API is not ported yet.";
+        return Ok(rest::error("wpcf7_not_ported", message, 501));
+    }
+    // The post was read for the form just now.
+    let post = query::get_post(form.id).ok().flatten();
+    let slug = post.map(|post| post.name).unwrap_or_default();
+    let errors = match crate::admin::config::validates() {
+        true => {
+            let json = form_json(&form, &scan(&form.form));
+            crate::admin::config::messages(&crate::admin::config::stored(form.id), &json)
+        }
+        false => Json::List(Vec::new()),
+    };
+    let response = Json::map(Vec::from([
+        ("id", Json::Number(form.id.to_string())),
+        ("slug", Json::Text(slug)),
+        ("title", Json::Text(form.title.clone())),
+        ("locale", Json::text(form.locale())),
+        ("config_errors", errors),
+    ]));
+    Ok(Value::Json(response.encode()))
 }
 
 #[cfg(test)]

@@ -3,7 +3,9 @@
 //! `tests/golden/admin.tsv` (`reference/admin-golden.php`): its forms, and
 //! a [`Site`] answering each recorded case as PHP saw it; `admin-addon.tsv`
 //! (`reference/admin-addon-golden.php`), the same screens with the test
-//! add-on of `reference/oracle.php` on the admin's hooks.
+//! add-on of `reference/oracle.php` on the admin's hooks;
+//! `admin-scripts.tsv` (`reference/admin-scripts-golden.php`), the
+//! screens' scripts and styles and the editor's REST dry runs.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -17,6 +19,7 @@ use crate::tests::unhex;
 
 const GOLDEN: &str = include_str!("../../tests/golden/admin.tsv");
 const ADDON: &str = include_str!("../../tests/golden/admin-addon.tsv");
+const SCRIPTS: &str = include_str!("../../tests/golden/admin-scripts.tsv");
 
 /// A form of the run: the form, its author's display name, its date, its
 /// stored `_config_validation` and its `_hash`.
@@ -36,6 +39,81 @@ pub(crate) fn forms() -> Vec<Form> {
 /// hashes, which a save dates.
 pub(crate) fn addon_forms() -> Vec<Form> {
     forms_of(ADDON)
+}
+
+/// The forms of the scripts' run.
+pub(crate) fn scripts_forms() -> Vec<Form> {
+    forms_of(SCRIPTS)
+}
+
+/// The scripts' rows of a kind (`case`, `registered`, `rest` and the
+/// others), their fields after it.
+pub(crate) fn scripts_rows(kind: &str) -> Vec<Vec<&'static str>> {
+    let rows = SCRIPTS
+        .lines()
+        .map(|line| line.split('\t').collect::<Vec<_>>());
+    rows.filter(|f| f[0] == kind)
+        .map(|f| f[1..].to_vec())
+        .collect()
+}
+
+/// The scripts' run's forms in a test host, as user `user` (the
+/// administrator, an editor, an author, a contributor or a visitor) sees
+/// the site: each form's post, its slug as PHP's answers give it, its meta
+/// and the user's capabilities, which the plugin maps its own to.
+pub(crate) fn seed_scripts(state: &mut hyscribe_sdk::test::State, user: u64) {
+    use hyscribe_sdk::{ObjectKind, Value};
+    let slugs: Vec<(u64, String)> = scripts_rows("rest")
+        .into_iter()
+        .filter(|f| f[5] == "200")
+        .map(|f| {
+            let answer = Json::parse(&unhex(f[6])).unwrap();
+            let id = answer.get("id").unwrap().string().parse().unwrap();
+            (id, answer.get("slug").unwrap().string())
+        })
+        .collect();
+    for Form { form, errors, .. } in scripts_forms() {
+        let slug = slugs.iter().find(|(id, _)| *id == form.id);
+        state.posts.push(hyscribe_sdk::query::Post {
+            id: form.id,
+            post_type: crate::form::POST_TYPE.into(),
+            status: "publish".into(),
+            title: form.title.clone(),
+            name: slug.map(|(_, slug)| slug.clone()).unwrap_or_default(),
+            ..Default::default()
+        });
+        let mut meta = Vec::from([
+            ("_locale", Value::Text(form.locale.clone())),
+            ("_form", Value::Text(form.form.clone())),
+            (
+                "_additional_settings",
+                Value::Text(form.additional_settings.clone()),
+            ),
+            ("_mail", Value::Json(form.mail.encode())),
+            ("_mail_2", Value::Json(form.mail_2.encode())),
+            ("_messages", Value::Json(form.messages.encode())),
+        ]);
+        if errors.truthy() {
+            meta.push(("_config_validation", Value::Json(errors.encode())));
+        }
+        for (key, value) in meta {
+            let key = (ObjectKind::Post, form.id, String::from(key));
+            state.meta.insert(key, Vec::from([value]));
+        }
+    }
+    let caps: &[&str] = match user {
+        1 => &[
+            "publish_pages",
+            "edit_posts",
+            "manage_options",
+            "unfiltered_html",
+        ],
+        801 => &["publish_pages", "edit_posts", "unfiltered_html"],
+        802 | 803 => &["edit_posts"],
+        _ => &[],
+    };
+    state.caps = caps.iter().map(|cap| String::from(*cap)).collect();
+    state.user = user;
 }
 
 fn forms_of(golden: &str) -> Vec<Form> {

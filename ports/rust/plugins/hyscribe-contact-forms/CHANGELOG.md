@@ -2,6 +2,15 @@
 
 Every release note of this port carries the credit line below.
 
+## 6.2.6-8 (Unreleased)
+
+Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.
+
+- The contact form editor works in hs-admin: its Form, Mail, Messages and Additional Settings tabs switch, the form-tag generator buttons open their dialogs and insert their tags, and leaving the page with unsaved changes asks first. The port now packages Contact Form 7 6.2.6's compiled admin script and stylesheets from the verified archive, each checked by its own SHA-256 at build time, and enqueues them on `admin_enqueue_scripts` as `wpcf7_admin_enqueue_scripts()` does, only on a screen whose hook suffix names `wpcf7`: the style `contact-form-7-admin` and, on a right to left site, `contact-form-7-admin-rtl`, the script `wpcf7-admin` in the footer after `wp-api-fetch`, `wp-i18n` and `wp-url` with its translations, and the inline `var wpcf7` settings before it, pretty printed as PHP prints them: the REST root and namespace, and on Add New and Edit the form's save, copy and delete nonces and the configuration errors `WPCF7_ConfigValidator` restores from `_config_validation` (entities decoded, through `wpcf7_config_validator_available_error_codes` and `wpcf7_validate_configuration`). The Dashboard also enqueues core's `dashboard` script, as `wpcf7_load_dashboard_page()` does.
+- `POST`, `PUT` and `PATCH` on `/contact-form-7/v1/contact-forms/<id>`, which the editor's script sends as a dry run when a field changes, answer as PHP does for the same permission checks (`wpcf7_edit_contact_form` for the form, 401 or 403 `wpcf7_forbidden`, 404 `wpcf7_not_found`) with the form's `id`, `slug`, `title`, `locale` and stored `config_errors`; the answer leaves out `properties`, the posted values are not validated (the stored errors are what PHP answers for an unchanged form), and `context=save` answers 501, as saving goes through the editor's own form.
+- Matched against PHP Contact Form 7 6.2.6 on WordPress 7.2 (`reference/admin-scripts-golden.php`): the scripts, styles, translations and inline settings registered, enqueued and printed on the list, Add New, Edit and Dashboard screens for an administrator, an editor and an author, a form with configuration errors, a missing form and a right to left site (16 cases), 11 dry runs and 6 stored error sets read as `restore()` and `collect_error_messages()` read them. `reference/browser.sh` checks the editor in a browser too.
+- New permission: the `admin_enqueue_scripts` action.
+
 ## 6.2.6-7 (Unreleased)
 
 Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.

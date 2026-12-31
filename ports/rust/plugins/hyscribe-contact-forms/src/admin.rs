@@ -12,6 +12,7 @@ use hyscribe_sdk::i18n::translate;
 use crate::escape::esc_url;
 use crate::text::{Att, format_atts};
 
+pub(crate) mod config;
 pub mod dashboard;
 pub mod editor;
 #[cfg(test)]
@@ -21,6 +22,7 @@ pub mod integration;
 pub mod kses;
 pub mod list;
 pub(crate) mod save;
+pub(crate) mod scripts;
 mod taggen;
 pub(crate) mod url;
 

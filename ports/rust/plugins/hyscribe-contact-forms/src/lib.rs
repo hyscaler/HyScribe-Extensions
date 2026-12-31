@@ -5,7 +5,7 @@
 //! `[contact-form-7]` shortcode's forms, its styles and scripts, the
 //! feedback route's submissions and those posted without JavaScript, with
 //! their validation, spam checks and mail, the first form its activation
-//! saves, and its admin screens with their saves. Its dashboard,
+//! saves, and its admin screens with their saves, scripts and styles. Its
 //! configuration validator and the modules for files, quizzes, CAPTCHAs and
 //! the services it talks to are not ported.
 
@@ -60,6 +60,9 @@ hyscribe_sdk::callbacks! {
         Forms => admin::host::forms,
         AddNew => admin::host::add_new,
         LoadAdmin => admin::host::load,
+        AdminScripts => admin::scripts::enqueue,
+        UpdateForm => rest::update_contact_form,
+        CanEdit => rest::can_edit,
     }
 }
 
@@ -242,6 +245,14 @@ impl Plugin for ContactForm7 {
             ),
             routes::route(
                 rest::NAMESPACE,
+                rest::FORM,
+                &["POST", "PUT", "PATCH"],
+                Cb::UpdateForm,
+                Cb::CanEdit,
+                "{}",
+            ),
+            routes::route(
+                rest::NAMESPACE,
                 rest::REFILL,
                 &["GET"],
                 Cb::Refill,
@@ -252,6 +263,7 @@ impl Plugin for ContactForm7 {
             admin::host::menu(),
             hooks::on_action("load-contact_page_wpcf7", Cb::LoadAdmin, 10, 0),
             hooks::on_action("load-contact_page_wpcf7-new", Cb::LoadAdmin, 10, 0),
+            hooks::on_action("admin_enqueue_scripts", Cb::AdminScripts, 10, 1),
         ];
         done.into_iter()
             .collect::<Result<Vec<()>, SdkError>>()

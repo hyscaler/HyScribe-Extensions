@@ -952,3 +952,65 @@ fn a_result_filter_answer_that_is_no_array_keeps_the_result() {
     );
     assert_eq!(host.state(|state| state.mails.len()), 2);
 }
+
+/// A request to `/contact-forms/<id>` as the host hands it to the
+/// callbacks: the route's `id` with the body's params.
+fn form_request(method: &str, id: &str, params: &str) -> Vec<Value> {
+    let mut params: serde_json::Value = serde_json::from_str(params).unwrap();
+    if params.is_array() {
+        params = serde_json::json!({});
+    }
+    params["id"] = id.into();
+    let request = serde_json::json!({
+        "method": method,
+        "route": format!("/contact-form-7/v1/contact-forms/{id}"),
+        "params": params,
+        "content_type": "multipart/form-data",
+        "body": "",
+    });
+    vec![Value::Json(request.to_string())]
+}
+
+#[test]
+fn the_editor_s_dry_run_answers_as_php_s() {
+    let cases = crate::admin::golden::scripts_rows("rest");
+    assert_eq!(cases.len(), 11);
+    for f in cases {
+        let host = Host::<ContactForm7>::new();
+        host.init().unwrap();
+        host.state(|state| crate::admin::golden::seed_scripts(state, f[1].parse().unwrap()));
+        if f[0] == "dry-run-unvalidated" {
+            host.add("wpcf7_validate_configuration", 10, |_| Value::Bool(false));
+        }
+        let request = form_request(f[2], f[3], &unhex(f[4]));
+        let php: serde_json::Value = serde_json::from_str(&unhex(f[6])).unwrap();
+        let answer = match can_edit(request.clone()).unwrap() {
+            Value::Bool(true) => update_contact_form(request).unwrap(),
+            refused => refused,
+        };
+        let Value::Json(got) = answer else {
+            panic!("{}: {answer:?}", f[0]);
+        };
+        let got: serde_json::Value = serde_json::from_str(&got).unwrap();
+        let mut php = php;
+        // The form's properties as the dry run sets them are left out.
+        if f[5] == "200" {
+            assert!(php.as_object_mut().unwrap().remove("properties").is_some());
+        }
+        assert_eq!(got, php, "{}", f[0]);
+    }
+}
+
+#[test]
+fn a_save_through_the_route_is_not_ported() {
+    let host = Host::<ContactForm7>::new();
+    host.state(|state| crate::admin::golden::seed_scripts(state, 1));
+    let id = crate::admin::golden::scripts_forms()[0].form.id.to_string();
+    let answer = update_contact_form(form_request("POST", &id, r#"{"context":"save"}"#));
+    let Ok(Value::Json(got)) = answer else {
+        panic!("{answer:?}");
+    };
+    assert!(got.contains("\"status\":501"), "{got}");
+    host.state(|state| state.fails.insert("query.get-post"));
+    assert!(update_contact_form(form_request("POST", &id, "{}")).is_err());
+}

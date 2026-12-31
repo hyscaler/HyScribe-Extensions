@@ -11,6 +11,17 @@
 #                                           the form's page: its script tags,
 #                                           a valid submission, one with
 #                                           errors and one with JavaScript off
+#   browser.py admin <site> <admin> <out.json> [check|save|save-tag]
+#                                           the form editor as the
+#                                           administrator, <admin> the path
+#                                           of admin.php (/wp-admin/admin.php
+#                                           or /hs-admin/admin): the admin
+#                                           scripts and styles, the tabs, each
+#                                           form-tag dialog and the text it
+#                                           inserts, the unsaved changes
+#                                           alert and the dry run; or a save
+#                                           of the first form as it is, or
+#                                           after a text field's tag
 #   browser.py sink <port> <log>            a mail relay on 127.0.0.1 that
 #                                           keeps each message's envelope
 #   browser.py compare <php.json> <hyscribe.json>
@@ -336,6 +347,187 @@ def check(site, page, out):
         json.dump(result, stream, indent=1, sort_keys=True)
 
 
+ADMIN_TAGS = ('link[id^="contact-form-7-admin"], script[id^="wpcf7-admin"]')
+DEPENDENCIES = ('wp-hooks-js', 'wp-i18n-js', 'wp-url-js', 'wp-api-fetch-js', 'wpcf7-admin-js')
+NONCES = re.compile(r'("(?:save|copy|delete)": ")[0-9a-f]+(")')
+
+
+def screen(browser, url):
+    """An admin screen: Contact Form 7's admin tags, the order its script's
+    dependencies print in, whether the script read its settings, and the
+    console's errors once it settled."""
+    since = len(browser.events)
+    browser.goto(url)
+    time.sleep(1)
+    tags = browser.js(f'Array.from(document.querySelectorAll({json.dumps(ADMIN_TAGS)}), '
+                      'e => e.src || e.href ? e.outerHTML : e.textContent)')
+    order = browser.js(f'Array.from(document.scripts, s => s.id).filter(id => {json.dumps(DEPENDENCIES)}.includes(id))')
+    return {'tags': [NONCES.sub(r'\1%nonce%\2', tag) for tag in tags], 'dependencies': order,
+            'settings': browser.js('typeof wpcf7 === "object" && wpcf7.apiSettings.namespace'),
+            'console': console(browser, since)}
+
+
+def unsaved(browser):
+    """Whether leaving the page now asks first: the editor's beforeunload
+    handler cancels the event when a field changed."""
+    return browser.js('(() => { const e = new Event("beforeunload", {cancelable: true});'
+                      ' window.dispatchEvent(e); return e.defaultPrevented; })()')
+
+
+TEMPLATE = 'document.querySelector("textarea#wpcf7-form")'
+
+
+FORM_TAB = '#contact-form-editor > [role="tablist"] > [aria-controls="form-panel"]'
+
+
+def at_end(browser):
+    """The template's caret put at its end, where a tag is inserted."""
+    browser.js(f'(() => {{ const t = {TEMPLATE}; t.selectionStart = t.selectionEnd = t.value.length; }})()')
+
+
+def tag_dialog(browser, target):
+    """A form-tag generator opened from its button on the Form tab, its
+    required box ticked and its values filled where it has them, its tag
+    inserted where its button allows it: what it showed and inserted."""
+    dialog = f'document.getElementById({json.dumps(target)})'
+    original = browser.js(f'{TEMPLATE}.value')
+    browser.click(FORM_TAB)
+    at_end(browser)
+    browser.click(f'[data-target="{target}"]')
+    opened = browser.js(f'{dialog}.open')
+    browser.js(f'''(() => {{ const d = {dialog};
+        const required = d.querySelector('[data-tag-part="type-suffix"][type="checkbox"]');
+        if (required) {{ required.checked = true; required.dispatchEvent(new Event('change', {{bubbles: true}})); }}
+        const values = d.querySelector('[data-tag-part="value"]');
+        if (values) {{ values.value = 'One\\nTwo "quoted"'; values.dispatchEvent(new Event('change', {{bubbles: true}})); }}
+    }})()''')
+    tag = browser.js(f'{dialog}.querySelector(\'[data-tag-part="tag"]\')?.value')
+    insert = json.dumps(f'#{target} [data-taggen="insert-tag"]')
+    enabled = browser.js(f'!!document.querySelector({insert}) && !document.querySelector({insert}).disabled')
+    browser.click(f'#{target} [data-taggen="{"insert-tag" if enabled else "close-dialog"}"]')
+    # The dialog's close event, a task of its own, inserts the tag.
+    browser.until(f'!{dialog}.open')
+    time.sleep(0.3)
+    inserted = browser.js(f'{TEMPLATE}.value').removeprefix(original)
+    return {'dialog': target, 'opened': opened, 'tag': tag, 'insert_enabled': enabled, 'inserted': inserted,
+            'closed': not browser.js(f'{dialog}.open'), 'unsaved': unsaved(browser)}
+
+
+def tag_dialogs(browser):
+    """Each form-tag generator, the template put back after each."""
+    browser.js('Math.random = () => 0.5')
+    original = browser.js(f'{TEMPLATE}.value')
+    found = []
+    buttons = browser.js('Array.from(document.querySelectorAll(\'[data-taggen="open-dialog"]\'), b => b.dataset.target)')
+    for target in buttons:
+        found.append(tag_dialog(browser, target))
+        browser.js(f'{TEMPLATE}.value = {json.dumps(original)}')
+    return found
+
+
+def tabs(browser):
+    """Each tab clicked: the panel shown, the tab selected and the
+    active-tab field a save sends."""
+    found = []
+    panels = browser.js('Array.from(document.querySelectorAll(\'#contact-form-editor > [role="tablist"] > [role="tab"]\'),'
+                        ' t => t.getAttribute("aria-controls"))')
+    for panel in panels:
+        browser.click(f'#contact-form-editor > [role="tablist"] > [aria-controls="{panel}"]')
+        found.append(browser.js('''(() => ({
+            shown: Array.from(document.querySelectorAll('#contact-form-editor > [role="tabpanel"]'))
+                .filter(p => !p.hidden).map(p => p.id),
+            selected: Array.from(document.querySelectorAll('#contact-form-editor [role="tab"][aria-selected="true"]'), t => t.textContent.trim()),
+            active: Array.from(document.querySelectorAll('input[name="active-tab"]'), i => i.value),
+        }))()'''))
+    return found
+
+
+def dry_run(browser):
+    """A change typed into the template: the dry run the script posts and
+    the configuration errors it shows after. The template is put back."""
+    original = browser.js(f'{TEMPLATE}.value')
+    browser.click(FORM_TAB)
+    since = len(browser.events)
+    browser.click('textarea#wpcf7-form')
+    at_end(browser)
+    browser.call('Input.insertText', {'text': ' [text* your-name]'})
+    browser.click('input#title')
+    time.sleep(2)
+    sent = []
+    for event in browser.events[since:]:
+        params = event.get('params', {})
+        if event.get('method') == 'Network.requestWillBeSent' and 'contact-forms' in urllib.parse.unquote(params['request']['url']):
+            sent.append(params['requestId'])
+    answers = []
+    for ident in sent:
+        status = next((e['params']['response']['status'] for e in browser.events[since:]
+                       if e.get('method') == 'Network.responseReceived' and e['params']['requestId'] == ident), None)
+        body = json.loads(browser.call('Network.getResponseBody', {'requestId': ident})['body'])
+        answers.append({'status': status, 'config_errors': body.get('config_errors')})
+    shown = browser.js('Array.from(document.querySelectorAll("#contact-form-editor ul.config-error li"), li => li.textContent)')
+    browser.js(f'{TEMPLATE}.value = {json.dumps(original)}')
+    return {'requests': answers, 'errors_shown': shown}
+
+
+def save(browser, url):
+    """The Save button: the page it leads to, its notice and the template
+    it shows."""
+    since = len(browser.events)
+    browser.click('#publishing-action [name="wpcf7-save"]')
+    # A leave-page prompt is accepted and kept: a save asks none in PHP.
+    deadline = time.time() + 30
+    asked = []
+    while not any(e.get('method') == 'Page.loadEventFired' for e in browser.events[since:]):
+        if time.time() > deadline:
+            raise RuntimeError(f'the save did not load a page: {browser.js("location.href")}')
+        for event in browser.events[since:]:
+            if event.get('method') == 'Page.javascriptDialogOpening' and event not in asked:
+                asked.append(event)
+                browser.call('Page.handleJavaScriptDialog', {'accept': True})
+        time.sleep(0.1)
+    time.sleep(1)
+    return {'asked': [event['params']['type'] for event in asked], 'url': browser.js('location.search'),
+            'notice': browser.js('Array.from(document.querySelectorAll(".notice p"), p => p.textContent.trim())'),
+            'template': browser.js(f'{TEMPLATE}.value'),
+            'console': console(browser, since)}
+
+
+def admin(site, path, out, phase='check'):
+    browser = Browser()
+    try:
+        log_in(browser, site)
+        browser.goto(f'{site}{path}?page=wpcf7')
+        edit = browser.js('document.querySelector("#the-list a.row-title").href')
+        form = urllib.parse.parse_qs(urllib.parse.urlsplit(edit).query)['post'][0]
+        result = {'form': form}
+        if phase == 'check':
+            result['list'] = screen(browser, f'{site}{path}?page=wpcf7')
+            result['dashboard'] = screen(browser, f'{site}{path}?page=wpcf7-dashboard')
+            result['new'] = screen(browser, f'{site}{path}?page=wpcf7-new')
+            result['edit'] = screen(browser, edit)
+            since = len(browser.events)
+            result['unsaved_at_load'] = unsaved(browser)
+            browser.type('input#title', ' changed')
+            result['unsaved_after_typing'] = unsaved(browser)
+            browser.js('document.querySelector("input#title").value = document.querySelector("input#title").defaultValue')
+            result['unsaved_after_undo'] = unsaved(browser)
+            result['tabs'] = tabs(browser)
+            result['dialogs'] = tag_dialogs(browser)
+            result['unsaved_after_dialogs'] = unsaved(browser)
+            result['dry_run'] = dry_run(browser)
+            result['console'] = console(browser, since)
+        else:
+            browser.goto(edit)
+            if phase == 'save-tag':
+                browser.js('Math.random = () => 0.5')
+                result['dialog'] = tag_dialog(browser, 'tag-generator-panel-text')
+            result['save'] = save(browser, edit)
+    finally:
+        browser.close()
+    with open(out, 'w') as stream:
+        json.dump(result, stream, indent=1, sort_keys=True)
+
+
 def normalized(value, form):
     """A side's result with what may differ by design made the same: the
     form's post id, which each side's activation gives the first form, and
@@ -348,7 +540,9 @@ def normalized(value, form):
         return [normalized(item, form) for item in value]
     if isinstance(value, str):
         value = value.replace('/wp-content/plugins/hyscribe-contact-forms/', '/wp-content/plugins/contact-form-7/')
-        return re.sub(rf'(?<=-f){form}(?=-)|(?<=/){form}(?=/)', '%form%', value)
+        value = value.replace('/hs-admin/admin?', '/wp-admin/admin.php?').replace('/hs-admin/', '/wp-admin/')
+        value = re.sub(r'(?<=_wpnonce=)[0-9a-f]+', '%nonce%', value)
+        return re.sub(rf'(?<=-f){form}(?=-)|(?<=/){form}(?=/)|(?<=post=){form}\b|(?<=_){form}\b', '%form%', value)
     return value
 
 
@@ -412,4 +606,4 @@ def sink(port, log):
 
 if __name__ == '__main__':
     command, *args = sys.argv[1:]
-    {'activate': activate, 'check': check, 'compare': compare, 'sink': sink}[command](*args)
+    {'activate': activate, 'check': check, 'admin': admin, 'compare': compare, 'sink': sink}[command](*args)

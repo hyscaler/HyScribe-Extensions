@@ -174,7 +174,7 @@ fn enqueue_scripts() -> Result<(), String> {
 /// `sanitize_url()`, `esc_url()` in its `db` context: the host's
 /// `esc_url()` without the two replacements only its display context
 /// makes, of `&` and `'`.
-fn sanitize_url(url: &str) -> Result<String, hyscribe_sdk::SdkError> {
+pub(crate) fn sanitize_url(url: &str) -> Result<String, hyscribe_sdk::SdkError> {
     let shown = hyscribe_sdk::format::esc_url(url, None)?;
     Ok(shown.replace("&#038;", "&").replace("&#039;", "'"))
 }
@@ -193,7 +193,7 @@ fn settings(root: &str) -> String {
 /// A string as `json_encode()` writes it with no flags: `/`, the control
 /// characters below space and every character past ASCII escaped too,
 /// the last in UTF-16.
-fn php_string(text: &str) -> String {
+pub(crate) fn php_string(text: &str) -> String {
     let mut out = String::from("\"");
     for c in text.chars() {
         match c {

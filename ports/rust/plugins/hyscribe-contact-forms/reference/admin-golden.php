@@ -21,6 +21,20 @@
 // Run by admin-addon-golden.php, which defines CF7_GOLDEN_ADDON, it runs
 // its own cases with the test add-on of oracle.php on, each row ending in
 // the entries the add-on logged on the admin's hooks.
+//
+// Run by admin-scripts-golden.php, which defines CF7_GOLDEN_SCRIPTS, each
+// case runs the page's `load-` hook and then `admin_enqueue_scripts`, as
+// admin-header.php fires it, and prints, after its `case` row (case, user,
+// page, query and hook suffix), the scripts and styles the screen has as
+// scripts-golden.php prints the front end's: `registered`, `enqueued`
+// (core's `dashboard` kept too), `translations`, `inline` (the `before`
+// script of wpcf7-admin) and `printed` (the plugin's style tags, head and
+// footer script tags). Then `rest` rows: requests to
+// /contact-form-7/v1/contact-forms/<id> as the editor's script sends them
+// (case, user, method, ID, body params as JSON, status, answer as JSON),
+// and `errors` rows: what WPCF7_ConfigValidator's restore() and
+// collect_error_messages(), entities decoded, make of a stored
+// `_config_validation` (case, stored value as JSON, messages as JSON).
 
 const USERS = array(
 	1 => 'administrator',
@@ -135,6 +149,22 @@ function cf7_golden_cases() {
 	$cases[] = array( 'delete-bulk-author', 802, 'wpcf7', 'action=delete&post[]=%form:1%&_wpnonce=%nonce:bulk-posts%', array() );
 	$cases[] = array( 'delete-bulk-none', 1, 'wpcf7', 'action=delete&post[]=999999&_wpnonce=%nonce:bulk-posts%', array() );
 	$cases[] = array( 'delete-bad-nonce', 1, 'wpcf7', 'action=delete', array( 'post_ID' => '%form:1%', '_wpnonce' => 'bad' ) );
+	if ( defined( 'CF7_GOLDEN_SCRIPTS' ) ) {
+		$cases = array();
+		foreach ( array( 1, 801, 802 ) as $user ) {
+			$role = USERS[ $user ];
+			$cases[] = array( "list-$role", $user, 'wpcf7', '' );
+			$cases[] = array( "edit-$role", $user, 'wpcf7', $edit( 0 ) );
+			$cases[] = array( "edit-errors-$role", $user, 'wpcf7', $edit( 2 ) );
+			$cases[] = array( "dashboard-$role", $user, 'wpcf7-dashboard', '' );
+		}
+		foreach ( array( 1, 801 ) as $user ) {
+			$cases[] = array( 'new-' . USERS[ $user ], $user, 'wpcf7-new', '' );
+		}
+		$cases[] = array( 'edit-missing', 1, 'wpcf7', 'post=999999&action=edit' );
+		$cases[] = array( 'edit-rtl', 1, 'wpcf7', $edit( 2 ), null, false, 0, false, false, true );
+		return $cases;
+	}
 	if ( defined( 'CF7_GOLDEN_ADDON' ) ) {
 		return array(
 			array( 'addon-edit', 1, 'wpcf7', $edit( 0 ) ),
@@ -197,6 +227,9 @@ function cf7_golden_request( $index ) {
 	$per_page = $case[6] ?? 0;
 	$validated = $case[7] ?? false;
 	$empty = $case[8] ?? false;
+	if ( $case[9] ?? false ) {
+		$GLOBALS['wp_locale']->text_direction = 'rtl';
+	}
 	if ( $filtered ) {
 		define( 'DISALLOW_UNFILTERED_HTML', true );
 	}
@@ -273,6 +306,20 @@ function cf7_golden_case( $case ) {
 	$before = (int) $wpdb->get_var( "SELECT MAX(ID) FROM $wpdb->posts" );
 	$answer = null;
 	@unlink( '/tmp/cf7-golden/hooks.log' );
+	if ( defined( 'CF7_GOLDEN_SCRIPTS' ) ) {
+		ob_start();
+		try {
+			set_current_screen( $hook );
+			do_action( 'load-' . $hook );
+		} catch ( CF7_Golden_Stop $stop ) {
+		}
+		do_action( 'admin_enqueue_scripts', $hook );
+		ob_end_clean();
+		echo "case\t$name\t$user\t$page\t", bin2hex( $query ), "\t$hook\n";
+		cf7_golden_scripts( $name );
+		$wpdb->query( 'ROLLBACK' );
+		return;
+	}
 	$raw = array();
 	if ( null === $posted ) {
 		add_filter( 'pre_kses', cf7_golden_unsanitized( $raw ), PHP_INT_MAX );
@@ -397,6 +444,150 @@ function cf7_golden_teardown() {
 	$wpdb->query( "ALTER TABLE $wpdb->posts AUTO_INCREMENT = 1" );
 }
 
+// The scripts and styles of a screen, after `admin_enqueue_scripts`.
+function cf7_golden_scripts( $name ) {
+	$plugin = plugins_url( '/', WPCF7_PLUGIN_BASENAME );
+	$ours = static function ( $dependency ) use ( $plugin ) {
+		return $dependency->src && 0 === strpos( $dependency->src, $plugin );
+	};
+	foreach ( array( 'script' => wp_scripts(), 'style' => wp_styles() ) as $kind => $deps ) {
+		foreach ( $deps->registered as $handle => $dependency ) {
+			if ( ! $ours( $dependency ) ) {
+				continue;
+			}
+			$placement = 'script' === $kind ? ( 1 === $deps->get_data( $handle, 'group' ) ? 'true' : 'false' ) : $dependency->args;
+			echo "registered\t$name\t$kind\t$handle\t", substr( $dependency->src, strlen( $plugin ) ), "\t", implode( ',', $dependency->deps ), "\t", $dependency->ver, "\t", $placement, "\n";
+		}
+		$kept = static fn ( $handle ) => 'dashboard' === $handle || ( isset( $deps->registered[ $handle ] ) && $ours( $deps->registered[ $handle ] ) );
+		echo "enqueued\t$name\t$kind\t", implode( ',', array_values( array_filter( $deps->queue, $kept ) ) ), "\n";
+	}
+	$script = wp_scripts()->registered['wpcf7-admin'] ?? null;
+	echo "translations\t$name\t", $script ? $script->textdomain : '', "\t", $script ? (string) $script->translations_path : '', "\n";
+	$before = $script ? wp_scripts()->get_data( 'wpcf7-admin', 'before' ) : array();
+	echo "inline\t$name\t", bin2hex( cf7_golden_mask( is_array( $before ) ? implode( "\n", array_filter( $before ) ) : '' ) ), "\n";
+	$printed = static function ( $print ) {
+		ob_start();
+		$print();
+		return ob_get_clean();
+	};
+	$styles = $printed( 'wp_print_styles' );
+	$head = $printed( 'wp_print_head_scripts' );
+	$footer = $printed( 'wp_print_footer_scripts' );
+	$tags = static function ( $html, $pattern ) {
+		preg_match_all( $pattern, $html, $found );
+		return bin2hex( cf7_golden_mask( implode( '', $found[0] ) ) );
+	};
+	$style = '#<link\b[^>]*\bid=[\'"]contact-form-7-admin(-rtl)?-css[\'"][^>]*>\n#';
+	$scripts = '#<script\b[^>]*\bid=[\'"]wpcf7-admin-js(-before|-after|-translations)?[\'"][^>]*>.*?</script>\n#s';
+	echo "printed\t$name\t", $tags( $styles, $style ), "\t", $tags( $head, $scripts ), "\t", $tags( $footer, $scripts ), "\n";
+}
+
+// `rest`: what /contact-form-7/v1/contact-forms/<id> answers each user for
+// the editor's dry run of a form left as it is (its properties as stored),
+// another method, no context, a form that is not there.
+function cf7_golden_rest() {
+	global $wpdb;
+	$forms = cf7_golden_forms();
+	$body = static function ( $id ) {
+		$form = wpcf7_contact_form( $id );
+		$params = array();
+		foreach ( array( 'form', 'mail', 'mail_2', 'messages', 'additional_settings' ) as $name ) {
+			$params[ $name ] = $form->prop( $name );
+		}
+		return $params + array( 'context' => 'dry-run' );
+	};
+	$cases = array(
+		array( 'dry-run-administrator', 1, 'POST', $forms[0], $body( $forms[0] ) ),
+		array( 'dry-run-errors-administrator', 1, 'POST', $forms[2], $body( $forms[2] ) ),
+		array( 'dry-run-errors-editor', 801, 'POST', $forms[2], $body( $forms[2] ) ),
+		array( 'dry-run-put', 1, 'PUT', $forms[3], $body( $forms[3] ) ),
+		array( 'dry-run-patch', 801, 'PATCH', $forms[1], $body( $forms[1] ) ),
+		array( 'dry-run-author', 802, 'POST', $forms[0], $body( $forms[0] ) ),
+		array( 'dry-run-contributor', 803, 'POST', $forms[2], $body( $forms[2] ) ),
+		array( 'dry-run-visitor', 0, 'POST', $forms[0], $body( $forms[0] ) ),
+		array( 'dry-run-missing', 1, 'POST', 999999, array( 'context' => 'dry-run' ) ),
+		array( 'no-context', 1, 'POST', $forms[2], array() ),
+		array( 'dry-run-unvalidated', 1, 'POST', $forms[2], $body( $forms[2] ), 'wpcf7_validate_configuration' ),
+	);
+	foreach ( $cases as $case ) {
+		list( $name, $user, $method, $id, $params ) = $case;
+		$wpdb->query( 'START TRANSACTION' );
+		if ( isset( $case[5] ) ) {
+			add_filter( $case[5], '__return_false' );
+		}
+		wp_set_current_user( $user );
+		$request = new WP_REST_Request( $method, "/contact-form-7/v1/contact-forms/$id" );
+		$request->set_body_params( $params );
+		$response = rest_do_request( $request );
+		$data = rest_get_server()->response_to_data( $response, false );
+		echo "rest\t$name\t$user\t$method\t$id\t", bin2hex( cf7_golden_json( $params ) ), "\t", $response->get_status(), "\t", bin2hex( cf7_golden_json( $data ) ), "\n";
+		if ( isset( $case[5] ) ) {
+			remove_filter( $case[5], '__return_false' );
+		}
+		$wpdb->query( 'ROLLBACK' );
+	}
+}
+
+// `errors`: stored configuration errors as restore() and
+// collect_error_messages() read them, with the codes' filter answering
+// `codes` where a case has it.
+function cf7_golden_errors() {
+	global $wpdb;
+	$id = cf7_golden_forms()[0];
+	$entities = 'In %Name% and %NAME%: %n% %0% &amp; &AMP; &lt;b&gt; &LT;&GT; &hellip; &nbsp;x &quot;q&quot; &#39;s&#39; &#34;d&#34; &#65;&#x42;&#X43;&#00068; &#9;&#10;&#12;&#13;&#11;&#0;&#127;&#128; &#128512; &#xFFFE; &#xFDD0; &#55296; &#x110000; &#99999999999; &#x+41; &#xG; &#; &nope; &copy;&COPY;&reg;&REG; &ndash;&mdash;&lsquo;&rsquo;&sbquo;&ldquo;&rdquo;&bdquo;&laquo;&raquo;&trade;&bull;&middot;&times;&divide; & alone &amp';
+	$mixed = array(
+		'form.body' => array(
+			array( 'code' => 'maybe_empty', 'args' => array( 'message' => $entities, 'params' => array( 'name' => 'your-name', 'a-b' => 'no', '' => 'none', 'n' => 3 ), 'link' => 'https://example.test/?a=1&b=2' ) ),
+			'not an error',
+			array( 'code' => '' ),
+			array( 'code' => 'not_a_code' ),
+			array( 'code' => 7 ),
+			array( 'args' => array( 'message' => 'no code' ) ),
+		),
+		'mail.body' => array(),
+		'messages.x' => array(
+			array( 'code' => 'html_in_message', 'args' => array( 'message' => '', 'link' => '' ) ),
+			array( 'code' => 'dots_in_names', 'args' => array( 'message' => 'Kept %0% %1%', 'params' => array( 'first', 'second' ) ) ),
+			array( 'code' => 'colons_in_names', 'args' => array( 'message' => 'Plain', 'params' => array() ) ),
+			array( 'code' => 'unavailable_names', 'args' => 'a string' ),
+			array( 'code' => 'maybe_empty', 'args' => array( 'message' => '0', 'link' => '0' ) ),
+		),
+		'form.body2' => array( array( 'code' => 'maybe_empty' ) ),
+	);
+	$cases = array(
+		'mixed' => array( 'stored' => $mixed ),
+		'list' => array( 'stored' => array( array( array( 'code' => 'maybe_empty' ) ), array( array( 'code' => 'dots_in_names' ) ) ) ),
+		'filtered-text' => array( 'stored' => $mixed, 'codes' => 'dots_in_names' ),
+		'filtered-list' => array( 'stored' => $mixed, 'codes' => array( 'html_in_message', 'maybe_empty', 7 ) ),
+		'filtered-null' => array( 'stored' => $mixed, 'codes' => null ),
+		'none' => array( 'stored' => '' ),
+	);
+	foreach ( $cases as $name => $case ) {
+		$wpdb->query( 'START TRANSACTION' );
+		delete_post_meta( $id, '_config_validation' );
+		// A rolled back case leaves its meta in the cache.
+		wp_cache_delete( $id, 'post_meta' );
+		if ( '' !== $case['stored'] ) {
+			add_post_meta( $id, '_config_validation', $case['stored'] );
+		}
+		$filter = null;
+		if ( array_key_exists( 'codes', $case ) ) {
+			$codes = $case['codes'];
+			$filter = static fn () => $codes;
+			add_filter( 'wpcf7_config_validator_available_error_codes', $filter );
+		}
+		$validator = new WPCF7_ConfigValidator( wpcf7_contact_form( $id ) );
+		$validator->restore();
+		$messages = $validator->collect_error_messages( array( 'decodes_html_entities' => true ) );
+		$codes = array_key_exists( 'codes', $case ) ? cf7_golden_json( $case['codes'] ) : '';
+		echo "errors\t$name\t", bin2hex( cf7_golden_json( $case['stored'] ) ), "\t", bin2hex( $codes ), "\t", bin2hex( cf7_golden_json( $messages ) ), "\n";
+		if ( $filter ) {
+			remove_filter( 'wpcf7_config_validator_available_error_codes', $filter );
+		}
+		$wpdb->query( 'ROLLBACK' );
+	}
+}
+
 // `news`: what the News widget's Ajax action prints for the administrator
 // while the site makes no outbound request (WP_HTTP_BLOCK_EXTERNAL):
 // wp_widget_rss_output() of a feed SimplePie could not fetch. Its row:
@@ -430,6 +621,13 @@ if ( 'news' === ( $argv[1] ?? '' ) ) {
 	cf7_golden_news();
 	return;
 }
+if ( 'rest' === ( $argv[1] ?? '' ) ) {
+	$_SERVER['HTTP_HOST'] = '127.0.0.1:8081';
+	require '/var/www/html/wp-load.php';
+	cf7_golden_rest();
+	cf7_golden_errors();
+	return;
+}
 if ( isset( $argv[1] ) ) {
 	define( 'WP_ADMIN', true );
 	$_SERVER['HTTP_HOST'] = '127.0.0.1:8081';
@@ -445,7 +643,9 @@ cf7_golden_setup();
 foreach ( array_keys( cf7_golden_cases() ) as $index ) {
 	passthru( 'php ' . escapeshellarg( $argv[0] ) . ' ' . $index );
 }
-if ( ! defined( 'CF7_GOLDEN_ADDON' ) ) {
+if ( defined( 'CF7_GOLDEN_SCRIPTS' ) ) {
+	passthru( 'php ' . escapeshellarg( $argv[0] ) . ' rest' );
+} elseif ( ! defined( 'CF7_GOLDEN_ADDON' ) ) {
 	passthru( 'php ' . escapeshellarg( $argv[0] ) . ' news' );
 }
 cf7_golden_teardown();

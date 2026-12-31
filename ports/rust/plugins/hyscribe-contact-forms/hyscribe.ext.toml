@@ -6,7 +6,7 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-contact-forms"
-version = "6.2.6-7"
+version = "6.2.6-8"
 sdk = "0.9"
 replaces = "contact-form-7/wp-contact-form-7.php"
 replaces_versions = ">=6.2"
@@ -41,7 +41,7 @@ profiles = true
 keys = ["_form", "_mail", "_mail_2", "_messages", "_additional_settings", "_locale", "_hash", "_config_validation"]
 
 [hooks]
-actions = ["wp_enqueue_scripts", "parse_request", "load-contact_page_wpcf7", "load-contact_page_wpcf7-new"]
+actions = ["wp_enqueue_scripts", "parse_request", "load-contact_page_wpcf7", "load-contact_page_wpcf7-new", "admin_enqueue_scripts"]
 shortcodes = ["contact-form-7"]
 
 [rest]
