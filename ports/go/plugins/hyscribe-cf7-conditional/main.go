@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // HyScribe CF7 Conditional Fields: Conditional Fields for Contact Form 7
-// 2.8.10's groups in the forms the Contact Form 7 port prints, required
+// 2.8.11's groups in the forms the Contact Form 7 port prints, required
 // fields of hidden groups left out of validation and hidden groups left
 // out of the mail, its front end script, a settings page and the
 // Conditional fields tab of the port's form editor, which saves and copies
@@ -29,6 +29,7 @@ const (
 	cbSaveConditions
 	cbCopy
 	cbCopied
+	cbNotices
 )
 
 // The post type of the forms whose conditions the plugin keeps.
@@ -53,6 +54,7 @@ func init() {
 			cbSaveConditions: saveConditions,
 			cbCopy:           copyConditions,
 			cbCopied:         copied,
+			cbNotices:        notices,
 		},
 	})
 }
@@ -67,6 +69,7 @@ func register() error {
 		func() error { return hs.AddAction("admin_enqueue_scripts", cbAdminStyle, 10, 1) },
 		func() error { return hs.AddAction("admin_enqueue_scripts", cbAdminScript, 11, 1) },
 		func() error { return hs.AddAction("wp_ajax_wpcf7cf_dismiss_notice", cbDismiss, 10, 0) },
+		func() error { return hs.AddAction("admin_notices", cbNotices, 10, 0) },
 		func() error { return hs.RegisterSetting(cf.OptionName, cf.OptionName) },
 		func() error {
 			return hs.AddSubmenuPage("options-general.php", "Conditional Fields", "Conditional Fields",
@@ -268,9 +271,8 @@ func adminStyle([]hs.Value) (hs.Value, error) {
 // adminScript is wpcf7cf_admin_enqueue_scripts(): the script for every
 // admin page, which dismisses the plugin's notices, and on Contact Form 7's
 // editor of a form wpcf7cf_admin_enqueue_form_edit_scripts()'s, which
-// builds the rules from the text and back. That script runs where Contact
-// Form 7's admin script defined `wpcf7`, which the Contact Forms port does
-// not load, so the page defines it, empty.
+// builds the rules from the text and back where Contact Form 7's admin
+// script defined `wpcf7`, as the Contact Forms port's does.
 func adminScript([]hs.Value) (hs.Value, error) {
 	if err := hs.Register(hs.Script, "cf7cf-scripts-admin-all-pages", "js/scripts_admin_all_pages.js",
 		[]string{"jquery"}, cf.Version, "true"); err != nil {
@@ -291,10 +293,7 @@ func adminScript([]hs.Value) (hs.Value, error) {
 		return hs.Null(), err
 	}
 	raw, _ := cf.EncodeJSON(cf.ArrV(settings()))
-	if err := hs.Localize(handle, "wpcf7cf_options_0", raw); err != nil {
-		return hs.Null(), err
-	}
-	return hs.Null(), hs.Localize(handle, "wpcf7", "{}")
+	return hs.Null(), hs.Localize(handle, "wpcf7cf_options_0", raw)
 }
 
 // sanitized is sanitize_text_field() of a posted value, the host's.
@@ -320,6 +319,17 @@ func dismiss([]hs.Value) (hs.Value, error) {
 	s := settings()
 	s.Set("notice_dismissed"+id, cf.Value{K: cf.Bool, B: true})
 	return hs.Null(), hs.UpdateOption(cf.OptionName, toJSON(s))
+}
+
+// notices is the original's admin_notices callback: Contact Form 7 is
+// active where the Contact Forms port is, in the plugin file it replaces.
+func notices([]hs.Value) (hs.Value, error) {
+	if !hs.Can("update_plugins") {
+		return hs.Null(), nil
+	}
+	active, _ := hs.Get("is_plugin_active", hs.Text("contact-form-7/wp-contact-form-7.php"))
+	nonce := hs.CreateNonce("wpcf7cf_dismiss_notice")
+	return hs.Text(cf.Notices(true, fromHost(active).Truthy(), settings(), nonce)), nil
 }
 
 // page is wpcf7cf_options_page() without its reset form.

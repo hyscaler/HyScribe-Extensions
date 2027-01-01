@@ -11,7 +11,7 @@
 # Prints the package's path.
 # Needs Go 1.26, TinyGo 0.45, wasm-tools 1.264, git, curl, unzip, zip and
 # sha256sum, and HYSCRIBE_SRC set to a HyScribe checkout with the tag of the
-# SDK's WIT (v0.2.12, hyscribe:sdk@0.9.0):
+# SDK's WIT (v0.2.16, hyscribe:sdk@0.9.0):
 #   HYSCRIBE_SRC=../HyScribe ports/go/plugins/hyscribe-cf7-conditional/build.sh [out folder]
 # CF_ZIP=<file> reads the archive from there instead of downloading it.
 set -eu
@@ -19,10 +19,10 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../../.." && pwd)
 slug=cf7-conditional-fields
 id=hyscribe-cf7-conditional
-version=2.8.10
-package_version=2.8.10-2
-sha=fae2b93cfdc77acaa611ad5f8b92817ecffd3b94502e9eb7ca6455f6f19f70c9
-wit_tag=v0.2.12
+version=2.8.11
+package_version=2.8.11-1
+sha=7993a13876b82a5bab50f343c0c4a0ec76dea6e66233e1df3cd8f822deac1123
+wit_tag=v0.2.16
 wit_sha=2c85fc17609b7e6ff410a64d40e6c9c0e1420c7f836212d47047fab001e5679f
 out=${1:-$root/target/packages}
 work=$(mktemp -d)

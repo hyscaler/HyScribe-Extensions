@@ -5,7 +5,7 @@ package cf
 import "strings"
 
 // Version is the original's version, which the package keeps.
-const Version = "2.8.10"
+const Version = "2.8.11"
 
 // isSpace is PCRE's \s without the u flag.
 func isSpace(c byte) bool {

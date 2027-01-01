@@ -21,11 +21,15 @@
 #                                           and filled
 #   browser.py editor <side> <site> <form id> <out.json>
 #                                           the conditions editor: its panel,
-#                                           a save of new text by a plain
-#                                           POST and one with a bad nonce,
-#                                           then in the browser the rules the
+#                                           the plugin's admin notices, a
+#                                           save of new text by a plain POST
+#                                           and one with a bad nonce, then in
+#                                           the browser the rules the
 #                                           original's script builds from the
-#                                           text, one changed and saved
+#                                           text, one changed and saved, and
+#                                           the Form tab's tag generator
+#                                           buttons, the group's dialog
+#                                           filled and its tag inserted
 #   browser.py sink <port> <log>            a mail relay on 127.0.0.1 that
 #                                           keeps each message's recipients,
 #                                           subject and body
@@ -251,6 +255,44 @@ def panel(page):
     return found.group(0) if found else None
 
 
+def notices(page):
+    """The plugin's admin notices on a screen, their nonce masked."""
+    found = re.findall(r'<div class="wpcf7cf-admin-notice .*?</div>', page, re.S)
+    return [re.sub(r'data-nonce="[0-9a-f]+"', 'data-nonce="%nonce%"', notice) for notice in found]
+
+
+def group_dialog(module, browser):
+    """The Conditional group tag generator opened from its button on the
+    Form tab, named and given clear_on_hide, and its tag inserted at the end
+    of the template: what it showed and inserted."""
+    target = 'tag-generator-panel-group'
+    dialog = f'document.getElementById({json.dumps(target)})'
+    original = browser.js(f'{module.TEMPLATE}.value')
+    browser.click(module.FORM_TAB)
+    module.at_end(browser)
+    browser.click(f'[data-target="{target}"]')
+    opened = browser.js(f'{dialog}.open')
+    browser.js(f'''(() => {{ const d = {dialog};
+        const name = d.querySelector('[data-tag-part="name"]');
+        name.value = 'call-group';
+        ['input', 'keyup', 'change'].forEach(e => name.dispatchEvent(new Event(e, {{bubbles: true}})));
+        const option = d.querySelector('[data-tag-option="clear_on_hide"]');
+        option.checked = true; option.dispatchEvent(new Event('change', {{bubbles: true}}));
+    }})()''')
+    time.sleep(0.5)
+    shown = browser.js(f'''(() => {{ const d = {dialog}; return {{
+        heading: d.querySelector('h3')?.textContent,
+        tag: d.querySelector('[data-tag-part="tag"]')?.value,
+        mail: d.querySelector('[data-tag-part="mail-tag"]')?.textContent,
+        closed: d.querySelector('[data-tag-part="mail-tag-closed"]')?.textContent}}; }})()''')
+    browser.click(f'#{target} [data-taggen="insert-tag"]')
+    browser.until(f'!{dialog}.open')
+    time.sleep(0.3)
+    inserted = browser.js(f'{module.TEMPLATE}.value').removeprefix(original)
+    browser.js(f'{module.TEMPLATE}.value = {json.dumps(original)}')
+    return {'opened': opened, **shown, 'inserted': inserted, 'closed dialog': not browser.js(f'{dialog}.open')}
+
+
 def editor_screen(side, ident):
     admin = '/wp-admin/admin.php' if side == 'php' else '/hs-admin/admin'
     return f'{admin}?page=wpcf7&post={ident}&active-tab=wpcf7cf-conditional-panel'
@@ -272,7 +314,7 @@ def editor(side, site, ident, out):
     admin.log_in()
     screen = editor_screen(side, ident)
     status, page, _ = admin.request(screen)
-    result = {'form': ident, 'page': status, 'panel': panel(page)}
+    result = {'form': ident, 'page': status, 'panel': panel(page), 'notices': notices(page)}
     fields = form_fields(page, 'wpcf7-admin-form-element')
     sent = [(k, EDITOR_TEXT if k == 'wpcf7cf-settings-text' else v) for k, v in fields]
     sent.append(('wpcf7-save', 'Save'))
@@ -315,6 +357,11 @@ def editor(side, site, ident, out):
         time.sleep(1)
         ui['saved text'] = browser.js('jQuery("#wpcf7cf-settings-text").val()')
         ui['saved rules'] = rules(browser)
+        browser.js('Math.random = () => 0.5')
+        ui['tag generators'] = browser.js(
+            'Array.from(document.querySelectorAll(\'[data-taggen="open-dialog"]\'), b => [b.dataset.target, b.textContent.trim()])')
+        if any(target == 'tag-generator-panel-group' for target, _ in ui['tag generators']):
+            ui['group'] = group_dialog(module, browser)
         ui['console'] = module.console(browser, start)
         result['browser'] = ui
     finally:

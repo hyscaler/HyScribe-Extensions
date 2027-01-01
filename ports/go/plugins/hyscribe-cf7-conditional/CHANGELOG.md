@@ -2,6 +2,16 @@
 
 Every release note of this port carries the credit line below.
 
+## 2.8.11-1 (Unreleased)
+
+Drop-in port for Conditional Fields for Contact Form 7 2.8.11 by Jules Colle, GPLv2 or later.
+
+- Follows Conditional Fields for Contact Form 7 2.8.11, whose changes are its version and the Contact Form 7 version it is tested with, 6.2.7: the scripts and styles are versioned 2.8.11 and the pinned archive is 2.8.11's.
+- The admin notices on `admin_notices`, for a user with `update_plugins`: the notice to install Contact Form 7 where the Contact Forms port is not active, and otherwise the notice that the original is tested with Contact Form 7 6.2.7, which 2.8.11 now shows beside Contact Form 7 6.2.6, until it is dismissed. HyScribe maps `update_plugins` to `do_not_allow`, so no user sees them there. Matched against PHP over 36 rows.
+- The conditions editor's script runs on the `wpcf7` settings of Contact Form 7's admin script, which HyScribe Contact Forms loads since 6.2.6-8, where the port gave it an empty object of its own before.
+- The browser check also compares the plugin's admin notices on the editor, the Form tab's tag generator buttons and the Conditional group's dialog. HyScribe Contact Forms 6.2.6-10 offers no hook to add a tag generator, so the group's button is not shown there.
+- Built for HyScribe 0.2.16 (SDK 0.9), the WIT read at tag v0.2.16, the same as 0.2.12's.
+
 ## 2.8.10-2 (Unreleased)
 
 Drop-in port for Conditional Fields for Contact Form 7 2.8.10 by Jules Colle, GPLv2 or later.

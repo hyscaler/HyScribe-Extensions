@@ -266,3 +266,13 @@ func TestTextareaAsPHP(t *testing.T) {
 		}
 	}
 }
+
+func TestNoticesAsPHP(t *testing.T) {
+	for _, c := range goldenOf(t, "notices", "notices") {
+		admin := get(c, "user").S == "administrator"
+		got := Notices(admin, get(c, "cf7").B, Settings(DefaultSettings(), get(c, "option")), "%nonce%")
+		if want := get(c, "out").S; got != want {
+			t.Errorf("%s %v %s:\n got %q\nwant %q", get(c, "user").S, get(c, "cf7").B, jsonOf(t, get(c, "option")), got, want)
+		}
+	}
+}

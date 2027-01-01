@@ -15,9 +15,11 @@
 # Chromium of HyScribe's pinned screenshot image: the group shown and
 # hidden as the box is ticked, and the form sent three ways) and `editor`
 # (the conditions editor, Contact Form 7's Conditional fields tab on both
-# sides, the Contact Forms port's editor in HyScribe: its panel, a save by a plain POST and one with a bad
-# nonce, then in the browser the rules the original's script builds from
-# the text, one changed and saved) and `copy` (the form copied by the
+# sides, the Contact Forms port's editor in HyScribe: its panel, the
+# plugin's admin notices, a save by a plain POST and one with a bad nonce,
+# then in the browser the rules the original's script builds from the
+# text, one changed and saved, the Form tab's tag generator buttons and
+# the Conditional group's dialog where it is offered) and `copy` (the form copied by the
 # list's Duplicate link, the copy's tab, then its title, conditions and
 # the original its stored messages name). Each side's mail is kept and
 # compared too, and after `editor` the form's stored wpcf7cf_options meta.
@@ -61,9 +63,9 @@ SITE=wp.test
 URL="http://$SITE"
 PAGE='/?page_id=100'
 cf7_zip="${CF7_ZIP:-$root/target/original/contact-form-7.6.2.6.zip}"
-cf_zip="${CF_ZIP:-$root/target/original/cf7-conditional-fields.2.8.10.zip}"
+cf_zip="${CF_ZIP:-$root/target/original/cf7-conditional-fields.2.8.11.zip}"
 for pair in "888061ac9498860ea6576ef1f82548e2ecbf55bb8dfaa0631f16149605d1247a $cf7_zip" \
-  "fae2b93cfdc77acaa611ad5f8b92817ecffd3b94502e9eb7ca6455f6f19f70c9 $cf_zip"; do
+  "7993a13876b82a5bab50f343c0c4a0ec76dea6e66233e1df3cd8f822deac1123 $cf_zip"; do
   echo "${pair%% *}  ${pair#* }" | sha256sum --check --status \
     || { echo "${pair#* }: SHA-256 differs from the pinned one" >&2; exit 1; }
 done

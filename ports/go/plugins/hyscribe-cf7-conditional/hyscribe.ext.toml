@@ -8,10 +8,10 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-cf7-conditional"
-version = "2.8.10-2"
+version = "2.8.11-1"
 sdk = "0.9"
 replaces = "cf7-conditional-fields/conditional-fields.php"
-replaces_versions = "=2.8.10"
+replaces_versions = "=2.8.11"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 name = "HyScribe CF7 Conditional Fields"
@@ -32,5 +32,5 @@ keys = ["wpcf7cf_options"]
 read = ["_form"]
 
 [hooks]
-actions = ["wp_enqueue_scripts", "admin_enqueue_scripts", "wp_ajax_wpcf7cf_dismiss_notice", "wpcf7_after_save"]
+actions = ["wp_enqueue_scripts", "admin_enqueue_scripts", "admin_notices", "wp_ajax_wpcf7cf_dismiss_notice", "wpcf7_after_save"]
 filters = ["wpcf7_contact_form_properties", "wpcf7_form_hidden_fields", "wpcf7_validate", "wpcf7_mail_tag_replaced", "wpcf7_editor_panels", "wpcf7_copy"]
