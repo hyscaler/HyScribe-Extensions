@@ -19,8 +19,9 @@
 # plugin's admin notices, a save by a plain POST and one with a bad nonce,
 # then in the browser the rules the original's script builds from the
 # text, one changed and saved, the Form tab's tag generator buttons and
-# the Conditional group's dialog where it is offered) and `copy` (the form copied by the
-# list's Duplicate link, the copy's tab, then its title, conditions and
+# the Conditional group's dialog where it is offered: its markup, legends
+# and controls, the mail-tags and tip it shows and the tag it inserts) and
+# `copy` (the form copied by the list's Duplicate link, the copy's tab, then its title, conditions and
 # the original its stored messages name). Each side's mail is kept and
 # compared too, and after `editor` the form's stored wpcf7cf_options meta.
 #   reference/browser.sh <HyScribe checkout> <release archive> <contact forms .hyx> <package> [report folder]

@@ -5,8 +5,8 @@
 // fields of hidden groups left out of validation and hidden groups left
 // out of the mail, its front end script, a settings page and the
 // Conditional fields tab of the port's form editor, which saves and copies
-// each form's conditions. The plugin's own logic is in package cf; this
-// file wires it to the host.
+// each form's conditions, with the Conditional group tag generator. The
+// plugin's own logic is in package cf; this file wires it to the host.
 package main
 
 import (
@@ -30,6 +30,7 @@ const (
 	cbCopy
 	cbCopied
 	cbNotices
+	cbTagGenerators
 )
 
 // The post type of the forms whose conditions the plugin keeps.
@@ -55,6 +56,7 @@ func init() {
 			cbCopy:           copyConditions,
 			cbCopied:         copied,
 			cbNotices:        notices,
+			cbTagGenerators:  tagGenerators,
 		},
 	})
 }
@@ -79,6 +81,7 @@ func register() error {
 		func() error { return hs.AddAction("wpcf7_after_save", cbSaveConditions, 8, 1) },
 		func() error { return hs.AddFilter("wpcf7_copy", cbCopy, 10, 2) },
 		func() error { return hs.AddAction("wpcf7_after_save", cbCopied, 10, 1) },
+		func() error { return hs.AddFilter("hyscribe_wpcf7_tag_generators", cbTagGenerators, 600, 2) },
 	}
 	for _, step := range steps {
 		if err := step(); err != nil {
@@ -360,6 +363,19 @@ func editorPanels(args []hs.Value) (hs.Value, error) {
 	content := cf.PanelCallback(cf.TextOnly(settings()), cf.SerializeConditions(conditions))
 	raw, _ := cf.EncodeJSON(cf.AddPanel(fromHost(arg(args, 0)), content))
 	return hs.JSON(raw), nil
+}
+
+// tagGenerators is wpcf7cf_add_tag_generator_group(), at the priority the
+// original adds it on wpcf7_admin_init: the Conditional group after the
+// generators the Contact Forms port hands hyscribe_wpcf7_tag_generators. An
+// answer that is no object is handed on as it is.
+func tagGenerators(args []hs.Value) (hs.Value, error) {
+	given := fromHost(arg(args, 0))
+	if given.K != cf.Arr {
+		return arg(args, 0), nil
+	}
+	cf.AddTagGenerator(given.A)
+	return toJSON(given.A), nil
 }
 
 // savedForm is the ID of the form a wpcf7_after_save hands the plugin, 0

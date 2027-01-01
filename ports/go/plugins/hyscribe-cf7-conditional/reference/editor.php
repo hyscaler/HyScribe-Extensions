@@ -7,8 +7,9 @@
 // wpcf7_after_save, then update_post_meta(), with the rows the meta
 // table holds after it), the text serializeConditions() gives of stored
 // conditions, the panels wpcf7_editor_panels answers, what the panel's
-// callback prints, the escaping of its textarea, and a form's copy with
-// the messages and conditions it stores. The plugin's admin.php and
+// callback prints, the escaping of its textarea, a form's copy with the
+// messages and conditions it stores, and the form-tag generators with the
+// Conditional group's dialog. The plugin's admin.php and
 // Contact Form 7's editor are loaded as the admin loads them. Forms and
 // options it saves are rolled back.
 
@@ -191,5 +192,22 @@ foreach ( $copied as $meta ) {
 	}
 }
 $_POST = array();
+
+// The form-tag generators as wpcf7_admin_init leaves them, Contact Form
+// 7's and the Conditional group after them (ID, title and version), and
+// what the group's callback prints in its dialog.
+require_once WPCF7_PLUGIN_DIR . '/admin/includes/tag-generator.php';
+do_action( 'wpcf7_admin_init' );
+$generators = ( fn () => $this->panels )->call( WPCF7_TagGenerator::get_instance() );
+$group      = $generators['group'];
+ob_start();
+call_user_func( $group['callback'], $form, array_merge( $group['options'], array( 'id' => 'group', 'title' => $group['title'], 'content' => $group['content'] ) ) );
+$emit(
+	'taggen',
+	array(
+		'generators' => array_map( static fn ( $id, $g ) => array( $id, $g['title'], $g['options']['version'] ), array_keys( $generators ), $generators ),
+		'dialog'     => ob_get_clean(),
+	)
+);
 
 $wpdb->query( 'ROLLBACK' );

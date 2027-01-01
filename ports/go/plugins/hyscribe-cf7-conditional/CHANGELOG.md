@@ -2,6 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
+## 2.8.11-2 (Unreleased)
+
+Drop-in port for Conditional Fields for Contact Form 7 2.8.11 by Jules Colle, GPLv2 or later.
+
+- The Conditional group tag generator on the form editor's Form tab, through HyScribe Contact Forms 6.2.6-11's `hyscribe_wpcf7_tag_generators` filter at the original's priority 600: the button after Contact Form 7's, and its dialog as `wpcf7cf_tag_generator_group()` prints it, which inserts `[group <name> <options>]…[/group]` and shows `[<name>]` and `[/<name>]` as its mail-tags. With an older Contact Forms the button is not shown. Matched against PHP (`reference/editor.php`'s `taggen` row) and checked side by side in a headless Chromium.
+- The manifest adds the filter `hyscribe_wpcf7_tag_generators`; no new permissions.
+
 ## 2.8.11-1 (Unreleased)
 
 Drop-in port for Conditional Fields for Contact Form 7 2.8.11 by Jules Colle, GPLv2 or later.

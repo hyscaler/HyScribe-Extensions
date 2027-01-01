@@ -264,12 +264,19 @@ def notices(page):
 def group_dialog(module, browser):
     """The Conditional group tag generator opened from its button on the
     Form tab, named and given clear_on_hide, and its tag inserted at the end
-    of the template: what it showed and inserted."""
+    of the template: the dialog's markup, legends and controls, and what it
+    showed and inserted."""
     target = 'tag-generator-panel-group'
     dialog = f'document.getElementById({json.dumps(target)})'
     original = browser.js(f'{module.TEMPLATE}.value')
     browser.click(module.FORM_TAB)
     module.at_end(browser)
+    # The dialog as the page holds it, and its legends and controls.
+    markup = browser.js(f'{dialog}.outerHTML')
+    fields = browser.js(f'''(() => {{ const d = {dialog}; return {{
+        legends: Array.from(d.querySelectorAll('legend'), l => l.textContent.trim()),
+        controls: Array.from(d.querySelectorAll('input, select, textarea, button'), c => [c.tagName.toLowerCase(),
+            c.type, c.dataset.tagPart || null, c.dataset.tagOption || null, c.dataset.taggen || null, c.value])}}; }})()''')
     browser.click(f'[data-target="{target}"]')
     opened = browser.js(f'{dialog}.open')
     browser.js(f'''(() => {{ const d = {dialog};
@@ -284,13 +291,15 @@ def group_dialog(module, browser):
         heading: d.querySelector('h3')?.textContent,
         tag: d.querySelector('[data-tag-part="tag"]')?.value,
         mail: d.querySelector('[data-tag-part="mail-tag"]')?.textContent,
-        closed: d.querySelector('[data-tag-part="mail-tag-closed"]')?.textContent}}; }})()''')
+        closed: d.querySelector('[data-tag-part="mail-tag-closed"]')?.textContent,
+        tip: d.querySelector('.mail-tag-tip')?.textContent}}; }})()''')
     browser.click(f'#{target} [data-taggen="insert-tag"]')
     browser.until(f'!{dialog}.open')
     time.sleep(0.3)
     inserted = browser.js(f'{module.TEMPLATE}.value').removeprefix(original)
     browser.js(f'{module.TEMPLATE}.value = {json.dumps(original)}')
-    return {'opened': opened, **shown, 'inserted': inserted, 'closed dialog': not browser.js(f'{dialog}.open')}
+    return {'markup': markup, 'fields': fields, 'opened': opened, **shown, 'inserted': inserted,
+            'closed dialog': not browser.js(f'{dialog}.open')}
 
 
 def editor_screen(side, ident):
