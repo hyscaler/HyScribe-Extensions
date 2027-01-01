@@ -11,7 +11,7 @@ use hyscribe_sdk::format::esc_html;
 use hyscribe_sdk::i18n::translate;
 
 use super::kses;
-use super::{Here, Site, link, nonce_field, notices, request, taggen};
+use super::{Here, Site, is_name, link, nonce_field, notices, request, taggen};
 use crate::escape::esc_textarea;
 use crate::escape::esc_url;
 use crate::form::{ContactForm, admin_json};
@@ -95,7 +95,7 @@ const MESSAGES: [(&str, &str); 22] = [
 ];
 
 /// `wpcf7_format_atts()`' reading of a PHP value.
-fn att(value: Option<&Json>) -> Att {
+pub(super) fn att(value: Option<&Json>) -> Att {
     match value {
         Some(Json::Bool(on)) => Att::flag(*on),
         Some(Json::Number(n)) => Att::Text(n.clone()),
@@ -309,8 +309,8 @@ fn panel_head(f: &mut Formatter, heading: &str, description: &str, url: &str) {
     f.end_tag("legend");
 }
 
-/// `wpcf7_editor_panel_form()`.
-fn form_panel(form: &ContactForm) -> String {
+/// `wpcf7_editor_panel_form()`, with the form-tag generators' buttons.
+fn form_panel(form: &ContactForm, generators: &taggen::List) -> String {
     let mut f = Formatter::new();
     let description = "You can edit the form template here. For details, see <a href=\"%s\">Editing form template</a>.";
     panel_head(
@@ -319,7 +319,7 @@ fn form_panel(form: &ContactForm) -> String {
         description,
         "https://contactform7.com/editing-form-template/",
     );
-    f.call(&taggen::buttons());
+    f.call(&generators.buttons());
     let atts = [
         ("for", Att::text("wpcf7-form")),
         ("class", Att::text("screen-reader-text")),
@@ -342,7 +342,7 @@ fn form_panel(form: &ContactForm) -> String {
 }
 
 /// `wpcf7_editor_panel_mail()`.
-fn mail_panel(form: &ContactForm) -> String {
+fn mail_panel(form: &ContactForm, _: &taggen::List) -> String {
     format!(
         "{}<br class=\"clear\" />{}",
         mail_box(form, false),
@@ -351,7 +351,7 @@ fn mail_panel(form: &ContactForm) -> String {
 }
 
 /// `wpcf7_editor_panel_messages()`.
-fn messages_panel(form: &ContactForm) -> String {
+fn messages_panel(form: &ContactForm, _: &taggen::List) -> String {
     let mut f = Formatter::new();
     let description = "You can edit messages used in various situations here. For details, see <a href=\"%s\">Editing messages</a>.";
     panel_head(
@@ -381,7 +381,7 @@ fn messages_panel(form: &ContactForm) -> String {
 }
 
 /// `wpcf7_editor_panel_additional_settings()`.
-fn settings_panel(form: &ContactForm) -> String {
+fn settings_panel(form: &ContactForm, _: &taggen::List) -> String {
     let mut f = Formatter::new();
     let description = "You can add customization code snippets here. For details, see <a href=\"%s\">Additional settings</a>.";
     panel_head(
@@ -411,8 +411,9 @@ fn settings_panel(form: &ContactForm) -> String {
     f.print()
 }
 
-/// What one of the port's own panels prints of a form.
-type Panel = fn(&ContactForm) -> String;
+/// What one of the port's own panels prints of a form, with the form-tag
+/// generators.
+type Panel = fn(&ContactForm, &taggen::List) -> String;
 
 /// The port's own panels: each panel's callback in PHP, and what it prints.
 const PANELS: [(&str, Panel); 4] = [
@@ -455,35 +456,33 @@ fn own_panels(form: &ContactForm, editable: bool) -> Json {
     Json::map(panels.collect())
 }
 
-/// `wpcf7_is_name( $text )`.
-fn is_name(text: &str) -> bool {
-    let mut bytes = text.bytes();
-    let first = bytes.next().is_some_and(|b| b.is_ascii_alphabetic());
-    first && bytes.all(|b| b.is_ascii_alphanumeric() || b"-_:.".contains(&b))
-}
-
 /// What a panel prints: the markup another extension's panel answers as
 /// its `content`, or the port's own panel its `callback` names, or nothing,
 /// as PHP prints nothing for a callback that is not callable.
-fn panel_body(form: &ContactForm, panel: &Json) -> String {
+fn panel_body(form: &ContactForm, panel: &Json, generators: &taggen::List) -> String {
     if let Some(Json::Text(content)) = panel.get("content") {
         return content.clone();
     }
     let callback = panel.get("callback").map(Json::string).unwrap_or_default();
     let own = PANELS.iter().find(|(name, _)| *name == callback);
-    own.map(|(_, print)| print(form)).unwrap_or_default()
+    own.map(|(_, print)| print(form, generators))
+        .unwrap_or_default()
 }
 
 /// `WPCF7_Editor::add_panel()` of each of `panels` with a valid ID, in
 /// order, one added again keeping its place: its ID, title and markup.
-fn added(form: &ContactForm, panels: &Json) -> Vec<(String, String, String)> {
+fn added(
+    form: &ContactForm,
+    panels: &Json,
+    generators: &taggen::List,
+) -> Vec<(String, String, String)> {
     let mut added: Vec<(String, String, String)> = Vec::new();
     let Json::Map(entries) = panels else {
         return added;
     };
     for (id, panel) in entries.iter().filter(|(id, _)| is_name(id)) {
         let title = panel.get("title").map(Json::string).unwrap_or_default();
-        let body = panel_body(form, panel);
+        let body = panel_body(form, panel, generators);
         match added.iter_mut().find(|(held, ..)| held == id) {
             Some(entry) => (entry.1, entry.2) = (title, body),
             None => added.push((id.clone(), title, body)),
@@ -494,10 +493,11 @@ fn added(form: &ContactForm, panels: &Json) -> Vec<(String, String, String)> {
 
 /// `WPCF7_Editor::display()` of the panels `wpcf7_editor_panels` leaves of
 /// those the user may edit with.
-fn tabs(site: &dyn Site, form: &ContactForm, editable: bool) -> String {
+fn tabs(site: &dyn Site, form: &ContactForm, editable: bool, generators: &taggen::List) -> String {
     let given = own_panels(form, editable).encode();
     let answer = site.editor_panels(given, admin_json(form).encode());
-    let panels = added(form, &Json::parse(&answer).unwrap_or(Json::Null));
+    let answer = Json::parse(&answer).unwrap_or(Json::Null);
+    let panels = added(form, &answer, generators);
     if panels.is_empty() {
         return String::new();
     }
@@ -665,6 +665,7 @@ fn shortcode(f: &mut Formatter, form: &ContactForm, hash: &str) {
 pub fn page(site: &dyn Site, editing: &Editing) -> Result<String, String> {
     let here = Here::new(site)?;
     let form = editing.form;
+    let generators = taggen::List::of(site, admin_json(form).encode());
     let id = match editing.initial {
         true => String::from("-1"),
         false => form.id.to_string(),
@@ -783,7 +784,7 @@ pub fn page(site: &dyn Site, editing: &Editing) -> Result<String, String> {
     ];
     f.start("div", &atts);
     f.start("div", &[("id", Att::text("contact-form-editor"))]);
-    f.call(&tabs(site, form, editable));
+    f.call(&tabs(site, form, editable, &generators));
     f.end_tag("div");
     f.end_tag("div");
     f.end_tag("div");
@@ -792,7 +793,7 @@ pub fn page(site: &dyn Site, editing: &Editing) -> Result<String, String> {
     f.end_tag("form");
     f.end_tag("div");
     let mut out = f.print();
-    out.push_str(&taggen::panels());
+    out.push_str(&generators.panels());
     out.push_str(&site.admin_footer(admin_json(form).encode()));
     Ok(out)
 }

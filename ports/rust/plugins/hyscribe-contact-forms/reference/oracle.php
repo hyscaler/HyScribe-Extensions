@@ -56,8 +56,8 @@ function wp_hash( $data, $scheme = 'auth', $algo = 'md5' ) {
 // other plugins to /tmp/cf7-golden/hooks.log, objects as the port passes
 // them, changes the submission when `your-subject` asks it to, and changes
 // the properties and hidden fields of the form titled "Golden addon". In the
-// admin it adds panels to the form editor, prints at its foot, marks a copy
-// and logs the saves.
+// admin it adds panels and form-tag generators to the form editor, prints at
+// its foot, marks a copy and logs the saves.
 if ( is_dir( '/tmp/cf7-golden' ) && ( 'cli' !== PHP_SAPI || defined( 'CF7_GOLDEN_ADDON' ) ) ) {
 	$cf7_log = static function ( ...$entry ) {
 		file_put_contents( '/tmp/cf7-golden/hooks.log', wp_json_encode( $entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n", FILE_APPEND );
@@ -234,6 +234,24 @@ if ( is_dir( '/tmp/cf7-golden' ) && ( 'cli' !== PHP_SAPI || defined( 'CF7_GOLDEN
 			$panels['addon-missing'] = array( 'title' => 'No callback', 'callback' => 'cf7_golden_no_such_function' );
 			return $panels;
 		}
+	);
+	// Form-tag generators, added after Contact Form 7's: one of its own,
+	// Contact Form 7's email field's under another title, one whose ID is
+	// trimmed and one whose ID is no name.
+	$cf7_generator = static function ( $form, $options ) {
+		echo "<header class=\"description-box\">\n\t<h3>Add-on &amp; " . esc_html( $form->title() ) . "</h3>\n</header>\n<div class=\"control-box\">\n\t<input type=\"text\" data-tag-part=\"name\" aria-label=\"" . esc_attr( $options['content'] ) . "\" onclick=\"x()\" />\n</div>\n<footer class=\"insert-box\"><input type=\"text\" data-tag-part=\"tag\" readonly /></footer>\n";
+	};
+	add_action(
+		'wpcf7_admin_init',
+		function () use ( $cf7_generator ) {
+			$generators = WPCF7_TagGenerator::get_instance();
+			$generators->add( 'addon-gen', 'Add-on <b>&</b>', $cf7_generator, array( 'version' => '2' ) );
+			$generators->add( 'email', 'Email <i>', 'wpcf7_tag_generator_text', array( 'version' => '2' ) );
+			$generators->add( ' addon-trimmed ', 'Trimmed', $cf7_generator, array( 'version' => '2' ) );
+			$generators->add( '9 not a name', 'Dropped', $cf7_generator, array( 'version' => '2' ) );
+		},
+		600,
+		0
 	);
 	add_action(
 		'wpcf7_admin_footer',

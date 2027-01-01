@@ -158,6 +158,14 @@ impl Site for Host {
         );
         json_of(answer)
     }
+    fn tag_generators(&self, generators: String, form: String) -> String {
+        let answer = hooks::filter::<ContactForm7>(
+            "hyscribe_wpcf7_tag_generators",
+            Value::Json(generators),
+            &[Value::Json(form)],
+        );
+        json_of(answer)
+    }
     fn admin_footer(&self, form: String) -> String {
         let printed = Value::Text(String::new());
         let answer =

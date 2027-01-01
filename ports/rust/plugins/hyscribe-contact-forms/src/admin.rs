@@ -72,6 +72,12 @@ pub trait Site {
     /// JSON, handed the form as [`crate::form::admin_json`] gives it too:
     /// the panels other extensions leave, as JSON.
     fn editor_panels(&self, panels: String, form: String) -> String;
+    /// `hyscribe_wpcf7_tag_generators` of Contact Form 7's form-tag
+    /// generators as JSON, handed the form as [`crate::form::admin_json`]
+    /// gives it too: the generators other extensions leave, as JSON, where
+    /// PHP plugins add theirs with `WPCF7_TagGenerator::add()` on
+    /// `wpcf7_admin_init`.
+    fn tag_generators(&self, generators: String, form: String) -> String;
     /// `do_action( 'wpcf7_admin_footer', $post )`, the form as JSON: what
     /// other extensions print there, each answering the markup so far.
     fn admin_footer(&self, form: String) -> String;
@@ -80,6 +86,13 @@ pub trait Site {
     fn copy(&self, new: String, original: String) -> String;
     /// The services as their instances read the `wpcf7` option.
     fn services(&self) -> crate::services::Services;
+}
+
+/// `wpcf7_is_name( $text )`.
+pub(crate) fn is_name(text: &str) -> bool {
+    let mut bytes = text.bytes();
+    let first = bytes.next().is_some_and(|b| b.is_ascii_alphabetic());
+    first && bytes.all(|b| b.is_ascii_alphanumeric() || b"-_:.".contains(&b))
 }
 
 /// `wp_kses_no_null( $text )`: control characters but tabs and line

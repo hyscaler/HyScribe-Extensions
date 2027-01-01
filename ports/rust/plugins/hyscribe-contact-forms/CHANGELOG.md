@@ -2,6 +2,14 @@
 
 Every release note of this port carries the credit line below.
 
+## 6.2.6-11 (Unreleased)
+
+Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.
+
+- Other extensions add form-tag generators to the form editor through `hyscribe_wpcf7_tag_generators`, HyScribe's own filter in the place of `WPCF7_TagGenerator::add()` on `wpcf7_admin_init`: it is handed Contact Form 7's 14 generators as JSON (`{id: {title, version, callback}}`) with the form, and an extension adds `{id: {title, version, content}}` with the markup its callback would print into the dialog. Entries are taken as `add()` takes them (the ID trimmed and a `wpcf7_is_name()`, version 1 by default, an ID added again keeping its place, a callback kept only when it is Contact Form 7's for that ID), and each is printed as `print_buttons()` and `print_panels()` print it, Contact Form 7's button markup, `data-taggen` attributes, `<dialog>` and form kept; the added markup goes through the host's `wp_kses()` with the list `print_panels()` uses, as another extension's editor panel does. The editor is unchanged when no extension adds one.
+- Matched against PHP Contact Form 7 6.2.6 on WordPress 7.2: the test add-on of `reference/oracle.php` adds a generator of its own, one that is trimmed, one that is no name and Contact Form 7's email field's again under another title, and the editor pages of `admin-addon.tsv` are recorded again with them.
+- No new permissions.
+
 ## 6.2.6-10 (Unreleased)
 
 Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.

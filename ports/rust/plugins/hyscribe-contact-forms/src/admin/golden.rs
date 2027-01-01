@@ -284,6 +284,9 @@ pub(crate) struct Golden {
     pub(crate) log: core::cell::RefCell<Vec<String>>,
     /// What another extension answers `wpcf7_copy`, in place of the add-on.
     pub(crate) copy_answer: Option<String>,
+    /// What another extension answers `hyscribe_wpcf7_tag_generators`, in
+    /// place of the add-on.
+    pub(crate) generators_answer: Option<String>,
     /// The services of the case's `wpcf7` option.
     pub(crate) services: crate::services::Services,
 }
@@ -328,6 +331,7 @@ impl Golden {
             addon: case.hooks.is_some(),
             log: Default::default(),
             copy_answer: None,
+            generators_answer: None,
             services: Default::default(),
         }
     }
@@ -454,6 +458,53 @@ impl Site for Golden {
         ]);
         Json::Map(entries).encode()
     }
+    /// The test add-on's generators, added on `wpcf7_admin_init` after
+    /// Contact Form 7's: one of its own, Contact Form 7's email field's under
+    /// another title, one whose ID is trimmed and one whose ID is no name.
+    fn tag_generators(&self, generators: String, form: String) -> String {
+        if let Some(answer) = &self.generators_answer {
+            return answer.clone();
+        }
+        if !self.addon {
+            return generators;
+        }
+        let title = Json::parse(&form).unwrap().get("title").unwrap().string();
+        let generator = |title: &str, key: &str, value: Json| {
+            let entry = [
+                ("title", Json::text(title)),
+                ("version", Json::text("2")),
+                (key, value),
+            ];
+            Json::map(Vec::from(entry))
+        };
+        let markup = |id: &str| Json::Text(addon_generator(&title, id));
+        let added = [
+            (
+                "addon-gen".into(),
+                generator("Add-on <b>&</b>", "content", markup("addon-gen")),
+            ),
+            (
+                "email".into(),
+                generator(
+                    "Email <i>",
+                    "callback",
+                    Json::text("wpcf7_tag_generator_text"),
+                ),
+            ),
+            (
+                " addon-trimmed ".into(),
+                generator("Trimmed", "content", markup("addon-trimmed")),
+            ),
+            (
+                "9 not a name".into(),
+                generator("Dropped", "content", markup("9 not a name")),
+            ),
+        ];
+        // Contact Form 7's 14, then the add-on's after them.
+        let added = Json::Map(Vec::from(added)).encode();
+        let held = generators.strip_suffix('}').unwrap();
+        format!("{held},{}", added.strip_prefix('{').unwrap())
+    }
     /// The test add-on's `wpcf7_admin_footer`.
     fn admin_footer(&self, form: String) -> String {
         if !self.addon {
@@ -504,6 +555,17 @@ impl Golden {
             .borrow_mut()
             .push(Json::List(entry.collect()).encode());
     }
+}
+
+/// What the test add-on's generator prints in the dialog of `id` for a form
+/// titled `title`.
+fn addon_generator(title: &str, id: &str) -> String {
+    use hyscribe_sdk::format::{esc_attr, esc_html};
+    format!(
+        "<header class=\"description-box\">\n\t<h3>Add-on &amp; {}</h3>\n</header>\n<div class=\"control-box\">\n\t<input type=\"text\" data-tag-part=\"name\" aria-label=\"{}\" onclick=\"x()\" />\n</div>\n<footer class=\"insert-box\"><input type=\"text\" data-tag-part=\"tag\" readonly /></footer>\n",
+        esc_html(title),
+        esc_attr(&format!("tag-generator-panel-{id}")),
+    )
 }
 
 /// What the test add-on's panel prints for `form`.

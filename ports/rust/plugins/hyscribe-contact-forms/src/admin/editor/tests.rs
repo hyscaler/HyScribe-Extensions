@@ -60,18 +60,20 @@ fn panels_are_added_as_wpcf7_editor_does() {
     assert!(is_name("a") && is_name("Z-_:.9"));
     assert!(!is_name("") && !is_name("9a") && !is_name("-a") && !is_name("a b"));
     let form = forms().remove(0).form;
+    let site = Golden::new(&pages().remove(0));
+    let generators = taggen::List::of(&site, String::new());
     let panels = Json::parse(
         r#"{"a":{"title":"One","content":"<p>1</p>"},"b":{"title":2,"callback":"wpcf7_editor_panel_none"},"a":{"title":"Again","content":"<p>2</p>"}}"#,
     )
     .unwrap();
-    let added = added(&form, &panels);
+    let added = added(&form, &panels, &generators);
     let expected = [("a", "Again", "<p>2</p>"), ("b", "2", "")];
     let added: Vec<(&str, &str, &str)> = added
         .iter()
         .map(|(id, title, body)| (id.as_str(), title.as_str(), body.as_str()))
         .collect();
     assert_eq!(added, expected);
-    assert!(super::added(&form, &Json::List(Vec::new())).is_empty());
+    assert!(super::added(&form, &Json::List(Vec::new()), &generators).is_empty());
 }
 
 #[test]

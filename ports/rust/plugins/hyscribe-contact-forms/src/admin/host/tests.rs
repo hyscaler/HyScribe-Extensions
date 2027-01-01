@@ -570,6 +570,36 @@ fn other_extensions_add_panels_and_print_at_the_foot() {
     assert!(!editor.contains("contact-form-editor-tabs"), "{editor}");
 }
 
+#[test]
+fn other_extensions_add_form_tag_generators() {
+    let host = site(&EDITOR, "{}");
+    let generators = seen_on(&host, "hyscribe_wpcf7_tag_generators", |args| {
+        let mut generators = json_arg(&args[0]);
+        let Json::Map(entries) = &mut generators else {
+            panic!("no generators")
+        };
+        let theirs = "{\"title\":\"Theirs\",\"version\":\"2\",\"content\":\"<p>their dialog</p>\"}";
+        entries.push(("theirs".into(), Json::parse(theirs).unwrap()));
+        Value::Json(generators.encode())
+    });
+    let editor = shown(&host, "{\"post\":\"7001\"}", forms);
+    let button = "data-target=\"tag-generator-panel-submit\" title=\"Form-tag Generator: submit\">submit</button><button type=\"button\" data-taggen=\"open-dialog\" data-target=\"tag-generator-panel-theirs\"";
+    assert!(editor.contains(button), "{editor}");
+    let dialog = "data-id=\"theirs\" data-version=\"2\">\n<p>their dialog</p>\n";
+    assert!(editor.contains(dialog), "{editor}");
+    let given = json_arg(&generators.borrow()[0][0]);
+    let text = given.get("text").unwrap().get("callback").unwrap();
+    assert_eq!(text, &Json::text("wpcf7_tag_generator_text"));
+    let form = json_arg(&generators.borrow()[0][1]);
+    assert_eq!(form.get("id"), Some(&Json::Number("7001".into())));
+    let host = site(&EDITOR, "{}");
+    host.add("hyscribe_wpcf7_tag_generators", 10, |_| {
+        Value::Text("no generators".into())
+    });
+    let editor = shown(&host, "{\"post\":\"7001\"}", forms);
+    assert_eq!(editor.matches("class=\"tag-generator-dialog\"").count(), 14);
+}
+
 /// `$_REQUEST`: the query and what was posted.
 fn merged(posted: &str, request: &str) -> String {
     let mut both = Json::parse(request).unwrap();

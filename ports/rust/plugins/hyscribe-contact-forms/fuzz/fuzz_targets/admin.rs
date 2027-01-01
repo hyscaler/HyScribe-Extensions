@@ -55,6 +55,9 @@ impl Site for Fuzzed {
     fn editor_panels(&self, panels: String, _: String) -> String {
         panels
     }
+    fn tag_generators(&self, generators: String, _: String) -> String {
+        generators
+    }
     fn admin_footer(&self, _: String) -> String {
         String::new()
     }

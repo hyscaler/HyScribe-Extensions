@@ -10,11 +10,14 @@ use alloc::vec::Vec;
 use hyscribe_sdk::format::{esc_attr, esc_html};
 use hyscribe_sdk::i18n::translate;
 
-use super::kses;
+use super::editor::att;
+use super::{Site, is_name, kses};
 use crate::formatter::Formatter;
-use crate::text::Att;
+use crate::json::Json;
+use crate::text::{Att, trim};
 
 /// The controls a dialog shows between its name and its insert box.
+#[derive(Clone)]
 enum Body {
     /// `min_max` with its title and options, then `default_value` with its type,
     /// whether it may be the placeholder and whether it is the content.
@@ -37,11 +40,14 @@ enum Body {
     Submit,
 }
 
-/// A generator: its ID, title, heading, description, URL, field types, the
-/// purpose its name may have, its required or optional box, and its controls.
+/// A generator: its ID, title, callback, heading, description, URL, field
+/// types, the purpose its name may have, its required or optional box, and
+/// its controls.
+#[derive(Clone)]
 struct Generator {
     id: &'static str,
     title: &'static str,
+    callback: &'static str,
     heading: &'static str,
     description: &'static str,
     url: &'static str,
@@ -65,6 +71,7 @@ fn text(
     Generator {
         id,
         title,
+        callback: "wpcf7_tag_generator_text",
         heading,
         description,
         url: TEXT_URL,
@@ -116,6 +123,7 @@ fn generators() -> [Generator; 14] {
         Generator {
             id: "number",
             title: "number",
+            callback: "wpcf7_tag_generator_number",
             heading: "Number field form-tag generator",
             description: "Generates a form-tag for a <a href=\"%s\">number input field</a>.",
             url: "https://contactform7.com/number-fields/",
@@ -134,6 +142,7 @@ fn generators() -> [Generator; 14] {
         Generator {
             id: "date",
             title: "date",
+            callback: "wpcf7_tag_generator_date",
             heading: "Date field form-tag generator",
             description: "Generates a form-tag for a <a href=\"%s\">date input field</a>.",
             url: "https://contactform7.com/date-field/",
@@ -152,6 +161,7 @@ fn generators() -> [Generator; 14] {
         Generator {
             id: "textarea",
             title: "text area",
+            callback: "wpcf7_tag_generator_textarea",
             heading: "Text area form-tag generator",
             description: "Generates a form-tag for a <a href=\"%s\">multi-line plain text input area</a>.",
             url: TEXT_URL,
@@ -170,6 +180,7 @@ fn generators() -> [Generator; 14] {
         Generator {
             id: "menu",
             title: "drop-down menu",
+            callback: "wpcf7_tag_generator_menu",
             heading: "Drop-down menu form-tag generator",
             description: "Generates a form-tag for a <a href=\"%s\">drop-down menu</a>.",
             url: CHOICES_URL,
@@ -183,6 +194,7 @@ fn generators() -> [Generator; 14] {
         Generator {
             id: "checkbox",
             title: "checkboxes",
+            callback: "wpcf7_tag_generator_checkbox",
             heading: "Checkboxes form-tag generator",
             description: "Generates a form-tag for a group of <a href=\"%s\">checkboxes</a>.",
             url: CHOICES_URL,
@@ -196,6 +208,7 @@ fn generators() -> [Generator; 14] {
         Generator {
             id: "radio",
             title: "radio buttons",
+            callback: "wpcf7_tag_generator_checkbox",
             heading: "Radio buttons form-tag generator",
             description: "Generates a form-tag for a group of <a href=\"%s\">radio buttons</a>.",
             url: CHOICES_URL,
@@ -209,6 +222,7 @@ fn generators() -> [Generator; 14] {
         Generator {
             id: "acceptance",
             title: "acceptance",
+            callback: "wpcf7_tag_generator_acceptance",
             heading: "Acceptance checkbox form-tag generator",
             description: "Generates a form-tag for an <a href=\"%s\">acceptance checkbox</a>.",
             url: "https://contactform7.com/acceptance-checkbox/",
@@ -220,6 +234,7 @@ fn generators() -> [Generator; 14] {
         Generator {
             id: "quiz",
             title: "quiz",
+            callback: "wpcf7_tag_generator_quiz",
             heading: "Quiz form-tag generator",
             description: "Generates a form-tag for a <a href=\"%s\">quiz</a>.",
             url: "https://contactform7.com/quiz/",
@@ -231,6 +246,7 @@ fn generators() -> [Generator; 14] {
         Generator {
             id: "file",
             title: "file",
+            callback: "wpcf7_tag_generator_file",
             heading: "File uploading field form-tag generator",
             description: "Generates a form-tag for a <a href=\"%s\">file uploading field</a>.",
             url: "https://contactform7.com/file-uploading-and-attachment/",
@@ -242,6 +258,7 @@ fn generators() -> [Generator; 14] {
         Generator {
             id: "submit",
             title: "submit",
+            callback: "wpcf7_tag_generator_submit",
             heading: "Submit button form-tag generator",
             description: "Generates a form-tag for a <a href=\"%s\">submit button</a>.",
             url: "https://contactform7.com/submit-button/",
@@ -634,61 +651,152 @@ fn callback(g: &Generator, key: &str) -> String {
     f.print()
 }
 
-/// `print_buttons()`.
-pub(crate) fn buttons() -> String {
-    let mut f = Formatter::new();
-    let atts = [
-        ("id", Att::text("tag-generator-list")),
-        ("class", Att::text("hide-if-no-js")),
-    ];
-    f.start("span", &atts);
-    for g in &generators() {
-        let title = translate(g.title);
-        let atts = [
-            ("type", Att::text("button")),
-            ("data-taggen", Att::text("open-dialog")),
-            (
-                "data-target",
-                Att::Text(format!("tag-generator-panel-{}", g.id)),
-            ),
-            (
-                "title",
-                Att::Text(translate("Form-tag Generator: %s").replace("%s", &title)),
-            ),
-        ];
-        f.start("button", &atts);
-        f.append_preformatted(&esc_html(&title));
-    }
-    f.print()
+/// What a generator's dialog prints: one of Contact Form 7's, or the markup
+/// another extension's callback prints.
+enum Content {
+    Own(Generator),
+    Markup(String),
 }
 
-/// `print_panels()`.
-pub(crate) fn panels() -> String {
-    let mut f = Formatter::with(kses::PANELS);
-    for g in &generators() {
-        let key = format!("tag-generator-panel-{}", g.id);
-        let atts = [
-            ("id", Att::text(&key)),
-            ("class", Att::text("tag-generator-dialog")),
-        ];
-        f.start("dialog", &atts);
-        let atts = [
-            ("class", Att::text("close-button")),
-            ("title", Att::Text(translate("Close this dialog box"))),
-            ("data-taggen", Att::text("close-dialog")),
-        ];
-        f.start("button", &atts);
-        f.append_preformatted(&esc_html(&translate("Close")));
-        f.end_tag("button");
-        let atts = [
-            ("method", Att::text("dialog")),
-            ("class", Att::text("tag-generator-panel")),
-            ("data-id", Att::text(g.id)),
-            ("data-version", Att::text("2")),
-        ];
-        f.start("form", &atts);
-        f.call(&callback(g, &key));
-        f.close_all();
-    }
-    f.print()
+/// A generator as `WPCF7_TagGenerator::add()` keeps it: its ID, title,
+/// `version` and dialog.
+struct Panel {
+    id: String,
+    title: String,
+    version: Att,
+    content: Content,
 }
+
+/// `WPCF7_TagGenerator`'s generators, in the order they were added.
+pub(crate) struct List(Vec<Panel>);
+
+/// Contact Form 7's generators as `hyscribe_wpcf7_tag_generators` is handed
+/// them: `{id: {title, version, callback}}`.
+fn own() -> Vec<(String, Json)> {
+    let entries = generators().into_iter().map(|g| {
+        let entry = Json::map(Vec::from([
+            ("title", Json::Text(translate(g.title))),
+            ("version", Json::text("2")),
+            ("callback", Json::text(g.callback)),
+        ]));
+        (String::from(g.id), entry)
+    });
+    entries.collect()
+}
+
+impl List {
+    /// The generators `wpcf7_admin_init` leaves: Contact Form 7's, as other
+    /// extensions change them through `hyscribe_wpcf7_tag_generators` with
+    /// `form` as JSON. An answer that is no JSON object leaves Contact Form
+    /// 7's as they are.
+    pub(crate) fn of(site: &dyn Site, form: String) -> List {
+        let own = own();
+        let given = Json::Map(own.clone()).encode();
+        match Json::parse(&site.tag_generators(given, form)) {
+            Some(Json::Map(entries)) => List::added(&entries),
+            _ => List::added(&own),
+        }
+    }
+
+    /// `WPCF7_TagGenerator::add()` of each entry in order: its ID trimmed
+    /// and a `wpcf7_is_name()`, with the markup of its `content` or, as
+    /// its callback, the one of Contact Form 7's its `callback` names for
+    /// that ID; one added again keeps its place.
+    fn added(entries: &[(String, Json)]) -> List {
+        let mut list: Vec<Panel> = Vec::new();
+        let own = generators();
+        for (id, entry) in entries {
+            let id = trim(id);
+            let content = match entry.get("content") {
+                Some(Json::Text(markup)) => Some(Content::Markup(markup.clone())),
+                _ => {
+                    let callback = entry.get("callback").map(Json::string);
+                    let callable =
+                        |g: &Generator| g.id == id && callback.as_deref() == Some(g.callback);
+                    own.iter().find(|g| callable(g)).cloned().map(Content::Own)
+                }
+            };
+            let Some(content) = content.filter(|_| is_name(id)) else {
+                continue;
+            };
+            let panel = Panel {
+                id: id.into(),
+                title: entry.get("title").map(Json::string).unwrap_or_default(),
+                version: match entry.get("version") {
+                    None => Att::text("1"),
+                    version => att(version),
+                },
+                content,
+            };
+            match list.iter_mut().find(|held| held.id == panel.id) {
+                Some(held) => *held = panel,
+                None => list.push(panel),
+            }
+        }
+        List(list)
+    }
+
+    /// `print_buttons()`.
+    pub(crate) fn buttons(&self) -> String {
+        let mut f = Formatter::new();
+        let atts = [
+            ("id", Att::text("tag-generator-list")),
+            ("class", Att::text("hide-if-no-js")),
+        ];
+        f.start("span", &atts);
+        for panel in &self.0 {
+            let atts = [
+                ("type", Att::text("button")),
+                ("data-taggen", Att::text("open-dialog")),
+                (
+                    "data-target",
+                    Att::Text(format!("tag-generator-panel-{}", panel.id)),
+                ),
+                (
+                    "title",
+                    Att::Text(translate("Form-tag Generator: %s").replace("%s", &panel.title)),
+                ),
+            ];
+            f.start("button", &atts);
+            f.append_preformatted(&esc_html(&panel.title));
+        }
+        f.print()
+    }
+
+    /// `print_panels()`.
+    pub(crate) fn panels(&self) -> String {
+        let mut f = Formatter::with(kses::PANELS);
+        for panel in &self.0 {
+            let key = format!("tag-generator-panel-{}", panel.id);
+            let atts = [
+                ("id", Att::text(&key)),
+                ("class", Att::text("tag-generator-dialog")),
+            ];
+            f.start("dialog", &atts);
+            let atts = [
+                ("class", Att::text("close-button")),
+                ("title", Att::Text(translate("Close this dialog box"))),
+                ("data-taggen", Att::text("close-dialog")),
+            ];
+            f.start("button", &atts);
+            f.append_preformatted(&esc_html(&translate("Close")));
+            f.end_tag("button");
+            let atts = [
+                ("method", Att::text("dialog")),
+                ("class", Att::text("tag-generator-panel")),
+                ("data-id", Att::text(&panel.id)),
+                ("data-version", panel.version.clone()),
+            ];
+            f.start("form", &atts);
+            match &panel.content {
+                Content::Own(g) => f.call(&callback(g, &key)),
+                Content::Markup(markup) => f.call(markup),
+            }
+            f.close_all();
+        }
+        f.print()
+    }
+}
+
+#[cfg(test)]
+mod tests;
