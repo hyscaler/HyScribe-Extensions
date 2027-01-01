@@ -68,7 +68,7 @@ fn what_is_not_ported_refuses() {
     let atts = BTreeMap::new();
     let page = page(false);
     let refused = |text: &str| form_html(&form(text), &atts, &page, &mut 0).is_err();
-    assert!(refused("[file f]") && refused("[quiz q]") && refused("[text t default:get]"));
+    assert!(refused("[captchac c]") && refused("[captchar c]") && refused("[text t default:get]"));
     let mut empty = form("[text t]");
     empty.locale.clear();
     let rtl = Page {

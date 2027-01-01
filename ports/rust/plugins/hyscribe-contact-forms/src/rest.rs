@@ -71,16 +71,22 @@ fn filter_validation(submission: &mut Submission<'_>) {
     validation_filter(submission, "wpcf7_validate", tags);
 }
 
-/// `wpcf7_validate_{$type}` of each form-tag of a type another extension
-/// adds, in the form's order, with the form-tag as JSON, each answer read
-/// as `wpcf7_validate`'s is. A type that uploads files is not submitted.
-fn filter_added_validation(submission: &mut Submission<'_>) {
-    let added: Vec<FormTag> = submission.tags().to_vec();
-    let added = added.iter().filter(|tag| !is_builtin(&tag.kind));
-    for tag in added {
-        let hook = format!("wpcf7_validate_{}", tag.kind);
-        validation_filter(submission, &hook, Value::Json(tag_json(tag).encode()));
+/// `wpcf7_validate_{$type}` of each form-tag that uploads no file, in the
+/// form's order: the quiz's own check, and for a type another extension
+/// adds the filter with the form-tag as JSON, each answer read as
+/// `wpcf7_validate`'s is. A type of another that uploads files is not
+/// submitted.
+fn filter_tag_validation(submission: &mut Submission<'_>) -> Result<(), String> {
+    let tags: Vec<FormTag> = submission.tags().to_vec();
+    for tag in &tags {
+        if tag.kind == "quiz" {
+            submission.quiz(tag)?;
+        } else if !is_builtin(&tag.kind) {
+            let hook = format!("wpcf7_validate_{}", tag.kind);
+            validation_filter(submission, &hook, Value::Json(tag_json(tag).encode()));
+        }
     }
+    Ok(())
 }
 
 /// A filter of the validation's result as `invalid_json()` gives it with
@@ -133,7 +139,7 @@ pub(crate) fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> 
     let mut submission = Submission::new(form)?;
     let contact_form = form_json(form, submission.tags());
     submission.validate()?;
-    filter_added_validation(&mut submission);
+    filter_tag_validation(&mut submission)?;
     filter_validation(&mut submission);
     let (status, message) = if !submission.invalid.is_empty() {
         ("validation_failed", "validation_error")
@@ -141,6 +147,8 @@ pub(crate) fn submit(form: &ContactForm) -> Result<Vec<(String, Json)>, String> 
         ("acceptance_missing", "accept_terms")
     } else if spam(&submission)? {
         ("spam", "spam")
+    } else if submission.unship()? {
+        ("validation_failed", "validation_error")
     } else {
         ("", "")
     };
@@ -390,27 +398,54 @@ pub(crate) fn get_schema(args: Vec<Value>) -> Answer {
 }
 
 /// `WPCF7_REST_Controller::get_refill()`: what `wpcf7_refill_response`
-/// answers for an empty array, which the quiz and CAPTCHA modules fill
-/// (they are not ported), with the form as JSON as PHP's filters read the
-/// current form. The deprecated `wpcf7_ajax_onload`, whose answer
-/// PHP drops, is not fired.
+/// answers for an empty array, the quiz module's refill first, as at its
+/// priority 10, with the form as JSON as PHP's filters read the current
+/// form. The deprecated `wpcf7_ajax_onload`, whose answer PHP drops, is
+/// not fired.
 pub(crate) fn get_refill(args: Vec<Value>) -> Answer {
     let form = match requested_form(&request_of(&args))? {
         Ok(form) => form,
         Err(missing) => return Ok(missing),
     };
-    let empty = Value::Json("[]".into());
-    let form = Value::Json(full_form_json(&form, &scan(&form.form)).encode());
+    let tags = scan(&form.form);
+    let items = match quiz_refill(&tags)? {
+        Some(quiz) => Json::map(Vec::from([("quiz", quiz)])),
+        None => Json::List(Vec::new()),
+    };
+    let form = Value::Json(full_form_json(&form, &tags).encode());
     Ok(hooks::filter::<ContactForm7>(
         "wpcf7_refill_response",
-        empty,
+        Value::Json(items.encode()),
         &[form],
     ))
 }
 
+/// `wpcf7_quiz_ajax_refill()`'s `quiz` item: each quiz of the form by name,
+/// a question and its answer's hash drawn again, none without a quiz.
+fn quiz_refill(tags: &[FormTag]) -> Result<Option<Json>, String> {
+    let mut refill: Vec<(String, Json)> = Vec::new();
+    for tag in tags.iter().filter(|tag| tag.kind == "quiz") {
+        let pairs = crate::tags::quiz_pairs(tag);
+        let (question, answer) = pairs
+            .get(crate::tags::draw(pairs.len())?)
+            .cloned()
+            .unwrap_or_default();
+        let item = Json::List(Vec::from([
+            Json::Text(question),
+            Json::Text(crate::tags::quiz_hash(&answer)?),
+        ]));
+        match refill.iter_mut().find(|(name, _)| *name == tag.name) {
+            Some(entry) => entry.1 = item,
+            None => refill.push((tag.name.clone(), item)),
+        }
+    }
+    Ok((!refill.is_empty()).then_some(Json::Map(refill)))
+}
+
 /// `WPCF7_REST_Controller::create_feedback()`: the response through
 /// `wpcf7_feedback_response` with the result and, as PHP's filters read
-/// the current form, the form as JSON.
+/// the current form, the form as JSON, the quiz module's refill added
+/// first, as at its priority 10.
 pub(crate) fn create_feedback(args: Vec<Value>) -> Answer {
     let request = request_of(&args);
     let content_type = request
@@ -444,7 +479,11 @@ pub(crate) fn create_feedback(args: Vec<Value>) -> Answer {
             *value = invalid_fields(fields, &unit_tag);
         }
     }
-    let full = full_form_json(&form, &scan(&form.form));
+    let tags = scan(&form.form);
+    if let Some(quiz) = quiz_refill(&tags)? {
+        response.push(("quiz".into(), quiz));
+    }
+    let full = full_form_json(&form, &tags);
     let args = [
         Value::Json(Json::Map(result).encode()),
         Value::Json(full.encode()),

@@ -2,6 +2,16 @@
 
 Every release note of this port carries the credit line below.
 
+## 6.2.6-10 (Unreleased)
+
+Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.
+
+- `[quiz]` is ported: its question drawn with the host's `wp_rand()`, the answer's hash under the `wpcf7_quiz` scheme, its check with `quiz_answer_not_correct` in the form's order, and the new question in the refill and feedback answers.
+- `[count]`, `[reflection]` and `[output]` are ported, with the values a form posted back shows.
+- `[file]` and `[file*]` are ported as fields: `accept`, `capture`, the form's `multipart/form-data`, the schema's `requiredfile`, `file` and `maxfilesize` rules over `$_FILES` and a failed upload's message. A submission whose files pass answers 501: HyScribe 0.2.16 cannot keep them in Contact Form 7's random folder or attach them to mail.
+- Matched against PHP Contact Form 7 6.2.6 on WordPress 7.2 (`reference/tags-golden.php`), with submissions over HTTP carrying multipart files; `reference/oracle.php` also logs `$_FILES`. New fuzz target `files`.
+- New permission: the hash scheme `wpcf7_quiz`.
+
 ## 6.2.6-9 (Unreleased)
 
 Drop-in port for Contact Form 7 6.2.6 by Rock Lobster Inc., GPL-2.0-or-later.

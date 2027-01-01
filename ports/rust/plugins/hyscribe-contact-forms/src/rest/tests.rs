@@ -689,8 +689,13 @@ fn what_cannot_finish_as_php_answers_501() {
         state
             .meta
             .insert((ObjectKind::Post, id, "_form".into()), text);
+        state.files = serde_json::json!({"f": {
+            "name": "a.jpg", "full_path": "a.jpg", "type": "image/jpeg",
+            "tmp_name": "/tmp/phpA", "error": 0, "size": 3,
+        }})
+        .to_string();
     });
-    assert!(not_ported(submit()), "a file field");
+    assert!(not_ported(submit()), "an uploaded file");
     host.state(|state| state.fails.insert("query.get-post"));
     assert!(create_feedback(request("multipart/form-data", id, "u")).is_err());
 }

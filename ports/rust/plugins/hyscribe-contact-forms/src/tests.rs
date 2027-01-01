@@ -6,6 +6,8 @@ use hyscribe_sdk::test::Host;
 
 use super::*;
 
+mod tags;
+
 /// A golden's hex field as text.
 pub(crate) fn unhex(hex: &str) -> String {
     let bytes: Vec<u8> = (0..hex.len() / 2)
@@ -299,7 +301,9 @@ fn shortcodes_print_forms_as_php_prints_them() {
             forms[0].0,
             String::from("_form"),
         );
-        state.meta.insert(key, vec![Value::Text("[file f]".into())]);
+        state
+            .meta
+            .insert(key, vec![Value::Text("[captchac c]".into())]);
     };
     assert!(refused(&file), "a form the port cannot print");
     let feed = SHORTCODE_GOLDEN

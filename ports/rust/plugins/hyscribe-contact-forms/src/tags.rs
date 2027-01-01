@@ -35,6 +35,8 @@ pub(crate) struct Render {
     pub(crate) form: Json,
     /// The services' keys, for their form-tags.
     pub(crate) services: crate::services::Services,
+    /// The form's form-tags, which a count looks its field up in.
+    pub(crate) tags: Vec<FormTag>,
 }
 
 /// A form-tag's markup, or why the port cannot print it.
@@ -257,6 +259,11 @@ impl Render {
             "submit" => Ok(self.submit(tag)),
             "hidden" => self.hidden(tag),
             "response" => Ok(self.response()),
+            "quiz" => self.quiz(tag),
+            "count" => Ok(self.count(tag)),
+            "reflection" => self.reflection(tag),
+            "output" => self.output(tag),
+            "file" => Ok(self.file(tag)),
             "turnstile" => Ok(self
                 .services
                 .turnstile
@@ -719,6 +726,216 @@ impl Render {
         Ok(format!("<input {} />", format_atts(&atts)))
     }
 
+    /// `wpcf7_quiz_form_tag_handler()`, with the question and answer
+    /// `random_pipe()` draws.
+    fn quiz(&mut self, tag: &FormTag) -> Markup {
+        if tag.name.is_empty() {
+            return Ok(String::new());
+        }
+        let pairs = quiz_pairs(tag);
+        let (question, answer) = pairs.get(draw(pairs.len())?).cloned().unwrap_or_default();
+        self.quiz_with(tag, &question, &answer)
+    }
+
+    /// The quiz's markup with this question and answer.
+    pub(crate) fn quiz_with(&mut self, tag: &FormTag, question: &str, answer: &str) -> Markup {
+        let error = self.validation_error(&tag.name);
+        let mut class = controls_class(&tag.kind, "");
+        if error.is_some() {
+            class.push_str(" wpcf7-not-valid");
+        }
+        let (max, min) = tag.lengths(None);
+        let [invalid, described] = self.invalid(&tag.name, error.is_some());
+        let atts = [
+            ("size", Att::of(tag.get_size_option(Some("40")))),
+            ("maxlength", Att::of(max)),
+            ("minlength", Att::of(min)),
+            ("class", Att::of(tag.get_class_option(&class))),
+            ("id", self.id(tag)),
+            ("tabindex", tabindex(tag)),
+            ("autocomplete", Att::text("off")),
+            ("aria-required", Att::text("true")),
+            invalid,
+            described,
+            ("type", Att::text("text")),
+            ("name", Att::text(&tag.name)),
+        ];
+        Ok(format!(
+            "<span class=\"wpcf7-form-control-wrap\" data-name=\"{}\"><label><span class=\"wpcf7-quiz-label\">{}</span> <input {} /></label><input type=\"hidden\" name=\"_wpcf7_quiz_answer_{}\" value=\"{}\" />{}</span>",
+            esc_attr(&tag.name),
+            esc_html(question),
+            format_atts(&atts),
+            tag.name,
+            quiz_hash(answer)?,
+            error.unwrap_or_default()
+        ))
+    }
+
+    /// `wpcf7_count_form_tag_handler()`: the lengths of the first other
+    /// form-tag of its name.
+    fn count(&mut self, tag: &FormTag) -> String {
+        if tag.name.is_empty() {
+            return String::new();
+        }
+        let target = self
+            .tags
+            .iter()
+            .find(|t| t.name == tag.name && t.kind != "count");
+        let (mut max, mut min) = target.map_or((None, None), |target| {
+            (
+                target.get_maxlength_option(None),
+                target.get_minlength_option(),
+            )
+        });
+        if let (Some(high), Some(low)) = (&max, &min)
+            && truthy(high)
+            && truthy(low)
+            && php_int(high) < php_int(low)
+        {
+            (max, min) = (None, None);
+        }
+        let (value, class) = match tag.has_option("down") {
+            true => (
+                php_int(max.as_deref().unwrap_or("0")).to_string(),
+                "wpcf7-character-count down",
+            ),
+            false => ("0".into(), "wpcf7-character-count up"),
+        };
+        let atts = [
+            ("id", self.id(tag)),
+            ("class", Att::of(tag.get_class_option(class))),
+            ("data-target-name", Att::text(&tag.name)),
+            ("data-starting-value", Att::text(&value)),
+            ("data-current-value", Att::text(&value)),
+            ("data-maximum-value", Att::of(max)),
+            ("data-minimum-value", Att::of(min)),
+        ];
+        format!("<span {}>{value}</span>", format_atts(&atts))
+    }
+
+    /// What a reflection shows of its field: what was posted, unless the
+    /// field is invalid or the mail was sent, as `array_filter( (array)
+    /// wpcf7_get_hangover( $name ) )` keeps it; none when nothing is kept.
+    fn reflected(&self, name: &str) -> Result<Vec<String>, String> {
+        if self.validation_error(name).is_some() {
+            return Ok(Vec::new());
+        }
+        let posted = self
+            .posted
+            .as_ref()
+            .and_then(|posted| posted.hangover(name));
+        let items = match posted {
+            None => Vec::new(),
+            Some(Json::List(_) | Json::Map(_)) => posted.map(Json::items).unwrap_or_default(),
+            Some(scalar) => Vec::from([scalar]),
+        };
+        let mut kept = Vec::new();
+        for item in items {
+            match item {
+                Json::List(_) | Json::Map(_) if item.truthy() => {
+                    return Err("an array posted to a reflection".into());
+                }
+                item if item.truthy() => kept.push(item.string()),
+                _ => {}
+            }
+        }
+        Ok(kept)
+    }
+
+    /// `wpcf7_reflection_form_tag_handler()`.
+    fn reflection(&mut self, tag: &FormTag) -> Markup {
+        if tag.name.is_empty() {
+            return Ok(String::new());
+        }
+        let mut values = match tag.values.is_empty() {
+            true => Vec::from([String::new()]),
+            false => tag.values.clone(),
+        };
+        let reflected = self.reflected(&tag.name)?;
+        if !reflected.is_empty() {
+            values = reflected;
+        }
+        let mut content = String::new();
+        for item in values {
+            let atts = [
+                ("name", Att::text(&tag.name)),
+                ("data-default", Att::text(&item)),
+            ];
+            let shown = match item.is_empty() {
+                true => "&nbsp;".into(),
+                false => esc_html(&item),
+            };
+            content.push_str(&format!("<output {}>{shown}</output>", format_atts(&atts)));
+        }
+        let class = controls_class(&tag.kind, "");
+        let atts = [
+            ("data-reflection-of", Att::text(&tag.name)),
+            ("class", Att::of(tag.get_class_option(&class))),
+            ("id", self.id(tag)),
+        ];
+        Ok(format!(
+            "<fieldset {}>{content}</fieldset>",
+            format_atts(&atts)
+        ))
+    }
+
+    /// `wpcf7_output_form_tag_handler()`.
+    fn output(&mut self, tag: &FormTag) -> Markup {
+        if tag.name.is_empty() {
+            return Ok(String::new());
+        }
+        let reflected = self.reflected(&tag.name)?;
+        let value = reflected
+            .into_iter()
+            .next()
+            .unwrap_or_else(|| first_value(tag));
+        let class = controls_class(&tag.kind, "");
+        let atts = [
+            ("data-reflection-of", Att::text(&tag.name)),
+            ("data-default", Att::text(&value)),
+            ("name", Att::text(&tag.name)),
+            ("class", Att::of(tag.get_class_option(&class))),
+            ("id", self.id(tag)),
+        ];
+        Ok(format!(
+            "<output {}>{}</output>",
+            format_atts(&atts),
+            esc_html(&value)
+        ))
+    }
+
+    /// `wpcf7_file_form_tag_handler()`.
+    fn file(&mut self, tag: &FormTag) -> String {
+        if tag.name.is_empty() {
+            return String::new();
+        }
+        let error = self.validation_error(&tag.name);
+        let mut class = controls_class(&tag.kind, "");
+        if error.is_some() {
+            class.push_str(" wpcf7-not-valid");
+        }
+        let accept = crate::file::acceptable_filetypes(&tag.get_options("filetypes", Pattern::Any));
+        let [invalid, described] = self.invalid(&tag.name, error.is_some());
+        let atts = [
+            ("size", Att::of(tag.get_size_option(Some("40")))),
+            ("class", Att::of(tag.get_class_option(&class))),
+            ("id", self.id(tag)),
+            (
+                "capture",
+                Att::of(tag.get_option("capture", Pattern::Capture)),
+            ),
+            ("tabindex", tabindex(tag)),
+            ("accept", Att::Text(accept)),
+            required(tag),
+            invalid,
+            described,
+            ("type", Att::text("file")),
+            ("name", Att::text(&tag.name)),
+        ];
+        let error = error.unwrap_or_default();
+        wrap(tag, &format!("<input {} />{error}", format_atts(&atts)))
+    }
+
     /// `form_response_output()`: the submission's response when posted.
     pub(crate) fn response(&mut self) -> String {
         self.responses += 1;
@@ -729,6 +946,30 @@ impl Render {
         let content = self.posted.as_ref().map_or("", |posted| &posted.response);
         format!("<div {}>{}</div>", format_atts(&atts), esc_html(content))
     }
+}
+
+/// A quiz's questions and answers, its pipes' befores and afters, or
+/// the default quiz when it has none.
+pub(crate) fn quiz_pairs(tag: &FormTag) -> Vec<(String, String)> {
+    match tag.pipes.as_deref() {
+        Some(pipes) if !pipes.is_empty() => pipes.to_vec(),
+        _ => Vec::from([("1+1=?".into(), "2".into())]),
+    }
+}
+
+/// `array_rand()` of `len` items: the host's `wp_rand()`.
+pub(crate) fn draw(len: usize) -> Result<usize, String> {
+    let last = i64::try_from(len.saturating_sub(1)).unwrap_or(i64::MAX);
+    let n = hyscribe_sdk::random::wp_rand(0, last).map_err(crate::why)?;
+    Ok(usize::try_from(n).unwrap_or(0))
+}
+
+/// `wp_hash( wpcf7_canonicalize( $answer, 'strip_separators=1' ),
+/// 'wpcf7_quiz' )`.
+pub(crate) fn quiz_hash(answer: &str) -> Markup {
+    let unported = || format!("the quiz answer {answer:?} needs PHP's canonicalization");
+    let answer = crate::text::canonicalize(answer, true, true).ok_or_else(unported)?;
+    hyscribe_sdk::format::wp_hash_scheme(&answer, "wpcf7_quiz").map_err(crate::why)
 }
 
 /// `wpcf7_get_validation_error_reference( $name, $unit_tag )`.
@@ -748,7 +989,7 @@ fn sanitize_key(key: &str) -> String {
 }
 
 /// PHP's `(int)` of a `[-]?[0-9]+`, saturating as it does.
-fn php_int(text: &str) -> i64 {
+pub(crate) fn php_int(text: &str) -> i64 {
     text.parse().unwrap_or(if text.starts_with('-') {
         i64::MIN
     } else {

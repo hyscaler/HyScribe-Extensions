@@ -420,6 +420,12 @@ pub fn form_html(
         title.into()
     };
     let some = |text: String| Att::of(Some(text).filter(|text| !text.is_empty()));
+    let tags = scan(&form.form);
+    // `wpcf7_file_form_enctype_filter()` on `wpcf7_form_enctype`.
+    let uploads = tags
+        .iter()
+        .any(|tag| crate::form_tag::supports(&tag.kind, crate::form_tag::Feature::FileUploading));
+    let enctype = uploads.then(|| "multipart/form-data".to_string());
     let form_atts = [
         ("action", Att::Text(esc_url(&action))),
         ("method", Att::text("post")),
@@ -427,6 +433,7 @@ pub fn form_html(
         ("id", some(id)),
         ("name", some(name)),
         ("aria-label", Att::Text(title)),
+        ("enctype", Att::of(enctype)),
         ("novalidate", Att::On),
         ("data-status", Att::Text(status)),
     ];
@@ -437,9 +444,9 @@ pub fn form_html(
     html.push_str(&hidden_fields(form, &unit_tag, page, &services));
     let mut render = Render::new(atts.clone());
     render.posted = posted;
-    let tags = scan(&form.form);
     render.form = full_form_json(form, &tags);
     render.services = services;
+    render.tags = tags.clone();
     let elements = replace_all_form_tags(&form.form, &mut render)?;
     // `wpcf7_turnstile_prepend_widget()` on `wpcf7_form_elements`.
     if let (Some(keys), false) = (

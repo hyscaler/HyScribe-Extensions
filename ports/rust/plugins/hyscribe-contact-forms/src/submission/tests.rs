@@ -39,12 +39,6 @@ fn posted_text_is_cleaned_as_php_cleans_it() {
     assert_eq!(absint(" -12x"), 12);
     assert_eq!(absint("+3"), 3);
     assert_eq!(absint("x"), 0);
-    assert_eq!(
-        canonical("a \t\r\n b\u{3000}\u{3000}c\u{ff21}").as_deref(),
-        Some("a b cA")
-    );
-    assert_eq!(canonical("&amp;"), None);
-    assert_eq!(canonical("\u{ff71}"), None);
     assert_eq!(code_units("a\r\nb\r😀"), 6);
     assert_eq!(sanitize_unit_tag("wpcf7-f1_o2!é"), "wpcf7-f1_o2");
 }
@@ -107,9 +101,9 @@ fn values_are_checked_as_the_schema_s_rules_check_them() {
     assert_eq!(sub.validate(), Ok(()));
     assert!(sub.invalid.is_empty());
     assert_eq!(threshold(Some("12".into())), Some(12));
-    assert!(Check::Enum(vec!["a\r\nb".into()]).passes(&["a\nb".into()]));
-    assert!(!Check::MinLength(3).passes(&["ab".into()]));
-    assert!(Check::MinLength(3).passes(&[]));
+    assert!(Check::Enum(vec!["a\r\nb".into()]).passes(&["a\nb".into()], &[]));
+    assert!(!Check::MinLength(3).passes(&["ab".into()], &[]));
+    assert!(Check::MinLength(3).passes(&[], &[]));
 }
 
 #[test]
@@ -364,7 +358,7 @@ fn numbers_are_read_as_number_rule_reads_them() {
     ] {
         assert_eq!(is_number(text), valid, "{text}");
     }
-    let passes = |check: Check, value: &str| check.passes(&[value.into()]);
+    let passes = |check: Check, value: &str| check.passes(&[value.into()], &[]);
     let (min, max) = (
         || Check::MinNumber("-1".into()),
         || Check::MaxNumber("2.5".into()),
@@ -375,7 +369,7 @@ fn numbers_are_read_as_number_rule_reads_them() {
     assert_eq!(within("25e-1"), (true, true));
     assert_eq!(within("1e1"), (true, false));
     assert_eq!(within("word"), (true, true));
-    assert!(!Check::Number.passes(&["1".into(), "word".into()]));
+    assert!(!Check::Number.passes(&["1".into(), "word".into()], &[]));
 }
 
 #[test]

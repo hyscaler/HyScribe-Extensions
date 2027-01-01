@@ -22,6 +22,11 @@ fn tags_without_a_name_print_nothing() {
         "number",
         "date",
         "hidden",
+        "quiz",
+        "count",
+        "reflection",
+        "output",
+        "file",
     ] {
         let tag = FormTag {
             kind: kind.into(),

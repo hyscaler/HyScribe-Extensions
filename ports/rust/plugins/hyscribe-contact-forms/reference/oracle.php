@@ -11,7 +11,13 @@
 // HTTP or where a script defines CF7_GOLDEN_ADDON. And a test server for
 // the verify requests of reCAPTCHA and Turnstile, which never reach the
 // real services: `pre_http_request` answers each by its token and logs it
-// to /tmp/cf7-golden/verify.log, for services-golden.php.
+// to /tmp/cf7-golden/verify.log, for services-golden.php. Over HTTP,
+// $_FILES as PHP read the request goes to /tmp/cf7-golden/files.log, for
+// tags-golden.php.
+
+if ( ! empty( $_FILES ) && is_dir( '/tmp/cf7-golden' ) && 'cli' !== PHP_SAPI ) {
+	file_put_contents( '/tmp/cf7-golden/files.log', wp_json_encode( $_FILES, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
+}
 
 add_filter(
 	'option_active_plugins',

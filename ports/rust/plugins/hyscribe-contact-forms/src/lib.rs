@@ -7,9 +7,10 @@
 //! their validation, spam checks and mail, the first form its activation
 //! saves, its admin screens with their saves, scripts and styles, and the
 //! Integration page with reCAPTCHA v3 and Cloudflare Turnstile. Its
-//! configuration validator, the modules for files, quizzes and its own
-//! CAPTCHA, and the other services it talks to (Brevo, Stripe, Constant
-//! Contact, Akismet) are not ported.
+//! configuration validator, the files a submission uploads (the field,
+//! its validation and its schema are ported), its own CAPTCHA, and the
+//! other services it talks to (Brevo, Stripe, Constant Contact, Akismet)
+//! are not ported.
 
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
@@ -29,6 +30,7 @@ use hyscribe_sdk::{
 pub mod admin;
 mod assets;
 mod escape;
+pub mod file;
 pub mod form;
 pub mod form_tag;
 mod formatter;

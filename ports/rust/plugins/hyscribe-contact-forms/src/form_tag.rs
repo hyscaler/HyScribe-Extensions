@@ -682,6 +682,8 @@ pub(crate) enum Pattern {
     SignedNum,
     /// The autocomplete option's `[-0-9a-zA-Z|]+`.
     Autocomplete,
+    /// The file field's `capture` option, `(user|environment)` without case.
+    Capture,
 }
 
 fn digits(text: &str) -> bool {
@@ -708,6 +710,9 @@ impl Pattern {
                 // An empty one gives no token, as no match gives none.
                 let ok = |b: u8| b.is_ascii_alphanumeric() || b == b'-' || b == b'|';
                 text.bytes().all(ok)
+            }
+            Pattern::Capture => {
+                text.eq_ignore_ascii_case("user") || text.eq_ignore_ascii_case("environment")
             }
         }
     }
@@ -839,6 +844,23 @@ impl FormTag {
             .unwrap_or_else(|| default.into())
     }
 
+    /// `get_limit_option()`: the first `limit:` option in bytes, `kb` and
+    /// `mb` as 1024 and 1048576 of them, 1048576 without one; none past
+    /// PHP's integers, where it makes a float.
+    pub(crate) fn get_limit_option(&self) -> Option<u64> {
+        let Some((digits, unit)) = self.options.iter().find_map(|option| limit(option)) else {
+            return Some(1_048_576);
+        };
+        let size: u64 = digits.parse().unwrap_or(u64::MAX).min(i64::MAX as u64);
+        let factor = match unit.to_ascii_lowercase().as_str() {
+            "kb" => 1024,
+            "mb" => 1_048_576,
+            _ => 1,
+        };
+        size.checked_mul(factor)
+            .filter(|size| *size <= i64::MAX as u64)
+    }
+
     /// The `maxlength` and `minlength` attributes, both left out when the
     /// first is smaller.
     pub(crate) fn lengths(&self, max_default: Option<&str>) -> (Option<String>, Option<String>) {
@@ -851,6 +873,20 @@ impl FormTag {
             _ => (max, min),
         }
     }
+}
+
+/// `/^limit:([1-9][0-9]*)([kKmM]?[bB])?$/`: the size and its unit.
+fn limit(option: &str) -> Option<(&str, &str)> {
+    let rest = option.strip_prefix("limit:")?;
+    let end = rest
+        .find(|c: char| !c.is_ascii_digit())
+        .unwrap_or(rest.len());
+    let (digits, unit) = rest.split_at(end);
+    let unit_ok = matches!(
+        unit.as_bytes(),
+        [] | [b'b' | b'B'] | [b'k' | b'K' | b'm' | b'M', b'b' | b'B']
+    );
+    (digits.starts_with(|c: char| ('1'..='9').contains(&c)) && unit_ok).then_some((digits, unit))
 }
 
 /// `/^[a-z]+(?:-[0-9a-z]+)*$/`.

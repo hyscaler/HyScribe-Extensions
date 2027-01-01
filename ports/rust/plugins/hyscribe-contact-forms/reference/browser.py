@@ -11,6 +11,16 @@
 #                                           the form's page: its script tags,
 #                                           a valid submission, one with
 #                                           errors and one with JavaScript off
+#   browser.py fields <site> <page> <out.json> <file.json>
+#                                           the form of quiz, count,
+#                                           reflection, output and file
+#                                           fields: its markup as the page
+#                                           shows it, the count and the
+#                                           reflections as a person types,
+#                                           the quiz answered wrong and
+#                                           right with no file chosen, and
+#                                           into <file.json>, not compared,
+#                                           the same with a file chosen
 #   browser.py admin <site> <admin> <out.json> [check|save|save-tag]
 #                                           the form editor as the
 #                                           administrator, <admin> the path
@@ -358,6 +368,92 @@ def check(site, page, out):
         browser.close()
     with open(out, 'w') as stream:
         json.dump(result, stream, indent=1, sort_keys=True)
+
+
+# What a person sees of the form's new fields.
+SHOWN = ('(() => { const f = document.querySelector(".wpcf7 form");'
+         ' const q = f.querySelector(".wpcf7-quiz-label");'
+         ' return {enctype: f.enctype, question: q && q.textContent,'
+         ' count: Array.from(f.querySelectorAll(".wpcf7-character-count"), c => [c.textContent, c.dataset.currentValue]),'
+         ' reflection: Array.from(f.querySelectorAll("fieldset[data-reflection-of] output"), o => o.textContent),'
+         ' output: Array.from(f.querySelectorAll("output[data-reflection-of]"), o => o.textContent),'
+         ' file: Array.from(f.querySelectorAll("input[type=file]"), i => [i.name, i.accept, i.className])}; })()')
+
+
+def fields_sent(browser, site, page, values, upload=None):
+    """The form filled in and sent, a file chosen when `upload` is given."""
+    since = len(browser.events)
+    browser.goto(site + page)
+    form = '.wpcf7 form'
+    # The script reflects a field as it validates it on change, which it
+    # does only once the schema request has answered.
+    browser.until(f'document.querySelector({json.dumps(form)}).wpcf7?.schema')
+    # The markup with the quiz's answer hash left out, which each side's
+    # salt makes its own.
+    markup = browser.js('document.querySelector(".wpcf7 form").outerHTML'
+                        '.replace(/(_wpcf7_quiz_answer_q" value=")[0-9a-f]+/, "$1%hash%")')
+    before = browser.js(SHOWN)
+    for selector, value in fields(form, values):
+        # Focused, not clicked: the theme scrolls smoothly, and a click at
+        # where a field was before the scroll ended misses it.
+        browser.js(f'document.querySelector({json.dumps(selector)}).focus()')
+        browser.call('Input.insertText', {'text': value})
+    # The script counts on input events and reflects on change, which
+    # leaving the field fires.
+    browser.js('document.activeElement.blur()')
+    time.sleep(0.5)
+    typed = browser.js(SHOWN)
+    if upload:
+        document = browser.call('DOM.getDocument')
+        node = browser.call('DOM.querySelector', {'nodeId': document['root']['nodeId'],
+                                                   'selector': f'{form} input[name="f"]'})
+        browser.call('DOM.setFileInputFiles', {'nodeId': node['nodeId'], 'files': [upload]})
+    sent = len(browser.events)
+    browser.click(f'{form} .wpcf7-submit')
+    try:
+        browser.until(f'!["init", "submitting"].includes(document.querySelector({json.dumps(form)}).dataset.status)')
+    except RuntimeError:
+        # An answer the script cannot read, as a 501 is, leaves the form
+        # as it was: its status is kept as it stands.
+        if not upload:
+            raise
+    time.sleep(1)
+    sent_requests = requests(browser, since, sent)
+    for request in sent_requests:
+        for item in request.get('answer', {}).get('quiz', {}).values():
+            item[1] = '%hash%'
+    return {'markup': markup, 'before': before, 'typed': typed,
+            'after': {'status': browser.js(f'document.querySelector({json.dumps(form)}).dataset.status'),
+                      'output': browser.js('document.querySelector(".wpcf7-response-output").textContent'),
+                      'tips': browser.js('Array.from(document.querySelectorAll(".wpcf7-not-valid-tip"), '
+                                         'tip => [tip.closest("[data-name]").dataset.name, tip.textContent])'),
+                      'shown': browser.js(SHOWN)},
+            'requests': sent_requests,
+            'console': console(browser, since)}
+
+
+def quiz_fields(site, page, out, file_out):
+    wrong = [('q', '4'), ('m', 'Hello'), ('name', 'Ada')]
+    right = [('q', ' 5 '), ('m', 'Hello there'), ('name', 'Ada Lovelace')]
+    upload = '/tmp/cf7-upload.txt'
+    with open(upload, 'w') as stream:
+        stream.write('A note.\n')
+    browser = Browser()
+    try:
+        browser.call('DOM.enable')
+        # A headless page has no focus of its own: emulated, leaving a
+        # field fires its change as on a person's screen.
+        browser.call('Emulation.setFocusEmulationEnabled', {'enabled': True})
+        browser.goto(site + page)
+        result = {'form': browser.js('document.querySelector(".wpcf7").dataset.wpcf7Id'),
+                  'wrong': fields_sent(browser, site, page, wrong),
+                  'right': fields_sent(browser, site, page, right)}
+        with_file = {'form': result['form'], 'right': fields_sent(browser, site, page, right, upload)}
+    finally:
+        browser.close()
+    for path, value in ((out, result), (file_out, with_file)):
+        with open(path, 'w') as stream:
+            json.dump(value, stream, indent=1, sort_keys=True)
 
 
 ADMIN_TAGS = ('link[id^="contact-form-7-admin"], script[id^="wpcf7-admin"]')
@@ -761,6 +857,6 @@ def sink(port, log):
 
 if __name__ == '__main__':
     command, *args = sys.argv[1:]
-    commands = {'activate': activate, 'check': check, 'admin': admin, 'compare': compare,
+    commands = {'activate': activate, 'check': check, 'fields': quiz_fields, 'admin': admin, 'compare': compare,
                 'integration': integration, 'sink': sink}
     commands[command](*args)
