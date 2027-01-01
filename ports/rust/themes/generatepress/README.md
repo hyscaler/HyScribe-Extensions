@@ -67,6 +67,10 @@ Build the package with `build.sh [out folder]` (`GP_ZIP=<file>` reads the pinned
 
 ## Release notes
 
+Version 3.6.1-5, unreleased.
+
+- **Faster:** the options and post meta the theme reads are asked of the host once in a front end request.
+
 Version 3.6.1-4, unreleased.
 
 - **Fixed:** a child theme's `style.css` is enqueued as `generate-child` after GeneratePress's stylesheet, as GeneratePress does.

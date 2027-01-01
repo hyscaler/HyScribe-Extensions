@@ -11,7 +11,7 @@ use alloc::vec::Vec;
 
 use hyscribe_sdk::attachments::{self, Size};
 use hyscribe_sdk::query::{Post, Query};
-use hyscribe_sdk::{Value, clock, context, dates, hooks, options, reads, urls};
+use hyscribe_sdk::{Value, clock, context, dates, hooks, reads, urls};
 
 use crate::php::Php;
 use crate::site::{Site, json_list, php_bool, strings};
@@ -459,7 +459,7 @@ fn list_pages(site: &Site) -> Result<String, String> {
         true => served(context::get_queried_object_id(), 0)?,
         false => 0,
     };
-    let posts_page = options::get("page_for_posts").map_err(why)?;
+    let posts_page = crate::once::option("page_for_posts").map_err(why)?;
     let posts_page = posts_page.map_or(0, |id| Php::from_value(&id).intval());
     let walker = Walker {
         site,
@@ -1013,7 +1013,7 @@ fn meta_item(site: &Site, item: &str) -> Made {
                     }
                 };
             }
-            let date_format = options::get("date_format")
+            let date_format = crate::once::option("date_format")
                 .map_err(why)?
                 .map(|f| php_string(&f))
                 .unwrap_or_default();
@@ -1052,7 +1052,7 @@ fn meta_item(site: &Site, item: &str) -> Made {
             let posted = match php_bool(&filter("generate_post_date_link", Value::Bool(false), &[]))
             {
                 true => {
-                    let time_format = options::get("time_format")
+                    let time_format = crate::once::option("time_format")
                         .map_err(why)?
                         .map(|f| php_string(&f))
                         .unwrap_or_default();

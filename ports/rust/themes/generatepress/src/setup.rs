@@ -11,7 +11,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use hyscribe_sdk::assets::{self, Asset, AssetKind};
-use hyscribe_sdk::{Value, context, json, options, reads, theme};
+use hyscribe_sdk::{Value, context, json, reads, theme};
 
 use crate::dynamic_css;
 use crate::php::Php;
@@ -325,7 +325,7 @@ pub(crate) fn scripts(_: Vec<Value>) -> Answer {
         ));
     }
     if site.tag("is_singular") && is("comments_open", &[])? {
-        let threaded = options::get("thread_comments").map_err(why)?;
+        let threaded = crate::once::option("thread_comments").map_err(why)?;
         if threaded.as_ref().is_some_and(php_bool) {
             done.push(assets::enqueue(AssetKind::Script, "comment-reply"));
         }
@@ -376,8 +376,12 @@ pub(crate) fn dynamic_css(_: Vec<Value>) -> Answer {
             let css = strip_tags(&dynamic_css::dynamic(&site.o, &page, &Hooked))?;
             // A site that may not write (shadow mode) prints the CSS uncached,
             // as PHP does when update_option() fails.
-            let _ = options::set("generate_dynamic_css_output", &Value::Text(css), None);
-            let _ = options::set("generate_dynamic_css_cached_version", &text(VERSION), None);
+            let _ = crate::once::set_option("generate_dynamic_css_output", &Value::Text(css), None);
+            let _ = crate::once::set_option(
+                "generate_dynamic_css_cached_version",
+                &text(VERSION),
+                None,
+            );
         }
     }
     let external = php_bool(&filter(
@@ -847,7 +851,7 @@ pub(crate) fn archive_title(args: Vec<Value>) -> Answer {
 
 /// `get_avatar( $id, $size )` of a user, nothing where avatars are off.
 fn avatar(id: u64, size: u32) -> Result<String, String> {
-    let shown = options::get("show_avatars").map_err(why)?;
+    let shown = crate::once::option("show_avatars").map_err(why)?;
     if !shown
         .as_ref()
         .is_some_and(|on| Php::from_value(on).truthy())

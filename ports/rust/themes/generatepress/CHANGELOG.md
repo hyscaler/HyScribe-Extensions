@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## 3.6.1-5 (unreleased)
+
+Drop-in port for GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later.
+
+- Each option and post meta value the theme reads is asked of the host once in a front end request and reused after, as PHP answers a repeated `get_option()` from its options cache. HyScribe runs each extension read as a database action of its own, and the theme's callbacks read the same settings many times a page. Admin, Ajax and cron requests still read through, and the port's own writes of its dynamic CSS cache are seen by later reads. The pages are unchanged.
+
 ## 3.6.1-4 (unreleased)
 
 Drop-in port for GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later.

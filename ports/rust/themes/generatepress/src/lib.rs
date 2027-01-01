@@ -23,7 +23,7 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
-use hyscribe_sdk::{Plugin, SdkError, Theme, Value, hooks, options, template, theme};
+use hyscribe_sdk::{Plugin, SdkError, Theme, Value, hooks, template, theme};
 
 mod css;
 mod defaults;
@@ -32,6 +32,7 @@ mod entities;
 mod fonts;
 mod icons;
 mod json;
+mod once;
 pub mod php;
 pub mod settings;
 mod setup;
@@ -163,7 +164,7 @@ pub(crate) fn is(name: &str, args: &[Value]) -> Result<bool, String> {
 pub(crate) fn options<const N: usize>(names: [&str; N]) -> Result<[Option<Value>; N], String> {
     let mut held = [const { None }; N];
     for (slot, name) in held.iter_mut().zip(names) {
-        *slot = hyscribe_sdk::options::get(name).map_err(why)?;
+        *slot = once::option(name).map_err(why)?;
     }
     Ok(held)
 }
@@ -218,9 +219,9 @@ pub(crate) fn off_page(answer: Result<Value, SdkError>) -> Answer {
 /// it to the port; a child theme's option is not in the manifest, so its
 /// mods are the host's. None where it is unset.
 pub(crate) fn theme_mod(name: &str) -> Result<Option<Value>, String> {
-    let sheet = options::get("stylesheet").map_err(why)?;
+    let sheet = once::option("stylesheet").map_err(why)?;
     let sheet = sheet.as_ref().map(php_string).unwrap_or_default();
-    let mods = options::get(&format!("theme_mods_{sheet}")).ok().flatten();
+    let mods = once::option(&format!("theme_mods_{sheet}")).ok().flatten();
     let mods = mods.as_ref().map_or(php::Php::Null, php::Php::from_value);
     match mods.key(name) {
         php::Php::Null => served(theme::get_mod(name, None), None),

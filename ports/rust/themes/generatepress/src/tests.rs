@@ -563,3 +563,56 @@ fn a_tag_outside_a_page_answers_false_as_php_does() {
         Ok(Value::Text("page".into()))
     );
 }
+
+// A front end request asks the host for each option and post meta value
+// once, and the port's own write is seen by the next read.
+#[test]
+fn a_front_end_request_reads_each_value_once() {
+    use hyscribe_sdk::ObjectKind;
+    let host = Host::<GeneratePress>::new();
+    host.state(|state| {
+        state
+            .options
+            .insert("generate_settings".into(), Value::Text("a".into()));
+        state.meta.insert(
+            (ObjectKind::Post, 7, "k".into()),
+            alloc::vec![Value::Text("v".into())],
+        );
+    });
+    crate::once::start();
+    for _ in 0..3 {
+        assert_eq!(
+            crate::once::option("generate_settings").unwrap(),
+            Some(Value::Text("a".into()))
+        );
+        assert_eq!(crate::once::option("unset").unwrap(), None);
+        assert_eq!(
+            crate::once::post_meta(7, "k").unwrap(),
+            alloc::vec![Value::Text("v".into())]
+        );
+    }
+    assert_eq!(crate::once::asked(), 3);
+    crate::once::set_option("generate_settings", &Value::Text("b".into()), None).unwrap();
+    assert_eq!(
+        crate::once::option("generate_settings").unwrap(),
+        Some(Value::Text("b".into()))
+    );
+    assert_eq!(crate::once::asked(), 4);
+}
+
+// An admin request, which may change the values, reads through each time.
+#[test]
+fn an_admin_request_reads_through() {
+    let host = Host::<GeneratePress>::new();
+    host.state(|state| {
+        state
+            .options
+            .insert("generate_settings".into(), Value::Text("a".into()));
+        state.conditionals.insert("is_admin".into());
+    });
+    crate::once::start();
+    for _ in 0..3 {
+        crate::once::option("generate_settings").unwrap();
+    }
+    assert_eq!(crate::once::asked(), 3);
+}
