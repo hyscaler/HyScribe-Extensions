@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## 3.20.5-4 (unreleased)
+
+Drop-in port for Stackable 3.20.5 (Stackable: Page Builder Gutenberg Blocks) by Gambit Technologies, Inc., GPLv3.
+
+- Pages can be served from HyScribe's page cache again where no browser polyfill applies: the port no longer reads the request on every page view. Whether a page is an hs-admin screen comes from the host's `is_admin`, not `REQUEST_URI`; the shuffle of a duplicate unique id has a fixed seed instead of one from `REQUEST_URI` (PHP shuffles with `rand()`, so any order is PHP's); and the user agent is read only the first time a polyfill check needs it, after the block's markup shows the polyfill could apply (for the flex column polyfill, where its pattern matches, as PHP's `preg_replace()` changes nothing otherwise). The markup is unchanged for every browser.
+
 ## 3.20.5-3 (unreleased)
 
 Drop-in port for Stackable 3.20.5 (Stackable: Page Builder Gutenberg Blocks) by Gambit Technologies, Inc., GPLv3.

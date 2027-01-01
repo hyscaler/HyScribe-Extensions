@@ -7,7 +7,7 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-stackable"
-version = "3.20.5-3"
+version = "3.20.5-4"
 sdk = "0.9"
 replaces = "stackable-ultimate-gutenberg-blocks/plugin.php"
 replaces_versions = "=3.20.5"

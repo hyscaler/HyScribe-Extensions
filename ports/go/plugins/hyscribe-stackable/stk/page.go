@@ -19,9 +19,13 @@ type Effect struct {
 
 // Page is one front end request as Stackable's front end sees it.
 type Page struct {
-	Opts   Options
-	Theme  Theme
+	Opts  Options
+	Theme Theme
+	// UA is the visitor's user agent. Agent, when set, reads it the first
+	// time a polyfill check needs it, so a page with no such check never
+	// reads the request's headers and may be served from the page cache.
 	UA     string
+	Agent  func() string
 	Locale string
 	// The conditionals of the page, set on template_redirect.
 	Singular, Preview, Attachment bool
@@ -38,6 +42,7 @@ type Page struct {
 	anim          bool
 	animChecked   bool
 	uniqueIDs     map[string]bool
+	agentRead     bool
 	OptimizedCSS  string
 	CSSRaw        *Array
 	typography    *Typography
@@ -328,4 +333,15 @@ func (p *Page) OptimizedStyles() string {
 		return ""
 	}
 	return "\n" + `<style class="stk-block-styles">` + p.FrontendCSS(p.OptimizedCSS) + "</style>"
+}
+
+// userAgent is UA, read through Agent the first time it is asked for.
+func (p *Page) userAgent() string {
+	if !p.agentRead {
+		p.agentRead = true
+		if p.Agent != nil {
+			p.UA = p.Agent()
+		}
+	}
+	return p.UA
 }

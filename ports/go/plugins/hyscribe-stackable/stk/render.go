@@ -122,7 +122,7 @@ func (p *Page) blockScripts(block string) {
 	p.effect("script", handle)
 	switch block {
 	case "accordion":
-		if AccordionPolyfill(p.UA) {
+		if AccordionPolyfill(p.userAgent()) {
 			p.effect("script", "stk-frontend-accordion-polyfill")
 		}
 	case "map":
@@ -251,13 +251,24 @@ func (p *Page) strip(content string, b Block) string {
 var flexPolyfill = regexp.MustCompile(`(?i)stk-container\s(.*?<.*?stk--column-flex)`)
 
 func (p *Page) alignmentPolyfills(content string, b Block) string {
-	if p.UA == "" || !AlignmentPolyfill(p.UA) || !b.IsStackable() {
+	if !b.IsStackable() {
 		return content
 	}
-	if strings.Index(content, "stk-container") > 0 || strings.Index(content, "stk--column-flex") > 0 {
-		if !strings.Contains(content, "stk-container--has-child-column-flex-polyfill") {
-			content = flexPolyfill.ReplaceAllString(content, "stk-container stk-container--has-child-column-flex-polyfill ${1}")
-		}
+	// The markup is checked before the user agent, which is read only for a
+	// block either polyfill could change: PHP's preg_replace() of the flex
+	// polyfill changes nothing where its pattern does not match.
+	flex := strings.Contains(content, "stk--column-flex") && strings.Index(content, "stk-container") > 0 &&
+		!strings.Contains(content, "stk-container--has-child-column-flex-polyfill") &&
+		flexPolyfill.MatchString(content)
+	margin := strings.Index(content, "stk--block-margin-top-auto") > 0 || strings.Index(content, "stk--block-margin-bottom-auto") > 0
+	if !flex && !margin {
+		return content
+	}
+	if ua := p.userAgent(); ua == "" || !AlignmentPolyfill(ua) {
+		return content
+	}
+	if flex {
+		content = flexPolyfill.ReplaceAllString(content, "stk-container stk-container--has-child-column-flex-polyfill ${1}")
 	}
 	if strings.Index(content, "stk--block-margin-top-auto") <= 0 && strings.Index(content, "stk--block-margin-bottom-auto") <= 0 {
 		return content
@@ -425,11 +436,11 @@ func (p *Page) RenderNamed(priority int, content string, b Block) string {
 	case "stackable/accordion":
 		p.faqSchema(b)
 	case "stackable/columns":
-		if FirefoxPolyfill(p.UA) && len(b.Inner()) == 1 {
+		if len(b.Inner()) == 1 && FirefoxPolyfill(p.userAgent()) {
 			return strings.Replace(content, "stk-block-columns", "stk-block-columns stk-block-columns--has-single-block-polyfill", 1)
 		}
 	case "stackable/timeline":
-		if TimelinePolyfill(p.UA) {
+		if TimelinePolyfill(p.userAgent()) {
 			return strings.Replace(content, "stk-block-timeline", "stk-block-timeline stk-block-timeline__ios-polyfill", 1)
 		}
 	case "stackable/icon-label":

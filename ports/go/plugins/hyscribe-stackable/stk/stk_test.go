@@ -212,3 +212,42 @@ func TestPostsLimit(t *testing.T) {
 		}
 	}
 }
+
+// The user agent is read only when a polyfill check needs it, and once, so
+// a page of blocks no polyfill could change stays out of the request's
+// headers and in the host's page cache.
+func TestUserAgentReadOnlyWhenNeeded(t *testing.T) {
+	safari := "Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1 Safari/605.1.15"
+	reads := 0
+	p := &Page{Agent: func() string { reads++; return safari }}
+	plain := `<!-- wp:stackable/text --><div class="wp-block-stackable-text stk-block-text"><p>Hi</p></div><!-- /wp:stackable/text -->`
+	b := BlockOf(ParseBlocks(plain)[0].Value())
+	if got := p.alignmentPolyfills(plain, b); got != plain || reads != 0 {
+		t.Fatalf("plain block: reads %d, changed %v", reads, got != plain)
+	}
+	container := `<!-- wp:stackable/columns --><div class="wp-block-stackable-columns stk-block-columns stk-container stk-block"><div class="stk-block-content"></div></div><!-- /wp:stackable/columns -->`
+	cb := BlockOf(ParseBlocks(container)[0].Value())
+	if got := p.alignmentPolyfills(container, cb); got != container || reads != 0 {
+		t.Fatalf("container with no flex column: reads %d, changed %v", reads, got != container)
+	}
+	if got := (&Page{UA: safari}).alignmentPolyfills(container, cb); got != container {
+		t.Errorf("Safari 13 changed a container with no flex column: %q", got)
+	}
+	flex := `<!-- wp:stackable/columns --><div class="wp-block-stackable-columns stk-block-columns stk-container stk-block"><div class="stk-block-content stk--column-flex"></div></div><!-- /wp:stackable/columns -->`
+	fb := BlockOf(ParseBlocks(flex)[0].Value())
+	got := p.alignmentPolyfills(flex, fb)
+	if reads != 1 || !strings.Contains(got, "stk-container--has-child-column-flex-polyfill") {
+		t.Fatalf("flex block: reads %d, got %q", reads, got)
+	}
+	want := (&Page{UA: safari}).alignmentPolyfills(flex, fb)
+	if got != want {
+		t.Errorf("lazy read changed the markup:\n got %q\nwant %q", got, want)
+	}
+	p.alignmentPolyfills(flex, fb)
+	if reads != 1 {
+		t.Errorf("user agent read %d times, want once", reads)
+	}
+	if got := (&Page{Agent: func() string { return "Mozilla/5.0 Chrome/120.0" }}).alignmentPolyfills(flex, fb); got != flex {
+		t.Errorf("no polyfill for this browser, got %q", got)
+	}
+}

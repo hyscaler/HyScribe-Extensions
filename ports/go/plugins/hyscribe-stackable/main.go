@@ -7,8 +7,6 @@
 package main
 
 import (
-	"strings"
-
 	"hyscribe-stackable/hs"
 	"hyscribe-stackable/stk"
 )
@@ -224,11 +222,13 @@ func current() *stk.Page {
 			theme = stk.Themes[""]
 		}
 	}
-	seed = uint64(len(hs.Server("REQUEST_URI"))) + 0x9e3779b97f4a7c15
+	// A fixed seed: PHP shuffles with rand(), so any order is PHP's, and one
+	// that does not come from the request keeps the page cacheable.
+	seed = 0x9e3779b97f4a7c15
 	page = &stk.Page{
 		Opts:   opts,
 		Theme:  theme,
-		UA:     hs.Server("HTTP_USER_AGENT"),
+		Agent:  func() string { return hs.Server("HTTP_USER_AGENT") },
 		Locale: text("get_locale"),
 		Filter: filter,
 		Action: action,
@@ -253,8 +253,7 @@ var styles = map[string]string{
 
 // onAdmin is whether the request is an hs-admin screen's.
 func onAdmin() bool {
-	path, _, _ := strings.Cut(hs.Server("REQUEST_URI"), "?")
-	return strings.Contains(path, "/hs-admin/")
+	return hs.Is("is_admin")
 }
 
 // ensure registers a handle the first time the page uses it, as Stackable
