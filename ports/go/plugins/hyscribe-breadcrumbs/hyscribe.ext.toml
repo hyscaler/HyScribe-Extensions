@@ -6,8 +6,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-breadcrumbs"
-version = "7.5.2"
-sdk = "0.8"
+version = "7.5.2-1"
+sdk = "0.9"
 replaces = "breadcrumb-navxt/breadcrumb-navxt.php"
 replaces_versions = "=7.5.2"
 compatibility = "partial"
@@ -39,4 +39,4 @@ capabilities = ["bcn_manage_options"]
 
 [hooks]
 actions = ["admin_init", "admin_notices", "load-settings_page_breadcrumb-navxt"]
-filters = ["render_block_bcn/breadcrumb-trail", "tha_breadcrumb_navigation", "plugin_action_links"]
+filters = ["tha_breadcrumb_navigation", "plugin_action_links"]

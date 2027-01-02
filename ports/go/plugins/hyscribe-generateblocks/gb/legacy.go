@@ -811,6 +811,11 @@ func (e *Env) headlineCSS(attrs V) Sheets {
 	if !hasIcon {
 		css.AddUnit("padding", four("padding", ""), g("paddingUnit"))
 		css.AddUnit("margin", four("margin", ""), g("marginUnit"))
+		if e.generatePress() && g("marginBottom").Is("") {
+			if style := e.headlineStyle(g("element")); style.Isset("marginBottom") {
+				css.AddUnit("margin-bottom", style.Get("marginBottom"), style.Get("marginUnit"))
+			}
+		}
 	}
 	css.Select(head + " a, " + head + " a:visited")
 	css.Add("color", g("linkColor"))
@@ -834,7 +839,13 @@ func (e *Env) headlineCSS(attrs V) Sheets {
 		css.Select(wrap)
 		css.AddUnit("padding", four("padding", ""), g("paddingUnit"))
 		css.AddUnit("margin", four("margin", ""), g("marginUnit"))
-		css.AddUnit("font-size", g("fontSize"), g("fontSizeUnit"))
+		style := e.headlineStyle(g("element"))
+		headlineMargin(css, s, style, "", removeText)
+		if g("fontSize").Is("") && !removeText && style.Isset("fontSize") {
+			css.AddUnit("font-size", style.Get("fontSize"), style.Get("fontSizeUnit"))
+		} else {
+			css.AddUnit("font-size", g("fontSize"), g("fontSizeUnit"))
+		}
 		if above {
 			css.Add("text-align", g("alignment"))
 		} else {
@@ -899,7 +910,15 @@ func (e *Env) headlineCSS(attrs V) Sheets {
 			c.AddUnit("border-width", four("borderSize", dev), S("px"))
 		}
 		c.Add("justify-content", flexAlign(g("alignment"+dev)))
-		c.AddUnit("font-size", g("fontSize"+dev), g("fontSizeUnit"))
+		style := e.headlineStyle(g("element"))
+		headlineMargin(c, s, style, dev, removeText)
+		// The tablet size needs the default set, the mobile one not empty.
+		size := style.Get("fontSize" + dev)
+		if g("fontSize"+dev).Is("") && !removeText && (dev == "Tablet" && style.Isset("fontSize"+dev) || Truthy(size)) {
+			c.AddUnit("font-size", size, style.Get("fontSizeUnit"))
+		} else {
+			c.AddUnit("font-size", g("fontSize"+dev), g("fontSizeUnit"))
+		}
 		if Truthy(g("inlineWidth" + dev)) {
 			c.Add("display", S("inline-flex"))
 		}
@@ -912,6 +931,21 @@ func (e *Env) headlineCSS(attrs V) Sheets {
 	}
 	e.storeID("headline", id)
 	return sh
+}
+
+// headlineStyle is the default style of a headline's element, null where
+// generateblocks_get_default_styles() has none.
+func (e *Env) headlineStyle(element V) V {
+	return e.defaultStyles().At("headline", element.String())
+}
+
+// headlineMargin adds the default bottom margin of a headline with an icon
+// that sets none of its own on a device.
+func headlineMargin(c *DynCSS, s, style V, dev string, removeText bool) {
+	margin := style.Get("marginBottom" + dev)
+	if s.Get("marginBottom"+dev).Is("") && !removeText && margin.IsNumeric() {
+		c.AddUnit("margin-bottom", margin, style.Get("marginUnit"))
+	}
 }
 
 func (e *Env) headlineNoWrapper(sh Sheets, s V, sel string, version V, hasIcon, removeText bool) {

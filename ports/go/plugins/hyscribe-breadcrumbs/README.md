@@ -18,7 +18,7 @@ HyScribe Breadcrumb NavXT is an independent port. It is not made, endorsed, spon
 
 ## What is ported
 
-Breadcrumb NavXT 7.5.2 as a plugin component (SDK 0.8, `hyscribe:sdk@0.8.0`), its logic in the package `bcn` and checked against PHP Breadcrumb NavXT 7.5.2 on WordPress 7.2:
+Breadcrumb NavXT 7.5.2 as a plugin component (SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later), its logic in the package `bcn` and checked against PHP Breadcrumb NavXT 7.5.2 on WordPress 7.2:
 
 - Trail goldens (`reference/golden.sh`): 460 pages of the default install fixture over 20 states (no options, empty options, custom templates, hostile templates for kses, strings for booleans, each post hierarchy, attachments by category, no hierarchy, no home crumb, roots, author name formats, a static front page and a deep one, numeric, dated and pretty permalinks) and 4,296 pages of the Theme Test Data over 12 states, each with 22 outputs (the trail linked, unlinked, reversed and as a list, its JSON-LD, the `tha_breadcrumb_navigation` answer and 13 block variants): 10,120 rows in text and 94,512 as hashes, all matching. 103 rows of the WordPress helpers the trail asks the host.
 - Settings page goldens (`reference/admin.sh`): 22 cases (views as administrator and editor, legacy, invalid, older and newer settings, saves, undo, reset, fix, a bad nonce), 62 outputs and every stored option after each step, on both fixtures (the Theme Test Data's kept out of the repository), and 307 rows of helper answers.
@@ -37,11 +37,11 @@ What it does:
 
 ## Not yet ported
 
-- The legacy widget `bcn_widget` and its filters: HyScribe 0.2.8 (SDK 0.8) serves no widgets to extensions.
+- The legacy widget `bcn_widget` and its filters. SDK 0.9 registers a plugin's widgets, but HyScribe 0.2.13 does not save a plugin widget's own form yet.
 - `bcn_display()` and the other template functions: a HyScribe theme cannot call a plugin's functions; themes use the block or `tha_breadcrumb_navigation`.
 - The settings page's help tabs, with the import, export and reset form they hold (hyscaler/HyScribe#84); the reset itself is ported.
 - The migration of settings from versions before 7.0 (`opts_upgrade()`), the network admin of multisite, and the dismissal of the one dismissible message (`wp_ajax_mtekk_admin_message_dismiss`), which shows again until the unknown legacy settings are saved away.
-- Post types and taxonomies other than `post`, `page`, `attachment`, `category`, `post_tag` and `post_format`: the host serves no registry of them, so their settings, crumbs and type archives are left out, with `bcn_show_cpt_private`, `bcn_show_tax_private` and `post_type_archive_title`.
+- Post types and taxonomies other than `post`, `page`, `attachment`, `category`, `post_tag` and `post_format`: the host serves no registry of post types (and the port does not use SDK 0.9's taxonomy reads yet), so their settings, crumbs and type archives are left out, with `bcn_show_cpt_private`, `bcn_show_tax_private` and `post_type_archive_title`.
 - Hooks with objects or for PHP code: `bcn_before_fill`, `bcn_after_fill`, `bcn_before_loop`, `bcn_breadcrumb_trail_object`, `bcn_allowed_html` and `mtekk_adminkit_allowed_html` (the allowed HTML is PHP's, `data/allowed-html.json`), `bcn_default_hierarchy_parent_first`, `bcn_settings_init`, `bcn_opts_update_prebk`, `bcn_opts_update_to_save`, the settings page's `bcn_after_settings_tab_*` and `bcn_settings_*` hooks and `bcn_settings_to_export`.
 - Titles come from `the_title_attribute()`, which the host answers for published posts only; a private or draft post shown to its editor has its raw title, without "Private: ".
 - A post's date crumbs come from its GMT date in the site's zone now, as the host serves no `post_date`: a post written before the site's zone changed shows the date in the new zone.
@@ -53,7 +53,7 @@ What it does:
 
 Tested end to end on HyScribe 0.2.8 (installed unsigned, activated from the Plugins screen) beside PHP WordPress 7.2 with the original plugin over the same Theme Test Data database, with five blocks in the header template part: activation stored the options, the version and the capability as PHP does; the blocks of 27 pages with plain permalinks, 23 pages with `/%postname%/` and 23 with dated permalinks, and 24 pages in each of 11 stored option states (author name formats, custom and hostile templates, each hierarchy, roots) matched PHP's markup with only the URLs mapped, but for one post of the date hierarchy written before the fixture's zone changed (see above); the REST route matched for a visitor and the administrator; the settings page matched PHP's and loads its scripts.
 
-On 0.2.8 the block is rendered through `render_block_bcn/breadcrumb-trail`, as an extension block's render callback is not called there (development calls it, and the port then leaves the filter alone); the settings form's save, undo, fix and reset answer 501, as an extension's page gets no query arguments but `page` and no POST (fixed on HyScribe's development branch); the REST route answers `null` where PHP sends an empty body for a post that does not exist.
+On 0.2.8 an extension block's render callback was not called, so the port then rendered the block through `render_block_bcn/breadcrumb-trail`; HyScribe calls it from v0.2.9 on, and the port no longer adds that filter. The settings form's save, undo, fix and reset answered 501 there, as an extension's page got no query arguments but `page` and no POST; SDK 0.9 serves both. The REST route answered `null` where PHP sends an empty body for a post that does not exist.
 
 ## Building and testing
 

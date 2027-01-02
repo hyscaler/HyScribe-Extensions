@@ -18,6 +18,23 @@ use crate::table::{self, Table};
 /// The page's slug, as CFDB7 names it.
 pub const SLUG: &str = "cfdb7-list.php";
 
+/// Its slug on a host that takes no `.php` in one (hyscaler/HyScribe#84).
+/// The page hook and screen ID are the same as under [`SLUG`].
+pub const PLAIN_SLUG: &str = "cfdb7-list";
+
+/// The link to the page registered as `slug`, with `query` after it.
+pub fn link(slug: &str, query: &str) -> String {
+    format!("admin.php?page={slug}{query}")
+}
+
+/// The slug the page was asked by, which is the one it is registered as.
+fn asked(site: &dyn Site) -> &'static str {
+    match site.get("page").as_deref() {
+        Some(PLAIN_SLUG) => PLAIN_SLUG,
+        _ => SLUG,
+    }
+}
+
 /// Its screen ID.
 pub const SCREEN: &str = "toplevel_page_cfdb7-list";
 
@@ -31,8 +48,10 @@ pub enum Load {
     Show,
     /// `wp_die( $message, $title, $status )`.
     Die(String, String, u16),
-    /// The export: its file name and the CSV.
-    Csv(String, Vec<u8>),
+    /// `wp_safe_redirect( $location )`: the export's next request.
+    Redirect(String),
+    /// The export's file, kept at its path, sent under its name.
+    Serve(String, String),
 }
 
 /// `wp_die( $message )`.
@@ -95,8 +114,11 @@ pub fn load(site: &dyn Site) -> Load {
         if !may_act(site) {
             return die(NOT_ALLOWED);
         }
-        let form = php::intval(&site.request("fid").unwrap_or_default());
-        return csv::export(site, id(form));
+        let form = id(php::intval(&site.request("fid").unwrap_or_default()));
+        return match site.request("export") {
+            Some(token) => csv::resume(site, form, &token, csv::STEP),
+            None => csv::export(site, form, csv::STEP),
+        };
     }
     match view(site) {
         View::Forms => Load::Show,
@@ -158,8 +180,20 @@ fn mark(site: &dyn Site, entry: &Entry, status: &str) {
     }
 }
 
-/// `list_table_page()`: the forms, a form's entries, or an entry.
+/// The token of the export under way a request carries, with its nonce.
+fn exporting(site: &dyn Site) -> Option<String> {
+    let csv = site.request("csv").filter(|csv| !php::empty(Some(csv)));
+    let nonce = site.request("nonce").filter(|_| csv.is_some())?;
+    let token = site.request("export")?;
+    (site.verify_nonce(&nonce, "dnonce") && may_act(site)).then_some(token)
+}
+
+/// `list_table_page()`: the forms, a form's entries, or an entry; or how
+/// far an export is.
 pub fn page(site: &dyn Site) -> String {
+    if let Some(token) = exporting(site) {
+        return csv::progress(site, asked(site), &token);
+    }
     match view(site) {
         View::Forms => forms(site),
         View::Entries(fid) => entries(site, fid),
@@ -171,15 +205,18 @@ pub fn page(site: &dyn Site) -> String {
 fn forms(site: &dyn Site) -> String {
     let start = (table::paged(site).max(1) - 1) * 10;
     let (forms, total) = site.forms(start);
+    let ids: Vec<u64> = forms.iter().map(|(id, _)| *id).collect();
+    let counts = site.counts(&ids);
+    let count = |id: u64| counts.iter().find(|c| c.0 == id).map_or(0, |c| c.1);
+    let slug = asked(site);
     let items = forms
         .into_iter()
         .map(|(id, title)| {
-            let link = |text: &str| {
-                format!("<a class='row-title' href=admin.php?page={SLUG}&fid={id}>{text}</a>")
-            };
+            let href = link(slug, &format!("&fid={id}"));
+            let link = |text: &str| format!("<a class='row-title' href={href}>{text}</a>");
             let mut item = Val::Arr(Vec::new());
             item.set("name", Val::Str(link(&title)));
-            item.set("count", Val::Str(link(&site.count(id, None).to_string())));
+            item.set("count", Val::Str(link(&count(id).to_string())));
             item
         })
         .collect();
@@ -263,20 +300,16 @@ fn items(site: &dyn Site, fid: i64, titles: &[String]) -> Vec<Val> {
         asc: site.get("order").as_deref() == Some("asc"),
     };
     let like = search(site);
+    let slug = asked(site);
     let mut row = Val::Arr(Vec::new());
     let mut items = Vec::new();
     for entry in site.entries(form, like.as_deref(), order, start, PER_PAGE) {
         let mut fields = entry.fields();
         let read = fields.get("cfdb7_status") == Some(&Val::str("read"));
+        let href = link(slug, &format!("&fid={}&ufid={}", entry.form, entry.id));
         let link = |text: &str| match read {
-            true => format!(
-                "<a href=admin.php?page={SLUG}&fid={}&ufid={}>{text}</a>",
-                entry.form, entry.id
-            ),
-            false => format!(
-                "<b><a href=admin.php?page={SLUG}&fid={}&ufid={}>{text}</a></b>",
-                entry.form, entry.id
-            ),
+            true => format!("<a href={href}>{text}</a>"),
+            false => format!("<b><a href={href}>{text}</a></b>"),
         };
         row.set("form_id", Val::Str(entry.id.to_string()));
         for title in titles {

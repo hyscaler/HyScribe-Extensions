@@ -4,7 +4,8 @@
 # package and this one installed: both activated through the Plugins
 # screen, then each submission case's actions stored as PHP stored them and
 # the form posted to the feedback route, its answer compared with PHP's;
-# each shortcode case on a page; the settings page. Prints each difference
+# each page case's honeypot fields and styles on the form's page; each
+# shortcode case on a page; the settings page and the panel's menu order. Prints each difference
 # and a count; exits 1 on any.
 import http.cookiejar
 import json
@@ -89,15 +90,23 @@ def multipart(fields):
     return "".join(out).encode(), "multipart/form-data; boundary=" + boundary
 
 
+def serialized(names):
+    """A list of names as PHP's serialize() writes it."""
+    return "a:%d:{%s}" % (len(names), "".join('i:%d;s:%d:"%s";' % (i, len(n.encode()), n) for i, n in enumerate(names)))
+
+
 def store(actions):
     for order, a in enumerate(actions):
+        fields = dict(a["fields"])
+        if "honeypot_names" in a:
+            fields["honeypot_names"] = serialized(a["honeypot_names"])
         sql("INSERT INTO wp_posts (post_author, post_date, post_date_gmt, post_content, post_title, post_excerpt, post_status, comment_status,"
             " ping_status, post_name, to_ping, pinged, post_modified, post_modified_gmt, post_content_filtered, post_type, menu_order, guid)"
             " VALUES (1, '2026-12-01 10:00:00', '2026-12-01 10:00:00', '', %s, '', 'private', 'closed', 'closed', '', '', '',"
             " '2026-12-01 10:00:00', '2026-12-01 10:00:00', '', 'wpcf7r_action', %d, '');"
             " SET @id = LAST_INSERT_ID();" % (quote(a["title"]), order)
             + "".join(" INSERT INTO wp_postmeta (post_id, meta_key, meta_value) VALUES (@id, %s, %s);" % (quote(k), quote(v))
-                      for k, v in a["fields"].items()))
+                      for k, v in fields.items()))
 
 
 def clear():
@@ -142,6 +151,20 @@ for row in ROWS:
         except ValueError:
             got = "%d %s" % (status, text[:300])
         same("submit %s" % row["name"], got, masked(row["answer"]), row["name"])
+    elif row["kind"] == "page":
+        clear()
+        store(row["actions"])
+        sql("UPDATE wp_posts SET post_content = %s WHERE ID = %d;" % (quote('[contact-form-7 id="%d"]' % IDS["form"]), thanks))
+        status, page, _ = visitor.get("/?page_id=%d" % thanks)
+        fields = re.findall(r"<p class='([a-z]+)'><span class=\"wpcf7-form-control-wrap\" data-name=\"\1\">", page)
+        want = [n for a in row["actions"] for n in a.get("honeypot_names", [])]
+        same("page %s honeypot fields" % row["name"], fields, want)
+        form = re.search(r"<form.*?</form>", page, re.S)
+        # The page the form is on, by its ID.
+        container = lambda html: re.sub(r"(?<=page_id=)\d+|(?<=-p)\d+(?=-o)|(?<=_container_post\" value=\")\d+", "%page%", html)
+        same("page %s form" % row["name"], container(form.group(0)) if form else None, container(row["form_html"]))
+        same("page %s honeypot styles" % row["name"], re.findall(r"<style>\.[a-z]+\{transform:scale\(0\);position: absolute;z-index: -10;\}</style>", page),
+             row["styles"])
     else:
         sql("UPDATE wp_posts SET post_content = %s WHERE ID = %d;" % (quote("@@" + row["code"] + "@@"), thanks))
         query = urllib.parse.urlencode([("page_id", str(thanks))] + flatten(row["get"]))
@@ -170,6 +193,24 @@ same("settings page status", status, 200)
 same("settings page heading", "<h1>Redirection settings</h1>" in page, True)
 same("settings page actions", page.count("<td>Action "), 2)
 same("settings page in the menu", 'id="toplevel_page_wpc7_redirect"' in page, True)
+
+# The panel's order Ajax action with the nonce the form's editor prints:
+# the two actions swapped, as PHP's $wpdb->update() writes them.
+status, page, _ = admin.get("/hs-admin/admin?page=wpcf7&post=%d&action=edit" % IDS["form"])
+same("form editor status", status, 200)
+# Contact Forms prints the panel's attributes in an order of its own.
+nonce = re.search(r'<input[^>]*\bname="actions-nonce"[^>]*\bvalue="([0-9a-f]+)"', page)
+same("actions nonce in the panel", bool(nonce), True)
+ids = sql("SELECT ID FROM wp_posts WHERE post_type = 'wpcf7r_action' ORDER BY menu_order, ID;").split()
+order = urllib.parse.urlencode([("post[]", i) for i in reversed(ids)])
+body = urllib.parse.urlencode({"action": "wpcf7r_set_action_menu_order", "data[order]": order,
+                               "wpcf7r_nonce": nonce.group(1) if nonce else ""}).encode()
+status, text, _ = admin.get("/hs-admin/admin-ajax", data=body, headers={"Content-Type": "application/x-www-form-urlencoded"})
+same("menu order answer", [status, text], [200, "1"])
+# Each ID's place in the list, counted from 1.
+placed = sorted((int(i), place) for place, i in enumerate(reversed(ids), 1))
+same("menu order stored", sql("SELECT ID, menu_order FROM wp_posts WHERE post_type = 'wpcf7r_action' ORDER BY ID;").split(),
+     [str(x) for pair in placed for x in pair])
 clear()
 
 print("%d checks, %d differences, %d known" % (seen, len(failures), len(known)))

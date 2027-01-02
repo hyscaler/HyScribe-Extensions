@@ -5,16 +5,13 @@
 [extension]
 kind = "theme"
 id = "bloghash"
-version = "1.0.32"
-sdk = "0.8"
+version = "1.0.32-1"
+sdk = "0.9"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 
 [options]
-read = [
-  "theme_mods_bloghash", "show_on_front", "page_on_front", "page_for_posts", "thread_comments", "page_comments", "date_format",
-  "permalink_structure",
-]
+read = ["theme_mods_bloghash", "thread_comments", "page_comments"]
 
 [meta]
 read = [

@@ -2,6 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
+## 4.3.0-1 (unreleased)
+
+Drop-in port for OceanWP 4.3.0 by OceanWP LLC, GNU General Public License v2.0 or later.
+
+- Asks for less: `theme_mods_oceanwp`, `thread_comments`, `page_comments`, `require_name_email` and `oe_disable_edit_post_active_status` are read only, and `page_for_posts`, `page_on_front`, `show_on_front` and `permalink_structure`, which every theme may read, are no longer asked for.
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
+
 ## 4.3.0 (Unreleased)
 
 Drop-in port for OceanWP 4.3.0 by OceanWP LLC, GNU General Public License v2.0 or later.

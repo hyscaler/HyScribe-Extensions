@@ -10,12 +10,31 @@ import (
 	"hyscribe-generateblocks/hs"
 )
 
+// optionName is the option the settings are kept in, and their group.
+const optionName = "generateblocks"
+
 // The callback numbers, the same in every instance.
 const (
 	cbPrint uint32 = iota
 	cbRender
 	cbLate
+	cbExcerptWrappers
+	cbExcerptBlocks
+	cbPage
+	cbSanitize
+	cbEditorPermissions
+	cbEditorAssets
+	cbCanManage
+	cbCanEdit
+	cbSettingsRoute
+	cbOnboardingRoute
+	cbAttachmentRoute
+	cbTagsRoute
+	cbQueryRoute
 )
+
+// namespace is the plugin's REST namespace.
+const namespace = "generateblocks/v1"
 
 func main() {}
 
@@ -26,6 +45,22 @@ func init() {
 			cbPrint:  printCSS,
 			cbRender: func(a []hs.Value) (hs.Value, error) { return renderBlock(a, false) },
 			cbLate:   func(a []hs.Value) (hs.Value, error) { return renderBlock(a, true) },
+
+			cbExcerptWrappers: excerptBlocks(gb.ExcerptWrapperBlocks),
+			cbExcerptBlocks:   excerptBlocks(gb.ExcerptBlocks),
+
+			cbPage:     settingsPage,
+			cbSanitize: sanitize,
+
+			cbEditorPermissions: editorPermissions,
+			cbEditorAssets:      editorAssets,
+			cbCanManage:         can("manage_options"),
+			cbCanEdit:           can("edit_posts"),
+			cbSettingsRoute:     settingsRoute,
+			cbOnboardingRoute:   onboardingRoute,
+			cbAttachmentRoute:   attachmentRoute,
+			cbTagsRoute:         tagsRoute,
+			cbQueryRoute:        queryRoute,
 		},
 	})
 }
@@ -36,6 +71,35 @@ func register() error {
 		func() error { return hs.AddAction("wp_enqueue_scripts", cbPrint, int32(priority), 0) },
 		func() error { return hs.AddFilter("render_block", cbRender, 10, 2) },
 		func() error { return hs.AddFilter("render_block", cbLate, 20, 2) },
+		func() error { return hs.AddFilter("excerpt_allowed_wrapper_blocks", cbExcerptWrappers, 10, 1) },
+		func() error { return hs.AddFilter("excerpt_allowed_blocks", cbExcerptBlocks, 10, 1) },
+		// PHP's top level page is a dashboard of links, which is not
+		// ported: it shows the settings, and Settings goes first so that
+		// the menu leads there.
+		func() error {
+			return hs.AddMenuPage("GenerateBlocks", "GenerateBlocks", "manage_options", "generateblocks", cbPage)
+		},
+		func() error {
+			return hs.AddSubmenuPage("generateblocks", "Settings", "Settings", "manage_options", "generateblocks-settings", cbPage, 0)
+		},
+		func() error { return hs.RegisterSetting(optionName, optionName, cbSanitize) },
+		func() error { return hs.AddAction("enqueue_block_editor_assets", cbEditorPermissions, 0, 0) },
+		func() error { return hs.AddAction("enqueue_block_editor_assets", cbEditorAssets, 10, 0) },
+		func() error {
+			return hs.Route(namespace, "/settings", editable, cbSettingsRoute, cbCanManage, "{}")
+		},
+		func() error {
+			return hs.Route(namespace, "/onboarding", editable, cbOnboardingRoute, cbCanEdit, "{}")
+		},
+		func() error {
+			return hs.Route(namespace, "/get-attachment-by-url", []string{"GET"}, cbAttachmentRoute, cbCanEdit, "{}")
+		},
+		func() error {
+			return hs.Route(namespace, "/dynamic-tag-replacements", []string{"POST"}, cbTagsRoute, cbCanEdit, "{}")
+		},
+		func() error {
+			return hs.Route(namespace, "/get-wp-query", []string{"POST"}, cbQueryRoute, cbCanEdit, "{}")
+		},
 	}
 	for _, step := range steps {
 		if err := step(); err != nil {
@@ -50,7 +114,7 @@ var env *gb.Env
 
 func state() *gb.Env {
 	if env == nil {
-		options, _ := hs.GetOption("generateblocks")
+		options, _ := hs.GetOption(optionName)
 		env = gb.NewEnv(fromHost(options), hs.Is("is_rtl"), host{})
 	}
 	return env
@@ -86,9 +150,15 @@ func renderBlock(args []hs.Value, late bool) (hs.Value, error) {
 		return hs.Null(), nil
 	}
 	content := fromHost(args[0]).String()
-	b := gb.FromPHP(fromHost(args[1]))
-	if b == nil {
-		return args[0], nil
+	// Most blocks of a page are not the plugin's: their name is read
+	// without decoding the block at all, and the plugin's own without the
+	// inner blocks it does not read.
+	if args[1].F0 != hs.KindJSON {
+		return hs.Text(content), nil
+	}
+	b, ok := gb.Handed(args[1].F3, late)
+	if !ok {
+		return hs.Text(content), nil
 	}
 	e := state()
 	if late {
@@ -96,6 +166,45 @@ func renderBlock(args []hs.Value, late bool) (hs.Value, error) {
 	}
 	id := host{}.Call("get_the_ID").Int()
 	return hs.Text(e.RenderBlock(content, b, &gb.Ctx{PostID: id, Source: id})), nil
+}
+
+func excerptBlocks(names []string) hs.Callback {
+	return func(args []hs.Value) (hs.Value, error) {
+		if len(args) == 0 {
+			return hs.Null(), nil
+		}
+		return toHost(gb.AddExcerptBlocks(fromHost(args[0]), names)), nil
+	}
+}
+
+// settingsPage is the Settings screen.
+func settingsPage([]hs.Value) (hs.Value, error) {
+	fields, err := hs.SettingsFields(optionName)
+	if err != nil {
+		return hs.Null(), err
+	}
+	action, err := hs.Get("admin_url", hs.Text("options.php"))
+	if err != nil {
+		return hs.Null(), err
+	}
+	return hs.Text(state().SettingsPage(fromHost(action).String(), fields)), nil
+}
+
+// sanitize is the setting's sanitize callback. It runs for every write of
+// the option, and checks only a save of the Settings screen's form.
+func sanitize(args []hs.Value) (hs.Value, error) {
+	if len(args) == 0 {
+		return hs.Null(), nil
+	}
+	post, err := hs.PostJSON()
+	if err != nil {
+		return hs.Null(), err
+	}
+	if form, _ := gb.DecodeJSON(post); !form.Get("option_page").Is(optionName) {
+		return args[0], nil
+	}
+	stored, _ := hs.GetOption(optionName)
+	return toHost(gb.SanitizeSettings(fromHost(args[0]), fromHost(stored))), nil
 }
 
 // fromHost is a value the host handed over as gb reads PHP's.
@@ -143,11 +252,21 @@ func toHostAll(args []gb.V) []hs.Value {
 // host answers gb's questions through the SDK.
 type host struct{}
 
+// Apply hands the value over only where another extension has a callback
+// on the hook: with none, PHP's apply_filters() answers the value as it is.
 func (host) Apply(hook string, value gb.V, args ...gb.V) gb.V {
+	if !hs.Hooked(hook) {
+		return value
+	}
 	return fromHost(hs.ApplyFilters(hook, toHost(value), toHostAll(args)...))
 }
 
+func (host) Hooked(hook string) bool { return hs.Hooked(hook) }
+
 func (host) Do(hook string, args ...gb.V) {
+	if !hs.Hooked(hook) {
+		return
+	}
 	if len(args) == 0 {
 		args = []gb.V{{}}
 	}
@@ -205,7 +324,7 @@ var served = map[string]bool{
 	"get_the_ID": true, "esc_url": true, "esc_js": true, "get_permalink": true, "get_post_field": true,
 	"the_title_attribute": true, "get_term_link": true, "get_author_posts_url": true, "get_the_terms": true,
 	"get_the_author_meta": true, "get_avatar_url": true, "get_the_excerpt": true, "wp_kses_post": true,
-	"get_bloginfo": true,
+	"get_bloginfo": true, "sanitize_text_field": true, "is_plugin_active": true,
 }
 
 func (h host) Call(name string, args ...gb.V) gb.V {
@@ -229,6 +348,9 @@ func (h host) Call(name string, args ...gb.V) gb.V {
 	case name == "is_home" || name == "is_paged":
 		return gb.B(hs.Is(name))
 	case name == "current_user_can":
+		if len(args) > 1 {
+			return gb.B(hs.CanFor(args[0].String(), toHost(args[1])))
+		}
 		return gb.B(hs.Can(args[0].String()))
 	case name == "get_post_meta":
 		v, ok := hs.PostMeta(args[0].Int(), args[1].String())

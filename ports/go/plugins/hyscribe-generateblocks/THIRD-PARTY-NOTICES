@@ -2,8 +2,19 @@ Third party notices for the files of GenerateBlocks 2.5.2 this package ships unc
 
 GenerateBlocks is Copyright (C) Tom Usborne (EDGE22 Studios LTD), under the GNU General Public License version 2 or later. Its readme.txt states "License: GPLv2 or later" and its plugin header "License: GPL2+"; the archive holds no other licence file.
 
-public/dist/looper.js is the Query block's instant pagination script, built by GenerateBlocks's authors from their own sources and covered by the plugin's licence; it carries no third party code or notice.
+The shipped files, each with its SHA-256 in public.sha256 of the port's source:
+
+- public/dist/looper.js, the Query block's instant pagination script.
+- The block editor's compiled scripts and stylesheets: public/dist/blocks.js, blocks.css, block-styles.js, components.js, editor.js, editor.css, packages.css, styles-builder.js and public/dist/blocks/<block>/index.js and index.css for the element, text, media, shape, query, looper, loop-item, query-no-results and query-page-numbers blocks.
+- public/assets/images/image-placeholder.png, square-image-placeholder.png, placeholder800x.png and placeholder1280x720.png, the Media and Image blocks' placeholders.
+
+They are built by GenerateBlocks's authors from their own sources and covered by the plugin's licence. The editor's bundles also hold these libraries, compiled in by that build, under their own licences, which are compatible with the GPL:
+
+- react-select, Emotion (including stylis), react-colorful, TanStack Query, dnd kit, PostCSS and its plugins, nanoid and uuid: MIT licence.
+- DOMPurify: Apache License 2.0 or Mozilla Public License 2.0, at the user's choice.
+
+The bundles use React, lodash and the WordPress packages from WordPress itself, as the wp-* script dependencies.
 
 The port's own code, in extension.wasm, is AGPL-3.0-or-later (LICENSE), as section 13 of the GNU AGPL and section 3 of the GNU GPL version 3 allow for a work under the GPL version 2 or later; it is a translation of the plugin's PHP. Its shape dividers' SVG markup is the plugin's own, from generateblocks_get_svg_shapes().
 
-The icon fonts in assets/fonts (IcoMoon builds), the images in assets/images and the editor's scripts and stylesheets in dist/ are not shipped.
+The icon fonts in assets/fonts (IcoMoon builds), GeneratePress's marks and the other images in assets/images, assets/css/dashboard-global.css, the dashboard's, settings screen's, editor sidebar's and pattern library's files in dist/ and the right-to-left stylesheets are not shipped.

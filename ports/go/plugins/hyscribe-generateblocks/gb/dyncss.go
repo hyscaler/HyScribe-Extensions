@@ -64,9 +64,13 @@ func (e *Env) blockData(blocks []*Block, data V, depth int) V {
 			"generateblocks/loop-item", "generateblocks/query-page-numbers":
 			push(data, short, attrs)
 		}
-		withAttrs := b.PHP()
-		withAttrs.Set("attrs", attrs)
-		data = e.Host.Apply("generateblocks_modify_block_data", data, withAttrs)
+		// The block with its inner blocks is made only for a callback: on a
+		// long page its copies would fill the component's memory.
+		if e.Host.Hooked("generateblocks_modify_block_data") {
+			withAttrs := b.PHP()
+			withAttrs.Set("attrs", attrs)
+			data = e.Host.Apply("generateblocks_modify_block_data", data, withAttrs)
+		}
 		if b.Name == "core/block" && b.Attrs.K == Arr && b.Attrs.Isset("ref") {
 			ref := b.Attrs.Get("ref")
 			if !inArrayLoose(ref, data.Get("reusableBlockIds")) {
@@ -161,8 +165,9 @@ func (e *Env) DynamicCSS(blocks []*Block) {
 // that short name renders: its CSS goes to the page's, or, once wp_head has
 // run, into a <style> before its content.
 func (e *Env) MaybeAddBlockCSS(content, short string, attrs V, didHead bool) string {
-	override := Truthy(e.Host.Apply("generateblocks_do_inline_styles", B(false),
-		Map("content", content, "data", Map("attributes", attrs, "block_ids", ids(e.ids[short])))))
+	// The list of the block ids so far is made only for a callback.
+	override := e.Host.Hooked("generateblocks_do_inline_styles") && Truthy(e.Host.Apply("generateblocks_do_inline_styles",
+		B(false), Map("content", content, "data", Map("attributes", attrs, "block_ids", ids(e.ids[short])))))
 	if isLegacy(short) {
 		id := attrs.Get("uniqueId")
 		if !attrs.Isset("uniqueId") || e.idExists(short, id.String()) && !override {
@@ -197,7 +202,7 @@ func (e *Env) MaybeAddBlockCSS(content, short string, attrs V, didHead bool) str
 	if didHead || override {
 		return "<style>" + StripAllTags(css) + "</style>" + content
 	}
-	e.output = append(e.output, StripAllTags(css))
+	e.output = append(e.output, strings.Clone(StripAllTags(css)))
 	return content
 }
 
@@ -253,7 +258,7 @@ func (e *Env) containerWidthCSS() string {
 	if !Truthy(e.Host.Apply("generateblocks_should_set_container_width", B(true))) {
 		return ""
 	}
-	width := e.Host.Apply("generateblocks_global_container_width", S(e.Option("container_width").String()+"px"))
+	width := e.Host.Apply("generateblocks_global_container_width", S(e.globalContainerWidth().String()+"px"))
 	if !Truthy(width) {
 		return ""
 	}

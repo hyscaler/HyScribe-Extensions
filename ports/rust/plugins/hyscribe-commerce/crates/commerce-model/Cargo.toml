@@ -16,8 +16,9 @@ publish.workspace = true
 
 [dependencies]
 commerce-money = { path = "../commerce-money" }
-# Until the SDK is published, a checkout of HyScribe beside this repository.
-hyscribe-sdk = { path = "../../../../../../../HyScribe/crates/hyscribe-sdk" }
+# The workspace's: until the SDK is published, a checkout of HyScribe
+# beside this repository, through deps/HyScribe.
+hyscribe-sdk = { workspace = true }
 serde_json = { version = "=1.0.154", default-features = false, features = ["alloc"] }
 
 [lints.rust]

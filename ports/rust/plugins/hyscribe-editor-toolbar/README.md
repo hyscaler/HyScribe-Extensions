@@ -4,7 +4,7 @@ A drop-in port of Advanced Editor Tools to HyScribe's extension runtime. HyScrib
 
 ## Credits and licence
 
-- **Original:** Advanced Editor Tools 5.10.1 (formerly TinyMCE Advanced), https://wordpress.org/plugins/tinymce-advanced/ (archive https://downloads.wordpress.org/plugin/tinymce-advanced.5.10.1.zip, SHA-256 `3f3447ed2d29e63e4cfbdd70fb4be9cac032d2103365a499e23726b72ec56a5b`)
+- **Original:** Advanced Editor Tools 5.10.1 (formerly TinyMCE Advanced), https://wordpress.org/plugins/tinymce-advanced/ (archive https://downloads.wordpress.org/plugin/tinymce-advanced.5.10.1.zip, SHA-256 `d82aed60e1898756d9b0d5cc74d7ed05d2414d3e733f140c6d0a6ebdf0e74181`)
 - **Authors as the original states them:** its plugin header says "Author: Automattic" (https://automattic.com)
 - **Copyright holders as the original states them:** the notice in `tinymce-advanced.php` says "Copyright (c) 2007-2026 Automattic, Inc. All rights reserved."
 - **Licence statements found:** the plugin header says "License: GPL2" with the URI https://www.gnu.org/licenses/gpl-2.0.html, and `readme.txt` says "License: GPLv2". The notice in `tinymce-advanced.php` says the plugin is free software that may be redistributed "under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the License, or any later version". Under HyScribe's ADR 0004 amendment of 2026-12-04 that declaration of "version 2 or any later version" makes the original GPL-2.0-or-later, so this port is AGPL-3.0-or-later. All statements are recorded in `Cargo.toml`

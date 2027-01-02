@@ -69,3 +69,7 @@ ttd	tpl-no-title,tpl-full,tpl-full-bb,tpl-transparent,tpl-home-bb,tpl-no-hero,pa
 ttd	tpl-no-title,tpl-full,tpl-full-bb,tpl-transparent,tpl-home-bb,tpl-no-hero,page-thumb,page-thumb-off	/?page_id=1813
 ttd	default,builder	/?p=99999
 ttd	static-ttd	/?page_id=701
+default	commenter,commenter-plain,no-require,no-optin,registration	/?p=1
+default	commenter	/?p=1&replytocom=1
+ttd	commenter,commenter-plain,no-require,no-optin,registration	/?p=1148
+ttd	commenter,commenter-plain,no-require,no-optin,registration	/?p=1168

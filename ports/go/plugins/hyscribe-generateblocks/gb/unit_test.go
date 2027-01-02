@@ -168,3 +168,87 @@ func TestPostClassTerms(t *testing.T) {
 		t.Errorf("missing post: %q", got)
 	}
 }
+
+func TestGeneratePressWidth(t *testing.T) {
+	gp := func(settings V, filters map[string]func(V) V) *Env {
+		options := Map("template", "generatepress")
+		if settings.K != Null {
+			options.Set("generate_settings", settings)
+		}
+		return NewEnv(none, false, &fakeHost{site: Map("options", options), filters: filters})
+	}
+	off := func(V) V { return B(false) }
+	stored := Map("container_width", "1340")
+	for _, c := range []struct {
+		name        string
+		env         *Env
+		root, block string
+	}{
+		{"another theme", NewEnv(none, false, &fakeHost{site: Map("options", Map("template", "twentytwentyfive", "generate_settings", stored))}), "1100px", "1100"},
+		{"the theme's default", gp(none, nil), "1200px", "1200"},
+		{"the theme's setting", gp(stored, nil), "1340px", "1340"},
+		{"a setting that is no array", gp(S("x"), nil), "1200px", "1200"},
+		{"the customizer refused", gp(stored, map[string]func(V) V{"generateblocks_use_customizer_container_width": off}), "1100px", "1340"},
+		{"no default in the theme", gp(stored, map[string]func(V) V{"generate_option_defaults": func(V) V { return NewArray() }}), "px", ""},
+	} {
+		if got, want := c.env.containerWidthCSS(), ":root{--gb-container-width:"+c.root+";}"; got != want {
+			t.Errorf("%s: %s, want %s", c.name, got, want)
+		}
+		if got := c.env.Defaults().At("container", "containerWidth").String(); got != c.block {
+			t.Errorf("%s: block width %q, want %q", c.name, got, c.block)
+		}
+	}
+}
+
+func TestAddExcerptBlocks(t *testing.T) {
+	list, _ := DecodeJSON(`[null,"core/group"]`)
+	got := AddExcerptBlocks(list, ExcerptWrapperBlocks).Values()
+	if len(got) != 4 || got[0].K != Null || !got[1].Is("core/group") || !got[2].Is("generateblocks/container") ||
+		!got[3].Is("generateblocks/element") {
+		t.Errorf("wrappers: %v", got)
+	}
+	if n := len(list.Values()); n != 2 {
+		t.Errorf("the list handed in has %d names", n)
+	}
+	for _, empty := range []V{none, B(false)} {
+		got := AddExcerptBlocks(empty, ExcerptBlocks).Values()
+		if len(got) != 4 || !got[0].Is("generateblocks/headline") || !got[1].Is("generateblocks/container") ||
+			!got[2].Is("generateblocks/text") || !got[3].Is("generateblocks/element") {
+			t.Errorf("no list: %v", got)
+		}
+	}
+	if got := AddExcerptBlocks(S("x"), ExcerptBlocks); !got.Is("x") {
+		t.Errorf("no array: %v", got)
+	}
+}
+
+// A Container in a reusable block gets its CSS once however often the page
+// places the block, and a reusable block that is not published adds none.
+func TestReusableBlockCSS(t *testing.T) {
+	site := decode(t, `{"posts":{
+		"200":{"ID":200,"post_type":"wp_block","post_status":"publish","post_content":"<!-- wp:generateblocks/container {\"uniqueId\":\"rb200\",\"paddingTop\":\"14\",\"blockVersion\":3} --><div class=\"gb-container gb-container-rb200\"></div><!-- /wp:generateblocks/container -->"},
+		"201":{"ID":201,"post_type":"wp_block","post_status":"draft","post_content":"<!-- wp:generateblocks/container {\"uniqueId\":\"rb201\",\"paddingTop\":\"15\",\"blockVersion\":3} --><div></div><!-- /wp:generateblocks/container -->"}}}`)
+	e := NewEnv(none, false, &fakeHost{site: site})
+	e.Start()
+	e.DynamicCSS(ParseBlocks(`<!-- wp:block {"ref":200} /--><!-- wp:block {"ref":200} /--><!-- wp:block {"ref":201} /--><!-- wp:block {"ref":202} /-->`))
+	css := e.InlineCSS()
+	if strings.Count(css, ".gb-container-rb200{padding-top:14px;}") != 1 || strings.Contains(css, "rb201") {
+		t.Errorf("CSS %s", css)
+	}
+}
+
+// The filters around a Container's closing tag get the markup so far: the
+// content and inner container, then the closing tag, then the grid item's.
+func TestContainerCloseFilters(t *testing.T) {
+	b := ParseBlocks(`<!-- wp:generateblocks/container {"uniqueId":"cf1","isDynamic":true,"blockVersion":2,"isGrid":true} --><p>x</p><!-- /wp:generateblocks/container -->`)[0]
+	var before string
+	h := &fakeHost{filters: map[string]func(V) V{
+		"generateblocks_before_container_close": func(v V) V { before = v.String(); return S(v.String() + "[b]") },
+		"generateblocks_after_container_close":  func(v V) V { return S(v.String() + "[a]") },
+	}}
+	got := NewEnv(none, false, h).RenderBlock("<p>x</p>", b, &Ctx{})
+	plain := NewEnv(none, false, &fakeHost{}).RenderBlock("<p>x</p>", b, &Ctx{})
+	if !strings.HasSuffix(before, `<div class="gb-inside-container"><p>x</p></div>`) || plain != before+"</div></div>" || got != before+"[b]</div>[a]</div>" {
+		t.Errorf("before %q\nplain %q\ngot %q", before, plain, got)
+	}
+}

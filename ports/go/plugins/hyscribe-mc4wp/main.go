@@ -28,8 +28,6 @@ const (
 	cbCampaignsShortcode
 	cbFormBlock
 	cbCampaignsBlock
-	cbRenderForm
-	cbRenderCampaigns
 	cbParseRequest
 	cbEnqueue
 	cbFooter
@@ -56,8 +54,6 @@ func init() {
 			cbCampaignsShortcode: campaignsShortcode,
 			cbFormBlock:          formBlock,
 			cbCampaignsBlock:     campaignsBlock,
-			cbRenderForm:         renderForm,
-			cbRenderCampaigns:    renderCampaigns,
 			cbParseRequest:       parseRequest,
 			cbEnqueue:            enqueue,
 			cbFooter:             footer,
@@ -84,8 +80,6 @@ func register() error {
 		func() error { return hs.AddShortcode("mc4wp_campaigns", cbCampaignsShortcode) },
 		func() error { return hs.RegisterBlock("blocks/form", cbFormBlock) },
 		func() error { return hs.RegisterBlock("blocks/campaigns", cbCampaignsBlock) },
-		func() error { return hs.AddFilter("render_block_mailchimp-for-wp/form", cbRenderForm, 10, 2) },
-		func() error { return hs.AddFilter("render_block_mailchimp-for-wp/campaigns", cbRenderCampaigns, 10, 2) },
 		func() error { return hs.AddAction("parse_request", cbParseRequest, 10, 0) },
 		func() error { return hs.AddAction("wp_enqueue_scripts", cbEnqueue, 10, 0) },
 		func() error { return hs.AddAction("wp_footer", cbFooter, 10, 0) },
@@ -215,39 +209,12 @@ func campaignsShortcode(args []hs.Value) (hs.Value, error) {
 	return hs.Text(current().Campaigns(mc.CampaignAtts(fromHost(arg(args, 0))))), nil
 }
 
-// rendered is set when the host called a block's render callback, so the
-// render_block fallback (for a host that does not, v0.2.8) leaves it.
-var rendered bool
-
 func formBlock(args []hs.Value) (hs.Value, error) {
-	rendered = true
 	return hs.Text(current().Shortcode(atts(arg(args, 0), formDefaults...))), nil
 }
 
 func campaignsBlock(args []hs.Value) (hs.Value, error) {
-	rendered = true
 	return hs.Text(current().Campaigns(mc.CampaignAtts(fromHost(arg(args, 0))))), nil
-}
-
-func blockAttrs(block hs.Value) hs.Value {
-	attrs, _ := castArray(fromHost(block)).Get("attrs")
-	return toHost(attrs)
-}
-
-func renderForm(args []hs.Value) (hs.Value, error) {
-	if rendered {
-		rendered = false
-		return arg(args, 0), nil
-	}
-	return formBlock([]hs.Value{blockAttrs(arg(args, 1))})
-}
-
-func renderCampaigns(args []hs.Value) (hs.Value, error) {
-	if rendered {
-		rendered = false
-		return arg(args, 0), nil
-	}
-	return campaignsBlock([]hs.Value{blockAttrs(arg(args, 1))})
 }
 
 // parseRequest is the listener, which PHP runs on init: a form posted to

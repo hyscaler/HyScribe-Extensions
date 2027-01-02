@@ -7,9 +7,11 @@ import (
 	"compress/gzip"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
+	"unsafe"
 )
 
 // golden reads a gzipped TSV of tests/golden.
@@ -111,10 +113,11 @@ func (h *fakeHost) Apply(name string, v V, _ ...V) V {
 	}
 	return v
 }
-func (h *fakeHost) Do(string, ...V)        {}
-func (h *fakeHost) Current() V             { return S("render_block") }
-func (h *fakeHost) DidAction(string) int64 { return h.head }
-func (h *fakeHost) GetParam(name string) V { return h.get.Get(name) }
+func (h *fakeHost) Do(string, ...V)         {}
+func (h *fakeHost) Hooked(name string) bool { return h.filters[name] != nil }
+func (h *fakeHost) Current() V              { return S("render_block") }
+func (h *fakeHost) DidAction(string) int64  { return h.head }
+func (h *fakeHost) GetParam(name string) V  { return h.get.Get(name) }
 
 func (h *fakeHost) Post(id int64) (Post, bool) {
 	p := h.site.At("posts", I(id).String())
@@ -210,16 +213,81 @@ func (h *fakeHost) excerptBlocks(id int64) {
 		return
 	}
 	for _, b := range ParseBlocks(p.Content) {
-		switch b.Name {
-		case "generateblocks/text", "generateblocks/element", "generateblocks/headline", "generateblocks/container":
+		if slices.Contains(ExcerptBlocks, b.Name) {
 			h.env.render(b, &Ctx{PostID: id, Source: id}, true)
 		}
 	}
 }
 
+// lent holds a callback's arguments as the component holds them: lifted
+// into a buffer that the next callback's arguments use again (hs/realloc.go).
+// spoil overwrites them once the callback returned, so that what the port
+// keeps of them without a copy shows in what it prints later.
+type lent [][]byte
+
+func (l *lent) lend(s string) string {
+	if s == "" {
+		return ""
+	}
+	b := []byte(s)
+	*l = append(*l, b)
+	return unsafe.String(&b[0], len(b))
+}
+
+func (l *lent) spoil() {
+	for _, b := range *l {
+		for i := range b {
+			b[i] = '#'
+		}
+	}
+	*l = nil
+}
+
+// hosted renders a parsed block as the host does: its inner blocks first,
+// then the plugin's two render_block filters, each handed the content and
+// the block's JSON as lent arguments, decoded by Handed and spoilt once
+// its answer is read. handed, when set, is given each call's arguments and
+// runs the port's part of it.
+func hosted(e *Env, b *Block, ctx *Ctx, handed func(content, raw string, port func())) string {
+	var out strings.Builder
+	i := 0
+	for _, chunk := range b.Content {
+		if chunk != nil {
+			out.WriteString(*chunk)
+		} else if i < len(b.Inner) {
+			out.WriteString(hosted(e, b.Inner[i], ctx, handed))
+			i++
+		}
+	}
+	content := out.String()
+	raw := EncodeJSON(b.PHP())
+	for _, late := range []bool{false, true} {
+		var args lent
+		c, r := args.lend(content), args.lend(raw)
+		port := func() {
+			block, ok := Handed(r, late)
+			switch {
+			case !ok:
+			case late:
+				c = e.LateFilter(c, block)
+			default:
+				c = e.RenderBlock(c, block, ctx)
+			}
+		}
+		if handed == nil {
+			port()
+		} else {
+			handed(c, r, port)
+		}
+		content = strings.Clone(c)
+		args.spoil()
+	}
+	return content
+}
+
 func TestCSSGolden(t *testing.T) {
 	rows := golden(t, "css.tsv.gz")
-	if len(rows) < 1900 {
+	if len(rows) < 3800 {
 		t.Fatalf("%d cases", len(rows))
 	}
 	failed := 0
@@ -227,6 +295,14 @@ func TestCSSGolden(t *testing.T) {
 		options := none
 		h := &fakeHost{}
 		switch row[0] {
+		case "gp":
+			h.site = Map("options", Map("template", "generatepress"))
+		case "gpset":
+			// golden.sh's $typography.
+			h.site = Map("options", Map("template", "generatepress", "generate_settings", Map(
+				"container_width", 1340, "body_font_size", 19, "paragraph_margin", "2", "heading_1_font_size", 50,
+				"heading_1_margin_bottom", "33", "mobile_heading_1_font_size", "28", "heading_2_margin_bottom", "",
+				"heading_3_font_size", "", "heading_3_margin_bottom", 0)))
 		case "width":
 			options = Map("container_width", 1240)
 		case "breakpoints":
@@ -266,7 +342,7 @@ func TestPagesGolden(t *testing.T) {
 					}
 					h.post, h.head = rec.Get("post").Int(), rec.Get("head").Int()
 					b := FromPHP(rec.Get("block"))
-					got := e.render(b, &Ctx{PostID: h.post, Source: h.post}, true)
+					got := hosted(e, b, &Ctx{PostID: h.post, Source: h.post}, nil)
 					if want := rec.Get("output").String(); got != want {
 						t.Errorf("block %d %s:\n got %q\nwant %q", i, b.Name, got, want)
 					}

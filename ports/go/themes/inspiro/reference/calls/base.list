@@ -59,7 +59,6 @@ page	option	thread_comments
 page	option	page_comments	
 page	option	inspiro_demo_layout	
 page	option	require_name_email	
-page	context	wp_get_current_commenter	
 page	can	publish_posts	
 page	can	editor	
 page	can	administrator	

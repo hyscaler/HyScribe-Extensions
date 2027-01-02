@@ -9,6 +9,7 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
+use crate::admin::kses::{Screen, allowed_html};
 use crate::text::{Att, format_atts, is_space, strip_ws, strip_ws_end, strip_ws_start};
 
 /// `placeholder_block`.
@@ -381,14 +382,23 @@ pub(crate) struct Formatter {
     /// The open elements, innermost last.
     stack: Vec<String>,
     output: String,
+    /// The elements the screen adds to `allowed_html`.
+    screen: Screen,
 }
 
 impl Formatter {
     /// `new WPCF7_HTMLFormatter()`.
     pub(crate) fn new() -> Formatter {
+        Formatter::with(&[])
+    }
+
+    /// `new WPCF7_HTMLFormatter()` with `allowed_html` the list and the
+    /// screen's elements.
+    pub(crate) fn with(screen: Screen) -> Formatter {
         Formatter {
             stack: Vec::new(),
             output: String::new(),
+            screen,
         }
     }
 
@@ -628,9 +638,15 @@ impl Formatter {
         }
     }
 
-    /// `print()`: the output through `wp_kses()`.
+    /// `print()`: the output through the host's `wp_kses()`, nothing where
+    /// the host refuses it.
     pub(crate) fn print(&mut self) -> String {
-        crate::admin::kses::kses(&self.output())
+        let html = self.output();
+        #[cfg(test)]
+        if let Some(raw) = tests::unsanitized(&html) {
+            return raw;
+        }
+        hyscribe_sdk::wp::wp_kses(&html, &allowed_html(self.screen)).unwrap_or_default()
     }
 
     /// `output()`: every element closed.

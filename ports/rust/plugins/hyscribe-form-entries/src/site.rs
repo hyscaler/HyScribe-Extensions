@@ -85,6 +85,12 @@ pub trait Site {
     /// How many entries a form has, of those whose value is `LIKE` the
     /// pattern when one is given.
     fn count(&self, form: u64, like: Option<&str>) -> u64;
+    /// How many entries each of `forms` has, in one statement: a form with
+    /// none is left out.
+    fn counts(&self, forms: &[u64]) -> Vec<(u64, u64)>;
+    /// Up to `limit` entries of a form below the entry `below` and from the
+    /// entry `from`, newest first; none when the statement fails.
+    fn below(&self, form: u64, below: u64, from: u64, limit: u64) -> Option<Vec<Entry>>;
     /// Up to `limit` entries of a form from `start`, as `count` filters them.
     fn entries(
         &self,
@@ -102,4 +108,25 @@ pub trait Site {
     fn delete(&self, id: u64);
     /// `$wpdb->insert()` of an entry: its `form_id`.
     fn insert(&self, form: u64, value: &str, date: &str) -> u64;
+    /// `get_current_user_id()`.
+    fn user(&self) -> u64;
+    /// `time()`.
+    fn time(&self) -> i64;
+    /// `hrtime( true )`: nanoseconds of the wall clock, from any start.
+    fn hrtime(&self) -> u64;
+    /// Sixteen random bytes in hex, a name that holds nothing of the site.
+    fn token(&self) -> Option<String>;
+    /// `get_transient( $name )`.
+    fn transient(&self, name: &str) -> Option<Val>;
+    /// `set_transient( $name, $value, $expiration )`: whether it was kept.
+    fn set_transient(&self, name: &str, value: &Val, expiration: i64) -> bool;
+    /// `delete_transient( $name )`.
+    fn delete_transient(&self, name: &str);
+    /// The files kept in the export folder: name, size and modification time.
+    fn files(&self) -> Vec<(String, u64, u64)>;
+    /// `bytes` added to the kept file `path`, or the file started over:
+    /// its size after, none when it is refused.
+    fn append(&self, path: &str, bytes: &[u8], restart: bool) -> Option<u64>;
+    /// Deletes the kept file `path`.
+    fn remove(&self, path: &str);
 }

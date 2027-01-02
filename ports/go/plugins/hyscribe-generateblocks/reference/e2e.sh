@@ -3,11 +3,16 @@
 #
 # End to end: installs the package into a HyScribe release over a fresh
 # default install fixture, activates it as the administrator and adds the
-# test content of content.sql, then e2e.py replays requests.list in each
-# state and compares the plugin's blocks, its inline CSS and its scripts with
-# the PHP golden. Needs db.sh up from HYSCRIBE_SRC's reference/default-install
+# test content of content.sql (and long-page.py's and site-pages.py's before
+# their requests), then e2e.py replays requests.list in each state and
+# compares the plugin's blocks, its inline CSS and its scripts with the PHP
+# golden, and the site's pages in a REST collection of every page. Then
+# settings-e2e.py saves the Settings screen. A fault
+# of the plugin in the server's log fails it. Needs db.sh up from HYSCRIBE_SRC's reference/default-install
 # (fresh), curl and python3:
 #   HYSCRIBE_BIN=<hyscribe> reference/e2e.sh <package.hyx>
+# GP_HYX=<generatepress.hyx> installs GeneratePress's port too and compares
+# the states with that theme active, which are left out without it.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 hyx=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
@@ -38,8 +43,20 @@ cleanup() {
 }
 trap cleanup EXIT
 (cd "$site" && ./hyscribe plugin install --unsigned "$hyx")
+# GeneratePress's port, for the states with that theme active.
+if [ -n "${GP_HYX:-}" ]; then
+  (cd "$site" && ./hyscribe theme install --unsigned "$GP_HYX")
+  (cd "$site" && { ! ./hyscribe theme grants generatepress >/dev/null 2>&1 || ./hyscribe theme grants generatepress --approve-all; })
+fi
+# HyScribe 0.2.9 and later run it once its permissions are decided (ADR 0032).
+(cd "$site" && { ! ./hyscribe plugin grants hyscribe-generateblocks >/dev/null 2>&1 || ./hyscribe plugin grants hyscribe-generateblocks --approve-all; })
 (cd "$site" && exec ./hyscribe > "$work/server.log" 2>&1) &
 pid=$!
 for _ in $(seq 60); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 1; done
 sql < "$here/content.sql"
 python3 -I "$here/e2e.py" "http://127.0.0.1:$PORT" "$DOCKER" "$DB"
+python3 -I "$here/settings-e2e.py" "http://127.0.0.1:$PORT" "$DOCKER" "$DB"
+# A request that ran the plugin out of its memory, or trapped, logged it.
+if grep "extension hyscribe-generateblocks: " "$work/server.log"; then
+  exit 1
+fi

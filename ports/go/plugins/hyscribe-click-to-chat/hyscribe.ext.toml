@@ -8,8 +8,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-click-to-chat"
-version = "4.49"
-sdk = "0.8"
+version = "4.49-1"
+sdk = "0.9"
 replaces = "click-to-chat-for-whatsapp/click-to-chat.php"
 replaces_versions = "=4.49"
 compatibility = "partial"
@@ -38,9 +38,6 @@ read = ["category", "post_tag", "post_format"]
 
 [users]
 profiles = true
-
-[options]
-read = ["permalink_structure", "gmt_offset"]
 
 [rest]
 namespaces = ["click-to-chat-for-whatsapp/v1"]

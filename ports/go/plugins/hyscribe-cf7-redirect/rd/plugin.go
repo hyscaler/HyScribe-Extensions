@@ -9,7 +9,7 @@ import (
 )
 
 // Version is the original's version, which the package keeps.
-const Version = "3.2.20"
+const Version = "3.2.21"
 
 // PostType is the post type the actions are stored as.
 const PostType = "wpcf7r_action"
@@ -25,9 +25,9 @@ var Fields = []string{
 
 // Action is a stored action: its post, its title and its meta.
 type Action struct {
-	ID     int64
-	Title  string
-	Fields map[string]string
+	ID, MenuOrder int64
+	Title         string
+	Fields        map[string]string
 }
 
 // Get is WPCF7R_Action::get(): the field, "" when it is not set.
@@ -81,6 +81,9 @@ type Host interface {
 type Plugin struct {
 	Host     Host
 	response *Array
+	// rendered are the honeypots the form showed, styled their order.
+	rendered map[int64]bool
+	styled   []int64
 }
 
 // Ordered is get_actions()'s order: keyed "{priority}_{counter}", each

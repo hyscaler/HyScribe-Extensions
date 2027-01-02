@@ -6,16 +6,18 @@
 [extension]
 kind = "theme"
 id = "kadence"
-version = "1.6.0.2"
-sdk = "0.8"
+version = "1.6.0.2-1"
+sdk = "0.9"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 
 [capabilities]
-options = [
-  "theme_mods_kadence", "kadence_global_palette", "page_on_front", "page_for_posts", "thread_comments",
-  "require_name_email", "show_avatars", "date_format", "time_format",
-]
+# Written once, with the theme's initial version, as PHP's setup writes it.
+options = ["theme_mods_kadence"]
+
+[options]
+# Only read, never written.
+read = ["kadence_global_palette", "thread_comments", "require_name_email"]
 
 [meta]
 read = [

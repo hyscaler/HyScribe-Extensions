@@ -19,7 +19,7 @@ HyScribe GTranslate is an independent port. It is not made, endorsed, sponsored 
 
 ## What is ported
 
-GTranslate 5.0.2 as a plugin component (SDK 0.8, `hyscribe:sdk@0.8.0`), its logic in the package `gt` and checked against PHP GTranslate 5.0.2 on WordPress 7.2, with its SVG flag URLs read from the CDN as the one intended difference (`cdnFlags` in `gt/golden_test.go`), over 37 option states (none stored, the defaults, every widget look, the CDN, native names, custom CSS, wrapper selectors, the enterprise and pro versions with custom domains, menus, legacy and partial options, a scalar, wrong types): 1,015 recorded rows, and 1,251 rows of the PHP and WordPress helpers it reimplements.
+GTranslate 5.0.2 as a plugin component (SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later), its logic in the package `gt` and checked against PHP GTranslate 5.0.2 on WordPress 7.2, with its SVG flag URLs read from the CDN as the one intended difference (`cdnFlags` in `gt/golden_test.go`), over 37 option states (none stored, the defaults, every widget look, the CDN, native names, custom CSS, wrapper selectors, the enterprise and pro versions with custom domains, menus, legacy and partial options, a scalar, wrong types): 1,015 recorded rows, and 1,251 rows of the PHP and WordPress helpers it reimplements.
 
 - `[gtranslate]` and `[GTranslate]` with their attributes, and `[gt-link]` (one language's link), as `shortcode_parse_atts()` parses them.
 - The block `gtranslate/language-switcher` with its `widget_look` attribute (`blocks/language-switcher/block.json`).
@@ -34,7 +34,7 @@ GTranslate 5.0.2 as a plugin component (SDK 0.8, `hyscribe:sdk@0.8.0`), its logi
 
 ## Not yet ported
 
-- The legacy widget `GTranslateWidget` and the `Link: dns-prefetch` header on `send_headers`: HyScribe 0.2.8 (SDK 0.8) serves neither to extensions; its development branch adds both with SDK 0.9.
+- The legacy widget `GTranslateWidget` and the `Link: dns-prefetch` header on `send_headers`: SDK 0.9 serves a plugin's widgets and `send_headers` with `[headers] send`, which the port does not use yet.
 - The block editor script for the block's settings, `enqueue_block_editor_assets` (hyscaler/HyScribe#71).
 - `script_loader_tag` is not applied to extensions and their scripts may come only from the package, so each widget's script tag (the CDN's with "Enable CDN") is printed where the widget is, not queued in the footer. This is the intended behaviour until HyScribe decides whether extensions may queue scripts from other sites. The REST `rest_prepare_*` filters of the URL translation add-on are not ported.
 - The menu location list on the settings page is empty: `get_registered_nav_menus()` is not served to extensions.
@@ -46,7 +46,7 @@ GTranslate 5.0.2 as a plugin component (SDK 0.8, `hyscribe:sdk@0.8.0`), its logi
 
 ## Hosts
 
-Tested end to end on HyScribe 0.2.8 (installed unsigned, activated from the Plugins screen, the option stored in each recorded state over the default install fixture): the activation's option, the 7 settings pages, 219 shortcodes, 82 `[gt-link]` sets and 35 of 37 head rows match PHP's output with only the URLs mapped (the other two record an `HTTP_HOST` with a port the home URL lacks). On 0.2.8 the block does not render (an extension's block render callback is not called there), the package's `public/` files answer 404, the settings save answers 501, and a block theme's pages do not fire `wp_footer`; the first three work on HyScribe's development branch.
+Tested end to end on HyScribe 0.2.8 (installed unsigned, activated from the Plugins screen, the option stored in each recorded state over the default install fixture): the activation's option, the 7 settings pages, 219 shortcodes, 82 `[gt-link]` sets and 35 of 37 head rows match PHP's output with only the URLs mapped (the other two record an `HTTP_HOST` with a port the home URL lacks). On 0.2.8 the block does not render (an extension's block render callback is not called there), the package's `public/` files answer 404, the settings save answers 501, and a block theme's pages do not fire `wp_footer`. HyScribe 0.2.9 and later fix all four.
 
 ## Building and testing
 

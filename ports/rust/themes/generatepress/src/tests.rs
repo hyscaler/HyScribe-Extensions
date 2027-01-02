@@ -65,6 +65,113 @@ fn init_registers_its_hooks_and_files() {
     assert!(GeneratePress::invoke(999, Vec::new()).is_err());
 }
 
+/// `generate_scripts()`'s `generate-child` with the `stylesheet` and
+/// `template` options and what `wp_get_theme()` answers, `theme`: the
+/// style's source, dependencies and version, checked enqueued after
+/// `generate-style`.
+fn child_style(
+    stylesheet: &str,
+    template: &str,
+    theme: Option<&str>,
+    load: bool,
+) -> Option<(String, Vec<String>, Option<String>)> {
+    let host = fresh();
+    set(&host, |state| {
+        for (name, value) in [("stylesheet", stylesheet), ("template", template)] {
+            state.options.insert(name.into(), Value::Text(value.into()));
+        }
+        if let Some(theme) = theme {
+            let theme = Value::Json(theme.into());
+            state.values.insert("wp_get_theme".into(), theme);
+        }
+    });
+    if !load {
+        host.add("generate_load_child_theme_stylesheet", 10, |_| {
+            Value::Bool(false)
+        });
+    }
+    assert_eq!(setup::scripts(Vec::new()), Ok(Value::Null));
+    host.state(|state| {
+        let at = |handle: &str| state.enqueued.iter().position(|(_, h)| h == handle);
+        let child = state.assets.iter().find(|a| a.handle == "generate-child")?;
+        assert_eq!(child.kind, hyscribe_sdk::assets::AssetKind::Style);
+        assert_eq!(child.placement, "all");
+        assert!(at("generate-child")? > at("generate-style")?);
+        Some((child.src.clone(), child.deps.clone(), child.version.clone()))
+    })
+}
+
+#[test]
+fn a_child_theme_s_stylesheet_follows_generatepress_s() {
+    let theme =
+        r#"{"Name":"Child","Version":"1.2.0","Template":"generatepress","Stylesheet":"child"}"#;
+    let style = |version: Option<&str>| {
+        Some((
+            "style.css".into(),
+            alloc::vec!["generate-style".into()],
+            version.map(Into::into),
+        ))
+    };
+    assert_eq!(
+        child_style("child", "generatepress", Some(theme), true),
+        style(Some("1.2.0"))
+    );
+    // A host that does not serve wp_get_theme(), or a child without a
+    // version: the host's default.
+    assert_eq!(
+        child_style("child", "generatepress", None, true),
+        style(None)
+    );
+    let bare = r#"{"Version":"","Template":"generatepress","Stylesheet":"child"}"#;
+    assert_eq!(
+        child_style("child", "generatepress", Some(bare), true),
+        style(None)
+    );
+    // generate_load_child_theme_stylesheet turns it off.
+    assert_eq!(
+        child_style("child", "generatepress", Some(theme), false),
+        None
+    );
+    // GeneratePress itself.
+    assert_eq!(
+        child_style("generatepress", "generatepress", Some(theme), true),
+        None
+    );
+    // A failing wp_get_theme() fails the callback, as on GeneratePress's
+    // pages, where it is not asked.
+    let host = fresh();
+    set(&host, |state| {
+        for (name, value) in [("stylesheet", "child"), ("template", "generatepress")] {
+            state.options.insert(name.into(), Value::Text(value.into()));
+        }
+        state.fails.insert("context.get");
+    });
+    let error = setup::scripts(Vec::new()).unwrap_err();
+    assert!(error.contains("context.get"), "{error}");
+}
+
+#[test]
+fn a_child_theme_numbers_its_own_callbacks_past_the_parents() {
+    assert_eq!(GeneratePress::child_callback(3u32), CHILD_CALLBACKS + 3);
+    assert_eq!(GeneratePress::child_callback(u32::MAX), u32::MAX);
+    let child = |own: u32, args: Vec<Value>| Ok(Value::Json(format!("{own} {}", args.len())));
+    let mine = GeneratePress::child_callback(2u32);
+    assert_eq!(
+        GeneratePress::invoke_with(mine, alloc::vec![Value::Null], child),
+        Ok(Value::Json("2 1".into()))
+    );
+    assert_eq!(
+        GeneratePress::invoke_with(CHILD_CALLBACKS, Vec::new(), child),
+        Ok(Value::Json("0 0".into()))
+    );
+    // Below the child's, the parent's: one it does not have is an error.
+    assert_eq!(
+        GeneratePress::invoke_with(999, Vec::new(), child),
+        GeneratePress::invoke(999, Vec::new())
+    );
+    assert!(GeneratePress::invoke_with(999, Vec::new(), child).is_err());
+}
+
 #[test]
 fn every_template_renders() {
     let host = fresh();
@@ -439,3 +546,73 @@ mod css;
 mod failures;
 mod pages;
 mod units;
+
+#[test]
+fn a_tag_outside_a_page_answers_false_as_php_does() {
+    use crate::off_page;
+    use hyscribe_sdk::SdkError;
+    let failed = |why: &str| Err(SdkError::Failed(why.into()));
+    assert_eq!(
+        off_page(failed("no page is being rendered")),
+        Ok(Value::Bool(false))
+    );
+    assert_eq!(off_page(failed("x is not served")), Ok(Value::Null));
+    assert!(off_page(failed("other")).is_err());
+    assert_eq!(
+        off_page(Ok(Value::Text("page".into()))),
+        Ok(Value::Text("page".into()))
+    );
+}
+
+// A front end request asks the host for each option and post meta value
+// once, and the port's own write is seen by the next read.
+#[test]
+fn a_front_end_request_reads_each_value_once() {
+    use hyscribe_sdk::ObjectKind;
+    let host = Host::<GeneratePress>::new();
+    host.state(|state| {
+        state
+            .options
+            .insert("generate_settings".into(), Value::Text("a".into()));
+        state.meta.insert(
+            (ObjectKind::Post, 7, "k".into()),
+            alloc::vec![Value::Text("v".into())],
+        );
+    });
+    crate::once::start();
+    for _ in 0..3 {
+        assert_eq!(
+            crate::once::option("generate_settings").unwrap(),
+            Some(Value::Text("a".into()))
+        );
+        assert_eq!(crate::once::option("unset").unwrap(), None);
+        assert_eq!(
+            crate::once::post_meta(7, "k").unwrap(),
+            alloc::vec![Value::Text("v".into())]
+        );
+    }
+    assert_eq!(crate::once::asked(), 3);
+    crate::once::set_option("generate_settings", &Value::Text("b".into()), None).unwrap();
+    assert_eq!(
+        crate::once::option("generate_settings").unwrap(),
+        Some(Value::Text("b".into()))
+    );
+    assert_eq!(crate::once::asked(), 4);
+}
+
+// An admin request, which may change the values, reads through each time.
+#[test]
+fn an_admin_request_reads_through() {
+    let host = Host::<GeneratePress>::new();
+    host.state(|state| {
+        state
+            .options
+            .insert("generate_settings".into(), Value::Text("a".into()));
+        state.conditionals.insert("is_admin".into());
+    });
+    crate::once::start();
+    for _ in 0..3 {
+        crate::once::option("generate_settings").unwrap();
+    }
+    assert_eq!(crate::once::asked(), 3);
+}

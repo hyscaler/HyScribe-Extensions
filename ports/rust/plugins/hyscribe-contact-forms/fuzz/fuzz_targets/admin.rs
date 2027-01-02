@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! The admin screens read any request URL and any markup through their
-//! `wp_kses()` without panicking: the first line of the input is the
-//! request's URL, the rest markup.
+//! The admin screens read any request URL without panicking; their markup
+//! goes through the host's `wp_kses()`, which the host fuzzes.
 
 #![no_main]
 
-use hyscribe_plugin_contact_forms::admin::kses::kses;
 use hyscribe_plugin_contact_forms::admin::list::{Listed, page};
 use hyscribe_plugin_contact_forms::admin::{Kses, Site};
+use hyscribe_plugin_contact_forms::services::Services;
 use libfuzzer_sys::fuzz_target;
 
 struct Fuzzed(String);
@@ -53,15 +52,28 @@ impl Site for Fuzzed {
     fn bulk_validate(&self) -> (String, u64) {
         (String::new(), 0)
     }
+    fn editor_panels(&self, panels: String, _: String) -> String {
+        panels
+    }
+    fn tag_generators(&self, generators: String, _: String) -> String {
+        generators
+    }
+    fn admin_footer(&self, _: String) -> String {
+        String::new()
+    }
+    fn copy(&self, new: String, _: String) -> String {
+        new
+    }
+    fn services(&self) -> Services {
+        Services::default()
+    }
 }
 
 fuzz_target!(|data: &[u8]| {
-    let text = String::from_utf8_lossy(data);
-    let (uri, markup) = text.split_once('\n').unwrap_or((&text, ""));
+    let uri = String::from_utf8_lossy(data);
     let listed = Listed {
         rows: Vec::new(),
         total: 3,
     };
     let _ = page(&Fuzzed(uri.into()), &listed, 1);
-    let _ = kses(markup);
 });

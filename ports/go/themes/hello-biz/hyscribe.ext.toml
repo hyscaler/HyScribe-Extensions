@@ -5,13 +5,18 @@
 [extension]
 kind = "theme"
 id = "hello-biz"
-version = "1.2.2"
-sdk = "0.8"
+version = "1.2.2-1"
+sdk = "0.9"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 
 [capabilities]
-options = ["ehp_theme_settings", "hello_biz_theme_version", "thread_comments"]
+# Written by the theme's version check, as PHP writes it.
+options = ["hello_biz_theme_version"]
+
+[options]
+# Only read, never written: the settings screen is not ported.
+read = ["ehp_theme_settings", "thread_comments"]
 
 [hooks]
 actions = ["after_setup_theme", "wp_enqueue_scripts", "wp_head", "after_switch_theme", "admin_init"]

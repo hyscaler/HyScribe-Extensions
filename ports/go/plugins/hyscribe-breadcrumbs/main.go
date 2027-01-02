@@ -24,7 +24,6 @@ const (
 // The callback numbers, the same in every instance.
 const (
 	cbBlock uint32 = iota
-	cbRenderBlock
 	cbTHA
 	cbActionLinks
 	cbAdminInit
@@ -49,7 +48,6 @@ func init() {
 		Uninstall: uninstall,
 		Callbacks: []hs.Callback{
 			cbBlock:           block,
-			cbRenderBlock:     renderBlock,
 			cbTHA:             tha,
 			cbActionLinks:     actionLinks,
 			cbAdminInit:       adminInit,
@@ -70,7 +68,6 @@ func init() {
 func register() error {
 	steps := []func() error{
 		func() error { return hs.RegisterBlock("blocks/breadcrumb-trail", cbBlock) },
-		func() error { return hs.AddFilter("render_block_"+bcn.BlockName, cbRenderBlock, 10, 2) },
 		func() error { return hs.AddFilter("tha_breadcrumb_navigation", cbTHA, 99, 1) },
 		func() error { return hs.AddFilter("plugin_action_links", cbActionLinks, 10, 2) },
 		func() error { return hs.AddAction("admin_init", cbAdminInit, 10, 0) },
@@ -432,28 +429,9 @@ func render(attrs string) hs.Value {
 	return hs.Text(t.RenderBlock(bcn.ParseBlockAttrs(attrs), t.Opt.Bool("bpaged_display")))
 }
 
-// rendered is whether the host called the block's render callback for the
-// block whose render_block_ filter runs next.
-var rendered bool
-
+// block is the block's render callback.
 func block(args []hs.Value) (hs.Value, error) {
-	rendered = true
 	return render(arg(args, 0).F3), nil
-}
-
-// renderBlock renders the block on render_block_bcn/breadcrumb-trail where
-// the host did not call its render callback (v0.2.8), from the parsed
-// block's attributes.
-func renderBlock(args []hs.Value) (hs.Value, error) {
-	if rendered {
-		rendered = false
-		return arg(args, 0), nil
-	}
-	var parsed struct {
-		Attrs json.RawMessage `json:"attrs"`
-	}
-	_ = json.Unmarshal([]byte(arg(args, 1).F3), &parsed)
-	return render(string(parsed.Attrs)), nil
 }
 
 // tha is tha_compat(): the trail linked, filled once a request.

@@ -16,7 +16,7 @@ use alloc::vec::Vec;
 
 use hyscribe_sdk::assets::{self, Asset, AssetKind};
 use hyscribe_sdk::{
-    Plugin, SdkError, Value, admin as pages, clock, context, db, hooks, options, roles,
+    Plugin, SdkError, Value, admin as pages, clock, context, db, files, hooks, options, roles,
 };
 
 pub mod admin;
@@ -56,6 +56,7 @@ hyscribe_sdk::callbacks! {
         Sanitize => on_sanitize,
         Delimiter => on_delimiter,
         Links => on_links,
+        PlainLinks => on_plain_links,
         Styles => on_styles,
     }
 }
@@ -95,28 +96,14 @@ fn on_send(args: Vec<Value>) -> Answer {
     Ok(Value::Null)
 }
 
-/// The page's load: its export, bulk actions and checks.
+/// The page's load: its export, bulk actions and checks. The export's file
+/// is sent with the host's download headers, as the type its name gives.
 fn on_load(_: Vec<Value>) -> Answer {
     let done = match admin::load(&Host::read()) {
         admin::Load::Show => Ok(()),
         admin::Load::Die(message, title, status) => pages::wp_die(&message, &title, status),
-        admin::Load::Csv(name, body) => {
-            let now = clock::current_time("D, d M Y H:i:s", true).map_err(why)?;
-            let modified = format!("{} GMT", host::val(now).text());
-            let disposition = format!("attachment;filename={name}");
-            let headers = [
-                ("Expires", "Tue, 03 Jul 2001 06:00:00 GMT"),
-                (
-                    "Cache-Control",
-                    "max-age=0, no-cache, must-revalidate, proxy-revalidate",
-                ),
-                ("Last-Modified", modified.as_str()),
-                ("Content-Type", "text/csv; charset=UTF-8"),
-                ("Content-Disposition", disposition.as_str()),
-                ("Content-Transfer-Encoding", "binary"),
-            ];
-            hyscribe_sdk::rewrite::respond(200, &headers, &body)
-        }
+        admin::Load::Redirect(location) => pages::wp_safe_redirect(&location, 302),
+        admin::Load::Serve(path, name) => files::serve(&path, &name, Some("text/csv"), false),
     };
     done.map(|()| Value::Null).map_err(why)
 }
@@ -159,8 +146,16 @@ fn on_delimiter(_: Vec<Value>) -> Answer {
 }
 
 fn on_links(args: Vec<Value>) -> Answer {
+    Ok(submissions(args, admin::SLUG))
+}
+
+fn on_plain_links(args: Vec<Value>) -> Answer {
+    Ok(submissions(args, admin::PLAIN_SLUG))
+}
+
+fn submissions(args: Vec<Value>, slug: &str) -> Value {
     let links = args.into_iter().next().map(host::val).unwrap_or(Val::Null);
-    Ok(host::value(&settings::links(&links)))
+    host::value(&settings::links(&links, slug))
 }
 
 /// `admin-style.css`, which CFDB7 adds to every admin page.
@@ -186,24 +181,49 @@ fn schema(table: &str, charset: &str) -> String {
     )
 }
 
+/// The Contact Forms menu, under [`admin::SLUG`] or, when the host refuses
+/// it as no page slug, [`admin::PLAIN_SLUG`], and the Submissions link to
+/// the one taken. Requests run in instances `init` did not, so the link's
+/// slug is carried by which callback is on its filter. A page the host
+/// refuses otherwise leaves the rest working.
+fn add_pages(mut menu: impl FnMut(&str) -> Result<(), SdkError>) -> Result<(), SdkError> {
+    let (mut slug, mut link) = (admin::SLUG, Cb::Links);
+    let mut added = menu(slug);
+    if matches!(&added, Err(SdkError::Invalid(why)) if why.ends_with("is not a page slug")) {
+        (slug, link) = (admin::PLAIN_SLUG, Cb::PlainLinks);
+        added = menu(slug);
+    }
+    let _refused = added.and_then(|()| {
+        pages::add_submenu_page(
+            slug,
+            "CFDB7 Settings",
+            "Settings",
+            "manage_options",
+            settings::PAGE,
+            Cb::Settings,
+            None,
+        )
+    });
+    let filter = "plugin_action_links_contact-form-cfdb7/contact-form-cfdb-7.php";
+    hooks::on_filter(filter, link, 10, 1)
+}
+
 /// The plugin.
 pub struct FormEntries;
 
 impl Plugin for FormEntries {
     fn init() -> Result<(), String> {
-        let links = "plugin_action_links_contact-form-cfdb7/contact-form-cfdb-7.php";
         let (export, title) = ("cfdb7_export_section", "CSV Export");
         let done = [
             hooks::on_action("init", Cb::Init, 10, 0),
             hooks::on_action("wpcf7_before_send_mail", Cb::Save, 10, 3),
             hooks::on_action(&format!("load-{}", admin::SCREEN), Cb::Load, 10, 0),
             hooks::on_action("admin_enqueue_scripts", Cb::Styles, 10, 1),
-            hooks::on_filter(links, Cb::Links, 10, 1),
             hooks::on_filter("cfdb7_csv_delimiter", Cb::Delimiter, 10, 1),
             pages::register_setting(
                 settings::GROUP,
                 settings::OPTION,
-                "{\"type\":\"string\",\"default\":\",\"}",
+                "{\"type\":\"string\"}",
                 Some(Cb::Sanitize as u32),
             ),
             pages::add_settings_section(export, title, None, settings::GROUP),
@@ -215,32 +235,21 @@ impl Plugin for FormEntries {
                 export,
                 "{}",
             ),
+            add_pages(|slug| {
+                pages::add_menu_page(
+                    "Contact Forms",
+                    "Contact Forms",
+                    CAPABILITY,
+                    slug,
+                    Cb::Page,
+                    "dashicons-list-view",
+                    None,
+                )
+            }),
         ];
         done.into_iter()
             .collect::<Result<Vec<()>, SdkError>>()
             .map_err(why)?;
-        // The host takes no `.php` in a page's slug yet: the pages wait for
-        // it, and submissions are saved meanwhile.
-        let _waiting = pages::add_menu_page(
-            "Contact Forms",
-            "Contact Forms",
-            CAPABILITY,
-            admin::SLUG,
-            Cb::Page,
-            "dashicons-list-view",
-            None,
-        )
-        .and_then(|()| {
-            pages::add_submenu_page(
-                admin::SLUG,
-                "CFDB7 Settings",
-                "Settings",
-                "manage_options",
-                settings::PAGE,
-                Cb::Settings,
-                None,
-            )
-        });
         Ok(())
     }
 

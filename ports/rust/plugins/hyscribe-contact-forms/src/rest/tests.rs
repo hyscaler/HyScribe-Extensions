@@ -103,15 +103,16 @@ pub(crate) fn forms_of(host: &Host<ContactForm7>, golden: &str) -> Vec<(String, 
         match f[0] {
             "form" => {
                 let id: u64 = f[2].parse().unwrap();
-                let props: serde_json::Value = serde_json::from_str(&unhex(f[3])).unwrap();
+                // In the stored order, as the properties filter passes them.
+                let props = Json::parse(&unhex(f[3])).unwrap();
                 host.state(|state| {
                     let mut form = post(id, "wpcf7_contact_form");
-                    form.title = props["title"].as_str().unwrap().into();
+                    form.title = props.get("title").unwrap().string();
                     state.posts.push(form);
                     for key in ["form", "additional_settings", "mail", "mail_2", "messages"] {
-                        let value = match &props[key] {
-                            serde_json::Value::String(text) => Value::Text(text.clone()),
-                            other => Value::Json(other.to_string()),
+                        let value = match props.get(key).unwrap() {
+                            Json::Text(text) => Value::Text(text.clone()),
+                            other => Value::Json(other.encode()),
                         };
                         state
                             .meta
@@ -216,7 +217,9 @@ fn schemas_the_port_cannot_make_answer_501() {
 /// argument as JSON.
 fn logged(hook: &str, args: &[Value]) -> String {
     let args = args.iter().map(|arg| match arg {
+        Value::Null => Json::Null,
         Value::Bool(b) => Json::Bool(*b),
+        Value::Text(text) => Json::text(text),
         Value::Json(json) => Json::parse(json).unwrap(),
         other => panic!("{hook}: {other:?}"),
     });
@@ -224,7 +227,7 @@ fn logged(hook: &str, args: &[Value]) -> String {
     Json::List(entry.collect()).encode()
 }
 
-type Log = Rc<RefCell<Vec<String>>>;
+pub(crate) type Log = Rc<RefCell<Vec<String>>>;
 
 fn json(value: &Value) -> &str {
     match value {
@@ -233,9 +236,94 @@ fn json(value: &Value) -> &str {
     }
 }
 
-/// The test add-on of `reference/oracle.php` on the four hooks, logging
-/// into `log` and changing the submission as `your-subject` asks.
-fn add_on(host: &Host<ContactForm7>, asked: &Rc<RefCell<String>>, log: &Log) {
+/// `$array[$key] = $value` of a PHP array held as an object.
+fn set(array: &mut Json, key: &str, value: Json) {
+    let Json::Map(entries) = array else {
+        panic!("not an array: {array:?}")
+    };
+    match entries.iter_mut().find(|(held, _)| held == key) {
+        Some(entry) => entry.1 = value,
+        None => entries.push((key.into(), value)),
+    }
+}
+
+/// `$array[$key] .= $more`.
+fn append(array: &mut Json, key: &str, more: &str) {
+    let text = array.get(key).map(Json::string).unwrap_or_default();
+    set(array, key, Json::Text(text + more));
+}
+
+/// The test add-on of `reference/oracle.php` on the hooks Contact Form 7
+/// fires for other plugins, logging into `log`, changing the submission as
+/// `your-subject` asks and the form titled "Golden addon".
+pub(crate) fn add_on(host: &Host<ContactForm7>, asked: &Rc<RefCell<String>>, log: &Log) {
+    let current = Rc::new(RefCell::new(String::new()));
+    let (title, logging) = (current.clone(), log.clone());
+    host.add("wpcf7_contact_form_properties", 10, move |args| {
+        let entry = logged("wpcf7_contact_form_properties", &args);
+        logging.borrow_mut().push(entry);
+        let form = Json::parse(json(&args[1])).unwrap();
+        *title.borrow_mut() = form.get("title").unwrap().string();
+        if *title.borrow() != "Golden addon" {
+            return args[0].clone();
+        }
+        let mut properties = Json::parse(json(&args[0])).unwrap();
+        append(&mut properties, "form", "\n[text extra]");
+        let mut mail = properties.get("mail").unwrap().clone();
+        append(&mut mail, "body", "\nExtra: [extra]");
+        set(&mut properties, "mail", mail);
+        let mut messages = properties.get("messages").unwrap().clone();
+        set(&mut messages, "mail_sent_ok", Json::text("Add-on: sent."));
+        set(&mut properties, "messages", messages);
+        Value::Json(properties.encode())
+    });
+    let (title, logging) = (current.clone(), log.clone());
+    host.add("wpcf7_form_hidden_fields", 10, move |args| {
+        logging
+            .borrow_mut()
+            .push(logged("wpcf7_form_hidden_fields", &args));
+        if *title.borrow() != "Golden addon" {
+            return args[0].clone();
+        }
+        let added = r#"{"_addon":" x ","_wpcf7":"kept out","_addon_on":true,"_addon_off":false,"_addon_num":7,"_addon_list":["a"],"_addon_null":null}"#;
+        Value::Json(added.into())
+    });
+    let (asking, logging) = (asked.clone(), log.clone());
+    host.add("wpcf7_mail_tag_replaced", 10, move |args| {
+        logging
+            .borrow_mut()
+            .push(logged("wpcf7_mail_tag_replaced", &args));
+        let tag = Json::parse(json(&args[3])).unwrap();
+        let name = |key: &str| tag.get(key).unwrap().string();
+        match (
+            asking.borrow().as_str(),
+            name("field_name"),
+            name("tag_name"),
+        ) {
+            ("addon-blank", field, _) if field == "your-name" => Value::Text(String::new()),
+            ("addon-blank", _, tag) if tag == "_site_title" => Value::Text(" Add-on site ".into()),
+            _ => args[0].clone(),
+        }
+    });
+    let (asking, logging) = (asked.clone(), log.clone());
+    host.add("wpcf7_mail_components", 10, move |args| {
+        logging
+            .borrow_mut()
+            .push(logged("wpcf7_mail_components", &args));
+        if *asking.borrow() != "addon-components" {
+            return args[0].clone();
+        }
+        let mut components = Json::parse(json(&args[0])).unwrap();
+        let subject = components.get("subject").unwrap().string();
+        set(
+            &mut components,
+            "subject",
+            Json::Text(format!("[Add-on] {subject}")),
+        );
+        append(&mut components, "body", "\n-- add-on");
+        append(&mut components, "additional_headers", "\nX-Addon: yes");
+        Value::Json(components.encode())
+    });
     let (asking, logging) = (asked.clone(), log.clone());
     host.add("wpcf7_validate", 10, move |args| {
         logging.borrow_mut().push(logged("wpcf7_validate", &args));
@@ -266,6 +354,46 @@ fn add_on(host: &Host<ContactForm7>, asked: &Rc<RefCell<String>>, log: &Log) {
             _ => args[0].clone(),
         }
     });
+    for hook in ["wpcf7_mail_sent", "wpcf7_mail_failed"] {
+        let logging = log.clone();
+        host.add(hook, 10, move |args| {
+            logging.borrow_mut().push(logged(hook, &args));
+            Value::Null
+        });
+    }
+    let (asking, logging) = (asked.clone(), log.clone());
+    host.add("wpcf7_submission_result", 10, move |args| {
+        let submission = Json::parse(json(&args[1])).unwrap();
+        let kept = Json::map(vec![
+            ("status", submission.get("status").unwrap().clone()),
+            ("response", submission.get("response").unwrap().clone()),
+        ]);
+        let shown = [args[0].clone(), Value::Json(kept.encode())];
+        logging
+            .borrow_mut()
+            .push(logged("wpcf7_submission_result", &shown));
+        if *asking.borrow() != "addon-result" {
+            return args[0].clone();
+        }
+        let Some(Json::Map(given)) = Json::parse(json(&args[0])) else {
+            panic!("{args:?}")
+        };
+        let mut result = Json::parse(
+            r#"{"contact_form_id":0,"addon":1,"status":"mail_failed","demo_mode":false}"#,
+        )
+        .unwrap();
+        for (key, value) in given {
+            if result.get(&key).is_none() {
+                set(&mut result, &key, value);
+            }
+        }
+        set(
+            &mut result,
+            "message",
+            Json::text("Add-on: the webhook failed."),
+        );
+        Value::Json(result.encode())
+    });
     let logging = log.clone();
     host.add("wpcf7_submit", 10, move |args| {
         logging.borrow_mut().push(logged("wpcf7_submit", &args));
@@ -275,17 +403,110 @@ fn add_on(host: &Host<ContactForm7>, asked: &Rc<RefCell<String>>, log: &Log) {
     host.add("wpcf7_feedback_response", 10, move |args| {
         logging
             .borrow_mut()
-            .push(logged("wpcf7_feedback_response", &args));
+            .push(logged("wpcf7_feedback_response", &args[..2]));
         let asked = asking.borrow();
         if !asked.starts_with("addon-") {
             return args[0].clone();
         }
-        let Some(Json::Map(mut response)) = Json::parse(json(&args[0])) else {
-            panic!("{args:?}")
-        };
+        let mut response = Json::parse(json(&args[0])).unwrap();
         let seen = Json::map(vec![("seen", Json::text(&asked))]);
-        response.push(("addon".into(), seen));
-        Value::Json(Json::Map(response).encode())
+        set(&mut response, "addon", seen);
+        Value::Json(response.encode())
+    });
+    types_add_on(host, log);
+}
+
+/// What the test add-on of `reference/oracle.php` registers on
+/// `wpcf7_init` with `wpcf7_add_form_tag()`, as an extension names it.
+pub(crate) const ADDED_TYPES: &str = r#"{"golden":{"name-attr":true},"golden*":{"name-attr":true},"golden_list":{"name-attr":true,"selectable-values":true},"golden_note":{"name-attr":true,"not-for-mail":true},"golden_block":{"display-block":true,"name-attr":0},"golden_one":{"singular":1},"Golden Odd!":true,"golden_odd":{},"text":{}}"#;
+
+/// Whether a form as JSON is the one the types add-on hooks.
+fn types_form(form: &Value) -> bool {
+    let form = Json::parse(json(form)).unwrap();
+    form.get("title").unwrap().string() == "Golden types"
+}
+
+/// The form-tag types of the test add-on of `reference/oracle.php` and its
+/// hooks on the form titled "Golden types", logging into `log`.
+fn types_add_on(host: &Host<ContactForm7>, log: &Log) {
+    host.add("hyscribe_wpcf7_form_tag_types", 10, |_| {
+        Value::Json(ADDED_TYPES.into())
+    });
+    host.add("hyscribe_wpcf7_form_tag_html", 10, |args| {
+        let tip = match &args[3] {
+            Value::Text(tip) => tip.clone(),
+            other => panic!("{other:?}"),
+        };
+        let tag = hyscribe_sdk::format::esc_attr(json(&args[1]));
+        Value::Text(format!(
+            "<span class=\"golden\" data-tag=\"{tag}\">{tip}</span>"
+        ))
+    });
+    // The posted data as the add-on leaves it, which its other hooks read.
+    let data = Rc::new(RefCell::new(Json::Null));
+    let (held, logging) = (data.clone(), log.clone());
+    host.add("wpcf7_posted_data", 10, move |args| {
+        if !types_form(&args[1]) {
+            return args[0].clone();
+        }
+        logging
+            .borrow_mut()
+            .push(logged("wpcf7_posted_data", &args[..1]));
+        let mut posted = Json::parse(json(&args[0])).unwrap();
+        if posted.get("g").map(Json::string).as_deref() == Some("change") {
+            set(&mut posted, "g", Json::text("changed"));
+            set(&mut posted, "added", Json::text("by the add-on"));
+        }
+        *held.borrow_mut() = posted.clone();
+        Value::Json(posted.encode())
+    });
+    for kind in ["golden", "golden*"] {
+        let (held, logging) = (data.clone(), log.clone());
+        let hook = format!("wpcf7_validate_{kind}");
+        host.add(&hook.clone(), 10, move |args| {
+            logging.borrow_mut().push(logged(&hook, &args));
+            let tag = Json::parse(json(&args[1])).unwrap();
+            let name = tag.get("name").unwrap().string();
+            let posted = held.borrow();
+            let value = posted.get(&name).map(Json::string).unwrap_or_default();
+            let reason = match value.as_str() {
+                "bad" => "Golden: not that.",
+                "" if kind == "golden*" => "Golden: required.",
+                _ => return args[0].clone(),
+            };
+            let mut invalid = Json::parse(json(&args[0])).unwrap();
+            if invalid == Json::List(Vec::new()) {
+                invalid = Json::Map(Vec::new());
+            }
+            set(
+                &mut invalid,
+                &name,
+                Json::map(vec![("reason", Json::text(reason))]),
+            );
+            Value::Json(invalid.encode())
+        });
+    }
+    let (held, logging) = (data, log.clone());
+    host.add("wpcf7_spam", 10, move |args| {
+        if !types_form(&args[2]) {
+            return args[0].clone();
+        }
+        let submission = Json::parse(json(&args[1])).unwrap();
+        let entry = Json::List(vec![
+            Json::text("wpcf7_spam"),
+            match args[0] {
+                Value::Bool(spam) => Json::Bool(spam),
+                ref other => panic!("{other:?}"),
+            },
+            submission.get("status").unwrap().clone(),
+            submission.get("spam_log").unwrap().clone(),
+        ]);
+        logging.borrow_mut().push(entry.encode());
+        match held.borrow().get("g").map(Json::string).as_deref() {
+            Some("spam") => Value::Bool(true),
+            Some("ham") => Value::Bool(false),
+            _ => args[0].clone(),
+        }
     });
 }
 
@@ -380,7 +601,7 @@ fn submissions_answer_and_mail_as_php_s() {
         assert_eq!(log.take(), php, "{line}");
         cases += 1;
     }
-    assert_eq!(cases, 25);
+    assert_eq!(cases, 39);
 }
 
 #[test]
@@ -458,13 +679,23 @@ fn what_cannot_finish_as_php_answers_501() {
     let mails = host.state(|state| state.mails.clone());
     assert_eq!(mails.len(), 2);
     assert_eq!(mails[1].to, ["Ann"]);
+    set("_messages", r#"{"mail_sent_ng":"[_url]"}"#);
+    assert!(
+        not_ported(submit()),
+        "a failure message the crossing cannot fill"
+    );
     host.state(|state| {
         let text = vec![Value::Text("[file f]".into())];
         state
             .meta
             .insert((ObjectKind::Post, id, "_form".into()), text);
+        state.files = serde_json::json!({"f": {
+            "name": "a.jpg", "full_path": "a.jpg", "type": "image/jpeg",
+            "tmp_name": "/tmp/phpA", "error": 0, "size": 3,
+        }})
+        .to_string();
     });
-    assert!(not_ported(submit()), "a file field");
+    assert!(not_ported(submit()), "an uploaded file");
     host.state(|state| state.fails.insert("query.get-post"));
     assert!(create_feedback(request("multipart/form-data", id, "u")).is_err());
 }
@@ -646,4 +877,145 @@ fn other_extensions_answers_are_read_as_invalidate_reads_them() {
     );
     host.add("wpcf7_skip_mail", 10, |_| Value::Int(0));
     assert_eq!(submit()["data"]["status"], 501, "nor one sent after all");
+}
+
+#[test]
+fn an_attachment_another_extension_adds_answers_501() {
+    let host = Host::<ContactForm7>::new();
+    let id = site(&host)[0].1;
+    let valid = r#"{"your-name":"A","your-email":"a@example.com","your-subject":"S"}"#;
+    host.state(|state| {
+        state.post = valid.into();
+        state.server = [
+            ("REMOTE_ADDR".into(), Some(b"127.0.0.1".to_vec())),
+            ("HTTP_USER_AGENT".into(), Some(b"agent".to_vec())),
+        ]
+        .into();
+        state
+            .values
+            .insert("wp_hash".into(), Value::Text("h".into()));
+        let mail_2 = vec![Value::Json(r#"{"active":true,"recipient":"a@b.c"}"#.into())];
+        state
+            .meta
+            .insert((ObjectKind::Post, id, "_mail_2".into()), mail_2);
+    });
+    let attached = Rc::new(RefCell::new(String::from("mail")));
+    let which = attached.clone();
+    host.add("wpcf7_mail_components", 10, move |args| {
+        let mail = Json::parse(json(&args[2])).unwrap();
+        if mail.get("name").unwrap().string() != *which.borrow() {
+            return args[0].clone();
+        }
+        let mut components = Json::parse(json(&args[0])).unwrap();
+        set(
+            &mut components,
+            "attachments",
+            Json::List(vec![Json::text("/x.pdf")]),
+        );
+        Value::Json(components.encode())
+    });
+    let not_ported = |name: &str| {
+        *attached.borrow_mut() = name.into();
+        let answer = create_feedback(request("multipart/form-data", id, "u"));
+        matches!(answer, Ok(Value::Json(got)) if got.contains("\"status\":501"))
+    };
+    assert!(not_ported("mail"));
+    assert!(host.state(|state| state.mails.is_empty()));
+    assert!(not_ported("mail_2"));
+    assert_eq!(host.state(|state| state.mails.len()), 1, "the mail went");
+}
+
+#[test]
+fn a_result_filter_answer_that_is_no_array_keeps_the_result() {
+    // Leaked, so that a callback can change the site mid submission.
+    let host: &'static Host<ContactForm7> = Box::leak(Box::new(Host::new()));
+    let id = site(host)[0].1;
+    host.add("wpcf7_submission_result", 10, |_| Value::Text("no".into()));
+    host.state(|state| {
+        state.post = r#"{"your-name":"A","your-email":"a@example.com","your-subject":"S","your-message":"M"}"#.into();
+        state.server = [
+            ("REMOTE_ADDR".into(), Some(b"127.0.0.1".to_vec())),
+            ("HTTP_USER_AGENT".into(), Some(b"agent".to_vec())),
+        ]
+        .into();
+        state.values.insert("wp_hash".into(), Value::Text("h".into()));
+    });
+    let answer = create_feedback(request("multipart/form-data", id, "u"));
+    assert!(
+        matches!(&answer, Ok(Value::Json(got)) if got.contains("\"status\":\"mail_sent\"")),
+        "{answer:?}"
+    );
+    // Once the mail is composed, the special mail-tags cannot be read.
+    host.add("wpcf7_mail_components", 10, |args| {
+        host.state(|state| state.fails.insert("options.get"));
+        args[0].clone()
+    });
+    let answer = create_feedback(request("multipart/form-data", id, "u"));
+    assert!(
+        matches!(&answer, Ok(Value::Json(got)) if got.contains("wpcf7_not_ported")),
+        "{answer:?}"
+    );
+    assert_eq!(host.state(|state| state.mails.len()), 2);
+}
+
+/// A request to `/contact-forms/<id>` as the host hands it to the
+/// callbacks: the route's `id` with the body's params.
+fn form_request(method: &str, id: &str, params: &str) -> Vec<Value> {
+    let mut params: serde_json::Value = serde_json::from_str(params).unwrap();
+    if params.is_array() {
+        params = serde_json::json!({});
+    }
+    params["id"] = id.into();
+    let request = serde_json::json!({
+        "method": method,
+        "route": format!("/contact-form-7/v1/contact-forms/{id}"),
+        "params": params,
+        "content_type": "multipart/form-data",
+        "body": "",
+    });
+    vec![Value::Json(request.to_string())]
+}
+
+#[test]
+fn the_editor_s_dry_run_answers_as_php_s() {
+    let cases = crate::admin::golden::scripts_rows("rest");
+    assert_eq!(cases.len(), 11);
+    for f in cases {
+        let host = Host::<ContactForm7>::new();
+        host.init().unwrap();
+        host.state(|state| crate::admin::golden::seed_scripts(state, f[1].parse().unwrap()));
+        if f[0] == "dry-run-unvalidated" {
+            host.add("wpcf7_validate_configuration", 10, |_| Value::Bool(false));
+        }
+        let request = form_request(f[2], f[3], &unhex(f[4]));
+        let php: serde_json::Value = serde_json::from_str(&unhex(f[6])).unwrap();
+        let answer = match can_edit(request.clone()).unwrap() {
+            Value::Bool(true) => update_contact_form(request).unwrap(),
+            refused => refused,
+        };
+        let Value::Json(got) = answer else {
+            panic!("{}: {answer:?}", f[0]);
+        };
+        let got: serde_json::Value = serde_json::from_str(&got).unwrap();
+        let mut php = php;
+        // The form's properties as the dry run sets them are left out.
+        if f[5] == "200" {
+            assert!(php.as_object_mut().unwrap().remove("properties").is_some());
+        }
+        assert_eq!(got, php, "{}", f[0]);
+    }
+}
+
+#[test]
+fn a_save_through_the_route_is_not_ported() {
+    let host = Host::<ContactForm7>::new();
+    host.state(|state| crate::admin::golden::seed_scripts(state, 1));
+    let id = crate::admin::golden::scripts_forms()[0].form.id.to_string();
+    let answer = update_contact_form(form_request("POST", &id, r#"{"context":"save"}"#));
+    let Ok(Value::Json(got)) = answer else {
+        panic!("{answer:?}");
+    };
+    assert!(got.contains("\"status\":501"), "{got}");
+    host.state(|state| state.fails.insert("query.get-post"));
+    assert!(update_contact_form(form_request("POST", &id, "{}")).is_err());
 }

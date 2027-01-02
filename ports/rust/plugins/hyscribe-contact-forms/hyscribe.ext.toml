@@ -1,19 +1,20 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Contact Form 7's manifest (HyScribe's ADR 0022): the options, post type,
 # meta keys, mail, hash scheme, client details, hooks, its own
-# capabilities and REST namespace its port uses.
+# capabilities, REST namespace and the verify services of reCAPTCHA and
+# Turnstile its port uses.
 
 [extension]
 kind = "plugin"
 id = "hyscribe-contact-forms"
-version = "6.2.6-1"
+version = "6.2.6-11"
 sdk = "0.9"
 replaces = "contact-form-7/wp-contact-form-7.php"
 replaces_versions = ">=6.2"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 name = "HyScribe Contact Forms"
-description = "Drop-in port for Contact Form 7. Builds contact forms from form-tags, shows them with a shortcode and sends the mail of each submission."
+description = "Drop-in port for Contact Form 7. Builds contact forms from form-tags, shows them with a shortcode, sends the mail of each submission and checks it with reCAPTCHA v3 or Cloudflare Turnstile."
 author = "HyScaler"
 author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
@@ -23,7 +24,7 @@ options = ["wpcf7"]
 post_types = ["wpcf7_contact_form"]
 post_writes = ["admin"]
 mail = true
-hash_schemes = ["wpcf7_submission"]
+hash_schemes = ["wpcf7_submission", "wpcf7_quiz"]
 
 [options]
 # Only read, never written.
@@ -41,11 +42,22 @@ profiles = true
 keys = ["_form", "_mail", "_mail_2", "_messages", "_additional_settings", "_locale", "_hash", "_config_validation"]
 
 [hooks]
-actions = ["wp_enqueue_scripts", "parse_request", "load-contact_page_wpcf7", "load-contact_page_wpcf7-new"]
+actions = ["wp_enqueue_scripts", "wp_footer", "parse_request", "load-contact_page_wpcf7", "load-contact_page_wpcf7-new", "load-contact_page_wpcf7-integration", "admin_enqueue_scripts"]
 shortcodes = ["contact-form-7"]
+
+# The verify endpoints of reCAPTCHA and Turnstile, each asked only while
+# its keys are set.
+[http]
+hosts = ["www.google.com", "challenges.cloudflare.com"]
 
 [rest]
 namespaces = ["contact-form-7/v1"]
 
 [request]
 client = true
+
+# The editor hands each of its 81 formatters to the host's wp_kses(), as
+# PHP prints them: about 70 ms of host time for one page.
+[limits]
+call_ms = 300
+request_ms = 1000

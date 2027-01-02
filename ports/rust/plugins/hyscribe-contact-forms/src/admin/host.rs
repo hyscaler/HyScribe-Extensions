@@ -9,17 +9,17 @@ use alloc::vec::Vec;
 
 use hyscribe_sdk::i18n::translate;
 use hyscribe_sdk::{
-    ObjectKind, SdkError, Value, admin, auth, context, format as wp, meta, options, posts, query,
-    reads, superglobals,
+    ObjectKind, SdkError, Value, admin, auth, context, format as wp, hooks, meta, options, posts,
+    query, reads, superglobals,
 };
 
 use super::editor::{self, Editing};
 use super::list::{self, Listed, Row};
 use super::save::{self, Plan};
 use super::{Kses, Site, request};
-use crate::form::{ContactForm, POST_TYPE};
+use crate::form::{ContactForm, POST_TYPE, admin_json};
 use crate::json::Json;
-use crate::{Answer, Cb, why};
+use crate::{Answer, Cb, ContactForm7, why};
 
 /// What the SDK answers for a request to an admin page, read once.
 pub(crate) struct Host {
@@ -32,6 +32,9 @@ pub(crate) struct Host {
     validated: (String, u64),
     /// The `admin_email` and `home` options.
     site: [String; 2],
+    /// The `wpcf7` option, and its services as their filters answer.
+    option: Json,
+    services: crate::services::Services,
 }
 
 fn text(value: Value) -> String {
@@ -67,13 +70,13 @@ impl Host {
         let read: Result<Vec<Option<Value>>, SdkError> =
             names.iter().map(|name| options::get(name)).collect();
         let mut read = read?.into_iter().map(|value| value.unwrap_or(Value::Null));
-        let bulk = match read.next() {
+        let option = match read.next() {
             Some(Value::Json(json)) => Json::parse(&json).unwrap_or_default(),
-            _ => Json::Null,
+            _ => Json::default(),
         };
         let mut text_of = || read.next().map(text).unwrap_or_default();
         let site = [text_of(), text_of()];
-        let bulk = bulk.get("bulk_validate").cloned().unwrap_or_default();
+        let bulk = option.get("bulk_validate").cloned().unwrap_or_default();
         let version = bulk.get("version").map(Json::string).unwrap_or_default();
         let invalid = bulk
             .get("count_invalid")
@@ -87,6 +90,8 @@ impl Host {
             locale: locale()?,
             site,
             validated: (version, invalid),
+            services: crate::services::Services::filtered(&option),
+            option,
         })
     }
 }
@@ -145,10 +150,47 @@ impl Site for Host {
     fn bulk_validate(&self) -> (String, u64) {
         self.validated.clone()
     }
+    fn editor_panels(&self, panels: String, form: String) -> String {
+        let answer = hooks::filter::<ContactForm7>(
+            "wpcf7_editor_panels",
+            Value::Json(panels),
+            &[Value::Json(form)],
+        );
+        json_of(answer)
+    }
+    fn tag_generators(&self, generators: String, form: String) -> String {
+        let answer = hooks::filter::<ContactForm7>(
+            "hyscribe_wpcf7_tag_generators",
+            Value::Json(generators),
+            &[Value::Json(form)],
+        );
+        json_of(answer)
+    }
+    fn admin_footer(&self, form: String) -> String {
+        let printed = Value::Text(String::new());
+        let answer =
+            hooks::filter::<ContactForm7>("wpcf7_admin_footer", printed, &[Value::Json(form)]);
+        text(answer)
+    }
+    fn copy(&self, new: String, original: String) -> String {
+        let answer =
+            hooks::filter::<ContactForm7>("wpcf7_copy", Value::Json(new), &[Value::Json(original)]);
+        json_of(answer)
+    }
+    fn services(&self) -> crate::services::Services {
+        self.services.clone()
+    }
 }
 
-/// `wpcf7_admin_menu()`: Contact and its pages; the Integration page waits
-/// for a service, as Contact Form 7 adds it only with one.
+/// A filter's answer as JSON, `null` for one that is not.
+fn json_of(answer: Value) -> String {
+    match answer {
+        Value::Json(json) => json,
+        _ => String::from("null"),
+    }
+}
+
+/// `wpcf7_admin_menu()`: Contact and its pages, the Integration page last.
 pub(crate) fn menu() -> Result<(), SdkError> {
     let (read, edit) = ("wpcf7_read_contact_forms", "wpcf7_edit_contact_forms");
     let (forms, add) = (translate("Contact Forms"), translate("Add Contact Form"));
@@ -165,16 +207,35 @@ pub(crate) fn menu() -> Result<(), SdkError> {
         ),
         admin::add_submenu_page(parent, &forms, &forms, read, "wpcf7", Cb::Forms, None),
         admin::add_submenu_page(parent, &add, &add, edit, "wpcf7-new", Cb::AddNew, None),
+        admin::add_submenu_page(
+            parent,
+            &translate("Integration with External API"),
+            &translate("Integration"),
+            "wpcf7_manage_integration",
+            super::integration::SLUG,
+            Cb::Integration,
+            None,
+        ),
     ];
     added.into_iter().collect()
 }
 
-/// `wpcf7_admin_dashboard_page()`, whose widgets are not ported: a page of the
-/// port's own, so the menu's first item does not open an empty one.
+/// `wpcf7_admin_dashboard_page()`: the dashboard with the count of the forms.
 pub(crate) fn dashboard(_: Vec<Value>) -> Answer {
-    let title = translate("Contact Form 7 Dashboard");
-    let message = "Contact Form 7's dashboard widgets are not part of this port.";
-    own_page(&title, message).map(Value::Text)
+    let site = Host::read().map_err(why)?;
+    let all = all_forms()?;
+    super::dashboard::page(&site, all.total).map(Value::Text)
+}
+
+/// `WPCF7_ContactForm::find()` of every form, as the count and the
+/// validation page read them.
+fn all_forms() -> Result<query::Found, String> {
+    query::Query::new()
+        .var("post_type", &hyscribe_sdk::json::string(POST_TYPE))
+        .var("post_status", "\"any\"")
+        .var("posts_per_page", &hyscribe_sdk::json::string("-1"))
+        .posts()
+        .map_err(why)
 }
 
 /// A page that says what the port leaves out and leads to the forms.
@@ -220,13 +281,39 @@ fn run(site: &Host, plan: Plan) -> Result<(), String> {
         Plan::Write(write, then) => {
             let [_, home] = &site.site;
             let id = store(&write, home)?;
+            let mut form = write.form;
+            form.id = id;
+            let args = [Value::Json(admin_json(&form).encode())];
+            for hook in save::after(&then) {
+                hooks::fire::<ContactForm7>(hook, &args);
+            }
             run(site, Plan::Redirect(save::redirect(&then, id)))
         }
         Plan::Delete(ids, then) => {
             let then = delete(ids, *then, |id| posts::delete(id, true))?;
             run(site, then)
         }
+        Plan::Update(entries, then) => {
+            let option = super::integration::update(site.option.clone(), entries);
+            options::set("wpcf7", &Value::Json(option.encode()), None).map_err(why)?;
+            run(site, *then)
+        }
     }
+}
+
+/// `wpcf7_load_integration_page()`: a service's setup saved or reset.
+pub(crate) fn load_integration(_: Vec<Value>) -> Answer {
+    let done = Host::read()
+        .map_err(why)
+        .and_then(|site| super::integration::load(&site)?.map_or(Ok(()), |plan| run(&site, plan)));
+    let ended = done.or_else(|error| admin::wp_die(&wp::esc_html(&error), "", 501).map_err(why));
+    ended.map(|()| Value::Null)
+}
+
+/// `wpcf7_admin_integration_page()`.
+pub(crate) fn integration(_: Vec<Value>) -> Answer {
+    let site = Host::read().map_err(why)?;
+    super::integration::page(&site).map(Value::Text)
 }
 
 /// The forms deleted in order, then `then`; one that `one` does not delete
@@ -307,8 +394,7 @@ pub(crate) fn forms(_: Vec<Value>) -> Answer {
         query.posts().map_err(why)
     };
     if action == "validate" && site.can("wpcf7_edit_contact_forms", None) {
-        let all = found(&[("posts_per_page", "-1".into())])?;
-        return list::validate_page(&site, all.total).map(Value::Text);
+        return list::validate_page(&site, all_forms()?.total).map(Value::Text);
     }
     if !request(&site, "s").is_empty() {
         let message = "Searching the contact forms is not part of this port.";
@@ -352,7 +438,8 @@ pub(crate) fn forms(_: Vec<Value>) -> Answer {
 pub(crate) fn add_new(_: Vec<Value>) -> Answer {
     let site = Host::read().map_err(why)?;
     let [email, home] = &site.site;
-    let template = crate::install::get_template(email, home, &site.locale);
+    let mut template = crate::install::get_template(email, home, &site.locale);
+    template.title = translate("Untitled");
     let editing = Editing {
         form: &template,
         hash: "",

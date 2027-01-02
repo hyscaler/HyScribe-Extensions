@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Maintenance 4.33 ported to HyScribe as a plugin component (HyScribe's
 # ADR 0022). The original, maintenance.4.33.zip from wordpress.org (SHA-256
-# 142fd34e723dadd349c3442ebc16b6cae39b7e61a104f7785ca50f6ba9a5ea74), by
+# 0a348e121d34cb2e1077a43296e024d3f6cc07b6b48b764ab48a7b218c0934e4), by
 # WebFactory Ltd. Its licence statements, both recorded (HyScribe's ADR 0004
 # amendment of 2026-12-04):
 # - readme.txt: "License: GPLv2 or later", with the licence URI
@@ -37,8 +37,9 @@ publish.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-# Until the SDK is published, a checkout of HyScribe beside this repository.
-hyscribe-sdk = { path = "../../../../../HyScribe/crates/hyscribe-sdk" }
+# The workspace's: until the SDK is published, a checkout of HyScribe
+# beside this repository, through deps/HyScribe.
+hyscribe-sdk = { workspace = true }
 
 [lints.rust]
 unsafe_code = "deny"

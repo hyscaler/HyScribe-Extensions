@@ -11,7 +11,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use hyscribe_sdk::assets::{self, Asset, AssetKind};
-use hyscribe_sdk::{Value, context, json, options, reads, theme};
+use hyscribe_sdk::{Value, context, json, reads, theme};
 
 use crate::dynamic_css;
 use crate::php::Php;
@@ -20,7 +20,7 @@ use crate::site::{Hooked, Site, json_list, php_bool, post_meta, strings};
 use crate::structure::{fire, home};
 use crate::{
     Answer, Made, VERSION, all, bytes, esc_attr, esc_url, filter, filter_text, first, get, is,
-    php_string, served, text, theme_mod, tr, tr_x, why,
+    off_page, php_string, served, text, theme_mod, tr, tr_x, why,
 };
 
 /// `generate_get_editor_color_palette()` as JSON.
@@ -175,6 +175,7 @@ fn filtered_json(hook: &str, own: String) -> String {
 
 /// `generate_scripts()`, on `wp_enqueue_scripts`.
 pub(crate) fn scripts(_: Vec<Value>) -> Answer {
+    let child = child_version()?;
     let site = Site::load()?;
     let mut done = Vec::new();
     if site.flex {
@@ -246,6 +247,25 @@ pub(crate) fn scripts(_: Vec<Value>) -> Answer {
         };
         done.push(enqueue(&style("generate-rtl", file)));
     }
+    if let Some(version) = child
+        && php_bool(&filter(
+            "generate_load_child_theme_stylesheet",
+            Value::Bool(true),
+            &[],
+        ))
+    {
+        // `get_stylesheet_uri()`: the host serves `style.css` from the
+        // stylesheet's folder, the child's.
+        let child = Asset {
+            kind: AssetKind::Style,
+            handle: "generate-child".into(),
+            src: "style.css".into(),
+            deps: alloc::vec!["generate-style".into()],
+            version,
+            placement: "all".into(),
+        };
+        done.push(enqueue(&child));
+    }
     let open = json::string(&esc_attr(&tr("Open Sub-Menu")));
     let close = json::string(&esc_attr(&tr("Close Sub-Menu")));
     let active_menu = Php::Str(site.location.clone()).truthy();
@@ -305,12 +325,27 @@ pub(crate) fn scripts(_: Vec<Value>) -> Answer {
         ));
     }
     if site.tag("is_singular") && is("comments_open", &[])? {
-        let threaded = options::get("thread_comments").map_err(why)?;
+        let threaded = crate::once::option("thread_comments").map_err(why)?;
         if threaded.as_ref().is_some_and(php_bool) {
             done.push(assets::enqueue(AssetKind::Script, "comment-reply"));
         }
     }
     all(done).map(|()| Value::Null)
+}
+
+/// `is_child_theme()`, the `stylesheet` and `template` options differing,
+/// with the version `generate-child` is versioned by: PHP takes the time of
+/// the child's `style.css`, which a component cannot read, so the child's
+/// `Version` where the host serves `wp_get_theme()` (only for its embedded
+/// themes on HyScribe 0.2.13), else none, the host's default.
+fn child_version() -> Result<Option<Option<String>>, String> {
+    let [stylesheet, template] = option(["stylesheet", "template"])?;
+    if stylesheet.to_php_string() == template.to_php_string() {
+        return Ok(None);
+    }
+    let theme = served(hyscribe_sdk::site::wp_get_theme(), Value::Null)?;
+    let version = Php::from_value(&theme).key("Version").to_php_string();
+    Ok(Some(Some(version).filter(|version| !version.is_empty())))
 }
 
 /// `get_option()` of each name, false where unset.
@@ -341,8 +376,12 @@ pub(crate) fn dynamic_css(_: Vec<Value>) -> Answer {
             let css = strip_tags(&dynamic_css::dynamic(&site.o, &page, &Hooked))?;
             // A site that may not write (shadow mode) prints the CSS uncached,
             // as PHP does when update_option() fails.
-            let _ = options::set("generate_dynamic_css_output", &Value::Text(css), None);
-            let _ = options::set("generate_dynamic_css_cached_version", &text(VERSION), None);
+            let _ = crate::once::set_option("generate_dynamic_css_output", &Value::Text(css), None);
+            let _ = crate::once::set_option(
+                "generate_dynamic_css_cached_version",
+                &text(VERSION),
+                None,
+            );
         }
     }
     let external = php_bool(&filter(
@@ -461,7 +500,8 @@ pub(crate) fn body_classes(args: Vec<Value>) -> Answer {
 /// `generate_post_classes()`, on `post_class`.
 pub(crate) fn post_classes(args: Vec<Value>) -> Answer {
     let classes = first(args);
-    let page = php_string(&get("get_post_type", &[])?) == "page";
+    let post_type = off_page(hyscribe_sdk::template::get("get_post_type", &[]))?;
+    let page = php_string(&post_type) == "page";
     let hatom = php_bool(&filter("generate_is_using_hatom", Value::Bool(true), &[]));
     if !page && hatom {
         return Ok(classes);
@@ -811,7 +851,7 @@ pub(crate) fn archive_title(args: Vec<Value>) -> Answer {
 
 /// `get_avatar( $id, $size )` of a user, nothing where avatars are off.
 fn avatar(id: u64, size: u32) -> Result<String, String> {
-    let shown = options::get("show_avatars").map_err(why)?;
+    let shown = crate::once::option("show_avatars").map_err(why)?;
     if !shown
         .as_ref()
         .is_some_and(|on| Php::from_value(on).truthy())

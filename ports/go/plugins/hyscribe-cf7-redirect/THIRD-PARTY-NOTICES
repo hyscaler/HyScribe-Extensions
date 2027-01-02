@@ -1,8 +1,14 @@
-Third party notices for the files of Redirection for Contact Form 7 3.2.20 this package ships unchanged in public/.
+Third party notices for the files of Redirection for Contact Form 7 3.2.21 this package ships unchanged in public/.
 
 Redirection for Contact Form 7 is by Themeisle, under the GNU General Public License, version 3 or any later version. Its plugin header and its readme.txt state "License: GPLv3 or later", with the licence's URI https://www.gnu.org/licenses/gpl-3.0.html. The archive holds no copyright line of its own.
 
-public/build/assets/frontend-script.js is the front end script that follows a redirect after a submission, built from the plugin's own assets/js/wpcf7r-fe.js, and public/build/assets/frontend-script.css its style. Neither bundles third party code.
+public/build/assets/frontend-script.js is the front end script that follows a redirect after a submission, built from the plugin's own assets/js/wpcf7r-fe.js, and public/build/assets/frontend-script.css its style. public/build/assets/backend-script.js and public/build/assets/backend-script.css are the form editor's Actions panel, built from the plugin's own admin scripts and styles, and public/build/assets/images/ the panel's images. None of them bundles third party code; they are under the plugin's licence above.
+
+public/assets/lib/select2/select2.min.js is Select2 4.0.13, https://select2.org/, under the MIT licence: Copyright (c) 2012-2017 Kevin Brown, Igor Vaynberg, and Select2 contributors.
+
+public/assets/lib/jquery-validate/jquery.validate.min.js and additional-methods.min.js are the jQuery Validation Plugin 1.19.5, https://jqueryvalidation.org/, under the MIT licence: Copyright (c) 2022 Jörn Zaefferer.
+
+The MIT licence of both: Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 The port's own code, in extension.wasm, is AGPL-3.0-or-later (LICENSE), which section 13 of the GPL version 3 allows it to be combined with; it is a translation of the plugin's PHP.
 

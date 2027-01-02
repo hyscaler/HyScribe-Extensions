@@ -18,7 +18,7 @@ HyScribe MC4WP is an independent port. It is not made, endorsed, sponsored or su
 
 ## What is ported
 
-A Go plugin component built with TinyGo (SDK 0.8), matched against PHP MC4WP 4.15.1 on WordPress 7.2 over 91 recorded cases (20 renders, 45 submissions, 9 comment form states, 5 REST submissions, 5 background subscriptions, 3 settings saves, 3 settings pages and the daily refresh), every request PHP sent to a fake Mailchimp API included, and its own copies of PHP and WordPress functions against 1301 more rows:
+A Go plugin component built with TinyGo (SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later), matched against PHP MC4WP 4.15.1 on WordPress 7.2 over 91 recorded cases (20 renders, 45 submissions, 9 comment form states, 5 REST submissions, 5 background subscriptions, 3 settings saves, 3 settings pages and the daily refresh), every request PHP sent to a fake Mailchimp API included, and its own copies of PHP and WordPress functions against 1301 more rows:
 
 - The sign-up forms through `[mc4wp_form]`, the `mailchimp-for-wp/form` block and the `mc4wp_output_form` call: the form's markup, its settings and messages, the dynamic content tags (`{email}`, `{current_url}`, `{current_path}`, `{date}`, `{time}`, `{language}`, `{ip}`, `{user}`, `{post}`, `{data}`, `{cookie}`, `{subscriber_count}`, `{response}`), the honeypot and time fields, the hidden lists field, the response before or after the fields, the stylesheets and the form themes.
 - Form submission, on any page and on `mc4wp/v1/form`: the honeypot and time checks (the plugin sends no nonce: its forms are for visitors), required fields and email validation, the lists chosen in the form, merge fields formatted by type (address, birthday, date, language, boolean), interest groups, marketing permissions, tags, double opt-in, update existing, replace interests and update only empty fields; the success, error and "already subscribed" messages, the redirect URL and the JSON answer.
@@ -46,7 +46,7 @@ A Go plugin component built with TinyGo (SDK 0.8), matched against PHP MC4WP 4.1
 
 - Integrations with other plugins: Contact Form 7, WooCommerce, WPForms, Gravity Forms, Ninja Forms, BuddyPress, MemberPress, Events Manager, Easy Digital Downloads, Give, Ultimate Member, HTML Forms, AffiliateWP and the custom integration.
 - The admin form editor and the integrations' settings screens. Forms are `mc4wp-form` posts whose content is the fields' HTML, with their settings in the `_mc4wp_settings` meta and their messages in `text_*` meta; the port reads them as PHP stores them, so forms made on a PHP site work as they are. New forms or edits are made on a PHP site, or written to those posts and meta.
-- The sign-up form widget: SDK 0.8 has no widgets.
+- The sign-up form widget. SDK 0.9 registers a plugin's widgets, which the port does not use yet.
 - Premium and e-commerce features, the tracking pixel, usage tracking, the debug log and its email on error, the admin notices and the form previewer.
 - Remote calls left out: the opt-in usage tracking to mc4wp.com, the "Renew lists" button's refresh (the daily job still refreshes), the integrations' calls, and every call of the premium add-ons.
 - The registration form's checkbox: `register_form` is not fired to extensions.
@@ -54,14 +54,12 @@ A Go plugin component built with TinyGo (SDK 0.8), matched against PHP MC4WP 4.1
 ## Waits on the host
 
 - `init` is not fired to extensions (hyscaler/HyScribe#85): submissions are handled on `parse_request`, before any page, which answers as PHP does for a form posted to a page.
-- A block theme's pages do not fire `wp_footer` (hyscaler/HyScribe#81): the forms' scripts, the email typo checker and the URL fields' script print only with a classic theme.
-- `comment_post` and `user_register` are not fired to extensions (hyscaler/HyScribe#76), so a ticked checkbox does not subscribe the commenter or the new user.
+- A ticked checkbox does not subscribe the commenter or the new user: HyScribe fires `comment_post` and `user_register` for extensions from v0.2.9 on (hyscaler/HyScribe#76), which the port does not use yet.
 - `do_shortcode()` (hyscaler/HyScribe#87): a shortcode inside a form's content is left as written.
 - `$_SERVER['HTTP_ACCEPT']` and `HTTP_ACCEPT_LANGUAGE` are not served: a submission asking for JSON is answered as a browser's, with the redirect, and `{language}` uses the site's locale.
 - A logged in user's address is never served to extensions, by design, so the email field is not filled for a logged in user.
 - `wp_redirect()` to another site is not available: a form's redirect URL must be on the site.
 - `get_queried_object()` inside a shortcode on a block theme's page: `{post property="..."}` prints its default.
-- Block render callbacks are not called by v0.2.8; the blocks render through `render_block_<name>`.
 
 ## Differences
 

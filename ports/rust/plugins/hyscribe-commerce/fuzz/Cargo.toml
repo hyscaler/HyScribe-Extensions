@@ -17,7 +17,7 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 action-scheduler = { path = "../crates/action-scheduler" }
 commerce-install = { path = "../crates/commerce-install" }
-hyscribe-sdk = { path = "../../../../../../HyScribe/crates/hyscribe-sdk" }
+hyscribe-sdk = { path = "../../../../../deps/HyScribe/crates/hyscribe-sdk" }
 
 [[bin]]
 name = "options"

@@ -68,7 +68,7 @@ fn what_is_not_ported_refuses() {
     let atts = BTreeMap::new();
     let page = page(false);
     let refused = |text: &str| form_html(&form(text), &atts, &page, &mut 0).is_err();
-    assert!(refused("[file f]") && refused("[quiz q]") && refused("[text t default:get]"));
+    assert!(refused("[captchac c]") && refused("[captchar c]") && refused("[text t default:get]"));
     let mut empty = form("[text t]");
     empty.locale.clear();
     let rtl = Page {
@@ -80,26 +80,6 @@ fn what_is_not_ported_refuses() {
         html.contains(" lang=\"\" dir=\"rtl\" "),
         "the site's direction"
     );
-    for keys in [r#"{"recaptcha":{"k":"s"}}"#, r#"{"turnstile":{"k":"s"}}"#] {
-        host.state(|state| {
-            state
-                .options
-                .insert("wpcf7".into(), Value::Json(keys.into()))
-        });
-        assert!(refused("[text t]"));
-    }
-    host.state(|state| {
-        state
-            .options
-            .insert("wpcf7".into(), Value::Json(r#"{"recaptcha":[]}"#.into()))
-    });
-    assert!(!refused("[text t]"));
-    host.state(|state| {
-        state
-            .options
-            .insert("wpcf7".into(), Value::Json("[".into()))
-    });
-    assert!(!refused("[text t]"));
     host.state(|state| state.fails.insert("options.get"));
     assert!(refused("[text t]"));
 }
@@ -245,4 +225,102 @@ fn forms_are_found_by_id_hash_and_title() {
     }
     host.state(|state| state.fails = ["query.posts"].into());
     assert!(ContactForm::by_title("x").is_err());
+}
+
+#[test]
+fn other_extensions_answers_are_read_as_php_reads_them() {
+    let host = Host::<ContactForm7>::new();
+    host.state(|state| {
+        state.posts.push(Post {
+            id: 9,
+            post_type: POST_TYPE.into(),
+            ..Post::default()
+        });
+        let key = |key: &str| (ObjectKind::Post, 9, String::from(key));
+        state
+            .meta
+            .insert(key("_form"), vec![Value::Text("[text a]".into())]);
+        let mail = Value::Json(r#"{"body":"B"}"#.into());
+        state.meta.insert(key("_mail"), vec![mail]);
+    });
+    let answer = std::rc::Rc::new(std::cell::RefCell::new(Value::Null));
+    let given = answer.clone();
+    host.add("wpcf7_contact_form_properties", 10, move |args| {
+        let answer = given.borrow().clone();
+        if answer == Value::Null {
+            args[0].clone()
+        } else {
+            answer
+        }
+    });
+    let found = || ContactForm::find(9).unwrap().unwrap();
+    let form = found();
+    assert_eq!(
+        (form.form.as_str(), &form.mail_2),
+        ("[text a]", &Json::List(Vec::new()))
+    );
+    *answer.borrow_mut() = Value::Text("kept".into());
+    assert_eq!(found().mail, Json::parse(r#"{"body":"B"}"#).unwrap());
+    *answer.borrow_mut() = Value::Json("[\"x\"]".into());
+    let emptied = found();
+    assert_eq!((emptied.form.as_str(), &emptied.mail), ("", &Json::Null));
+    *answer.borrow_mut() =
+        Value::Json(r#"{"form":"[text b]","additional_settings":"demo_mode: on"}"#.into());
+    let changed = found();
+    assert!(changed.is_true("demo_mode") && changed.form == "[text b]");
+
+    let fields = std::rc::Rc::new(std::cell::RefCell::new(Value::Null));
+    let given = fields.clone();
+    host.add("wpcf7_form_hidden_fields", 10, move |_| {
+        given.borrow().clone()
+    });
+    let page = page(false);
+    let printed = |answer: &str| {
+        *fields.borrow_mut() = Value::Json(answer.into());
+        let html = form_html(&form, &BTreeMap::new(), &page, &mut 0).unwrap();
+        let fieldset = html.split("hidden-fields-container\">").nth(1).unwrap();
+        fieldset.split("</fieldset>").next().unwrap().to_string()
+    };
+    let plain = printed("[]");
+    assert!(
+        plain.ends_with("name=\"_wpcf7_posted_data_hash\" value=\"\" />\n"),
+        "{plain}"
+    );
+    assert_eq!(printed("true"), plain);
+    assert_eq!(
+        printed(r#"["a",{"b":1}]"#),
+        format!(
+            "{}<input type=\"hidden\" name=\"0\" value=\"a\" /><input type=\"hidden\" name=\"1\" />\n",
+            plain.trim_end()
+        )
+    );
+    *fields.borrow_mut() = Value::Text("x".into());
+    let html = form_html(&form, &BTreeMap::new(), &page, &mut 0).unwrap();
+    assert!(html.contains(&plain));
+}
+
+#[test]
+fn set_properties_takes_only_the_properties_it_is_given() {
+    let mut held = ContactForm {
+        form: "[text a]".into(),
+        additional_settings: "x: y".into(),
+        mail: Json::text("mail"),
+        ..ContactForm::default()
+    };
+    let before = held.clone();
+    held.set_properties(&Json::map(Vec::new()));
+    assert_eq!(held, before);
+    held.set_properties(&Json::map(Vec::from([
+        ("form", Json::text("[email b]")),
+        ("mail", Json::List(Vec::new())),
+        ("mail_2", Json::text("second")),
+        ("messages", Json::text("third")),
+        ("additional_settings", Json::text("")),
+        ("other", Json::text("left out")),
+    ])));
+    assert_eq!(held.form, "[email b]");
+    assert_eq!(
+        held.properties().encode(),
+        "{\"form\":\"[email b]\",\"mail\":[],\"mail_2\":\"second\",\"messages\":\"third\",\"additional_settings\":\"\"}"
+    );
 }

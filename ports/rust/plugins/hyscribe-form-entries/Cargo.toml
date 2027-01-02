@@ -27,8 +27,9 @@ crate-type = ["cdylib", "rlib"]
 # through serde's visitor.
 serde = { version = "=1.0.229", default-features = false, features = ["alloc"] }
 serde_json = { version = "=1.0.154", default-features = false, features = ["alloc"] }
-# Until the SDK is published, a checkout of HyScribe beside this repository.
-hyscribe-sdk = { path = "../../../../../HyScribe/crates/hyscribe-sdk" }
+# The workspace's: until the SDK is published, a checkout of HyScribe
+# beside this repository, through deps/HyScribe.
+hyscribe-sdk = { workspace = true }
 
 # The workspace's lints, with `unsafe_code` denied rather than forbidden:
 # the component's exports, which the SDK's `plugin!` writes for wasm32 only,

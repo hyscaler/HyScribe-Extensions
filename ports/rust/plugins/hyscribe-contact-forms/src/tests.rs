@@ -6,6 +6,8 @@ use hyscribe_sdk::test::Host;
 
 use super::*;
 
+mod tags;
+
 /// A golden's hex field as text.
 pub(crate) fn unhex(hex: &str) -> String {
     let bytes: Vec<u8> = (0..hex.len() / 2)
@@ -299,7 +301,9 @@ fn shortcodes_print_forms_as_php_prints_them() {
             forms[0].0,
             String::from("_form"),
         );
-        state.meta.insert(key, vec![Value::Text("[file f]".into())]);
+        state
+            .meta
+            .insert(key, vec![Value::Text("[captchac c]".into())]);
     };
     assert!(refused(&file), "a form the port cannot print");
     let feed = SHORTCODE_GOLDEN
@@ -311,4 +315,36 @@ fn shortcodes_print_forms_as_php_prints_them() {
     assert_eq!(answer, Ok(Value::Text(unhex(feed.unwrap()))));
     host.state(|state| state.refused.insert("is_feed".into()));
     assert!(ContactForm7::invoke(Cb::Shortcode as u32, vec![given]).is_err());
+}
+
+/// PHP's `[contact-form-7]` with the test add-on on the form's properties
+/// and hidden fields, `reference/addon-golden.php`.
+const ADDON_GOLDEN: &str = include_str!("../tests/golden/addon.tsv");
+
+#[test]
+fn other_extensions_change_a_form_as_php_lets_them() {
+    use std::{cell::RefCell, rc::Rc};
+    let host = Host::<ContactForm7>::new();
+    let (asked, log) = (
+        Rc::new(RefCell::new(String::new())),
+        rest::tests::Log::default(),
+    );
+    rest::tests::add_on(&host, &asked, &log);
+    rest::tests::forms_of(&host, ADDON_GOLDEN);
+    found_items(|found| *found = 0);
+    let mut cases = 0;
+    for line in ADDON_GOLDEN
+        .lines()
+        .filter(|line| line.starts_with("case\t"))
+    {
+        let f: Vec<&str> = line.split('\t').collect();
+        page_of_the_golden(&host, false);
+        let given = Value::Json(format!("{{\"id\":\"{}\"}}", f[1]));
+        let answer = ContactForm7::invoke(Cb::Shortcode as u32, vec![given]);
+        assert_eq!(answer, Ok(Value::Text(unhex(f[2]))), "{}", f[1]);
+        let php = unhex(f[3]);
+        assert_eq!(log.take(), php.lines().collect::<Vec<_>>(), "{}", f[1]);
+        cases += 1;
+    }
+    assert_eq!(cases, 3);
 }

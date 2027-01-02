@@ -5,8 +5,8 @@
 [extension]
 kind = "plugin"
 id = "hyscribe-cookie-notice"
-version = "3.1.22"
-sdk = "0.8"
+version = "3.1.22-1"
+sdk = "0.9"
 replaces = "cookie-notice/cookie-notice.php"
 replaces_versions = "=3.1.22"
 compatibility = "partial"
@@ -28,6 +28,8 @@ cookies = ["cookie_notice_accepted", "hu-consent"]
 read = ["cookie_notice_app_design"]
 
 [hooks]
-actions = ["wp_head", "wp_print_footer_scripts", "wp_footer", "login_footer", "wp_enqueue_scripts", "login_enqueue_scripts"]
+actions = ["wp_head", "wp_print_footer_scripts", "wp_footer", "wp_enqueue_scripts", "login_enqueue_scripts"]
 filters = ["body_class"]
 shortcodes = ["cookies_accepted", "cookies_revoke", "cookies_policy_link"]
+# The banner on the login screen: a sensitive hook since HyScribe 0.2.9.
+sensitive = ["login_footer"]

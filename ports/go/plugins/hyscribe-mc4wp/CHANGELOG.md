@@ -2,6 +2,15 @@
 
 Every release note of this port carries the credit line below.
 
+## 4.15.1-1 (unreleased)
+
+Drop-in port for MC4WP: Mailchimp for WordPress 4.15.1 by ibericode, GPL-3.0-or-later.
+
+- Asks for less: `date_format`, which every plugin may read, is no longer asked for.
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
+- The blocks render through their render callbacks alone, which HyScribe calls from v0.2.9 on, so the manifest no longer asks for the `render_block_mailchimp-for-wp/form` and `render_block_mailchimp-for-wp/campaigns` filters.
+- The forms' scripts, the email typo checker and the URL fields' script print on a block theme's pages too, as HyScribe fires `wp_footer` for extensions there from v0.2.9 on.
+
 ## 4.15.1 (Unreleased)
 
 Drop-in port for MC4WP: Mailchimp for WordPress 4.15.1 by ibericode, GPL-3.0-or-later.

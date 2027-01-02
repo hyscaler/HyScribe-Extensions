@@ -6,16 +6,18 @@
 [extension]
 kind = "theme"
 id = "oceanwp"
-version = "4.3.0"
-sdk = "0.8"
+version = "4.3.0-1"
+sdk = "0.9"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 
 [capabilities]
-options = [
-  "theme_mods_oceanwp", "oceanwp_theme_installed_version", "thread_comments", "page_comments", "require_name_email",
-  "page_for_posts", "page_on_front", "show_on_front", "permalink_structure", "oe_disable_edit_post_active_status",
-]
+# Written by the theme's version check, as PHP's setup writes it.
+options = ["oceanwp_theme_installed_version"]
+
+[options]
+# Only read, never written: the Customizer is not ported.
+read = ["theme_mods_oceanwp", "thread_comments", "page_comments", "require_name_email", "oe_disable_edit_post_active_status"]
 
 [meta]
 read = [

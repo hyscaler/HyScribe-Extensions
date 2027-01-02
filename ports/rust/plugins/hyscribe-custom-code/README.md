@@ -25,12 +25,12 @@ The port keeps the original's identifiers so a site moves between this port and 
 
 ## What it leaves out
 
-- The editor screens: the code editor with CodeMirror, its meta boxes, the Add Custom CSS, JS and HTML pages, the list columns, filters and sorting, the active toggle and the permalink. HyScribe's SDK does not yet let an extension add admin pages under a post type, meta boxes or list columns
+- The editor screens: the code editor with CodeMirror, its meta boxes, the Add Custom CSS, JS and HTML pages, the list columns, filters and sorting, the active toggle and the permalink. SDK 0.9 gives a plugin's post types their list screens with its own columns, which the port does not use yet, and serves no meta boxes
 - The settings page; `ccj_settings` is read, never written
-- Writing snippet files: the SDK has no file writes, so an internal snippet is printed from its post, and an external one is linked to the file the PHP plugin wrote. A snippet saved on HyScribe after a switch has no external file until it is saved again under PHP
+- Writing snippet files: the SDK writes no files where the PHP plugin keeps them (SDK 0.9's own files of an extension are kept from the web), so an internal snippet is printed from its post, and an external one is linked to the file the PHP plugin wrote. A snippet saved on HyScribe after a switch has no external file until it is saved again under PHP
 - The block editor's snippets (`block_css.css`, `block_js.js` and `enqueue_block_assets`): they need file writes and the block editor's asset hook
 - `flush_rewrite_rules()` on activation and the translations
-- What HyScribe does not fire yet: snippets on the login screen print once it fires `login_head` and `login_footer` to extensions, and front end footer and after `<body>` snippets print on a classic theme's pages but not yet on a block theme's, where HyScribe fires `wp_head` alone to extensions. Admin and login snippets after `<body>` (`admin_body_open`, `login_body_open`) are not hooked, as in PHP
+- Snippets on the login screen print once the site's owner approves `login_head` and `login_footer`, which HyScribe fires to extensions from v0.2.9 on as sensitive hooks. Front end footer and after `<body>` snippets print on block and classic themes' pages alike from v0.2.9 on. Admin and login snippets after `<body>` (`admin_body_open`, `login_body_open`) are not hooked, as in PHP
 - The role on a new HyScribe site: the original adds it only when the activating user can `update_plugins`, which HyScribe never grants (as PHP with `DISALLOW_FILE_MODS`), so activation adds nothing there; a site moved from PHP keeps the role it had
 
-Build the package with `build.sh [out folder]` (`CCJ_ZIP=<file>` reads the pinned archive from a file). Fuzz targets `code` and `json` (`cd fuzz && cargo +nightly fuzz run code`).
+Built for SDK 0.9 (`hyscribe:sdk@0.9.0`), so it needs HyScribe 0.2.9 or later. Build the package with `build.sh [out folder]` (`CCJ_ZIP=<file>` reads the pinned archive from a file). Fuzz targets `code` and `json` (`cd fuzz && cargo +nightly fuzz run code`).

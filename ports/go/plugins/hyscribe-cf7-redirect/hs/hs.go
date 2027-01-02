@@ -12,13 +12,19 @@ import (
 	"go.bytecodealliance.org/cm"
 	"hyscribe-cf7-redirect/internal/hyscribe/sdk/admin"
 	"hyscribe-cf7-redirect/internal/hyscribe/sdk/assets"
+	"hyscribe-cf7-redirect/internal/hyscribe/sdk/auth"
 	"hyscribe-cf7-redirect/internal/hyscribe/sdk/clock"
 	"hyscribe-cf7-redirect/internal/hyscribe/sdk/content"
 	"hyscribe-cf7-redirect/internal/hyscribe/sdk/context"
+	"hyscribe-cf7-redirect/internal/hyscribe/sdk/db"
 	"hyscribe-cf7-redirect/internal/hyscribe/sdk/guest"
 	"hyscribe-cf7-redirect/internal/hyscribe/sdk/hooks"
 	"hyscribe-cf7-redirect/internal/hyscribe/sdk/meta"
+	postwrites "hyscribe-cf7-redirect/internal/hyscribe/sdk/post-writes"
+	"hyscribe-cf7-redirect/internal/hyscribe/sdk/posts"
 	"hyscribe-cf7-redirect/internal/hyscribe/sdk/query"
+	"hyscribe-cf7-redirect/internal/hyscribe/sdk/random"
+	"hyscribe-cf7-redirect/internal/hyscribe/sdk/rewrite"
 	"hyscribe-cf7-redirect/internal/hyscribe/sdk/shortcodes"
 	"hyscribe-cf7-redirect/internal/hyscribe/sdk/superglobals"
 	"hyscribe-cf7-redirect/internal/hyscribe/sdk/types"
@@ -238,4 +244,132 @@ func AddMenuPage(parent, pageTitle, menuTitle, capability, slug string, cb uint3
 	}
 	return check(admin.AddPage(admin.Page{Parent: p, PageTitle: pageTitle, MenuTitle: menuTitle,
 		Capability: capability, Slug: slug, Callback: cb, Icon: icon, Position: cm.None[int32]()}))
+}
+
+// UpdatePostMeta is update_post_meta( $id, $key, $value ), which unslashes
+// the value as PHP does.
+func UpdatePostMeta(id int64, key string, value Value) error {
+	_, err := answer(meta.Update(types.ObjectKindPost, uint64(id), key, value, cm.None[Value]()))
+	return err
+}
+
+// DeletePostMeta is delete_post_meta( $id, $key ).
+func DeletePostMeta(id int64, key string) error {
+	_, err := answer(meta.Delete(types.ObjectKindPost, uint64(id), key, cm.None[Value]()))
+	return err
+}
+
+// Can is current_user_can( $capability, ...$args ).
+func Can(capability string, args ...Value) bool {
+	return auth.UserCan(capability, cm.ToList(args))
+}
+
+// CreateNonce is wp_create_nonce( $action ) of the current user.
+func CreateNonce(action string) string { return auth.CreateNonce(action) }
+
+// VerifyNonce is wp_verify_nonce( $nonce, $action ): false for a bad one.
+func VerifyNonce(nonce, action string) bool { return auth.VerifyNonce(nonce, action) > 0 }
+
+// PostJSON is $_POST as JSON, unslashed.
+func PostJSON() string {
+	raw, _ := answer(superglobals.Post())
+	return raw
+}
+
+// Server is $_SERVER[ $name ], "" where it is not set.
+func Server(name string) string {
+	o, err := answer(superglobals.Server(name))
+	if err != nil || o.Some() == nil {
+		return ""
+	}
+	return string(o.Some().Slice())
+}
+
+// Conditional is a conditional tag by its name: is_admin, wp_doing_ajax.
+func Conditional(name string) bool {
+	is, err := answer(context.Conditional(name, cm.ToList([]Value(nil))))
+	return err == nil && is
+}
+
+// Insert is wp_insert_post( $postarr ), $postarr as JSON and slashed: the
+// new post's ID.
+func Insert(postarr string) (int64, error) {
+	id, err := answer(posts.Insert(postarr))
+	return int64(id), err
+}
+
+// UpdatePost is wp_update_post( $postarr ), $postarr as JSON and slashed.
+func UpdatePost(postarr string) error {
+	_, err := answer(postwrites.Update(postarr))
+	return err
+}
+
+// Trash is wp_trash_post( $id ): whether it trashed the post.
+func Trash(id int64) bool {
+	done, err := answer(postwrites.Trash(uint64(id)))
+	return err == nil && done
+}
+
+// Rand is a random number from min to max, from the host's source.
+func Rand(min, max int64) int64 {
+	n, err := answer(random.WpRand(min, max))
+	if err != nil {
+		return min
+	}
+	return n
+}
+
+// Prefix is $wpdb->prefix.
+func Prefix() string {
+	p, _ := answer(db.Prefix())
+	return p
+}
+
+// Query is $wpdb->query() of a statement prepared with its values: the
+// rows, each value its text.
+func Query(statement string, args ...Value) ([][]string, error) {
+	values := cm.None[cm.List[Value]]()
+	if len(args) > 0 {
+		values = cm.Some(cm.ToList(args))
+	}
+	pieces := []db.Piece{{F0: statement, F1: values}}
+	a, err := answer(db.Query(cm.ToList(pieces)))
+	if err != nil {
+		return nil, err
+	}
+	if why := a.F5.Some(); why != nil {
+		return nil, errors.New(*why)
+	}
+	var rows [][]string
+	for _, r := range a.F2.Slice() {
+		var cells []string
+		for _, cell := range r.Slice() {
+			if v := cell.Some(); v != nil {
+				cells = append(cells, string(v.Slice()))
+			} else {
+				cells = append(cells, "")
+			}
+		}
+		rows = append(rows, cells)
+	}
+	return rows, nil
+}
+
+// Respond is status_header( $status ), each header, the body and exit.
+func Respond(status uint16, contentType, body string) error {
+	headers := []rewrite.Header{{"Content-Type", contentType}}
+	return check(rewrite.Respond(status, cm.ToList(headers), cm.ToList([]byte(body))))
+}
+
+// NotHandled is HyScribe's answer to a request the port leaves to PHP:
+// its 501 page, never cached.
+func NotHandled() error {
+	page, err := Get("not_handled_page")
+	if err != nil {
+		return err
+	}
+	headers := []rewrite.Header{{"Content-Type", "text/html; charset=UTF-8"},
+		{"Expires", "Wed, 11 Jan 1984 05:00:00 GMT"},
+		{"Cache-Control", "no-cache, must-revalidate, max-age=0, no-store, private"}}
+	return check(rewrite.Respond(501, cm.ToList(headers), cm.ToList([]byte(page.F3))))
 }

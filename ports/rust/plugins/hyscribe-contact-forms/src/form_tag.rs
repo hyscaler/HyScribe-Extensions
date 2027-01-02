@@ -9,9 +9,11 @@ use alloc::boxed::Box;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
+use crate::json::Json;
 use crate::text::{is_ws, sanitize_html_class, strip_ws, trim, truthy};
 
-/// A feature a form-tag type is registered with.
+/// A feature a form-tag type is registered with, as
+/// `wpcf7_add_form_tag()` takes its `$features`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Feature {
     /// `name-attr`: its first option is its name.
@@ -20,35 +22,75 @@ pub enum Feature {
     Block,
     /// `singular`: only the first of its base type counts.
     Singular,
+    /// `selectable-values`: its posted value is a list, through its pipes.
+    SelectableValues,
+    /// `multiple-controls-container`, which only the configuration
+    /// validator reads.
+    MultipleControls,
+    /// `zero-controls-container`, which only the configuration validator
+    /// and a mail-tag's form-tag read.
+    ZeroControls,
+    /// `not-for-mail`: no mail-tag, and its posted value kept as posted.
+    NotForMail,
+    /// `do-not-store`, which only Flamingo reads.
+    DoNotStore,
+    /// `file-uploading`: an uploaded file.
+    FileUploading,
 }
 
-/// The form-tag types Contact Form 7 6.2.6 registers, in order, with the
-/// features the scanner reads.
+impl Feature {
+    /// The feature `name` names, none for one Contact Form 7 does not know.
+    fn named(name: &str) -> Option<Feature> {
+        Some(match name {
+            "name-attr" => Feature::NameAttr,
+            "display-block" | "display-hidden" => Feature::Block,
+            "singular" => Feature::Singular,
+            "selectable-values" => Feature::SelectableValues,
+            "multiple-controls-container" => Feature::MultipleControls,
+            "zero-controls-container" => Feature::ZeroControls,
+            "not-for-mail" => Feature::NotForMail,
+            "do-not-store" => Feature::DoNotStore,
+            "file-uploading" => Feature::FileUploading,
+            _ => return None,
+        })
+    }
+
+    /// The feature's bit.
+    fn bit(self) -> u16 {
+        1 << (self as u16)
+    }
+}
+
+/// The form-tag types Contact Form 7 6.2.6 registers, in order, with their
+/// features.
 pub const TYPES: [(&str, &[Feature]); 35] = {
-    use Feature::{Block, NameAttr, Singular};
+    use Feature::{
+        Block, DoNotStore, FileUploading, MultipleControls, NameAttr, NotForMail,
+        SelectableValues as Selectable, Singular, ZeroControls,
+    };
     [
-        ("acceptance", &[NameAttr]),
-        ("checkbox", &[NameAttr]),
-        ("checkbox*", &[NameAttr]),
-        ("radio", &[NameAttr]),
-        ("count", &[NameAttr]),
+        ("acceptance", &[NameAttr, Selectable]),
+        ("checkbox", &[NameAttr, Selectable, MultipleControls]),
+        ("checkbox*", &[NameAttr, Selectable, MultipleControls]),
+        ("radio", &[NameAttr, Selectable, MultipleControls]),
+        ("count", &[NameAttr, ZeroControls, NotForMail]),
         ("date", &[NameAttr]),
         ("date*", &[NameAttr]),
-        ("file", &[NameAttr]),
-        ("file*", &[NameAttr]),
+        ("file", &[NameAttr, FileUploading]),
+        ("file*", &[NameAttr, FileUploading]),
         ("hidden", &[NameAttr, Block]),
         ("number", &[NameAttr]),
         ("number*", &[NameAttr]),
         ("range", &[NameAttr]),
         ("range*", &[NameAttr]),
-        ("quiz", &[NameAttr]),
-        ("captchac", &[NameAttr]),
-        ("captchar", &[NameAttr]),
-        ("reflection", &[NameAttr, Block]),
-        ("output", &[NameAttr]),
+        ("quiz", &[NameAttr, NotForMail, DoNotStore]),
+        ("captchac", &[NameAttr, ZeroControls, NotForMail]),
+        ("captchar", &[NameAttr, NotForMail, DoNotStore]),
+        ("reflection", &[NameAttr, Block, NotForMail]),
+        ("output", &[NameAttr, NotForMail]),
         ("response", &[Block]),
-        ("select", &[NameAttr]),
-        ("select*", &[NameAttr]),
+        ("select", &[NameAttr, Selectable]),
+        ("select*", &[NameAttr, Selectable]),
         ("stripe", &[Block, Singular]),
         ("submit", &[]),
         ("text", &[NameAttr]),
@@ -65,11 +107,181 @@ pub const TYPES: [(&str, &[Feature]); 35] = {
     ]
 };
 
-/// `wpcf7_form_tag_supports( $type, $feature )`.
+/// Whether `kind` is one of Contact Form 7's own types.
+pub(crate) fn is_builtin(kind: &str) -> bool {
+    TYPES.iter().any(|(known, _)| *known == kind)
+}
+
+/// The form-tag types other extensions add, after Contact Form 7's: each
+/// one's name and its features' bits.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Added(Vec<(String, u16)>);
+
+/// The most types other extensions add in a request.
+const MOST_ADDED: usize = 64;
+
+/// The room the request's added types are kept in, as `Added::encode()`
+/// writes them.
+const ADDED_ROOM: usize = 4096;
+
+#[cfg(not(test))]
+static ADDED: crate::posted::Held<ADDED_ROOM> = crate::posted::Held::new();
+
+#[cfg(not(test))]
+fn added_held<R>(read: impl FnOnce(&crate::posted::Held<ADDED_ROOM>) -> R) -> R {
+    read(&ADDED)
+}
+
+// Tests run in threads of one process: each keeps its own.
+#[cfg(test)]
+std::thread_local! {
+    static ADDED: crate::posted::Held<ADDED_ROOM> = const { crate::posted::Held::new() };
+}
+
+#[cfg(test)]
+fn added_held<R>(read: impl FnOnce(&crate::posted::Held<ADDED_ROOM>) -> R) -> R {
+    ADDED.with(read)
+}
+
+/// The types added are asked for again, as a new request asks.
+#[cfg(test)]
+pub(crate) fn forget_added() {
+    added_held(crate::posted::Held::clear);
+}
+
+/// `WPCF7_FormTagsManager::sanitize_tag_type( $tag_type )`.
+fn sanitize_tag_type(kind: &str) -> String {
+    let mut out = String::with_capacity(kind.len());
+    let mut run = false;
+    for c in kind.chars() {
+        let kept = c.is_ascii_alphanumeric() || c == '_' || c == '*';
+        match (kept, run) {
+            (true, _) => out.push(c),
+            (false, false) => out.push('_'),
+            (false, true) => {}
+        }
+        run = !kept;
+    }
+    out.trim_end_matches('_').to_ascii_lowercase()
+}
+
+impl Added {
+    /// The types of `hyscribe_wpcf7_form_tag_types`' answer, `{type:
+    /// {feature: on}}`, `true` standing for `name-attr` as it does for
+    /// `wpcf7_add_form_tag()`: each name sanitized as Contact Form 7
+    /// sanitizes it, a feature on when PHP's `array_filter()` keeps it,
+    /// and a name Contact Form 7 or an earlier entry has left out.
+    pub(crate) fn of(answer: &Json) -> Added {
+        let Json::Map(entries) = answer else {
+            return Added::default();
+        };
+        let mut types: Vec<(String, u16)> = Vec::new();
+        for (name, features) in entries {
+            let name = sanitize_tag_type(name);
+            let taken = is_builtin(&name) || types.iter().any(|(held, _)| *held == name);
+            if name.is_empty() || taken || types.len() == MOST_ADDED {
+                continue;
+            }
+            let bits = match features {
+                Json::Bool(true) => Feature::NameAttr.bit(),
+                Json::Map(features) => features
+                    .iter()
+                    .filter(|(_, on)| on.truthy())
+                    .filter_map(|(feature, _)| Feature::named(feature))
+                    .fold(0, |bits, feature| bits | feature.bit()),
+                _ => 0,
+            };
+            types.push((name, bits));
+        }
+        Added(types)
+    }
+
+    /// The types as they are kept: a line of each name and bits.
+    fn encode(&self) -> String {
+        let mut out = String::from("+");
+        for (name, bits) in &self.0 {
+            let line = alloc::format!("\n{name}\t{bits}");
+            if out.len() + line.len() > ADDED_ROOM {
+                break;
+            }
+            out.push_str(&line);
+        }
+        out
+    }
+
+    /// The types `encode()` kept, none when nothing is kept.
+    fn decode(kept: &str) -> Option<Added> {
+        let lines = kept.strip_prefix('+')?.split('\n').skip(1);
+        let types = lines.filter_map(|line| {
+            let (name, bits) = line.split_once('\t')?;
+            Some((String::from(name), bits.parse().ok()?))
+        });
+        Some(Added(types.collect()))
+    }
+
+    /// The request's types: `hyscribe_wpcf7_form_tag_types` asked once,
+    /// where `wpcf7_init` lets other plugins add theirs, from an empty
+    /// object. Other extensions cannot hand Contact Form 7 a callback, so
+    /// the types are named here and printed through
+    /// `hyscribe_wpcf7_form_tag_html`.
+    pub(crate) fn request() -> Added {
+        if let Some(added) = added_held(|held| Added::decode(&held.get())) {
+            return added;
+        }
+        let empty = hyscribe_sdk::Value::Json("{}".into());
+        let answer = hyscribe_sdk::hooks::filter::<crate::ContactForm7>(
+            "hyscribe_wpcf7_form_tag_types",
+            empty,
+            &[],
+        );
+        let answer = match answer {
+            hyscribe_sdk::Value::Json(json) => Json::parse(&json).unwrap_or_default(),
+            _ => Json::Null,
+        };
+        let mut added = Added::of(&answer);
+        added.serve(&crate::services::Services::read().unwrap_or_default());
+        let kept = added.encode();
+        // `encode()` keeps within the room.
+        let _kept = added_held(|held| held.put(&kept));
+        Added::decode(&kept).unwrap_or_default()
+    }
+
+    /// The types the services register at `wpcf7_init`: `recaptcha`, a
+    /// block, while reCAPTCHA is active, ahead of another extension's, and
+    /// `turnstile` singular while Turnstile is.
+    fn serve(&mut self, services: &crate::services::Services) {
+        if services.recaptcha.is_some() {
+            self.0.retain(|(name, _)| name != "recaptcha");
+            self.0.insert(0, ("recaptcha".into(), Feature::Block.bit()));
+        }
+        if services.turnstile.is_some() {
+            self.0.push(("turnstile".into(), Feature::Singular.bit()));
+        }
+    }
+
+    /// `tag_type_supports( $type, $feature )` of a type this adds.
+    fn supports(&self, kind: &str, feature: Feature) -> bool {
+        let bits = self.0.iter().find(|(name, _)| name == kind);
+        bits.is_some_and(|(_, bits)| bits & feature.bit() != 0)
+    }
+
+    /// Every type's name the scanner matches: Contact Form 7's, then these.
+    fn kinds(&self) -> Vec<&str> {
+        let own = TYPES.iter().map(|(kind, _)| *kind);
+        let added = self.0.iter().map(|(name, _)| name.as_str());
+        own.chain(added.filter(|name| !is_builtin(name))).collect()
+    }
+}
+
+/// `wpcf7_form_tag_supports( $type, $feature )`, over Contact Form 7's
+/// types and those the request adds.
 pub fn supports(kind: &str, feature: Feature) -> bool {
-    TYPES
-        .iter()
-        .any(|(known, features)| *known == kind && features.contains(&feature))
+    supported(kind, feature, &Added::request())
+}
+
+fn supported(kind: &str, feature: Feature, added: &Added) -> bool {
+    let own = TYPES.iter().find(|(known, _)| *known == kind);
+    own.is_some_and(|(_, features)| features.contains(&feature)) || added.supports(kind, feature)
 }
 
 /// A `WPCF7_FormTag`.
@@ -156,19 +368,19 @@ fn after_type(text: &str, at: usize) -> Option<(&str, usize)> {
     }
 }
 
-/// `tag_regex()` tried at `start` with its leading `\[?` taken or not.
-fn match_at(text: &str, start: usize, opened: bool) -> Option<Found<'_>> {
+/// `tag_regex()` of the types `kinds` tried at `start` with its leading
+/// `\[?` taken or not.
+fn match_at<'a>(text: &'a str, start: usize, opened: bool, kinds: &[&str]) -> Option<Found<'a>> {
     let open = start + usize::from(opened);
     let after = text.get(open..)?;
     let after = after.strip_prefix('[')?;
     if opened && text.as_bytes().get(start) != Some(&b'[') {
         return None;
     }
-    let (kind, (attr, end)) = TYPES.iter().find_map(|(kind, _)| {
-        after
-            .strip_prefix(kind)
-            .and_then(|_| after_type(text, open + 1 + kind.len()))
-            .map(|rest| (*kind, rest))
+    let (kind, (attr, end)) = kinds.iter().find_map(|kind| {
+        let at = open + 1 + kind.len();
+        let matched = after.strip_prefix(kind).and(text.get(open + 1..at))?;
+        after_type(text, at).map(|rest| (matched, rest))
     })?;
     let mut end = end;
     let mut content = "";
@@ -196,13 +408,15 @@ fn match_at(text: &str, start: usize, opened: bool) -> Option<Found<'_>> {
     })
 }
 
-/// Every match of `tag_regex()` in `text`, left to right, as
-/// `preg_replace_callback()` finds them.
-fn find_all(text: &str) -> Vec<Found<'_>> {
+/// Every match of `tag_regex()` of Contact Form 7's types and those
+/// `added` in `text`, left to right, as `preg_replace_callback()` finds
+/// them.
+fn find_all<'a>(text: &'a str, added: &Added) -> Vec<Found<'a>> {
+    let kinds = added.kinds();
     let mut found = Vec::new();
     let mut at = 0;
     while let Some(c) = char_at(text, at) {
-        let here = match_at(text, at, true).or_else(|| match_at(text, at, false));
+        let here = match_at(text, at, true, &kinds).or_else(|| match_at(text, at, false, &kinds));
         match here {
             Some(hit) => {
                 at = hit.end;
@@ -234,10 +448,11 @@ pub enum Piece<'a> {
 /// between the form-tags, `[[...]]` unwrapped and an invalid form-tag
 /// kept as text.
 pub fn pieces(text: &str) -> Vec<Piece<'_>> {
+    let added = Added::request();
     let mut pieces = Vec::new();
     let mut taken: Vec<FormTag> = Vec::new();
     let mut at = 0;
-    for found in find_all(text) {
+    for found in find_all(text, &added) {
         pieces.push(Piece::Text(text.get(at..found.start).unwrap_or_default()));
         at = found.end;
         let whole = text.get(found.start..found.end).unwrap_or_default();
@@ -246,13 +461,13 @@ pub fn pieces(text: &str) -> Vec<Piece<'_>> {
             pieces.push(Piece::Text(inner));
             continue;
         }
-        let singular = supports(found.kind, Feature::Singular);
+        let singular = supported(found.kind, Feature::Singular, &added);
         let basetype = found.kind.trim_matches('*');
         if singular && taken.iter().any(|tag| tag.basetype == basetype) {
             pieces.push(Piece::Text(whole));
             continue;
         }
-        match scanned(&found) {
+        match scanned(&found, &added) {
             Some(tag) => {
                 taken.push(tag.clone());
                 pieces.push(Piece::Tag {
@@ -270,16 +485,17 @@ pub fn pieces(text: &str) -> Vec<Piece<'_>> {
 }
 
 /// What `replace_with_placeholders()` puts placeholders for: the text
-/// between matches with no type, each match with its type, and `[[...]]`
-/// kept as text.
-pub(crate) fn matches(text: &str) -> Vec<(&str, Option<&str>)> {
+/// between matches with no placeholder, each match with whether its type
+/// is a block's, and `[[...]]` kept as text.
+pub(crate) fn matches(text: &str) -> Vec<(&str, Option<bool>)> {
+    let added = Added::request();
     let mut out = Vec::new();
     let mut at = 0;
-    for found in find_all(text) {
+    for found in find_all(text, &added) {
         out.push((text.get(at..found.start).unwrap_or_default(), None));
         let whole = text.get(found.start..found.end).unwrap_or_default();
-        let kind = (!(found.opened && found.closed)).then_some(found.kind);
-        out.push((whole, kind));
+        let block = supported(found.kind, Feature::Block, &added);
+        out.push((whole, (!(found.opened && found.closed)).then_some(block)));
         at = found.end;
     }
     out.push((text.get(at..).unwrap_or_default(), None));
@@ -296,14 +512,15 @@ pub fn scan(text: &str) -> Vec<FormTag> {
 }
 
 /// `scan_callback()`'s form-tag, none for an invalid one.
-fn scanned(found: &Found<'_>) -> Option<FormTag> {
+fn scanned(found: &Found<'_>, added: &Added) -> Option<FormTag> {
     let mut tag = FormTag {
         kind: found.kind.into(),
         basetype: found.kind.trim_matches('*').into(),
         ..FormTag::default()
     };
     let attr = parse_atts(found.attr);
-    if supports(found.kind, Feature::NameAttr) {
+    let named = supported(found.kind, Feature::NameAttr, added);
+    if named {
         let (options, _) = attr.as_ref().ok()?;
         let raw_name = options.first().cloned().unwrap_or_default();
         if !is_name(&raw_name) {
@@ -314,7 +531,7 @@ fn scanned(found: &Found<'_>) -> Option<FormTag> {
     }
     match attr {
         Ok((mut options, raw_values)) => {
-            if supports(found.kind, Feature::NameAttr) {
+            if named {
                 options.remove(0);
             }
             let pipes: Vec<(String, String)> = raw_values.iter().map(|text| pipe(text)).collect();
@@ -465,6 +682,8 @@ pub(crate) enum Pattern {
     SignedNum,
     /// The autocomplete option's `[-0-9a-zA-Z|]+`.
     Autocomplete,
+    /// The file field's `capture` option, `(user|environment)` without case.
+    Capture,
 }
 
 fn digits(text: &str) -> bool {
@@ -491,6 +710,9 @@ impl Pattern {
                 // An empty one gives no token, as no match gives none.
                 let ok = |b: u8| b.is_ascii_alphanumeric() || b == b'-' || b == b'|';
                 text.bytes().all(ok)
+            }
+            Pattern::Capture => {
+                text.eq_ignore_ascii_case("user") || text.eq_ignore_ascii_case("environment")
             }
         }
     }
@@ -622,6 +844,23 @@ impl FormTag {
             .unwrap_or_else(|| default.into())
     }
 
+    /// `get_limit_option()`: the first `limit:` option in bytes, `kb` and
+    /// `mb` as 1024 and 1048576 of them, 1048576 without one; none past
+    /// PHP's integers, where it makes a float.
+    pub(crate) fn get_limit_option(&self) -> Option<u64> {
+        let Some((digits, unit)) = self.options.iter().find_map(|option| limit(option)) else {
+            return Some(1_048_576);
+        };
+        let size: u64 = digits.parse().unwrap_or(u64::MAX).min(i64::MAX as u64);
+        let factor = match unit.to_ascii_lowercase().as_str() {
+            "kb" => 1024,
+            "mb" => 1_048_576,
+            _ => 1,
+        };
+        size.checked_mul(factor)
+            .filter(|size| *size <= i64::MAX as u64)
+    }
+
     /// The `maxlength` and `minlength` attributes, both left out when the
     /// first is smaller.
     pub(crate) fn lengths(&self, max_default: Option<&str>) -> (Option<String>, Option<String>) {
@@ -634,6 +873,20 @@ impl FormTag {
             _ => (max, min),
         }
     }
+}
+
+/// `/^limit:([1-9][0-9]*)([kKmM]?[bB])?$/`: the size and its unit.
+fn limit(option: &str) -> Option<(&str, &str)> {
+    let rest = option.strip_prefix("limit:")?;
+    let end = rest
+        .find(|c: char| !c.is_ascii_digit())
+        .unwrap_or(rest.len());
+    let (digits, unit) = rest.split_at(end);
+    let unit_ok = matches!(
+        unit.as_bytes(),
+        [] | [b'b' | b'B'] | [b'k' | b'K' | b'm' | b'M', b'b' | b'B']
+    );
+    (digits.starts_with(|c: char| ('1'..='9').contains(&c)) && unit_ok).then_some((digits, unit))
 }
 
 /// `/^[a-z]+(?:-[0-9a-z]+)*$/`.

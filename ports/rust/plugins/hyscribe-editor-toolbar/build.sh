@@ -14,7 +14,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../../.." && pwd)
 slug=tinymce-advanced
 version=5.10.1
-sha=3f3447ed2d29e63e4cfbdd70fb4be9cac032d2103365a499e23726b72ec56a5b
+sha=d82aed60e1898756d9b0d5cc74d7ed05d2414d3e733f140c6d0a6ebdf0e74181
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -57,6 +57,8 @@ cp -R "$work/archive/$slug/mce" "$package/public/mce"
 mkdir -p "$out"
 hyx="$(cd "$out" && pwd)/hyscribe-editor-toolbar-$version.hyx"
 rm -f "$hyx"
+# Every file dated SOURCE_DATE_EPOCH, 1980 by default, so two builds match.
+find "$package" -exec touch -d "@${SOURCE_DATE_EPOCH:-315532800}" {} +
 # No folder entries and no extra attributes: only the files.
-(cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE LICENSE-TinyMCE.txt public)
+(cd "$package" && TZ=UTC zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE LICENSE-TinyMCE.txt public)
 echo "$hyx"

@@ -18,7 +18,7 @@ This port is independent. It is not made, endorsed, sponsored or supported by WP
 
 ## What is ported
 
-Royal Elementor Kit 1.0.152's front end as a theme component (SDK 0.8, `hyscribe:sdk@0.8.0`), its logic in the package `rek` and checked against PHP Royal Elementor Kit 1.0.152 on WordPress 7.2.
+Royal Elementor Kit 1.0.152's front end as a theme component (SDK 0.9, `hyscribe:sdk@0.9.0`, so it needs HyScribe 0.2.9 or later), its logic in the package `rek` and checked against PHP Royal Elementor Kit 1.0.152 on WordPress 7.2.
 
 - The eight template files: `index.php` (also the home, archives, search and the empty results with the search form), `single.php`, `page.php`, `404.php`, `header.php`, `footer.php`, `comments.php` and `sidebar.php`, byte for byte as PHP prints them, with the files' CRLF line endings.
 - Theme setup on `after_setup_theme`: the supports `automatic-feed-links`, `title-tag`, `post-thumbnails`, `custom-logo` (100 by 350, flexible), `custom-header`, `custom-background` (no default colour), `html5` (comment form, comment list, gallery, caption), `responsive-embeds`, `align-wide` and the four WooCommerce supports, `$content_width` 960 and the menu location `main` ("Main Menu").
@@ -43,7 +43,7 @@ Royal Elementor Kit 1.0.152's front end as a theme component (SDK 0.8, `hyscribe
 
 ## Hosts
 
-Tested end to end on HyScribe 0.2.8 (unpacked into `hyscribe/themes/royal-elementor-kit/` and approved by hand, as 0.2.8 installs no theme package), beside PHP over the same default install and Theme Test Data databases, in 8 stored states on each (160 pages). On the 48 pages that rendered (the 404 page, the empty search, and pages without comments, with and without a logo, a menu, a header image and a background) the theme's markup matched PHP's line for line; what differs is the host's: core's block styles, the custom background's style and body class, the EditURI link and generator tag, and the uploads and theme URLs, which follow the `siteurl` option where the PHP oracle sets `WP_SITEURL`. On 0.2.8 the post listings and posts stop at `the_time()`, and pages with comments at `post_password_required()`; `comments_popup_link()`, `comments_number()`, `get_comment_pages_count()`, the comment page links, `the_author_posts_link()` and `comment_form()` with the theme's fields are not served there either. These are the host's.
+Tested end to end on HyScribe 0.2.8 (unpacked into `hyscribe/themes/royal-elementor-kit/` and approved by hand, as 0.2.8 installs no theme package, where HyScribe 0.2.9 and later install it with `hyscribe theme install`), beside PHP over the same default install and Theme Test Data databases, in 8 stored states on each (160 pages). On the 48 pages that rendered (the 404 page, the empty search, and pages without comments, with and without a logo, a menu, a header image and a background) the theme's markup matched PHP's line for line; what differs is the host's: core's block styles, the custom background's style and body class, the EditURI link and generator tag, and the uploads and theme URLs, which follow the `siteurl` option where the PHP oracle sets `WP_SITEURL`. On 0.2.8 the post listings and posts stop at `the_time()`, and pages with comments at `post_password_required()`; `comments_popup_link()`, `comments_number()`, `get_comment_pages_count()`, the comment page links, `the_author_posts_link()` and `comment_form()` with the theme's fields are not served there either. These are the host's.
 
 ## Building and testing
 

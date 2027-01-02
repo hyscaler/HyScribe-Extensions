@@ -264,3 +264,19 @@ func TestGMTIsWrittenOut(t *testing.T) {
 		t.Errorf("got %s", got)
 	}
 }
+
+func TestOrderIDs(t *testing.T) {
+	got := orderIDs("post[]=3&post[]=1&x=9&y[k]=4&post[]=5&z[a][b]=6&w[=7&[]=8&post[0]=2")
+	want := []Value{Str("2"), Str("1"), Str("5"), Str("4"), ArrV(NewArray())}
+	if jsonOf(t, listOfValues(got)) != jsonOf(t, listOfValues(want)) {
+		t.Errorf("%s", jsonOf(t, listOfValues(got)))
+	}
+}
+
+func listOfValues(vs []Value) Value {
+	a := NewArray()
+	for _, v := range vs {
+		a.Append(v)
+	}
+	return ArrV(a)
+}

@@ -1,0 +1,2176 @@
+{
+    "tree": {
+        "Global": {
+            "title": "Global settings",
+            "backwardcompatible": true,
+            "input": "deep",
+            "hide": true,
+            "options": {
+                "Enable": {
+                    "title": "Enable",
+                    "slug": "enable-settings-section",
+                    "input": "multiple",
+                    "hide": true,
+                    "options": {
+                        "IMG": {
+                            "id": "fancybox_enableImg",
+                            "title": "Enable for Images",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "default": "1"
+                        },
+                        "Inline": {
+                            "id": "fancybox_enableInline",
+                            "title": "Enable for Inline Content",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "default": ""
+                        },
+                        "PDF": {
+                            "id": "fancybox_enablePDF",
+                            "title": "Enable for PDFs",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "default": ""
+                        },
+                        "SWF": {
+                            "id": "fancybox_enableSWF",
+                            "title": "Enable for SWFs",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "default": "",
+                            "exclude": [
+                                "classic",
+                                "fancybox2"
+                            ]
+                        },
+                        "SVG": {
+                            "id": "fancybox_enableSVG",
+                            "title": "Enable for SVGs",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "default": ""
+                        },
+                        "VideoPress": {
+                            "id": "",
+                            "title": "Enable for VideoPress",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "default": "",
+                            "status": "disabled",
+                            "description": "<a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                        },
+                        "YouTube": {
+                            "id": "fancybox_enableYoutube",
+                            "title": "Enable for Youtube",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "default": ""
+                        },
+                        "Vimeo": {
+                            "id": "fancybox_enableVimeo",
+                            "title": "Enable for Vimeo",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "default": ""
+                        },
+                        "Dailymotion": {
+                            "id": "fancybox_enableDailymotion",
+                            "title": "Enable for Dailymotion",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "default": ""
+                        },
+                        "iFrame": {
+                            "id": "fancybox_enableiFrame",
+                            "title": "Enable for iFrames",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "default": ""
+                        }
+                    },
+                    "description": ""
+                },
+                "Window": {
+                    "title": "Window Appearance",
+                    "slug": "window-settings-section",
+                    "input": "multiple",
+                    "hide": true,
+                    "options": {
+                        "autoScale": {
+                            "id": "fancybox_autoScale",
+                            "title": "Auto scale to fit",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "noquotes": true,
+                            "fancybox_name": "fitToView",
+                            "default": "1",
+                            "description": "Scale large content down to fit in the browser viewport."
+                        },
+                        "showCloseButton": {
+                            "id": "fancybox_showCloseButton",
+                            "title": "Show close button",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "fancybox2_name": "closeBtn",
+                            "noquotes": true,
+                            "default": "1",
+                            "description": "Show the (X) close button"
+                        },
+                        "width": {
+                            "id": "fancybox_width",
+                            "title": "Window width",
+                            "label_for": "fancybox_width",
+                            "input": "text",
+                            "sanitize_callback": "intval",
+                            "default": "560",
+                            "description": "Default of 560 ussed if not set or cannot be determined automatically."
+                        },
+                        "height": {
+                            "id": "fancybox_height",
+                            "title": "Window height",
+                            "label_for": "fancybox_height",
+                            "input": "text",
+                            "sanitize_callback": "intval",
+                            "default": "340",
+                            "description": "Default of 340 ussed if not set or cannot be determined automatically."
+                        },
+                        "margin": {
+                            "id": "fancybox_margin",
+                            "title": "Window margin",
+                            "label_for": "fancybox_margin",
+                            "input": "number",
+                            "step": "1",
+                            "min": "0",
+                            "max": "300",
+                            "sanitize_callback": [
+                                "easyFancyBox_Admin",
+                                "sanitize_number"
+                            ],
+                            "default": "20",
+                            "description": "Default: 20"
+                        },
+                        "pixelRatio": {
+                            "id": "fancybox_pixelRatio",
+                            "title": "Adjust images for retina",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "default": "0",
+                            "exclude": [
+                                "classic",
+                                "legacy"
+                            ],
+                            "description": "When enabled, the pixel ratio of retina displays will apply and images may appear smaller but sharper."
+                        },
+                        "backgroundColor": {
+                            "id": "fancybox_backgroundColor",
+                            "hide": true,
+                            "title": "Window background color",
+                            "label_for": "fancybox_backgroundColor",
+                            "input": "text",
+                            "sanitize_callback": "sanitize_hex_color",
+                            "status": "disabled",
+                            "default": "#ffffff",
+                            "description": "<a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                        },
+                        "paddingColor": {
+                            "id": "fancybox_paddingColor",
+                            "hide": true,
+                            "title": "Border color",
+                            "label_for": "fancybox_paddingColor",
+                            "input": "text",
+                            "sanitize_callback": [
+                                "easyFancyBox_Admin",
+                                "colorval"
+                            ],
+                            "default": "#ffffff",
+                            "description": "Use RGBA notation for semi-transparent borders. Example: rgba(10,10,30,0.7)"
+                        },
+                        "padding": {
+                            "id": "fancybox_padding",
+                            "title": "Border width",
+                            "label_for": "fancybox_padding",
+                            "input": "number",
+                            "step": "1",
+                            "min": "0",
+                            "max": "100",
+                            "sanitize_callback": [
+                                "easyFancyBox_Admin",
+                                "sanitize_number"
+                            ],
+                            "default": "10",
+                            "description": "Default: 10"
+                        },
+                        "borderRadius": {
+                            "id": "fancybox_borderRadius",
+                            "hide": true,
+                            "title": "Border radius",
+                            "label_for": "fancybox_borderRadius",
+                            "input": "number",
+                            "step": "1",
+                            "min": "0",
+                            "max": "99",
+                            "sanitize_callback": [
+                                "easyFancyBox_Admin",
+                                "sanitize_number"
+                            ],
+                            "status": "disabled",
+                            "default": "0",
+                            "description": "<a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                        },
+                        "titleColor": {
+                            "id": "fancybox_titleColor",
+                            "hide": true,
+                            "title": "Title color",
+                            "label_for": "fancybox_titleColor",
+                            "input": "text",
+                            "sanitize_callback": "sanitize_hex_color",
+                            "default": "#fff",
+                            "description": ""
+                        },
+                        "textColor": {
+                            "id": "fancybox_textColor",
+                            "hide": true,
+                            "title": "Text color",
+                            "label_for": "fancybox_textColor",
+                            "input": "text",
+                            "sanitize_callback": "sanitize_hex_color",
+                            "status": "disabled",
+                            "default": "#000000",
+                            "description": "<a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                        },
+                        "centerOnScroll": {
+                            "id": "fancybox_centerOnScroll",
+                            "title": "Center when scrolling",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "noquotes": true,
+                            "default": "",
+                            "exclude": [
+                                "classic",
+                                "fancybox2"
+                            ],
+                            "description": "Disabled on touch devices and when content might be larger than the viewport."
+                        },
+                        "enableEscapeButton": {
+                            "id": "fancybox_enableEscapeButton",
+                            "title": "Enable ESC key",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "noquotes": true,
+                            "fancybox2_hide": true,
+                            "default": "1",
+                            "description": "Esc key closes FancyBox"
+                        },
+                        "speedIn": {
+                            "id": "fancybox_speedIn",
+                            "title": "Opening speed",
+                            "label_for": "fancybox_speedIn",
+                            "input": "number",
+                            "fancybox2_name": "openSpeed",
+                            "step": "100",
+                            "min": "0",
+                            "max": "6000",
+                            "sanitize_callback": [
+                                "easyFancyBox_Admin",
+                                "sanitize_number"
+                            ],
+                            "default": "300",
+                            "description": "Duration in milliseconds. Higher is slower. <em>Default: 300</em>"
+                        },
+                        "speedOut": {
+                            "id": "fancybox_speedOut",
+                            "title": "Closing speed",
+                            "label_for": "fancybox_speedOut",
+                            "input": "number",
+                            "fancybox2_name": "closeSpeed",
+                            "step": "100",
+                            "min": "0",
+                            "max": "6000",
+                            "sanitize_callback": [
+                                "easyFancyBox_Admin",
+                                "sanitize_number"
+                            ],
+                            "default": "300",
+                            "description": "Duration in milliseconds. Higher is slower. <em>Default: 300</em>"
+                        },
+                        "mouseWheel": {
+                            "id": "fancybox_mouseWheel",
+                            "title": "Load mousewheel script",
+                            "hide": true,
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "default": "",
+                            "description": "Include Mousewheel jQuery extension to allow gallery browsing by mousewheel action."
+                        }
+                    }
+                },
+                "Overlay": {
+                    "title": "Overlay Appearance",
+                    "slug": "overlay-settings-section",
+                    "input": "multiple",
+                    "hide": true,
+                    "options": {
+                        "overlayShow": {
+                            "id": "fancybox_overlayShow",
+                            "title": "Show overlay",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "noquotes": true,
+                            "fancybox2_hide": true,
+                            "default": "1",
+                            "description": "Show the overlay around content opened in FancyBox."
+                        },
+                        "hideOnOverlayClick": {
+                            "id": "fancybox_hideOnOverlayClick",
+                            "title": "Close when overlay clicked",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "noquotes": true,
+                            "fancybox2_hide": true,
+                            "default": "1",
+                            "description": "Close FancyBox when overlay is clicked."
+                        },
+                        "overlayColor": {
+                            "id": "fancybox_overlayColor",
+                            "title": "Overlay color",
+                            "label_for": "fancybox_overlayColor",
+                            "input": "text",
+                            "sanitize_callback": "sanitize_text_field",
+                            "default": "#000",
+                            "description": "Enter an HTML color value. <em>Default: #000</em>"
+                        },
+                        "overlayColor2": {
+                            "id": "fancybox_overlayColor2",
+                            "title": "Overlay color",
+                            "label_for": "fancybox_overlayColor2",
+                            "input": "text",
+                            "fancybox2_name": "overlayColor",
+                            "exclude": [
+                                "classic",
+                                "legacy"
+                            ],
+                            "hide": true,
+                            "sanitize_callback": "sanitize_text_field",
+                            "default": "",
+                            "description": "Enter an RGBA color value. <em>Example: rgba(119,119,119,0.7)</em>"
+                        },
+                        "overlayOpacity": {
+                            "id": "fancybox_overlayOpacity",
+                            "title": "Overlay opacity",
+                            "label_for": "fancybox_overlayOpacity",
+                            "input": "number",
+                            "sanitize_callback": [
+                                "easyFancyBox_Admin",
+                                "sanitize_number"
+                            ],
+                            "step": "0.1",
+                            "min": "0",
+                            "max": "1",
+                            "default": "0.6",
+                            "description": "Value between 0 and 1.  <em>Default: 0.6</em>"
+                        },
+                        "overlaySpotlight": {
+                            "id": "fancybox_overlaySpotlight",
+                            "title": "Overlay spotlight effect",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "status": "disabled",
+                            "default": "",
+                            "description": "Show gradient spotlight effect around image.<a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                        }
+                    }
+                },
+                "Miscellaneous": {
+                    "title": "Miscellaneous",
+                    "input": "multiple",
+                    "slug": "miscellaneous-settings-section",
+                    "hide": true,
+                    "options": {
+                        "autoClick": {
+                            "id": "fancybox_autoClick",
+                            "title": "Enable autopopup",
+                            "label_for": "fancybox_autoClick",
+                            "hide": true,
+                            "input": "select",
+                            "options": {
+                                "none": "None",
+                                "link": "Link with ID \"fancybox-auto\""
+                            },
+                            "sanitize_callback": "sanitize_text_field",
+                            "default": "1",
+                            "description": "Open lightbox automatically on page load"
+                        },
+                        "delayClick": {
+                            "id": "fancybox_delayClick",
+                            "title": "Autopopup - delay",
+                            "label_for": "fancybox_delayClick",
+                            "hide": true,
+                            "input": "number",
+                            "step": "100",
+                            "min": "0",
+                            "max": "",
+                            "sanitize_callback": [
+                                "easyFancyBox_Admin",
+                                "sanitize_number"
+                            ],
+                            "default": "1000",
+                            "description": "Delay in milliseconds <em>Default: 1000</em>"
+                        },
+                        "jqCookie": {
+                            "id": "",
+                            "title": "Autopopup - hide after first",
+                            "hide": true,
+                            "input": "select",
+                            "status": "disabled",
+                            "default": "0",
+                            "sanitize_callback": "intval",
+                            "options": {
+                                "0": "No",
+                                "1": "1 Day",
+                                "7": "1 Week",
+                                "30": "1 Month",
+                                "365": "1 Year"
+                            },
+                            "description": "Hide auto popup for X time after first visit. <a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                        },
+                        "cookiePath": {
+                            "default": "",
+                            "hide": true
+                        },
+                        "minViewportWidth": {
+                            "id": "fancybox_minViewportWidth",
+                            "title": "Minimum viewport width",
+                            "label_for": "fancybox_minViewportWidth",
+                            "input": "number",
+                            "fancybox2_name": "minVpWidth",
+                            "step": "1",
+                            "min": "320",
+                            "max": "900",
+                            "sanitize_callback": [
+                                "easyFancyBox_Admin",
+                                "sanitize_number"
+                            ],
+                            "default": "320",
+                            "description": "<em>Default: 320</em>"
+                        },
+                        "minVpHeight": {
+                            "id": "fancybox_minViewportHeight",
+                            "title": "Minimum viewport height",
+                            "label_for": "fancybox_minViewportHeight",
+                            "input": "number",
+                            "step": "1",
+                            "min": "320",
+                            "max": "900",
+                            "exclude": [
+                                "classic",
+                                "legacy"
+                            ],
+                            "sanitize_callback": [
+                                "easyFancyBox_Admin",
+                                "sanitize_number"
+                            ],
+                            "default": "320",
+                            "description": "<em>Default: 320</em><br />"
+                        },
+                        "compatIE8": {
+                            "id": "fancybox_compatIE8",
+                            "title": "IE 8 compatibility",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "default": "",
+                            "exclude": [
+                                "classic",
+                                "fancybox2"
+                            ],
+                            "description": "Include IE 8 compatibility style rules"
+                        },
+                        "p2": {
+                            "hide": true,
+                            "description": "<br /><strong>Theme & plugins compatibility</strong><br />Try to deactivate all conflicting light box scripts in your theme or other plugins. If this is not possible, try a higher script priority number which means scripts are added later, wich may allow them to override conflicting scripts. A lower priority number, excluding WordPress standard jQuery, or even moving the plugin scripts to the header may work in cases where there are blocking errors occuring in other script."
+                        },
+                        "scriptPriority": {
+                            "id": "fancybox_scriptPriority",
+                            "title": "FancyBox script priority",
+                            "label_for": "fancybox_scriptPriority",
+                            "hide": true,
+                            "input": "number",
+                            "step": "1",
+                            "min": "-99",
+                            "max": "999",
+                            "sanitize_callback": [
+                                "easyFancyBox_Admin",
+                                "sanitize_number"
+                            ],
+                            "default": "10",
+                            "description": "Default priority is 10. Higher is later."
+                        },
+                        "noFooter": {
+                            "id": "fancybox_noFooter",
+                            "title": "Load scripts in head",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "default": "",
+                            "description": "Move scripts from footer to theme head section (not recommended for site load times!)"
+                        },
+                        "nojQuery": {
+                            "id": "fancybox_nojQuery",
+                            "title": "Exclude core jQuery",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "default": "",
+                            "description": "Do not include standard WordPress jQuery library (do this only if you are sure jQuery is included from another source!)"
+                        },
+                        "pre45Compat": {
+                            "id": "fancybox_pre45Compat",
+                            "title": "Exclude inline_script",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "hide": true,
+                            "default": "",
+                            "description": "Do not use wp_add_inline_script/style (may solve issues with old minification plugins)"
+                        },
+                        "p3": {
+                            "hide": true,
+                            "description": "<br /><strong>Advanced</strong><br />"
+                        },
+                        "metaData": {
+                            "id": "fancybox_metaData",
+                            "title": "Include metadata script",
+                            "hide": true,
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "status": "disabled",
+                            "default": "",
+                            "description": "Include Metadata jQuery extension to allow passing custom parameters via link class.<a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                        },
+                        "vcMasonryCompat": {
+                            "id": "fancybox_vcMasonryCompat",
+                            "title": "WPBakery compatibility",
+                            "hide": true,
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "status": "disabled",
+                            "default": "",
+                            "description": "WPBakery / VC Masonry compatibility, replaces prettyPhoto lightbox. <a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                        },
+                        "autoExclude": {
+                            "id": "fancybox_autoExclude",
+                            "title": "Exclude",
+                            "label_for": "fancybox_autoExclude",
+                            "input": "text",
+                            "class": "regular-text",
+                            "hide": true,
+                            "default": ".nolightbox,a.wp-block-file__button,a.pin-it-button,a[href*='pinterest.com/pin/create'],a[href*='facebook.com/share'],a[href*='twitter.com/share']",
+                            "sanitize_callback": "sanitize_text_field",
+                            "description": "Comma-separated list of selectors to exclude for lightbox autodetect. <em>Default: .nolightbox,a.wp-block-file__button,a.pin-it-button,a[href*='pinterest.com/pin/create'],a[href*='facebook.com/share'],a[href*='twitter.com/share']</em><br />"
+                        },
+                        "disableCoreLightbox": {
+                            "id": "fancybox_disableCoreLightbox",
+                            "title": "Disable Core Lightbox",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "status": "",
+                            "default": "1",
+                            "description": "Disable core lightbox while using Easy Fancybox."
+                        },
+                        "enableBlockControls": {
+                            "id": "fancybox_enableBlockControls",
+                            "title": "Enable Block Controls",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "status": "",
+                            "default": "1",
+                            "description": "Show Lightbox control panel in the block editor."
+                        },
+                        "fancybox_openBlockControls": {
+                            "id": "fancybox_openBlockControls",
+                            "title": "Open Block Controls",
+                            "input": "checkbox",
+                            "sanitize_callback": "wp_validate_boolean",
+                            "status": "",
+                            "default": "1",
+                            "description": "Open Lightbox control panel by default in the block editor."
+                        }
+                    }
+                }
+            }
+        },
+        "IMG": {
+            "title": "Images",
+            "slug": "image-settings-section",
+            "section_description": "<div class=\"setting-section-description\">To make images open in an overlay, add their extension to the Autodetect field or use the class &quot;fancybox&quot; for its link. Clear field to switch off all autodetection.</div>",
+            "input": "multiple",
+            "options": {
+                "tag": {
+                    "hide": true,
+                    "default": "a.fancybox,area.fancybox,.fancybox>a"
+                },
+                "class": {
+                    "hide": true,
+                    "default": "fancybox image"
+                },
+                "autoAttribute": {
+                    "id": "fancybox_autoAttribute",
+                    "title": "Autodetect",
+                    "label_for": "fancybox_autoAttribute",
+                    "input": "text",
+                    "class": "regular-text",
+                    "hide": true,
+                    "default": ".jpg,.png,.webp,.jpeg",
+                    "sanitize_callback": "sanitize_text_field",
+                    "selector": "href*=",
+                    "description": "Comma-separated list of file extensions to detect. Clear field to disable autodetection.  Example: .jpg,.png,.gif,.jpeg"
+                },
+                "autoAttributeLimit": {
+                    "id": "fancybox_autoAttributeLimit",
+                    "title": "Apply to",
+                    "label_for": "fancybox_autoAttributeLimit",
+                    "hide": true,
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "options": {
+                        "all": "All images",
+                        "links": "All image links"
+                    },
+                    "default": "all",
+                    "description": "Want more options? <a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                },
+                "type": {
+                    "id": "fancybox_classType",
+                    "title": "Treat fancybox class as image",
+                    "label_for": "fancybox_classType",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "options": {
+                        "image": "Yes",
+                        "": "No"
+                    },
+                    "default": "",
+                    "description": "Force FancyBox to treat all media linked with class=\"fancybox\" as images?"
+                },
+                "transition": {
+                    "id": "fancybox_transition",
+                    "title": "Transition Style",
+                    "label_for": "fancybox_transition",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "exclude": [
+                        "classic",
+                        "legacy"
+                    ],
+                    "options": {
+                        "none": "None",
+                        "fade": "Fade",
+                        "elastic": "Elastic"
+                    },
+                    "default": "elastic"
+                },
+                "transitionIn": {
+                    "id": "fancybox_transitionIn",
+                    "title": "Open Style",
+                    "label_for": "fancybox_transitionIn",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "fancybox2_name": "openEffect",
+                    "options": {
+                        "none": "None",
+                        "": "Fade",
+                        "elastic": "Elastic"
+                    },
+                    "default": "elastic",
+                    "description": "Want more options? <a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                },
+                "easingIn": {
+                    "id": "fancybox_easingIn",
+                    "title": "Easing In",
+                    "label_for": "fancybox_easingIn",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "options": {
+                        "linear": "Linear",
+                        "": "Swing"
+                    },
+                    "default": "",
+                    "description": "Only applies when Open Style is set to Elastic. Want more options? <a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                },
+                "transitionOut": {
+                    "id": "fancybox_transitionOut",
+                    "title": "Close Style",
+                    "label_for": "fancybox_transitionOut",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "fancybox2_name": "closeEffect",
+                    "options": {
+                        "none": "None",
+                        "": "Fade",
+                        "elastic": "Elastic"
+                    },
+                    "default": "elastic",
+                    "description": "Want more options? <a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                },
+                "easingOut": {
+                    "id": "fancybox_easingOut",
+                    "title": "Easing Out",
+                    "label_for": "fancybox_easingOut",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "options": {
+                        "linear": "Linear",
+                        "": "Swing"
+                    },
+                    "default": "",
+                    "description": "Only applies when Close Style is set to Elastic. Want more options? <a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                },
+                "opacity": {
+                    "id": "fancybox_opacity",
+                    "title": "Transition Opacity",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "default": "",
+                    "description": "Transparency fade during elastic transition. CAUTION: Use only when at least Transition In is set to Elastic!"
+                },
+                "hideOnContentClick": {
+                    "id": "fancybox_hideOnContentClick",
+                    "title": "Close on click",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_name": "closeClick",
+                    "default": "",
+                    "description": "Close FancyBox when content is clicked"
+                },
+                "titleShow": {
+                    "id": "fancybox_titleShow",
+                    "title": "Show title",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "1",
+                    "description": "FancyBox will try to get a title from the link or thumbnail title attributes."
+                },
+                "titlePosition": {
+                    "id": "fancybox_titlePosition",
+                    "title": "Title Position",
+                    "label_for": "fancybox_titlePosition",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "fancybox2_hide": true,
+                    "exclude": [
+                        "fancybox2"
+                    ],
+                    "options": {
+                        "over": "Overlay",
+                        "outside": "Outside",
+                        "inside": "Inside",
+                        "": "Float"
+                    },
+                    "default": "over"
+                },
+                "titlePosition2": {
+                    "id": "fancybox_titlePosition2",
+                    "title": "Title Style",
+                    "label_for": "fancybox_titlePosition2",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "hide": true,
+                    "exclude": [
+                        "classic",
+                        "legacy"
+                    ],
+                    "fancybox2_name": "titlePosition",
+                    "options": {
+                        "over": "Overlay",
+                        "outside": "Outside",
+                        "outside-top": "Outside top",
+                        "inside": "Inside",
+                        "inside-top": "Inside top",
+                        "": "Float"
+                    },
+                    "default": "over"
+                },
+                "titleFromAlt": {
+                    "id": "fancybox_titleFromAlt",
+                    "title": "Title from alt",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "1",
+                    "description": "Allow title from thumbnail alt attribute."
+                },
+                "onStart": {
+                    "id": "fancybox_onStart",
+                    "title": "Show title on hover",
+                    "hide": true,
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "status": "disabled",
+                    "default": "",
+                    "description": "Hide/show title on mouse hover action<a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                },
+                "autoGallery": {
+                    "id": "fancybox_autoGallery",
+                    "title": "Automattically group images",
+                    "label_for": "fancybox_autoGallery",
+                    "hide": true,
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "options": {
+                        "disabled": "Disabled",
+                        "galleries": "WordPress galleries only",
+                        "all": "All in one gallery",
+                        "custom": "Custom Gallery Sections (below)"
+                    },
+                    "default": "galleries",
+                    "description": "You can also use rel attribute to manually group images together. Want more options? <a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                },
+                "showNavArrows": {
+                    "id": "fancybox_showNavArrows",
+                    "title": "Show nav arrows",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "fancybox2_name": "arrows",
+                    "noquotes": true,
+                    "default": "1",
+                    "description": "Show the gallery navigation arrows"
+                },
+                "enableKeyboardNav": {
+                    "id": "fancybox_enableKeyboardNav",
+                    "title": "Enable keyboard nav",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "1",
+                    "description": "Arrow key strokes browse the gallery"
+                },
+                "cyclic": {
+                    "id": "fancybox_cyclic",
+                    "title": "Continuous navigation",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "fancybox2_name": "loop",
+                    "fancybox2_hide": true,
+                    "noquotes": true,
+                    "default": "",
+                    "description": "Make galleries cyclic, allowing you to keep pressing next/back."
+                },
+                "mouseWheel": {
+                    "id": "fancybox_mouseWheel",
+                    "title": "Mousewheel navigation",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "default": "1",
+                    "exclude": [
+                        "classic",
+                        "legacy"
+                    ],
+                    "description": "Allow gallery browsing by mousewheel action."
+                },
+                "changeSpeed": {
+                    "id": "fancybox_changeSpeed",
+                    "title": "Change speed",
+                    "label_for": "fancybox_changeSpeed",
+                    "input": "number",
+                    "step": "50",
+                    "min": "0",
+                    "max": "6000",
+                    "sanitize_callback": [
+                        "easyFancyBox_Admin",
+                        "sanitize_number"
+                    ],
+                    "default": "250",
+                    "description": "Duration in milliseconds. Higher is slower. <em>Default: 250</em>"
+                },
+                "changeFade": {
+                    "id": "fancybox_changeFade",
+                    "title": "Fade speed",
+                    "label_for": "fancybox_changeFade",
+                    "input": "number",
+                    "exclude": [
+                        "fancybox2"
+                    ],
+                    "step": "1",
+                    "min": "0",
+                    "max": "6000",
+                    "sanitize_callback": [
+                        "easyFancyBox_Admin",
+                        "sanitize_number"
+                    ],
+                    "default": "300",
+                    "description": "Duration in milliseconds. Higher is slower. <em>Default: 300</em>"
+                },
+                "autoSelector": {
+                    "id": "fancybox_autoSelector",
+                    "title": "Custom Gallery Sections",
+                    "label_for": "fancybox_autoSelector",
+                    "hide": true,
+                    "status": "disabled",
+                    "input": "text",
+                    "class": "regular-text",
+                    "default": ".gallery,.wp-block-gallery,.tiled-gallery,.wp-block-jetpack-tiled-gallery",
+                    "description": "<a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a><br>Refines how images are selected or grouped. Relevant only when \"Apply To\" or \"Automatically Group Images\" above are set to Sections. Add comma separated CSS selectors. Example: If your theme wraps content in a div with class mypost, add .mppost. To group WordPress galleries, add .wp-block-gallery. For images in a #sidebar div, add #sidebar. <em>Default: .gallery,.wp-block-gallery,.tiled-gallery,.wp-block-jetpack-tiled-gallery</em>"
+                },
+                "autoPlay": {
+                    "id": "fancybox_autoPlay",
+                    "title": "Auto play slideshow",
+                    "hide": true,
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "status": "disabled",
+                    "default": "",
+                    "description": "<a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                },
+                "playSpeed": {
+                    "id": "fancybox_playSpeed",
+                    "hide": true,
+                    "title": "Play speed",
+                    "label_for": "fancybox_changeSpeed",
+                    "input": "number",
+                    "status": "disabled",
+                    "step": "500",
+                    "min": "3000",
+                    "max": "12000",
+                    "sanitize_callback": [
+                        "easyFancyBox_Admin",
+                        "sanitize_number"
+                    ],
+                    "default": "3000",
+                    "description": "Duration in milliseconds. Higher is slower. <em>Default: 3000</em>"
+                }
+            }
+        },
+        "Inline": {
+            "title": "Inline Content",
+            "slug": "inline-settings-section",
+            "input": "multiple",
+            "options": {
+                "tag": {
+                    "hide": true,
+                    "default": "a.fancybox-inline,area.fancybox-inline,.fancybox-inline>a"
+                },
+                "class": {
+                    "hide": true,
+                    "default": "fancybox-inline"
+                },
+                "type": {
+                    "default": "inline"
+                },
+                "autoDimensions": {
+                    "id": "fancybox_autoDimensions",
+                    "title": "Auto dimensions",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "fancybox2_name": "autoSize",
+                    "noquotes": true,
+                    "default": "1",
+                    "description": "Try to adjust size to inline/html content. If unchecked the default dimensions will be used."
+                },
+                "scrolling": {
+                    "id": "fancybox_InlineScrolling",
+                    "title": "Scrolling",
+                    "label_for": "fancybox_InlineScrolling",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "options": {
+                        "auto": "Auto",
+                        "yes": "Always",
+                        "no": "Never"
+                    },
+                    "default": "auto",
+                    "description": "Define scrolling and scrollbar visibility."
+                },
+                "transitionIn": {
+                    "id": "fancybox_transitionInInline",
+                    "title": "Transition In",
+                    "label_for": "fancybox_transitionInInline",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "fancybox2_name": "openEffect",
+                    "options": {
+                        "none": "None",
+                        "": "Fade",
+                        "elastic": "Elastic"
+                    },
+                    "default": "",
+                    "description": "Want more options? <a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                },
+                "easingIn": {
+                    "id": "fancybox_easingInInline",
+                    "title": "Easing In",
+                    "label_for": "fancybox_easingInInline",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "options": {
+                        "linear": "Linear",
+                        "": "Swing"
+                    },
+                    "default": "easeOutBack",
+                    "description": "Only applies when Transition is set to Elastic. Want more options? <a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                },
+                "transitionOut": {
+                    "id": "fancybox_transitionOutInline",
+                    "title": "Transition Out",
+                    "label_for": "fancybox_transitionOutInline",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "fancybox2_name": "closeEffect",
+                    "options": {
+                        "none": "None",
+                        "": "Fade",
+                        "elastic": "Elastic"
+                    },
+                    "default": "",
+                    "description": "Want more options? <a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                },
+                "easingOut": {
+                    "id": "fancybox_easingOutInline",
+                    "title": "Easing Out",
+                    "label_for": "fancybox_easingOutInline",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "options": {
+                        "linear": "Linear",
+                        "": "Swing"
+                    },
+                    "default": "",
+                    "description": "Only applies when Transition is set to Elastic. Want more options? <a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                },
+                "opacity": {
+                    "id": "fancybox_opacityInline",
+                    "title": "Transition Opacity",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "default": "",
+                    "description": "Transparency fade during elastic transition. CAUTION: Use only when at least Transition In is set to Elastic!"
+                },
+                "hideOnContentClick": {
+                    "id": "fancybox_hideOnContentClickInline",
+                    "title": "Close on click",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "fancybox2_name": "closeClick",
+                    "noquotes": true,
+                    "default": "",
+                    "description": "Close FancyBox when content is clicked"
+                },
+                "titleShow": {
+                    "noquotes": true,
+                    "default": "false",
+                    "fancybox2_hide": true
+                }
+            }
+        },
+        "PDF": {
+            "title": "PDF",
+            "slug": "pdf-settings-section",
+            "input": "multiple",
+            "options": {
+                "intro": {
+                    "hide": true,
+                    "description": "To make any PDF document file open in an overlay, switch on Autodetect or use the class \"fancybox-pdf\" for its link.<br />"
+                },
+                "autoAttribute": {
+                    "id": "fancybox_autoAttributePDF",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "hide": true,
+                    "default": "1",
+                    "selector": "'a[href*=\".pdf\" i],area[href*=\".pdf\" i]'",
+                    "title": "Autodetect"
+                },
+                "tag": {
+                    "hide": true,
+                    "default": "a.fancybox-pdf,area.fancybox-pdf,.fancybox-pdf>a"
+                },
+                "class": {
+                    "hide": true,
+                    "default": "fancybox-pdf"
+                },
+                "type": {
+                    "default": "iframe"
+                },
+                "onStart": {
+                    "id": "fancybox_PDFonStart",
+                    "noquotes": true,
+                    "title": "Embed with",
+                    "label_for": "fancybox_PDFonStart",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "fancybox2_name": "beforeLoad",
+                    "options": {
+                        "{{object}}": "Object tag (plus fall-back link)",
+                        "{{embed}}": "Embed tag",
+                        "": "iFrame tag (let browser decide)",
+                        "{{googleviewer}}": "Google Docs Viewer (external)"
+                    },
+                    "default": "{{object}}",
+                    "description": "Note: External viewers have bandwidth, usage rate and and file size limits."
+                },
+                "width": {
+                    "id": "fancybox_PDFwidth",
+                    "title": "Width",
+                    "label_for": "fancybox_PDFwidth",
+                    "input": "text",
+                    "sanitize_callback": "sanitize_text_field",
+                    "default": "90%",
+                    "description": " "
+                },
+                "height": {
+                    "id": "fancybox_PDFheight",
+                    "title": "Height",
+                    "label_for": "fancybox_PDFheight",
+                    "input": "text",
+                    "sanitize_callback": "sanitize_text_field",
+                    "default": "90%"
+                },
+                "padding": {
+                    "id": "fancybox_PDFpadding",
+                    "title": "Border",
+                    "label_for": "fancybox_PDFpadding",
+                    "input": "number",
+                    "step": "1",
+                    "min": "0",
+                    "max": "100",
+                    "sanitize_callback": [
+                        "easyFancyBox_Admin",
+                        "sanitize_number"
+                    ],
+                    "default": "10"
+                },
+                "titleShow": {
+                    "id": "fancybox_PDFtitleShow",
+                    "title": "Show title",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "",
+                    "description": "FancyBox will try to get a title from the link or thumbnail title attributes."
+                },
+                "titlePosition": {
+                    "id": "fancybox_PDFtitlePosition",
+                    "title": "Title Position",
+                    "label_for": "fancybox_PDFtitlePosition",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "exclude": [
+                        "fancybox2"
+                    ],
+                    "options": {
+                        "float": "Float",
+                        "outside": "Outside",
+                        "inside": "Inside"
+                    },
+                    "default": "float"
+                },
+                "titlePosition2": {
+                    "id": "fancybox_PDFtitlePosition2",
+                    "title": "Title Position",
+                    "label_for": "fancybox_PDFtitlePosition2",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "fancybox2_name": "titlePosition",
+                    "exclude": [
+                        "classic",
+                        "legacy"
+                    ],
+                    "hide": true,
+                    "options": {
+                        "float": "Float",
+                        "outside": "Outside",
+                        "inside": "Inside"
+                    },
+                    "default": "float"
+                },
+                "titleFromAlt": {
+                    "id": "fancybox_PDFtitleFromAlt",
+                    "title": "Title from alt",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "1",
+                    "description": "Allow title from thumbnail alt attribute."
+                },
+                "autoDimensions": {
+                    "noquotes": true,
+                    "default": "false"
+                },
+                "scrolling": {
+                    "default": "no"
+                }
+            }
+        },
+        "SWF": {
+            "title": "SWF",
+            "slug": "swf-settings-section",
+            "input": "multiple",
+            "exclude": [
+                "classic",
+                "fancybox2"
+            ],
+            "options": {
+                "autoAttribute": {
+                    "id": "fancybox_autoAttributeSWF",
+                    "title": "Autodetect",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "hide": true,
+                    "default": "1",
+                    "selector": "'a[href*=\".swf\" i],area[href*=\".swf\" i]'"
+                },
+                "tag": {
+                    "hide": true,
+                    "default": "a.fancybox-swf,area.fancybox-swf,.fancybox-swf>a"
+                },
+                "class": {
+                    "hide": true,
+                    "default": "fancybox-swf"
+                },
+                "type": {
+                    "default": "swf"
+                },
+                "width": {
+                    "id": "fancybox_SWFWidth",
+                    "title": "Width",
+                    "label_for": "fancybox_SWFWidth",
+                    "input": "text",
+                    "sanitize_callback": "intval",
+                    "options": [],
+                    "default": "680"
+                },
+                "height": {
+                    "id": "fancybox_SWFHeight",
+                    "title": "Height",
+                    "label_for": "fancybox_SWFHeight",
+                    "input": "text",
+                    "sanitize_callback": "intval",
+                    "options": [],
+                    "default": "495"
+                },
+                "padding": {
+                    "id": "fancybox_SWFpadding",
+                    "title": "Border",
+                    "label_for": "fancybox_SWFpadding",
+                    "input": "number",
+                    "step": "1",
+                    "min": "0",
+                    "max": "100",
+                    "sanitize_callback": "intval",
+                    "default": "0"
+                },
+                "titleShow": {
+                    "id": "fancybox_SWFtitleShow",
+                    "title": "Show title",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "default": "",
+                    "description": "Show title. FancyBox will try to get a title from the link or thumbnail title attributes."
+                },
+                "titlePosition": {
+                    "id": "fancybox_SWFtitlePosition",
+                    "title": "Title Position",
+                    "label_for": "fancybox_SWFtitlePosition",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "options": {
+                        "float": "Float",
+                        "outside": "Outside",
+                        "inside": "Inside"
+                    },
+                    "default": "float"
+                },
+                "titleFromAlt": {
+                    "id": "fancybox_SWFtitleFromAlt",
+                    "title": "Title from alt",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "default": "1",
+                    "description": "Allow title from thumbnail alt attribute."
+                },
+                "swf": {
+                    "noquotes": true,
+                    "default": "{'wmode':'opaque','allowfullscreen':true}"
+                }
+            }
+        },
+        "SVG": {
+            "title": "SVG",
+            "slug": "svg-settings-section",
+            "input": "multiple",
+            "options": {
+                "autoAttribute": {
+                    "id": "fancybox_autoAttributeSVG",
+                    "title": "Autodetect",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "hide": true,
+                    "default": "1",
+                    "selector": "'a[href*=\".svg\" i],area[href*=\".svg\" i]'"
+                },
+                "tag": {
+                    "hide": true,
+                    "default": "a.fancybox-svg,area.fancybox-svg,.fancybox-svg>a"
+                },
+                "class": {
+                    "hide": true,
+                    "default": "fancybox-svg"
+                },
+                "type": {
+                    "default": "svg"
+                },
+                "width": {
+                    "id": "fancybox_SVGWidth",
+                    "title": "Width",
+                    "label_for": "fancybox_SVGWidth",
+                    "input": "text",
+                    "sanitize_callback": "intval",
+                    "options": [],
+                    "default": "680"
+                },
+                "height": {
+                    "id": "fancybox_SVGHeight",
+                    "title": "Height",
+                    "label_for": "fancybox_SVGHeight",
+                    "input": "text",
+                    "sanitize_callback": "intval",
+                    "options": [],
+                    "default": "495"
+                },
+                "padding": {
+                    "id": "fancybox_SVGpadding",
+                    "title": "Border",
+                    "label_for": "fancybox_SVGpadding",
+                    "input": "number",
+                    "step": "1",
+                    "min": "0",
+                    "max": "100",
+                    "sanitize_callback": [
+                        "easyFancyBox_Admin",
+                        "sanitize_number"
+                    ],
+                    "default": "0"
+                },
+                "titleShow": {
+                    "id": "fancybox_SVGtitleShow",
+                    "title": "Show title",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "",
+                    "description": "FancyBox will try to get a title from the link or thumbnail title attributes."
+                },
+                "titlePosition": {
+                    "id": "fancybox_SVGtitlePosition",
+                    "title": "Title Position",
+                    "label_for": "fancybox_SVGtitlePosition",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "exclude": [
+                        "fancybox2"
+                    ],
+                    "options": {
+                        "float": "Float",
+                        "outside": "Outside",
+                        "inside": "Inside"
+                    },
+                    "default": "float"
+                },
+                "titlePosition2": {
+                    "id": "fancybox_SVGtitlePosition2",
+                    "title": "Title Style",
+                    "label_for": "fancybox_SVGtitlePosition2",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "fancybox2_name": "titlePosition",
+                    "exclude": [
+                        "classic",
+                        "legacy"
+                    ],
+                    "hide": true,
+                    "options": {
+                        "": "Float",
+                        "outside": "Outside",
+                        "outside-top": "Outside top",
+                        "inside": "Inside",
+                        "inside-top": "Inside top"
+                    },
+                    "default": ""
+                },
+                "titleFromAlt": {
+                    "id": "fancybox_SVGtitleFromAlt",
+                    "title": "Title from alt",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "1",
+                    "description": "Allow title from thumbnail alt attribute."
+                },
+                "svg": {
+                    "noquotes": true,
+                    "default": "{'wmode':'opaque','allowfullscreen':true}"
+                }
+            }
+        },
+        "VideoPress": {
+            "title": "VideoPress",
+            "slug": "videopress-settings-section",
+            "input": "multiple",
+            "options": {
+                "autoAttribute": {
+                    "id": "fancybox_autoAttributeVideoPress",
+                    "title": "Autodetect",
+                    "input": "checkbox",
+                    "hide": true,
+                    "default": "1",
+                    "selector": "'a[href*=\"video.wordpress.com/v/\"],area[href*=\"video.wordpress.com/v/\"],a[href*=\"videopress.com/v/\"],area[href*=\"videopress.com/v/\"]'",
+                    "status": "disabled",
+                    "description": "<a class=\"pro-button\" href=\"https://firelightwp.com/pro-lightbox/\">Get Pro</a>"
+                }
+            }
+        },
+        "YouTube": {
+            "title": "YouTube",
+            "slug": "youtube-settings-section",
+            "input": "multiple",
+            "options": {
+                "intro": {
+                    "hide": true,
+                    "description": "To make any YouTube movie open in an overlay, switch on Autodetect or use the class \"fancybox-youtube\" for its link.<br />"
+                },
+                "autoAttribute": {
+                    "id": "fancybox_autoAttributeYoutube",
+                    "title": "Autodetect",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "hide": true,
+                    "default": "1",
+                    "selector": "'a[href*=\"youtu.be/\" i],area[href*=\"youtu.be/\" i],a[href*=\"youtube.com/\" i],area[href*=\"youtube.com/\" i]' ).filter(function(){return this.href.match(/\\/(?:youtu\\.be|watch\\?|embed\\/)/);}"
+                },
+                "tag": {
+                    "hide": true,
+                    "default": "a.fancybox-youtube,area.fancybox-youtube,.fancybox-youtube>a"
+                },
+                "class": {
+                    "hide": true,
+                    "default": "fancybox-youtube"
+                },
+                "type": {
+                    "default": "iframe"
+                },
+                "noCookie": {
+                    "id": "fancybox_YoutubenoCookie",
+                    "title": "Enable privacy mode",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "hide": true,
+                    "default": "",
+                    "description": "Disables cookies."
+                },
+                "width": {
+                    "id": "fancybox_YoutubeWidth",
+                    "title": "Width",
+                    "label_for": "fancybox_YoutubeWidth",
+                    "input": "number",
+                    "step": "1",
+                    "min": "420",
+                    "max": "1500",
+                    "default": "882"
+                },
+                "height": {
+                    "id": "fancybox_YoutubeHeight",
+                    "title": "Height",
+                    "label_for": "fancybox_YoutubeHeight",
+                    "input": "number",
+                    "step": "1",
+                    "min": "315",
+                    "max": "900",
+                    "sanitize_callback": [
+                        "easyFancyBox_Admin",
+                        "sanitize_number"
+                    ],
+                    "default": "495"
+                },
+                "padding": {
+                    "id": "fancybox_Youtubepadding",
+                    "title": "Border",
+                    "label_for": "fancybox_Youtubepadding",
+                    "input": "number",
+                    "step": "1",
+                    "min": "0",
+                    "max": "100",
+                    "sanitize_callback": [
+                        "easyFancyBox_Admin",
+                        "sanitize_number"
+                    ],
+                    "default": "0"
+                },
+                "keepRatio": {
+                    "noquotes": true,
+                    "default": "1"
+                },
+                "aspectRatio": {
+                    "default": "1"
+                },
+                "titleShow": {
+                    "id": "fancybox_YoutubetitleShow",
+                    "title": "Show title",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "",
+                    "description": "FancyBox will try to get a title from the link or thumbnail title attributes."
+                },
+                "titlePosition": {
+                    "id": "fancybox_YoutubetitlePosition",
+                    "title": "Title Position",
+                    "label_for": "fancybox_YoutubetitlePosition",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "exclude": [
+                        "fancybox2"
+                    ],
+                    "options": {
+                        "float": "Float",
+                        "outside": "Outside",
+                        "inside": "Inside"
+                    },
+                    "default": "float"
+                },
+                "titlePosition2": {
+                    "id": "fancybox_YoutubetitlePosition2",
+                    "title": "Title Position",
+                    "label_for": "fancybox_YoutubetitlePosition2",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "fancybox2_name": "titlePosition",
+                    "exclude": [
+                        "classic",
+                        "legacy"
+                    ],
+                    "hide": true,
+                    "options": {
+                        "": "Float",
+                        "outside": "Outside",
+                        "outside-top": "Outside top",
+                        "inside": "Inside",
+                        "inside-top": "Inside top"
+                    },
+                    "default": ""
+                },
+                "titleFromAlt": {
+                    "id": "fancybox_YoutubetitleFromAlt",
+                    "title": "Title from alt",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "1",
+                    "description": "Allow title from thumbnail alt attribute."
+                },
+                "onStart": {
+                    "noquotes": true,
+                    "default": "function(a,i,o){var splitOn=a[i].href.indexOf(\"?\");var urlParms=(splitOn>-1)?a[i].href.substring(splitOn):\"\";o.allowfullscreen=(urlParms.indexOf(\"fs=0\")>-1)?false:true;o.href=a[i].href.replace(/https?:\\/\\/(?:www\\.)?youtu(?:\\.be\\/([^\\?]+)\\??|be\\.com\\/watch\\?(.*(?=v=))v=([^&]+))(.*)/gi,\"https://www.youtube.com/embed/$1$3?$2$4&autoplay=1\");}"
+                }
+            }
+        },
+        "Vimeo": {
+            "title": "Vimeo",
+            "slug": "vimeo-settings-section",
+            "input": "multiple",
+            "options": {
+                "intro": {
+                    "hide": true,
+                    "description": "To make any Vimeo movie open in an overlay, switch on Autodetect or use the class \"fancybox-vimeo\" for its link.<br />"
+                },
+                "autoAttribute": {
+                    "id": "fancybox_autoAttributeVimeo",
+                    "title": "Autodetect",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "hide": true,
+                    "default": "1",
+                    "selector": "'a[href*=\"vimeo.com/\" i],area[href*=\"vimeo.com/\" i]' ).filter(function(){return this.href.match(/\\/(?:[0-9]+|video\\/)/);}"
+                },
+                "tag": {
+                    "hide": true,
+                    "default": "a.fancybox-vimeo,area.fancybox-vimeo,.fancybox-vimeo>a"
+                },
+                "class": {
+                    "hide": true,
+                    "default": "fancybox-vimeo"
+                },
+                "type": {
+                    "default": "iframe"
+                },
+                "width": {
+                    "id": "fancybox_VimeoWidth",
+                    "title": "Width",
+                    "label_for": "fancybox_VimeoWidth",
+                    "input": "number",
+                    "step": "1",
+                    "min": "400",
+                    "max": "1500",
+                    "sanitize_callback": [
+                        "easyFancyBox_Admin",
+                        "sanitize_number"
+                    ],
+                    "default": "882"
+                },
+                "height": {
+                    "id": "fancybox_VimeoHeight",
+                    "title": "Height",
+                    "label_for": "fancybox_VimeoHeight",
+                    "input": "number",
+                    "step": "1",
+                    "min": "225",
+                    "max": "900",
+                    "sanitize_callback": [
+                        "easyFancyBox_Admin",
+                        "sanitize_number"
+                    ],
+                    "default": "495"
+                },
+                "padding": {
+                    "id": "fancybox_Vimeopadding",
+                    "title": "Border",
+                    "label_for": "fancybox_Vimeopadding",
+                    "input": "number",
+                    "step": "1",
+                    "min": "0",
+                    "max": "100",
+                    "sanitize_callback": [
+                        "easyFancyBox_Admin",
+                        "sanitize_number"
+                    ],
+                    "default": "0"
+                },
+                "keepRatio": {
+                    "noquotes": true,
+                    "default": "1"
+                },
+                "aspectRatio": {
+                    "default": "1"
+                },
+                "titleShow": {
+                    "id": "fancybox_VimeotitleShow",
+                    "title": "Show title",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "",
+                    "description": "FancyBox will try to get a title from the link or thumbnail title attributes."
+                },
+                "titlePosition": {
+                    "id": "fancybox_VimeotitlePosition",
+                    "title": "Title Position",
+                    "label_for": "fancybox_VimeotitlePosition",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "exclude": [
+                        "fancybox2"
+                    ],
+                    "options": {
+                        "float": "Float",
+                        "outside": "Outside",
+                        "inside": "Inside"
+                    },
+                    "default": "float"
+                },
+                "titlePosition2": {
+                    "id": "fancybox_VimeotitlePosition2",
+                    "title": "Title Style",
+                    "label_for": "fancybox_VimeotitlePosition2",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "fancybox2_name": "titlePosition",
+                    "exclude": [
+                        "classic",
+                        "legacy"
+                    ],
+                    "hide": true,
+                    "options": {
+                        "": "Float",
+                        "outside": "Outside",
+                        "outside-top": "Outside top",
+                        "inside": "Inside",
+                        "inside-top": "Inside top"
+                    },
+                    "default": ""
+                },
+                "titleFromAlt": {
+                    "id": "fancybox_VimeotitleFromAlt",
+                    "title": "Title from alt",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "1",
+                    "description": "Allow title from thumbnail alt attribute."
+                },
+                "onStart": {
+                    "noquotes": true,
+                    "default": "function(a,i,o){var splitOn=a[i].href.indexOf(\"?\");var urlParms=(splitOn>-1)?a[i].href.substring(splitOn):\"\";o.allowfullscreen=(urlParms.indexOf(\"fullscreen=0\")>-1)?false:true;o.href=a[i].href.replace(/https?:\\/\\/(?:www\\.)?vimeo\\.com\\/([0-9]+)\\??(.*)/gi,\"https://player.vimeo.com/video/$1?$2&autoplay=1\");}"
+                }
+            }
+        },
+        "Dailymotion": {
+            "title": "Dailymotion",
+            "slug": "dailymotion-settings-section",
+            "input": "multiple",
+            "options": {
+                "intro": {
+                    "hide": true,
+                    "description": "To make any Dailymotion movie open in an overlay, switch on Autodetect or use the class \"fancybox-dailymotion\" for its link.<br />"
+                },
+                "autoAttribute": {
+                    "id": "fancybox_autoAttributeDailymotion",
+                    "title": "Autodetect",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "hide": true,
+                    "default": "1",
+                    "selector": "'a[href*=\"dailymotion.com/\" i],area[href*=\"dailymotion.com/\" i]' ).filter(function(){return this.href.match(/\\/video\\//);}"
+                },
+                "tag": {
+                    "hide": true,
+                    "default": "a.fancybox-dailymotion,area.fancybox-dailymotion,.fancybox-dailymotion>a"
+                },
+                "class": {
+                    "hide": true,
+                    "default": "fancybox-dailymotion"
+                },
+                "type": {
+                    "default": "iframe"
+                },
+                "width": {
+                    "id": "fancybox_DailymotionWidth",
+                    "title": "Width",
+                    "label_for": "fancybox_DailymotionWidth",
+                    "input": "number",
+                    "step": "1",
+                    "min": "320",
+                    "max": "1500",
+                    "sanitize_callback": [
+                        "easyFancyBox_Admin",
+                        "sanitize_number"
+                    ],
+                    "default": "560"
+                },
+                "height": {
+                    "id": "fancybox_DailymotionHeight",
+                    "title": "Height",
+                    "label_for": "fancybox_DailymotionHeight",
+                    "input": "number",
+                    "step": "1",
+                    "min": "180",
+                    "max": "900",
+                    "sanitize_callback": [
+                        "easyFancyBox_Admin",
+                        "sanitize_number"
+                    ],
+                    "default": "315"
+                },
+                "padding": {
+                    "id": "fancybox_DailymotionPadding",
+                    "title": "Border",
+                    "label_for": "fancybox_DailymotionPadding",
+                    "input": "number",
+                    "step": "1",
+                    "min": "0",
+                    "max": "100",
+                    "sanitize_callback": [
+                        "easyFancyBox_Admin",
+                        "sanitize_number"
+                    ],
+                    "default": "0",
+                    "description": "<br /><br />"
+                },
+                "keepRatio": {
+                    "noquotes": true,
+                    "default": "1"
+                },
+                "aspectRatio": {
+                    "default": "1"
+                },
+                "titleShow": {
+                    "id": "fancybox_DailymotiontitleShow",
+                    "title": "Show title",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "",
+                    "description": "FancyBox will try to get a title from the link or thumbnail title attributes."
+                },
+                "titlePosition": {
+                    "id": "fancybox_DailymotiontitlePosition",
+                    "title": "Title Position",
+                    "label_for": "fancybox_DailymotiontitlePosition",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "exclude": [
+                        "fancybox2"
+                    ],
+                    "options": {
+                        "float": "Float",
+                        "outside": "Outside",
+                        "inside": "Inside"
+                    },
+                    "default": "float"
+                },
+                "titlePosition2": {
+                    "id": "fancybox_DailymotiontitlePosition2",
+                    "title": "Title Style",
+                    "label_for": "fancybox_DailymotiontitlePosition2",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "fancybox2_name": "titlePosition",
+                    "exclude": [
+                        "classic",
+                        "legacy"
+                    ],
+                    "hide": true,
+                    "options": {
+                        "": "Float",
+                        "outside": "Outside",
+                        "outside-top": "Outside top",
+                        "inside": "Inside",
+                        "inside-top": "Inside top"
+                    },
+                    "default": ""
+                },
+                "titleFromAlt": {
+                    "id": "fancybox_DailymotiontitleFromAlt",
+                    "title": "Title from alt",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "1",
+                    "description": "Allow title from thumbnail alt attribute."
+                },
+                "onStart": {
+                    "noquotes": true,
+                    "default": "function(a,i,o){var splitOn=a[i].href.indexOf(\"?\");var urlParms=(splitOn>-1)?a[i].href.substring(splitOn):\"\";o.allowfullscreen=(urlParms.indexOf(\"fullscreen=0\")>-1)?false:true;o.href=a[i].href.replace(/^https?:\\/\\/(?:www\\.)?dailymotion.com\\/video\\/([^\\?]+)(.*)/gi,\"https://www.dailymotion.com/embed/video/$1?$2&autoplay=1\");}"
+                }
+            }
+        },
+        "iFrame": {
+            "title": "iFrames",
+            "slug": "iframe-settings-section",
+            "input": "multiple",
+            "options": {
+                "intro": {
+                    "hide": true,
+                    "description": "To make a website or HTML document open in an overlay, use the class \"fancybox-iframe\" for its link.<br /><br />"
+                },
+                "tag": {
+                    "hide": true,
+                    "default": "a.fancybox-iframe,area.fancybox-iframe,.fancybox-iframe>a"
+                },
+                "class": {
+                    "hide": true,
+                    "default": "fancybox-iframe"
+                },
+                "type": {
+                    "default": "iframe"
+                },
+                "width": {
+                    "id": "fancybox_iFramewidth",
+                    "title": "Width",
+                    "label_for": "fancybox_iFramewidth",
+                    "input": "text",
+                    "sanitize_callback": "sanitize_text_field",
+                    "default": "70%"
+                },
+                "height": {
+                    "id": "fancybox_iFrameheight",
+                    "title": "Height",
+                    "label_for": "fancybox_iFrameheight",
+                    "input": "text",
+                    "sanitize_callback": "sanitize_text_field",
+                    "default": "90%"
+                },
+                "padding": {
+                    "id": "fancybox_iFramepadding",
+                    "title": "Border",
+                    "label_for": "fancybox_iFramepadding",
+                    "input": "number",
+                    "step": "1",
+                    "min": "0",
+                    "max": "100",
+                    "sanitize_callback": "intval",
+                    "default": "0"
+                },
+                "titleShow": {
+                    "id": "fancybox_iFrametitleShow",
+                    "title": "Show title",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "",
+                    "description": "FancyBox will try to get a title from the link or thumbnail title attributes."
+                },
+                "titlePosition": {
+                    "id": "fancybox_iFrametitlePosition",
+                    "title": "Title Position",
+                    "label_for": "fancybox_iFrametitlePosition",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "exclude": [
+                        "fancybox2"
+                    ],
+                    "options": {
+                        "float": "Float",
+                        "outside": "Outside",
+                        "inside": "Inside"
+                    },
+                    "default": "float"
+                },
+                "titlePosition2": {
+                    "id": "fancybox_iFrametitlePosition2",
+                    "title": "Title Style",
+                    "label_for": "fancybox_iFrametitlePosition2",
+                    "input": "select",
+                    "sanitize_callback": "sanitize_text_field",
+                    "fancybox2_name": "titlePosition",
+                    "exclude": [
+                        "classic",
+                        "legacy"
+                    ],
+                    "hide": true,
+                    "options": {
+                        "": "Float",
+                        "outside": "Outside",
+                        "outside-top": "Outside top",
+                        "inside": "Inside",
+                        "inside-top": "Inside top"
+                    },
+                    "default": ""
+                },
+                "titleFromAlt": {
+                    "id": "fancybox_iFrametitleFromAlt",
+                    "title": "Title from alt",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "1",
+                    "description": "Allow title from thumbnail alt attribute.<br/>"
+                },
+                "allowfullscreen": {
+                    "id": "fancybox_allowFullScreen",
+                    "title": "Allow fullscreen",
+                    "input": "checkbox",
+                    "sanitize_callback": "wp_validate_boolean",
+                    "fancybox2_name": "allowFullScreen",
+                    "noquotes": true,
+                    "fancybox2_hide": true,
+                    "default": "",
+                    "description": "Allow embedded content to jump to full screen mode"
+                }
+            }
+        }
+    },
+    "dynamic": [
+        {
+            "option": "fancybox_overlaySpotlight",
+            "path": [
+                "Global",
+                "options",
+                "Overlay",
+                "options",
+                "overlaySpotlight",
+                "status"
+            ],
+            "value": ""
+        },
+        {
+            "option": "fancybox_metaData",
+            "path": [
+                "Global",
+                "options",
+                "Miscellaneous",
+                "options",
+                "metaData",
+                "status"
+            ],
+            "value": ""
+        },
+        {
+            "option": "fancybox_enableInline",
+            "path": [
+                "IMG",
+                "options",
+                "type",
+                "default"
+            ],
+            "value": "image"
+        },
+        {
+            "option": "fancybox_YoutubenoCookie",
+            "path": [
+                "YouTube",
+                "options",
+                "onStart",
+                "default"
+            ],
+            "value": "function(a,i,o){var splitOn=a[i].href.indexOf(\"?\");var urlParms=(splitOn>-1)?a[i].href.substring(splitOn):\"\";o.allowfullscreen=(urlParms.indexOf(\"fs=0\")>-1)?false:true;o.href=a[i].href.replace(/https?:\\/\\/(?:www\\.)?youtu(?:\\.be\\/([^\\?]+)\\??|be\\.com\\/watch\\?(.*(?=v=))v=([^&]+))(.*)/gi,\"https://www.youtube-nocookie.com/embed/$1$3?$2$4\");}"
+        }
+    ],
+    "uninstall": [
+        "easy_fancybox_version",
+        "fancybox_scriptVersion",
+        "fancybox_enableImg",
+        "fancybox_enableInline",
+        "fancybox_enablePDF",
+        "fancybox_enableSWF",
+        "fancybox_enableSVG",
+        "fancybox_enableYoutube",
+        "fancybox_enableVimeo",
+        "fancybox_enableDailymotion",
+        "fancybox_enableiFrame",
+        "fancybox_overlayShow",
+        "fancybox_hideOnOverlayClick",
+        "fancybox_overlayColor",
+        "fancybox_overlayColor2",
+        "fancybox_overlaySpotlight",
+        "fancybox_overlayOpacity",
+        "fancybox_showCloseButton",
+        "fancybox_backgroundColor",
+        "fancybox_textColor",
+        "fancybox_titleColor",
+        "fancybox_paddingColor",
+        "fancybox_borderRadius",
+        "fancybox_width",
+        "fancybox_height",
+        "fancybox_padding",
+        "fancybox_margin",
+        "fancybox_centerOnScroll",
+        "fancybox_enableEscapeButton",
+        "fancybox_autoScale",
+        "fancybox_speedIn",
+        "fancybox_speedOut",
+        "fancybox_autoClick",
+        "fancybox_delayClick",
+        "fancybox_minViewportWidth",
+        "fancybox_minViewportHeight",
+        "fancybox_scriptPriority",
+        "fancybox_noFooter",
+        "fancybox_nojQuery",
+        "fancybox_pre45Compat",
+        "fancybox_vcMasonryCompat",
+        "fancybox_autoExclude",
+        "fancybox_compatIE8",
+        "fancybox_mouseWheel",
+        "fancybox_metaData",
+        "fancybox_autoAttribute",
+        "fancybox_autoAttributeLimit",
+        "fancybox_classType",
+        "fancybox_transitionIn",
+        "fancybox_easingIn",
+        "fancybox_transitionOut",
+        "fancybox_easingOut",
+        "fancybox_opacity",
+        "fancybox_hideOnContentClick",
+        "fancybox_titleShow",
+        "fancybox_titlePosition",
+        "fancybox_titleFromAlt",
+        "fancybox_autoGallery",
+        "fancybox_showNavArrows",
+        "fancybox_enableKeyboardNav",
+        "fancybox_cyclic",
+        "fancybox_changeSpeed",
+        "fancybox_changeFade",
+        "fancybox_autoSelector",
+        "fancybox_autoPlay",
+        "fancybox_autoDimensions",
+        "fancybox_InlineScrolling",
+        "fancybox_transitionInInline",
+        "fancybox_easingInInline",
+        "fancybox_transitionOutInline",
+        "fancybox_easingOutInline",
+        "fancybox_opacityInline",
+        "fancybox_hideOnContentClickInline",
+        "fancybox_autoAttributePDF",
+        "fancybox_PDFonStart",
+        "fancybox_PDFwidth",
+        "fancybox_PDFheight",
+        "fancybox_PDFpadding",
+        "fancybox_PDFtitleShow",
+        "fancybox_PDFtitlePosition",
+        "fancybox_PDFtitleFromAlt",
+        "fancybox_autoAttributeSWF",
+        "fancybox_SWFWidth",
+        "fancybox_SWFHeight",
+        "fancybox_SWFpadding",
+        "fancybox_SWFtitleShow",
+        "fancybox_SWFtitlePosition",
+        "fancybox_SWFtitleFromAlt",
+        "fancybox_autoAttributeSVG",
+        "fancybox_SVGWidth",
+        "fancybox_SVGHeight",
+        "fancybox_SVGpadding",
+        "fancybox_SVGtitleShow",
+        "fancybox_SVGtitlePosition",
+        "fancybox_SVGtitleFromAlt",
+        "fancybox_autoAttributeYoutube",
+        "fancybox_YoutubeWidth",
+        "fancybox_YoutubeHeight",
+        "fancybox_Youtubepadding",
+        "fancybox_YoutubetitleShow",
+        "fancybox_YoutubetitlePosition",
+        "fancybox_YoutubetitleFromAlt",
+        "fancybox_YoutubenoCookie",
+        "fancybox_autoAttributeVimeo",
+        "fancybox_VimeoWidth",
+        "fancybox_VimeoHeight",
+        "fancybox_Vimeopadding",
+        "fancybox_VimeotitleShow",
+        "fancybox_VimeotitlePosition",
+        "fancybox_VimeotitleFromAlt",
+        "fancybox_autoAttributeDailymotion",
+        "fancybox_DailymotionWidth",
+        "fancybox_DailymotionHeight",
+        "fancybox_DailymotionPadding",
+        "fancybox_DailymotiontitleShow",
+        "fancybox_DailymotiontitlePosition",
+        "fancybox_DailymotiontitleFromAlt",
+        "fancybox_iFramewidth",
+        "fancybox_iFrameheight",
+        "fancybox_iFramepadding",
+        "fancybox_iFrametitleShow",
+        "fancybox_iFrametitlePosition",
+        "fancybox_iFrametitleFromAlt",
+        "fancybox_allowFullScreen",
+        "fancybox_enableGoogleMaps",
+        "fancybox_enableInstagram"
+    ]
+}

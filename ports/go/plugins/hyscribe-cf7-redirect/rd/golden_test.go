@@ -121,7 +121,8 @@ func TestSubmissionsAnswerAsPHP(t *testing.T) {
 			host.answers = NewArray()
 		}
 		p := &Plugin{Host: host}
-		if form := field(c, "form"); form.K == Arr {
+		// A submission the honeypot made invalid sends no mail.
+		if form := field(c, "form"); form.K == Arr && !field(c, "invalid_after").Truthy() {
 			p.BeforeSendMail(jsonOf(t, form), jsonOf(t, field(c, "submission")))
 		}
 		got := p.FeedbackResponse(jsonOf(t, field(c, "before")))
@@ -140,7 +141,7 @@ func TestSubmissionsAnswerAsPHP(t *testing.T) {
 		}
 		n++
 	}
-	if n != 23 {
+	if n != 29 {
 		t.Errorf("%d submission cases", n)
 	}
 }

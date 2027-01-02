@@ -3,6 +3,7 @@
 //! `wpcf7_load_contact_form_admin()`'s save, copy and delete, with their nonces and
 //! capability checks, as a plan of what to write and where to go.
 
+use alloc::boxed::Box;
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
@@ -11,7 +12,7 @@ use hyscribe_sdk::i18n::translate;
 
 use super::url::Url;
 use super::{Kses, Site, no_null};
-use crate::form::{ContactForm, valid_locale};
+use crate::form::{ContactForm, admin_json, valid_locale};
 use crate::install::{MESSAGES, flatten};
 use crate::json::Json;
 use crate::text::{strip_ws, trim};
@@ -28,6 +29,8 @@ pub(crate) struct Write {
     pub(crate) content: String,
     /// Each `_<property>` and `_locale`, unslashed, its value as JSON.
     pub(crate) meta: Vec<(String, String)>,
+    /// The form as it is written, for the hooks fired once it is.
+    pub(crate) form: ContactForm,
 }
 
 /// Where the browser goes once a form is written, on the contact form
@@ -52,9 +55,12 @@ pub(crate) enum Plan {
     /// `wp_safe_redirect()`.
     Redirect(String),
     /// A form written, then [`redirect`].
-    Write(Write, Then),
+    Write(Box<Write>, Then),
     /// The forms deleted, one after another, then what follows.
-    Delete(Vec<u64>, alloc::boxed::Box<Plan>),
+    Delete(Vec<u64>, Box<Plan>),
+    /// `WPCF7::update_option( $name, $value )` of each entry in order, then
+    /// what follows.
+    Update(Vec<(String, Json)>, Box<Plan>),
 }
 
 /// `wpcf7_superglobal()`' reading of a value: whitespace and NUL bytes off
@@ -229,6 +235,7 @@ fn write(id: Option<u64>, form: &ContactForm) -> Write {
         title: form.title.clone(),
         content: trim(&flat.join("\n")).into(),
         meta,
+        form: form.clone(),
     }
 }
 
@@ -266,7 +273,7 @@ fn save_form(site: &dyn Site, id: i64, form: Option<ContactForm>) -> Result<Opti
 
 /// `check_admin_referer( $action )`'s refusal of a nonce that is not the
 /// action's.
-fn expired(site: &dyn Site, action: &str) -> Option<Plan> {
+pub(crate) fn expired(site: &dyn Site, action: &str) -> Option<Plan> {
     let nonce = site.arg("_wpnonce").unwrap_or_default();
     match site.verify_nonce(&nonce, action) {
         true => None,
@@ -329,7 +336,7 @@ pub(crate) fn plan(
             let created = number == -1;
             Ok(Some(match save_form(site, number, form)? {
                 Some(write) => Plan::Write(
-                    write,
+                    Box::new(write),
                     Then::Saved {
                         list: wpcf7.clone(),
                         tab,
@@ -353,9 +360,9 @@ pub(crate) fn plan(
                 return Ok(Some(not_allowed("You are not allowed to edit this item.")));
             }
             Ok(Some(match find(id) {
-                Some(mut form) => {
-                    form.title = format!("{}_copy", form.title);
-                    Plan::Write(write(None, &form), Then::Copied(wpcf7.clone()))
+                Some(original) => {
+                    let copy = copied(site, &original);
+                    Plan::Write(Box::new(write(None, &copy)), Then::Copied(wpcf7.clone()))
                 }
                 None => list(),
             }))
@@ -400,6 +407,39 @@ pub(crate) fn plan(
         }
         _ => Ok(None),
     }
+}
+
+/// `copy()`: a new form of the original's title with `_copy`, its locale
+/// and properties, through `wpcf7_copy`. The answer's `title` and `locale`
+/// are taken when they are strings and its `properties` as
+/// `set_properties()` takes them; an answer that is no form changes nothing.
+fn copied(site: &dyn Site, original: &ContactForm) -> ContactForm {
+    let mut copy = original.clone();
+    copy.id = 0;
+    copy.title = format!("{}_copy", original.title);
+    let given = admin_json(&copy).encode();
+    let answer = read(&site.copy(given, admin_json(original).encode()));
+    if let Some(Json::Text(title)) = answer.get("title") {
+        copy.title = title.clone();
+    }
+    if let Some(Json::Text(locale)) = answer.get("locale") {
+        copy.locale = locale.clone();
+    }
+    if let Some(properties @ Json::Map(_)) = answer.get("properties") {
+        copy.set_properties(properties);
+    }
+    copy
+}
+
+/// The actions `save()` fires once a form is written: `wpcf7_after_create`
+/// for a new one, `wpcf7_after_update` for one that was there, then
+/// `wpcf7_after_save`.
+pub(crate) fn after(then: &Then) -> [&'static str; 2] {
+    let first = match then {
+        Then::Saved { created: false, .. } => "wpcf7_after_update",
+        _ => "wpcf7_after_create",
+    };
+    [first, "wpcf7_after_save"]
 }
 
 /// `wpcf7_canonicalize_name( $text )`: each run of other characters than

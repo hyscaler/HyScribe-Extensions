@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! The PHP conversions the settings are read through: `is_numeric()` and
-//! `floatval()` of a string, and a float printed as PHP 8 prints it.
+//! `floatval()` of a string, a float printed as PHP 8 prints it, and a
+//! value's `(string)` and `empty()`.
 
 use alloc::format;
-use alloc::string::String;
+use alloc::string::{String, ToString};
+
+use hyscribe_sdk::Value;
 
 /// PHP's white space around a numeric string: `" \t\n\r\v\f"`.
 fn is_space(b: u8) -> bool {
@@ -80,6 +83,25 @@ pub fn float(value: f64) -> String {
         }
     };
     format!("{sign}{shown}")
+}
+
+/// `(string) $value` of an option or a filter's answer, none being
+/// `false`: `1` for true, nothing for false and null, and `Array` for an
+/// array, as an echo of one prints it.
+pub fn string(value: Option<&Value>) -> String {
+    match value {
+        None | Some(Value::Null | Value::Bool(false)) => String::new(),
+        Some(Value::Bool(true)) => "1".into(),
+        Some(Value::Int(number)) => number.to_string(),
+        Some(Value::Float(number)) => float(*number),
+        Some(Value::Text(text)) => text.clone(),
+        Some(Value::Json(_)) => "Array".into(),
+    }
+}
+
+/// `empty()` of a string: nothing, or `"0"`.
+pub fn empty(text: &str) -> bool {
+    text.is_empty() || text == "0"
 }
 
 #[cfg(test)]

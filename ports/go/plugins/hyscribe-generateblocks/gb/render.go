@@ -106,6 +106,10 @@ func (e *Env) RenderBlock(content string, b *Block, ctx *Ctx) string {
 	return e.ReplaceTags(content, b, ctx)
 }
 
+// Renders is whether RenderBlock or LateFilter may change a block of that
+// name: every other block's content is left as it is.
+func Renders(name string) bool { return strings.HasPrefix(name, "generateblocks") }
+
 // LateFilter is the plugin's render_block filters of priority 20.
 func (e *Env) LateFilter(content string, b *Block) string {
 	if b.Name == "generateblocks/media" {
@@ -392,18 +396,21 @@ func (e *Env) dynamicContainer(content string, attrs V) string {
 		out += `<div class="gb-inside-container">`
 	}
 	out = e.Host.Apply("generateblocks_inside_container", S(out), attrs).String()
-	out += content
+	tail := shapeDividers("", s)
 	if inner {
-		out += "</div>"
+		tail = "</div>" + tail
 	}
-	out = shapeDividers(out, s)
-	out = e.Host.Apply("generateblocks_before_container_close", S(out), attrs).String()
-	out += "</" + tag + ">"
-	out = e.Host.Apply("generateblocks_after_container_close", S(out), attrs).String()
+	end, grid := "</"+tag+">", ""
 	if Truthy(s.Get("isGrid")) {
-		out += "</div>"
+		grid = "</div>"
 	}
-	return out
+	// The content, which holds the whole part of the page inside the
+	// Container, is copied once where no callback reads the markup between.
+	if !e.Host.Hooked("generateblocks_before_container_close") && !e.Host.Hooked("generateblocks_after_container_close") {
+		return out + content + tail + end + grid
+	}
+	out = e.Host.Apply("generateblocks_before_container_close", S(out+content+tail), attrs).String()
+	return e.Host.Apply("generateblocks_after_container_close", S(out+end), attrs).String() + grid
 }
 
 // shapeDividers is generateblocks_do_shape_divider().

@@ -83,6 +83,61 @@ pub(crate) fn sanitize_html_class(class: &str) -> String {
     out
 }
 
+/// Whether `html_entity_decode()` would change `text`: an `&` before a
+/// name or a number and its `;`.
+fn has_entity(text: &str) -> bool {
+    text.match_indices('&').any(|(at, _)| {
+        let rest = text.get(at + 1..).unwrap_or_default();
+        let rest = rest.strip_prefix('#').unwrap_or(rest);
+        let end = rest
+            .find(|c: char| !c.is_ascii_alphanumeric())
+            .unwrap_or(rest.len());
+        end > 0 && rest.get(end..).is_some_and(|after| after.starts_with(';'))
+    })
+}
+
+/// What `mb_convert_kana( $text, 'asKV' )` makes of `c`: full width ASCII
+/// and the ideographic space narrow; none for a character it may change
+/// otherwise (half width katakana, the full width quotes, backslash and
+/// tilde, and the punctuation it maps to them), which is not ported.
+fn kana(c: char) -> Option<char> {
+    match c {
+        '\u{ff02}' | '\u{ff07}' | '\u{ff3c}' => None,
+        '\u{ff01}'..='\u{ff5d}' => char::from_u32(u32::from(c) - 0xfee0),
+        '\u{3000}' => Some(' '),
+        '\u{ff5e}'..='\u{ffef}'
+        | '\u{2018}'..='\u{201d}'
+        | '\u{2032}'
+        | '\u{2033}'
+        | '\u{301c}' => None,
+        c => Some(c),
+    }
+}
+
+/// `wpcf7_canonicalize( $text, $options )` of a text: entities decoded
+/// (a text with one is not ported), `mb_convert_kana()`'s `asKV`, each run
+/// of spaces, tabs and line breaks one space or, with `strip_separators`,
+/// none, lower case with `strto=lower`, then whitespace stripped.
+pub(crate) fn canonicalize(text: &str, strip_separators: bool, lower: bool) -> Option<String> {
+    if has_entity(text) {
+        return None;
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut in_run = false;
+    for c in text.chars() {
+        let c = kana(c)?;
+        let space = matches!(c, '\r' | '\n' | '\t' | ' ');
+        if space && !in_run && !strip_separators {
+            out.push(' ');
+        } else if !space {
+            out.push(c);
+        }
+        in_run = space;
+    }
+    let out = if lower { out.to_lowercase() } else { out };
+    Some(strip_ws(&out).into())
+}
+
 /// An attribute's value for `wpcf7_format_atts()`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Att {

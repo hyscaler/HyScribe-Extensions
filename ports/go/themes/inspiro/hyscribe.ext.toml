@@ -5,13 +5,13 @@
 [extension]
 kind = "theme"
 id = "inspiro"
-version = "2.3.8"
-sdk = "0.8"
+version = "2.3.8-2"
+sdk = "0.9"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 
 [options]
-read = ["theme_mods_inspiro", "show_on_front", "thread_comments", "page_comments", "inspiro_demo_layout", "require_name_email"]
+read = ["theme_mods_inspiro", "thread_comments", "page_comments", "inspiro_demo_layout", "require_name_email"]
 
 [meta]
 read = ["inspiro_hide_title", "inspiro_hide_featured_image"]

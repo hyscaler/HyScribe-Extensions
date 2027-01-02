@@ -36,12 +36,14 @@ fn init_adds_the_hooks_pages_and_setting() {
             "wpcf7_before_send_mail",
             "load-toplevel_page_cfdb7-list",
             "admin_enqueue_scripts",
-            "plugin_action_links_contact-form-cfdb7/contact-form-cfdb-7.php",
-            "cfdb7_csv_delimiter"
+            "cfdb7_csv_delimiter",
+            "plugin_action_links_contact-form-cfdb7/contact-form-cfdb-7.php"
         ]
     );
     host.state(|state| {
         assert_eq!(state.pages.len(), 2);
+        assert_eq!(state.pages[0].slug, "cfdb7-list.php");
+        assert_eq!(state.pages[1].parent.as_deref(), Some("cfdb7-list.php"));
         assert_eq!(state.settings[0].sanitize, Some(Cb::Sanitize as u32));
         assert_eq!(state.sections[0].id, "cfdb7_export_section");
         assert_eq!(state.fields[0].id, "cfdb7_csv_delimiter");
@@ -54,6 +56,62 @@ fn a_page_the_host_refuses_leaves_the_rest_working() {
     host.state(|state| state.fails.insert("admin.add-page"));
     host.init().unwrap();
     assert_eq!(host.state(|state| state.hooks()).len(), 6);
+}
+
+/// `add_pages()` over a host whose menu call answers `first` for the PHP
+/// slug: the slugs tried, the pages left and the Submissions link.
+fn registered(first: Result<(), SdkError>) -> (Vec<String>, Vec<Option<String>>, String) {
+    let host = host();
+    host.state(|state| state.registering = true);
+    let mut tried = Vec::new();
+    add_pages(|slug| {
+        tried.push(slug.to_string());
+        match slug == admin::SLUG {
+            true => first.clone(),
+            false => Ok(()),
+        }
+    })
+    .unwrap();
+    host.state(|state| state.registering = false);
+    let parents = host.state(|state| state.pages.iter().map(|p| p.parent.clone()).collect());
+    let hook = "plugin_action_links_contact-form-cfdb7/contact-form-cfdb-7.php";
+    let Value::Json(links) = host.filter(hook, Value::Json("[]".into()), &[]) else {
+        panic!("no links");
+    };
+    (tried, parents, links)
+}
+
+#[test]
+fn a_host_that_takes_the_php_slug_has_the_pages_and_link_under_it() {
+    let (tried, parents, links) = registered(Ok(()));
+    assert_eq!(tried, ["cfdb7-list.php"]);
+    assert_eq!(parents, [Some("cfdb7-list.php".to_string())]);
+    assert!(
+        links.contains(r#"admin.php?page=cfdb7-list.php\""#),
+        "{links}"
+    );
+}
+
+#[test]
+fn a_host_that_refuses_the_php_slug_has_them_without_it() {
+    let why = "cfdb7-list.php is not a page slug";
+    let (tried, parents, links) = registered(Err(SdkError::Invalid(why.into())));
+    assert_eq!(tried, ["cfdb7-list.php", "cfdb7-list"]);
+    assert_eq!(parents, [Some("cfdb7-list".to_string())]);
+    assert!(links.contains(r#"admin.php?page=cfdb7-list\""#), "{links}");
+}
+
+#[test]
+fn another_refusal_of_the_menu_tries_no_other_slug() {
+    for error in [
+        SdkError::Invalid("a page has a capability".into()),
+        SdkError::Failed("broken".into()),
+    ] {
+        let (tried, parents, links) = registered(Err(error));
+        assert_eq!(tried, ["cfdb7-list.php"]);
+        assert!(parents.is_empty());
+        assert!(links.contains("page=cfdb7-list.php"), "{links}");
+    }
 }
 
 #[test]
@@ -190,10 +248,6 @@ fn exporting(host: &Host<FormEntries>) {
         state.get = r#"{"fid":"7002","csv":"true","nonce":"nonce-dnonce"}"#.into();
         state.request = state.get.clone();
         state.caps.insert(CAPABILITY.into());
-        state.times.insert(
-            ("D, d M Y H:i:s".into(), true),
-            "Sat, 19 Dec 2026 10:00:00".into(),
-        );
         state
             .times
             .insert(("Y-m-d".into(), true), "2026-12-19".into());
@@ -206,7 +260,7 @@ fn exporting(host: &Host<FormEntries>) {
             .map(String::from)
             .to_vec();
         let value = "a:2:{s:12:\"cfdb7_status\";s:4:\"read\";s:4:\"name\";s:3:\"Ann\";}";
-        let latest = (
+        let rows = (
             String::new(),
             columns.clone(),
             vec![row("3", value)],
@@ -222,8 +276,9 @@ fn exporting(host: &Host<FormEntries>) {
             0,
             None,
         );
-        let rows = (String::new(), columns, vec![row("3", value)], 0, 0, None);
-        state.answers.extend([Ok(latest), Ok(count), Ok(rows)]);
+        state
+            .answers
+            .extend([Ok(rows.clone()), Ok(count), Ok(rows.clone()), Ok(rows)]);
         state.values.insert(
             "wp_upload_dir".into(),
             Value::Json(r#"{"baseurl":"http://x.test/up"}"#.into()),
@@ -232,39 +287,60 @@ fn exporting(host: &Host<FormEntries>) {
 }
 
 #[test]
-fn an_export_is_sent_with_php_headers() {
+fn an_export_is_sent_from_its_kept_file() {
     let host = host();
     exporting(&host);
     on_load(Vec::new()).unwrap();
-    let Some(Answered::Sent(200, headers, body)) = host.state(|state| state.answer.clone()) else {
-        panic!("no export");
-    };
+    let path = "cfdb7_exports/000102030405060708090a0b0c0d0e0f.csv";
     assert_eq!(
-        body,
+        host.state(|state| state.answer.clone()),
+        Some(Answered::File(
+            path.into(),
+            "cfdb7-2026-12-19.csv".into(),
+            Some("text/csv".into()),
+            false
+        ))
+    );
+    assert_eq!(
+        host.state(|state| state.kept[path].clone()),
         "\u{feff}Id,Date,Status,Name\n3,\"2026-12-19 10:00:00\",read,Ann\n".as_bytes()
     );
-    let names: Vec<&str> = headers.iter().map(|(name, _)| name.as_str()).collect();
-    assert_eq!(
-        names,
-        [
-            "Expires",
-            "Cache-Control",
-            "Last-Modified",
-            "Content-Type",
-            "Content-Disposition",
-            "Content-Transfer-Encoding"
-        ]
-    );
-    assert_eq!(headers[2].1, "Sat, 19 Dec 2026 10:00:00 GMT");
-    assert_eq!(headers[4].1, "attachment;filename=cfdb7-2026-12-19.csv");
 }
 
 #[test]
-fn an_export_without_a_clock_fails() {
+fn an_export_the_host_does_not_send_fails() {
     let host = host();
     exporting(&host);
-    host.state(|state| state.times.remove(&("D, d M Y H:i:s".to_string(), true)));
+    host.state(|state| state.fails.insert("files.serve"));
     assert!(on_load(Vec::new()).is_err());
+}
+
+#[test]
+fn a_long_export_is_sent_on_to_its_next_request() {
+    let host = host();
+    exporting(&host);
+    host.state(|state| {
+        state.server.insert(
+            "REQUEST_URI".into(),
+            Some(b"/hs-admin/admin?page=cfdb7-list&fid=7002&csv=true&nonce=nonce-dnonce".to_vec()),
+        );
+        // An entry of 2 MiB: the first request ends after reading it.
+        let (_, columns, mut rows, ..) = state.answers[0].clone().unwrap();
+        let long = "x".repeat(2 << 20);
+        let value = format!("a:1:{{s:4:\"name\";s:{}:\"{long}\";}}", long.len());
+        rows[0][2] = Some(value.into_bytes());
+        let big = (String::new(), columns, rows, 0, 0, None);
+        state.answers.truncate(2);
+        state.answers.push_back(Ok(big));
+    });
+    on_load(Vec::new()).unwrap();
+    let location = "/hs-admin/admin?page=cfdb7-list&fid=7002&csv=true&nonce=nonce-dnonce&export=000102030405060708090a0b0c0d0e0f";
+    assert_eq!(
+        host.state(|state| state.answer.clone()),
+        Some(Answered::Redirect(location.into(), 302, "WordPress".into()))
+    );
+    let kept = host.state(|state| state.transients.len());
+    assert_eq!(kept, 1);
 }
 
 #[test]

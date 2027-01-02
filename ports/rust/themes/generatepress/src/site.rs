@@ -9,7 +9,7 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
-use hyscribe_sdk::{ObjectKind, Value, context, json, meta};
+use hyscribe_sdk::{Value, context, json};
 
 use crate::dynamic_css::{Filters, Page};
 use crate::json::Json;
@@ -93,7 +93,7 @@ pub(crate) fn post_meta(key: &str) -> Result<String, String> {
     let Some(id) = served(context::get_the_id(), None)? else {
         return Ok(String::new());
     };
-    let values = meta::get(ObjectKind::Post, id, key).map_err(why)?;
+    let values = crate::once::post_meta(id, key).map_err(why)?;
     Ok(values.first().map(php_string).unwrap_or_default())
 }
 

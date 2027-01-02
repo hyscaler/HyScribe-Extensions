@@ -5,7 +5,7 @@
 [extension]
 kind = "theme"
 id = "generatepress"
-version = "3.6.1-1"
+version = "3.6.1-5"
 sdk = "0.9"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"

@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# HyScribe Header Footer Scripts, a drop-in port for Header and Footer
+# Scripts 2.4.2 (`header-and-footer-scripts`, by Anand Kumar). The original:
+# https://downloads.wordpress.org/plugin/header-and-footer-scripts.2.4.2.zip,
+# SHA-256 c4f37294e57cfe3053a8513d37206fc39108b89afb8d7ef3f61328e1c551fe40.
+# Licence: its plugin header and readme.txt say "License: GPLv2 or later"
+# (readme.txt with the URI of the GPL version 2), while the notice in
+# shfs.php ("Copyright (C) 2013 - 2026, Anand Kumar") grants "the GNU
+# General Public License, version 2, as published by the Free Software
+# Foundation" and the @license tags of its inc/ files and uninstall.php
+# give the URI of the GPL version 2. Taken as GPL-2.0-or-later (HyScribe's
+# ADR 0004 amendment of 2026-12-04), so the port may be AGPL-3.0-or-later.
+# What the archive bundles, and what the port takes:
+# - shfs.php, inc/options.php, inc/sidebar.php, uninstall.php: its own PHP;
+#   the printing, the settings page, the migration and the uninstall ported
+# - inc/meta.php (the post's meta box) and css/jamify-hfs-admin.css: not
+#   ported, not packaged
+# - lang/: its translation template and translations; not packaged
+# - readme.txt: packaged beside the component
+# No part is GPL-2.0-only by every statement, unlicensed or non-free.
+[package]
+name = "hyscribe-plugin-header-footer-scripts"
+description = "Header and Footer Scripts 2.4.2 ported as a HyScribe plugin component"
+version = "2.4.2"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# A post's `_inpost_head_script` crosses the SDK as JSON.
+serde_json = { version = "=1.0.154", default-features = false, features = ["alloc"] }
+# The workspace's: until the SDK is published, a checkout of HyScribe
+# beside this repository, through deps/HyScribe.
+hyscribe-sdk = { workspace = true }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

@@ -110,10 +110,14 @@ fn the_menu_and_capabilities_are_registered() {
     host.init().unwrap();
     host.state(|state| {
         let slugs: Vec<&str> = state.pages.iter().map(|page| page.slug.as_str()).collect();
-        assert_eq!(slugs, ["wpcf7-dashboard", "wpcf7", "wpcf7-new"]);
+        let integration = "wpcf7-integration";
+        assert_eq!(
+            slugs,
+            ["wpcf7-dashboard", "wpcf7", "wpcf7-new", integration]
+        );
         // `$admin_page_hooks` is the sanitized title of the parent menu.
         assert_eq!(state.pages[0].menu_title, "Contact");
-        for slug in ["wpcf7", "wpcf7-new"] {
+        for slug in ["wpcf7", "wpcf7-new", "wpcf7-integration"] {
             let load = format!("load-contact_page_{slug}");
             assert!(state.hooks().iter().any(|hook| hook.hook == load), "{load}");
         }
@@ -133,13 +137,19 @@ fn the_menu_and_capabilities_are_registered() {
 }
 
 #[test]
-fn the_dashboard_leads_to_the_forms() {
+fn the_dashboard_counts_the_forms() {
     let host = site(&EDITOR, "{}");
-    let forms = "http://127.0.0.1:8081/hs-admin/admin?page=wpcf7&a=b";
-    host.state(|state| state.values.insert("admin_url".into(), text(forms)));
-    let page = "<div class=\"wrap\"><h1>Contact Form 7 Dashboard</h1><p>Contact Form 7&#039;s dashboard widgets are not part of this port.</p><p><a href=\"http://127.0.0.1:8081/hs-admin/admin?page=wpcf7&amp;a=b\">Contact Forms</a></p></div>";
-    assert_eq!(dashboard(Vec::new()), Ok(text(page)));
-    host.state(|state| state.values.remove("admin_url"));
+    ask(&host, "{}", "{}");
+    let Ok(Value::Text(page)) = dashboard(Vec::new()) else {
+        panic!("no page");
+    };
+    let forms =
+        "<a href=\"http://127.0.0.1:8081/wp-admin/admin.php?page=wpcf7\">1 Contact form</a>";
+    assert!(page.contains(forms), "{page}");
+    assert!(page.contains("<div id=\"dashboard-widgets-wrap\">"));
+    host.state(|state| state.fails.insert("query.posts"));
+    assert!(dashboard(Vec::new()).is_err());
+    host.state(|state| state.fails.insert("superglobals.get"));
     assert!(dashboard(Vec::new()).is_err());
 }
 
@@ -388,12 +398,14 @@ fn the_site_answers_through_the_sdk() {
 fn the_list_links_and_nonces_come_from_the_site() {
     let host = site(&EDITOR, "{}");
     let list = shown(&host, "{}", forms);
-    let copy = "href=\"http://127.0.0.1:8081/wp-admin/admin.php?page=wpcf7&amp;post=7001&amp;action=copy&amp;_wpnonce=nonce-wpcf7-copy-contact-form_7001\"";
+    let copy = "href=\"http://127.0.0.1:8081/wp-admin/admin.php?page=wpcf7&#038;post=7001&#038;action=copy&#038;_wpnonce=nonce-wpcf7-copy-contact-form_7001\"";
     assert!(list.contains(copy), "{list}");
     assert!(list.contains("value=\"nonce-bulk-posts\""));
-    assert!(list.contains(
-        "<td class=\"date column-date\" data-colname=\"Date\">2026/11/02 at 9:30 am</td>"
-    ));
+    assert!(
+        list.contains(
+            "<td class='date column-date' data-colname=\"Date\">2026/11/02 at 9:30 am</td>"
+        )
+    );
     let host = site(&[], "{}");
     let list = shown(&host, "{}", forms);
     assert!(
@@ -421,4 +433,246 @@ fn the_list_is_read_without_a_search() {
     assert!(host.state(|state| state.queries.is_empty()));
     host.state(|state| state.values.insert("admin_url".into(), Value::Null));
     assert!(forms(Vec::new()).is_ok());
+    host.state(|state| state.values.remove("admin_url"));
+    assert!(own_page("Contact Forms", "x").is_err());
+}
+
+/// What another extension is handed on `hook`, each call's arguments.
+fn seen_on(
+    host: &TestHost<ContactForm7>,
+    hook: &str,
+    answer: impl Fn(&[Value]) -> Value + 'static,
+) -> std::rc::Rc<std::cell::RefCell<Vec<Vec<Value>>>> {
+    let seen = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let held = seen.clone();
+    host.add(hook, 10, move |args| {
+        let answered = answer(&args);
+        held.borrow_mut().push(args);
+        answered
+    });
+    seen
+}
+
+fn json_arg(value: &Value) -> Json {
+    match value {
+        Value::Json(json) => Json::parse(json).unwrap(),
+        other => panic!("not JSON: {other:?}"),
+    }
+}
+
+#[test]
+fn a_save_fires_its_actions_to_other_extensions() {
+    let host = site(&EDITOR, &save_of("7001"));
+    ask(&host, "{}", &save_of("7001"));
+    let hooks = [
+        "wpcf7_after_create",
+        "wpcf7_after_update",
+        "wpcf7_after_save",
+    ];
+    let seen = hooks.map(|hook| seen_on(&host, hook, |args| args[0].clone()));
+    assert_eq!(load(Vec::new()), Ok(Value::Null));
+    assert!(seen[0].borrow().is_empty());
+    for seen in &seen[1..] {
+        // The form's ID is the one the update answers, 1 on the test host.
+        let form = json_arg(&seen.borrow()[0][0]);
+        assert_eq!(form.get("id"), Some(&Json::Number("1".into())));
+        let properties = form.get("properties").unwrap();
+        assert_eq!(properties.get("form"), Some(&Json::text("[text \"a\"]")));
+    }
+    let host = site(&EDITOR, &save_of("-1"));
+    ask(&host, "{}", &save_of("-1"));
+    let seen = hooks.map(|hook| seen_on(&host, hook, |args| args[0].clone()));
+    assert_eq!(load(Vec::new()), Ok(Value::Null));
+    assert!(seen[1].borrow().is_empty());
+    let created = json_arg(&seen[0].borrow()[0][0]);
+    assert_eq!(created.get("id"), Some(&Json::Number("1".into())));
+    assert_eq!(seen[2].borrow().len(), 1);
+}
+
+#[test]
+fn a_copy_is_what_wpcf7_copy_answers() {
+    let copy = "{\"action\":\"copy\",\"post\":\"7001\",\"_wpnonce\":\"nonce-wpcf7-copy-contact-form_7001\"}";
+    let host = site(&EDITOR, copy);
+    ask(&host, "{}", copy);
+    let seen = seen_on(&host, "wpcf7_copy", |args| {
+        let mut new = json_arg(&args[0]);
+        let Json::Map(entries) = &mut new else {
+            panic!("no form")
+        };
+        entries.retain(|(key, _)| key != "title");
+        entries.push(("title".into(), Json::text("Theirs")));
+        Value::Json(new.encode())
+    });
+    let saved = seen_on(&host, "wpcf7_after_save", |args| args[0].clone());
+    assert_eq!(load(Vec::new()), Ok(Value::Null));
+    let args = seen.borrow()[0].clone();
+    let (new, original) = (json_arg(&args[0]), json_arg(&args[1]));
+    assert_eq!(new.get("id"), Some(&Json::Null));
+    assert_eq!(new.get("title"), Some(&Json::text("Contact form 1_copy")));
+    assert_eq!(original.get("id"), Some(&Json::Number("7001".into())));
+    let inserted = host.state(|state| Json::parse(&state.inserted[0]).unwrap());
+    assert_eq!(inserted.get("post_title"), Some(&Json::text("Theirs")));
+    let after = json_arg(&saved.borrow()[0][0]);
+    assert_eq!(after.get("title"), Some(&Json::text("Theirs")));
+    let site = Host::read().unwrap();
+    host.add("wpcf7_copy", 20, |_| Value::Text("no form".into()));
+    assert_eq!(site.copy("{}".into(), "{}".into()), "null");
+}
+
+#[test]
+fn other_extensions_add_panels_and_print_at_the_foot() {
+    let host = site(&EDITOR, "{}");
+    let panels = seen_on(&host, "wpcf7_editor_panels", |args| {
+        let mut panels = json_arg(&args[0]);
+        let Json::Map(entries) = &mut panels else {
+            panic!("no panels")
+        };
+        let theirs = Json::parse("{\"title\":\"Theirs\",\"content\":\"<p>their panel</p>\"}");
+        entries.push(("their-panel".into(), theirs.unwrap()));
+        Value::Json(panels.encode())
+    });
+    let footer = seen_on(&host, "wpcf7_admin_footer", |args| match &args[0] {
+        Value::Text(text) => Value::Text(format!("{text}<div id=\"their-footer\"></div>")),
+        other => panic!("not text: {other:?}"),
+    });
+    let editor = shown(
+        &host,
+        "{\"post\":\"7001\",\"active-tab\":\"their-panel\"}",
+        forms,
+    );
+    assert!(
+        editor.contains("data-active-tab=\"4\"") && editor.contains("<p>their panel</p>"),
+        "{editor}"
+    );
+    assert!(
+        editor.ends_with("<div id=\"their-footer\"></div>"),
+        "{editor}"
+    );
+    let given = json_arg(&panels.borrow()[0][0]);
+    let form = given.get("form-panel").unwrap().get("callback").unwrap();
+    assert_eq!(form, &Json::text("wpcf7_editor_panel_form"));
+    let form = json_arg(&panels.borrow()[0][1]);
+    assert_eq!(form.get("id"), Some(&Json::Number("7001".into())));
+    assert_eq!(json_arg(&footer.borrow()[0][1]), form);
+    let new = shown(&host, "{}", add_new);
+    assert!(new.contains("<p>their panel</p>"), "{new}");
+    let form = json_arg(&footer.borrow()[1][1]);
+    assert_eq!(
+        (form.get("id"), form.get("title")),
+        (Some(&Json::Null), Some(&Json::text("Untitled")))
+    );
+    let host = site(&EDITOR, "{}");
+    host.add("wpcf7_editor_panels", 10, |_| {
+        Value::Text("no panels".into())
+    });
+    host.add("wpcf7_admin_footer", 10, |_| Value::Null);
+    let editor = shown(&host, "{\"post\":\"7001\"}", forms);
+    assert!(!editor.contains("contact-form-editor-tabs"), "{editor}");
+}
+
+#[test]
+fn other_extensions_add_form_tag_generators() {
+    let host = site(&EDITOR, "{}");
+    let generators = seen_on(&host, "hyscribe_wpcf7_tag_generators", |args| {
+        let mut generators = json_arg(&args[0]);
+        let Json::Map(entries) = &mut generators else {
+            panic!("no generators")
+        };
+        let theirs = "{\"title\":\"Theirs\",\"version\":\"2\",\"content\":\"<p>their dialog</p>\"}";
+        entries.push(("theirs".into(), Json::parse(theirs).unwrap()));
+        Value::Json(generators.encode())
+    });
+    let editor = shown(&host, "{\"post\":\"7001\"}", forms);
+    let button = "data-target=\"tag-generator-panel-submit\" title=\"Form-tag Generator: submit\">submit</button><button type=\"button\" data-taggen=\"open-dialog\" data-target=\"tag-generator-panel-theirs\"";
+    assert!(editor.contains(button), "{editor}");
+    let dialog = "data-id=\"theirs\" data-version=\"2\">\n<p>their dialog</p>\n";
+    assert!(editor.contains(dialog), "{editor}");
+    let given = json_arg(&generators.borrow()[0][0]);
+    let text = given.get("text").unwrap().get("callback").unwrap();
+    assert_eq!(text, &Json::text("wpcf7_tag_generator_text"));
+    let form = json_arg(&generators.borrow()[0][1]);
+    assert_eq!(form.get("id"), Some(&Json::Number("7001".into())));
+    let host = site(&EDITOR, "{}");
+    host.add("hyscribe_wpcf7_tag_generators", 10, |_| {
+        Value::Text("no generators".into())
+    });
+    let editor = shown(&host, "{\"post\":\"7001\"}", forms);
+    assert_eq!(editor.matches("class=\"tag-generator-dialog\"").count(), 14);
+}
+
+/// `$_REQUEST`: the query and what was posted.
+fn merged(posted: &str, request: &str) -> String {
+    let mut both = Json::parse(request).unwrap();
+    if let (Json::Map(held), Some(Json::Map(more))) = (&mut both, Json::parse(posted)) {
+        held.extend(more);
+    }
+    both.encode()
+}
+
+/// The Integration page's `load-` with `$_POST` and the query `request`,
+/// the host failing `fails`.
+fn integration_load(
+    posted: &str,
+    request: &str,
+    fails: &[&'static str],
+) -> (TestHost<ContactForm7>, Answer) {
+    let host = site(&["manage_options"], posted);
+    ask(&host, request, &merged(posted, request));
+    host.state(|state| state.fails.extend(fails));
+    let ended = load_integration(Vec::new());
+    (host, ended)
+}
+
+#[test]
+fn a_service_s_setup_is_stored_as_php_stores_it() {
+    let posted = r#"{"_wpnonce":"nonce-wpcf7-recaptcha-setup","sitekey":"test-site","secret":"test-secret"}"#;
+    let request = r#"{"page":"wpcf7-integration","service":"recaptcha","action":"setup"}"#;
+    let (host, ended) = integration_load(posted, request, &[]);
+    assert_eq!(ended, Ok(Value::Null));
+    host.state(|state| {
+        let stored = r#"{"bulk_validate":{"version":"6.2.6","count_invalid":1},"recaptcha":{"test-site":"test-secret"}}"#;
+        assert_eq!(state.options.get("wpcf7"), Some(&Value::Json(stored.into())));
+        let to = "http://127.0.0.1:8081/wp-admin/admin.php?page=wpcf7-integration&service=recaptcha&message=success";
+        let sent = state.answer.take();
+        assert_eq!(sent, Some(Sent::Redirect(to.into(), 302, "WordPress".into())));
+    });
+    // A page with nothing posted goes on to the screen.
+    let (host, ended) = integration_load("{}", request, &[]);
+    assert_eq!(ended, Ok(Value::Null));
+    assert_eq!(host.state(|state| state.answer.take()), None);
+    // Setting up a service the port does not talk to ends the request.
+    let brevo = r#"{"page":"wpcf7-integration","service":"sendinblue","action":"setup"}"#;
+    let (host, _) = integration_load("{}", brevo, &[]);
+    let ended = host.state(|state| state.answer.take());
+    assert!(matches!(ended, Some(Sent::Died(_, _, 501))), "{ended:?}");
+    // What the host fails ends it as well.
+    for fails in [&["options.update"][..], &["options.get"]] {
+        let (host, ended) = integration_load(posted, request, fails);
+        assert_eq!(ended, Ok(Value::Null));
+        let died = host.state(|state| state.answer.take());
+        assert!(matches!(died, Some(Sent::Died(_, _, 501))), "{died:?}");
+    }
+    let (_, ended) = integration_load(posted, request, &["options.get", "admin.wp-die"]);
+    assert!(ended.is_err());
+    // A request URI the port cannot read ends it too.
+    let host = site(&["manage_options"], posted);
+    let uri = b"/wp-admin/admin.php?page=wpcf7-integration&x[]=1".to_vec();
+    host.state(|state| state.server.insert("REQUEST_URI".into(), Some(uri)));
+    ask(&host, request, &merged(posted, request));
+    assert_eq!(load_integration(Vec::new()), Ok(Value::Null));
+    let died = host.state(|state| state.answer.take());
+    assert!(matches!(died, Some(Sent::Died(_, _, 501))), "{died:?}");
+}
+
+#[test]
+fn the_integration_page_is_printed_for_its_menu() {
+    let host = site(&["manage_options"], "{}");
+    let request = r#"{"page":"wpcf7-integration"}"#;
+    let printed = shown(&host, request, integration);
+    assert!(
+        printed.starts_with("<div class=\"wrap\" id=\"wpcf7-integration\">"),
+        "{printed}"
+    );
+    host.state(|state| state.fails.insert("options.get"));
+    assert!(integration(Vec::new()).is_err());
 }

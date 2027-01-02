@@ -10,6 +10,7 @@ import (
 	"strconv"
 
 	"go.bytecodealliance.org/cm"
+	"hyscribe-generateblocks/internal/hyscribe/sdk/admin"
 	"hyscribe-generateblocks/internal/hyscribe/sdk/assets"
 	"hyscribe-generateblocks/internal/hyscribe/sdk/attachments"
 	"hyscribe-generateblocks/internal/hyscribe/sdk/auth"
@@ -20,6 +21,7 @@ import (
 	"hyscribe-generateblocks/internal/hyscribe/sdk/meta"
 	"hyscribe-generateblocks/internal/hyscribe/sdk/options"
 	"hyscribe-generateblocks/internal/hyscribe/sdk/query"
+	"hyscribe-generateblocks/internal/hyscribe/sdk/rest"
 	"hyscribe-generateblocks/internal/hyscribe/sdk/superglobals"
 	"hyscribe-generateblocks/internal/hyscribe/sdk/types"
 )
@@ -72,12 +74,16 @@ func result(err error) unit {
 
 // Export wires the plugin to the component's exports. Call it from init().
 func Export(p Plugin) {
-	guest.Exports.Init = func() unit { return result(p.Init()) }
+	// Every export runs between enter and leave, so that what the host's
+	// functions answer lands on the heap (realloc.go).
+	guest.Exports.Init = func() unit { enter(); defer leave(); return result(p.Init()) }
 	guest.Exports.Activate = func() unit { return result(nil) }
 	guest.Exports.Deactivate = func() unit { return result(nil) }
 	guest.Exports.Uninstall = func() unit { return result(nil) }
 	guest.Exports.Upgrade = func(string) unit { return result(nil) }
 	guest.Exports.Invoke = func(n uint32, args cm.List[Value]) cm.Result[guest.ValueShape, Value, string] {
+		enter()
+		defer leave()
 		if int(n) >= len(p.Callbacks) {
 			return cm.Err[cm.Result[guest.ValueShape, Value, string]]("no callback " + strconv.Itoa(int(n)))
 		}
@@ -131,6 +137,21 @@ func AddAction(hook string, cb uint32, priority int32, accepted uint32) error {
 // ApplyFilters is apply_filters() of a hook the plugin fires, over the
 // other extensions' callbacks on it. The plugin's own callbacks are never
 // on its own hooks.
+// Hooked is whether another extension has a callback on hook, so that a
+// value it would be handed is only made for one.
+func Hooked(hook string) bool {
+	chain, err := answer(hooks.Chain(hook))
+	if err != nil {
+		return false
+	}
+	for _, link := range chain.F1.Slice() {
+		if link.Others() != nil {
+			return true
+		}
+	}
+	return false
+}
+
 func ApplyFilters(hook string, value Value, args ...Value) Value {
 	chain, err := answer(hooks.Chain(hook))
 	if err != nil {
@@ -241,6 +262,9 @@ func GetJSON() string {
 // Can is current_user_can().
 func Can(capability string) bool { return auth.UserCan(capability, cm.ToList([]Value{})) }
 
+// CanFor is current_user_can( $capability, ...$args ), as of a post.
+func CanFor(capability string, args ...Value) bool { return auth.UserCan(capability, cm.ToList(args)) }
+
 // PostMeta is get_post_meta( $id, $key, true ) of a key the manifest grants.
 func PostMeta(id int64, key string) (Value, bool) {
 	if id <= 0 {
@@ -296,13 +320,38 @@ const (
 // Register is wp_register_script() or wp_register_style(); an empty src
 // registers an alias, a script's placement "true" prints it in the footer.
 func Register(kind assets.AssetKind, handle, src, version, placement string) error {
+	return RegisterDeps(kind, handle, src, nil, version, placement)
+}
+
+// RegisterDeps is Register with the handles the asset needs.
+func RegisterDeps(kind assets.AssetKind, handle, src string, deps []string, version, placement string) error {
 	v := cm.None[string]()
 	if version != "" {
 		v = cm.Some(version)
 	}
+	if deps == nil {
+		deps = []string{}
+	}
 	return check(assets.Register(assets.Asset{
-		Kind: kind, Handle: handle, Src: src, Deps: cm.ToList([]string{}), Version: v, Placement: placement,
+		Kind: kind, Handle: handle, Src: src, Deps: cm.ToList(deps), Version: v, Placement: placement,
 	}))
+}
+
+// AddInline is wp_add_inline_script() or wp_add_inline_style().
+func AddInline(kind assets.AssetKind, handle, data string, before bool) error {
+	return check(assets.AddInline(kind, handle, data, before))
+}
+
+// Localize is wp_localize_script() of a JSON object.
+func Localize(handle, object, l10n string) error {
+	_, err := answer(assets.Localize(handle, object, l10n))
+	return err
+}
+
+// SetScriptTranslations is wp_set_script_translations() in the plugin's
+// text domain. Its answer is not read, as PHP's callers do not read it.
+func SetScriptTranslations(handle, domain string) {
+	assets.SetScriptTranslations(handle, domain, cm.None[string]())
 }
 
 // Enqueue is wp_enqueue_script() or wp_enqueue_style() of a handle.
@@ -310,11 +359,97 @@ func Enqueue(kind assets.AssetKind, handle string) error { return check(assets.E
 
 // AddInlineStyle is wp_add_inline_style().
 func AddInlineStyle(handle, data string) error {
-	return check(assets.AddInline(assets.AssetKindStyle, handle, data, false))
+	return AddInline(assets.AssetKindStyle, handle, data, false)
 }
 
 // IsEnqueued is wp_script_is( $handle, 'enqueued' ).
 func IsEnqueued(handle string) bool {
 	ok, err := answer(assets.Is(assets.AssetKindScript, handle, "enqueued"))
 	return err == nil && ok
+}
+
+// AddMenuPage is add_menu_page() without an icon or a position.
+func AddMenuPage(pageTitle, menuTitle, capability, slug string, cb uint32) error {
+	return check(admin.AddPage(admin.Page{
+		Parent: cm.None[string](), PageTitle: pageTitle, MenuTitle: menuTitle,
+		Capability: capability, Slug: slug, Callback: cb, Position: cm.None[int32](),
+	}))
+}
+
+// AddSubmenuPage is add_submenu_page().
+func AddSubmenuPage(parent, pageTitle, menuTitle, capability, slug string, cb uint32, position int32) error {
+	return check(admin.AddPage(admin.Page{
+		Parent: cm.Some(parent), PageTitle: pageTitle, MenuTitle: menuTitle,
+		Capability: capability, Slug: slug, Callback: cb, Position: cm.Some(position),
+	}))
+}
+
+// RegisterSetting is register_setting() with a sanitize callback.
+func RegisterSetting(group, name string, sanitize uint32) error {
+	return check(admin.RegisterSetting(group, name, "{}", cm.Some(sanitize)))
+}
+
+// SettingsFields is what settings_fields( $group ) prints.
+func SettingsFields(group string) (string, error) {
+	out, err := answer(admin.SettingsFields(group))
+	if err != nil {
+		return "", err
+	}
+	return string(out.Slice()), nil
+}
+
+// PostJSON is wp_unslash( $_POST ) as JSON.
+func PostJSON() (string, error) { return answer(superglobals.Post()) }
+
+// CurrentUser is get_current_user_id().
+func CurrentUser() int64 { return int64(auth.CurrentUser()) }
+
+// UserMeta is get_user_meta( $id, $key, true ) of a key the manifest grants.
+func UserMeta(id int64, key string) (Value, bool) {
+	if id <= 0 {
+		return Value{}, false
+	}
+	list, err := answer(meta.Get(types.ObjectKindUser, uint64(id), key))
+	if err != nil || len(list.Slice()) == 0 {
+		return Value{}, false
+	}
+	return list.Slice()[0], true
+}
+
+// UpdateUserMeta is update_user_meta( $id, $key, $value ).
+func UpdateUserMeta(id int64, key string, value Value) error {
+	_, err := answer(meta.Update(types.ObjectKindUser, uint64(id), key, value, cm.None[Value]()))
+	return err
+}
+
+// Route is register_rest_route(), its args as JSON.
+func Route(namespace, path string, methods []string, callback, permission uint32, args string) error {
+	return check(rest.Register(rest.Route{
+		Namespace: namespace, Path: path, Methods: cm.ToList(methods),
+		Callback: callback, Permission: permission, Args: args,
+	}))
+}
+
+// SetOption is update_option( $name, $value ).
+func SetOption(name string, value Value) error {
+	_, err := answer(options.Update(name, value, cm.None[bool]()))
+	return err
+}
+
+// AttachmentID is attachment_url_to_postid(), 0 for none.
+func AttachmentID(url string) int64 {
+	id, err := answer(attachments.URLToPostid(url))
+	if err != nil {
+		return 0
+	}
+	return int64(id)
+}
+
+// AttachmentMetadata is wp_get_attachment_metadata() as JSON, "" for false.
+func AttachmentMetadata(id int64) string {
+	o, err := answer(attachments.Metadata(uint64(id)))
+	if err != nil || o.Some() == nil {
+		return ""
+	}
+	return *o.Some()
 }

@@ -9,9 +9,13 @@ use alloc::vec::Vec;
 use core::cell::RefCell;
 
 use hyscribe_sdk::db::{self, Db, Output, Results, Row};
-use hyscribe_sdk::{Value, auth, clock, format as wp, hooks, query, reads, superglobals, urls};
+use hyscribe_sdk::{
+    Value, auth, clock, files, format as wp, hooks, query, random, reads, superglobals, transients,
+    urls,
+};
 
 use crate::FormEntries;
+use crate::csv::FOLDER;
 use crate::php::Val;
 use crate::site::{Entry, Order, Site};
 
@@ -86,6 +90,18 @@ fn entries(results: Results) -> Vec<Entry> {
     }
 }
 
+/// The form and count of each `ARRAY_N` row, as integers.
+fn counted(results: Results) -> Vec<(u64, u64)> {
+    let Results::Numbered(rows) = results else {
+        return Vec::new();
+    };
+    let int = |field: Option<&db::Field>| String::from_utf8_lossy(field?.as_deref()?).parse().ok();
+    let counts = rows.iter();
+    counts
+        .filter_map(|row| Some((int(row.first())?, int(row.get(1))?)))
+        .collect()
+}
+
 /// The `ORDER BY` of each order, never built from the request.
 fn order_by(order: Order) -> &'static str {
     match (order.by_date, order.asc) {
@@ -112,6 +128,19 @@ impl Host {
 
     fn rows(&self, query: db::Prepared) -> Vec<Entry> {
         entries(self.db.borrow_mut().get_results(query, Output::Object))
+    }
+
+    /// The rows of a statement, none when it fails.
+    fn answered(&self, query: db::Prepared) -> Option<Vec<Entry>> {
+        let rows = self.rows(query);
+        self.db.borrow().last_error.is_empty().then_some(rows)
+    }
+
+    /// The first column of each row, as integers.
+    fn ids(&self, query: db::Prepared) -> Vec<u64> {
+        let col = self.db.borrow_mut().get_col(query, 0).into_iter().flatten();
+        col.filter_map(|id| String::from_utf8_lossy(&id).parse().ok())
+            .collect()
     }
 
     /// Entries of a form, the pattern applied when given.
@@ -260,9 +289,54 @@ impl Site for Host {
         start: u64,
         limit: u64,
     ) -> Vec<Entry> {
-        let page = [Value::Int(start as i64), Value::Int(limit as i64)];
-        let query = self.of("*", form, like) + order_by(order);
-        self.rows(query + db::prepare(" LIMIT %d, %d", &page))
+        let page = db::prepare(
+            " LIMIT %d, %d",
+            &[Value::Int(start as i64), Value::Int(limit as i64)],
+        );
+        // Entries of the same date come in the order the server's sort of
+        // whole rows gives them, which PHP shows: that sort is kept. By ID
+        // the page's IDs are read first, so that the values of the entries
+        // before it are never read.
+        if order.by_date {
+            return self.rows(self.of("*", form, like) + order_by(order) + page);
+        }
+        let ids = self.ids(self.of("form_id", form, like) + order_by(order) + page);
+        if ids.is_empty() {
+            return Vec::new();
+        }
+        let table = &self.table;
+        let marks = alloc::vec!["%d"; ids.len()].join(", ");
+        let query = format!("SELECT * FROM {table} WHERE form_id IN ({marks})");
+        let args: Vec<Value> = ids.iter().map(|id| Value::Int(*id as i64)).collect();
+        let mut rows = self.rows(db::prepare(&query, &args));
+        rows.sort_by_key(|entry| ids.iter().position(|id| *id == entry.id));
+        rows
+    }
+
+    fn counts(&self, forms: &[u64]) -> Vec<(u64, u64)> {
+        if forms.is_empty() {
+            return Vec::new();
+        }
+        let table = &self.table;
+        let marks = alloc::vec!["%d"; forms.len()].join(", ");
+        let query = format!(
+            "SELECT form_post_id, COUNT(*) FROM {table} WHERE form_post_id IN ({marks}) GROUP BY form_post_id"
+        );
+        let args: Vec<Value> = forms.iter().map(|id| Value::Int(*id as i64)).collect();
+        let rows = self
+            .db
+            .borrow_mut()
+            .get_results(db::prepare(&query, &args), Output::ArrayN);
+        counted(rows)
+    }
+
+    fn below(&self, form: u64, below: u64, from: u64, limit: u64) -> Option<Vec<Entry>> {
+        let table = &self.table;
+        let query = format!(
+            "SELECT * FROM {table} WHERE form_post_id = %d AND form_id < %d AND form_id >= %d ORDER BY form_id DESC LIMIT %d"
+        );
+        let args = [form, below, from, limit].map(|n| Value::Int(n as i64));
+        self.answered(db::prepare(&query, &args))
     }
 
     fn entry(&self, form: Option<u64>, id: u64) -> Option<Entry> {
@@ -296,6 +370,47 @@ impl Site for Host {
         let mut db = self.db.borrow_mut();
         db.insert(&self.table, &row, &[]);
         db.insert_id
+    }
+
+    fn user(&self) -> u64 {
+        auth::current_user()
+    }
+
+    fn time(&self) -> i64 {
+        clock::time().unwrap_or_default()
+    }
+
+    fn hrtime(&self) -> u64 {
+        random::hrtime()
+    }
+
+    fn token(&self) -> Option<String> {
+        let bytes = random::random_bytes(16).ok()?;
+        Some(bytes.iter().map(|b| format!("{b:02x}")).collect())
+    }
+
+    fn transient(&self, name: &str) -> Option<Val> {
+        transients::get(name).ok().flatten().map(val)
+    }
+
+    fn set_transient(&self, name: &str, given: &Val, expiration: i64) -> bool {
+        transients::set(name, &value(given), expiration).unwrap_or_default()
+    }
+
+    fn delete_transient(&self, name: &str) {
+        let _gone = transients::delete(name);
+    }
+
+    fn files(&self) -> Vec<(String, u64, u64)> {
+        files::list(FOLDER).unwrap_or_default()
+    }
+
+    fn append(&self, path: &str, bytes: &[u8], restart: bool) -> Option<u64> {
+        files::append(path, bytes, restart).ok()
+    }
+
+    fn remove(&self, path: &str) {
+        let _gone = files::remove(path);
     }
 }
 

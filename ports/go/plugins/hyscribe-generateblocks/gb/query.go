@@ -66,7 +66,7 @@ func (e *Env) query(b *Block, attrs V, ctx *Ctx) string {
 			// The main query is not served: no posts, as an empty query.
 			data.Found = &Found{}
 		} else {
-			data.Args = e.queryArgs(data.Args, page, attrs, ctx)
+			data.Args = e.queryArgs(data.Args, page, attrs, Map("post_id", I(ctx.PostID), "author_id", none))
 			data.Found = e.Host.Query(data.Args)
 			if data.Found == nil {
 				data.Found = &Found{}
@@ -90,7 +90,7 @@ func (e *Env) query(b *Block, attrs V, ctx *Ctx) string {
 }
 
 // queryArgs is GenerateBlocks_Query_Utils::get_wp_query_args().
-func (e *Env) queryArgs(args V, page int64, attrs V, ctx *Ctx) V {
+func (e *Env) queryArgs(args V, page int64, attrs V, current V) V {
 	args = args.Copy()
 	if !args.Isset("paged") && page > -1 {
 		args.Set("paged", I(page))
@@ -155,8 +155,7 @@ func (e *Env) queryArgs(args V, page int64, attrs V, ctx *Ctx) V {
 		args.Set("posts_per_page", I(10))
 	}
 	args = e.Host.Apply("generateblocks_query_loop_args", args, attrs, NewArray())
-	return e.Host.Apply("generateblocks_query_wp_query_args", args, attrs, NewArray(),
-		Map("post_id", I(ctx.PostID), "author_id", none))
+	return e.Host.Apply("generateblocks_query_wp_query_args", args, attrs, NewArray(), current)
 }
 
 // relations is sanitize_date_query_relations().

@@ -2,6 +2,32 @@
 
 Every release note of this port carries the credit line below.
 
+## 3.6.1-5 (unreleased)
+
+Drop-in port for GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later.
+
+- Each option and post meta value the theme reads is asked of the host once in a front end request and reused after, as PHP answers a repeated `get_option()` from its options cache. HyScribe runs each extension read as a database action of its own, and the theme's callbacks read the same settings many times a page. Admin, Ajax and cron requests still read through, and the port's own writes of its dynamic CSS cache are seen by later reads. The pages are unchanged.
+
+## 3.6.1-4 (unreleased)
+
+Drop-in port for GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later.
+
+- `post_class` outside a rendered page, as in a REST answer or on an hs-admin screen, no longer fails: `get_post_type()` answers false there, as PHP's does with no global post, so the classes pass through as GeneratePress leaves them.
+
+## 3.6.1-3 (unreleased)
+
+Drop-in port for GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later.
+
+- With a child theme active, the child's `style.css` is enqueued as `generate-child` after `generate-style`, as GeneratePress does, unless `generate_load_child_theme_stylesheet` answers false. A child theme is one whose `stylesheet` and `template` options differ, as `is_child_theme()` has it. PHP versions the stylesheet by the file's time, which a component cannot read: the port takes the child's `Version` where the host serves `wp_get_theme()`, which HyScribe 0.2.13 does for its embedded themes only, and otherwise leaves the version to the host. A child's port no longer enqueues its own stylesheet; `examples/child` does not.
+
+## 3.6.1-2 (2026-12-30)
+
+Drop-in port for GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later.
+
+- The port is a library a child theme's port builds on (HyScribe's ADR 0023, "Child classic themes"): its exports, allocator and panic handler are behind the default `component` feature, which a child turns off to export itself, and `CHILD_CALLBACKS`, `GeneratePress::child_callback`, `GeneratePress::invoke_with` and `FILES` number and route the child's callbacks beside the parent's. `examples/child` is a child that enqueues its stylesheet and adds a theme support.
+- `build.sh` builds the component with `cargo rustc --crate-type cdylib`, as the crate is a plain library now.
+- What a site sees is unchanged.
+
 ## 3.6.1-1 (2026-12-27)
 
 Drop-in port for GeneratePress 3.6.1 by EDGE22 Studios LTD (Tom Usborne), GPL-2.0-or-later.

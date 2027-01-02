@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Contact Form CFDB7's manifest (HyScribe's ADR 0022): its options, the
 # contact forms it lists, the capability it gives administrators, its
-# table and the hooks it adds to.
+# table, the folder and transients its CSV export is built in over several
+# requests and sent from, and the hooks it adds to.
 
 [extension]
 kind = "plugin"
 id = "hyscribe-form-entries"
-version = "1.4.5"
-sdk = "0.8"
+version = "1.4.5-3"
+sdk = "0.9"
 replaces = "contact-form-cfdb7/contact-form-cfdb-7.php"
 replaces_versions = "=1.4.5"
 compatibility = "partial"
@@ -17,10 +18,18 @@ description = "Drop-in port for Contact Form CFDB7. Saves each Contact Form 7 su
 author = "HyScaler"
 author_uri = "https://hyscaler.com/"
 plugin_uri = "https://hyscribe.com/"
+requires = ["limits"]
 
 [capabilities]
 options = ["cfdb7_view_install_date", "cfdb7_csv_delimiter"]
 post_types = ["wpcf7_contact_form"]
+serve_folders = ["cfdb7_exports"]
+
+[transients]
+names = ["cfdb7_export_*"]
+
+[uploads]
+folders = ["cfdb7_exports"]
 
 [roles]
 capabilities = ["cfdb7_access"]
@@ -31,3 +40,12 @@ own = ["db7_forms"]
 [hooks]
 actions = ["init", "wpcf7_before_send_mail", "load-toplevel_page_cfdb7-list", "admin_enqueue_scripts"]
 filters = ["plugin_action_links_contact-form-cfdb7/contact-form-cfdb-7.php", "cfdb7_csv_delimiter"]
+
+# A search of a form's entries matches every stored value with LIKE twice,
+# for its count and its page, as PHP does: about 0.2 s of database time in
+# one call over 20,000 entries of 16 MB, where the default is 50 ms. An
+# export step stops after 20 ms of its own work, but a statement started
+# before then may take as long again on a busy database.
+[limits]
+call_ms = 500
+request_ms = 1000

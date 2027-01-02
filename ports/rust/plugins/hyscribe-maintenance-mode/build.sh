@@ -18,7 +18,7 @@ root=$(cd "$here/../../../.." && pwd)
 slug=maintenance
 id=hyscribe-maintenance-mode
 version=4.33
-sha=142fd34e723dadd349c3442ebc16b6cae39b7e61a104f7785ca50f6ba9a5ea74
+sha=0a348e121d34cb2e1077a43296e024d3f6cc07b6b48b764ab48a7b218c0934e4
 out=${1:-$root/target/packages}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -67,6 +67,8 @@ sed -n '/^\/\*/,/^\*\//p' "$work/archive/$slug/maintenance.php" | sed '1d;$d' > 
 mkdir -p "$out"
 hyx="$(cd "$out" && pwd)/$id-$version.hyx"
 rm -f "$hyx"
+# Every file dated SOURCE_DATE_EPOCH, 1980 by default, so two builds match.
+find "$package" -exec touch -d "@${SOURCE_DATE_EPOCH:-315532800}" {} +
 # No folder entries and no extra attributes: only the files.
-(cd "$package" && zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
+(cd "$package" && TZ=UTC zip -q -X -D -r "$hyx" hyscribe.ext.toml extension.wasm LICENSE public)
 echo "$hyx"

@@ -10,18 +10,19 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use hyscribe_sdk::i18n::translate;
-use hyscribe_sdk::{Value, auth, clock, format::wp_hash_scheme, options, superglobals};
+use hyscribe_sdk::{Value, auth, clock, format::wp_hash_scheme, hooks, options, superglobals};
 
-use crate::form::ContactForm;
-use crate::form_tag::{Feature, FormTag, Pattern, scan, supports};
+use crate::file::{Upload, acceptable_filetypes, accepts, sent, uploads, within};
+use crate::form::{ContactForm, full_form_json};
+use crate::form_tag::{Feature, FormTag, Pattern, is_builtin, scan, supports};
 use crate::install::MESSAGES;
 use crate::json::Json;
 use crate::mail::{self, Mail};
-use crate::text::strip_ws;
-use crate::why;
+use crate::text::{canonicalize, strip_ws};
+use crate::{ContactForm7, why};
 
 /// The base types whose submissions are ported.
-const PORTED: [&str; 14] = [
+const PORTED: [&str; 20] = [
     "text",
     "email",
     "url",
@@ -36,6 +37,12 @@ const PORTED: [&str; 14] = [
     "submit",
     "response",
     "hidden",
+    "turnstile",
+    "quiz",
+    "count",
+    "reflection",
+    "output",
+    "file",
 ];
 
 /// What `setup_meta_data()` keeps of the request.
@@ -57,6 +64,8 @@ pub(crate) struct Submission<'a> {
     tags: Vec<FormTag>,
     /// `wp_unslash( $_POST )`.
     pub(crate) post: Json,
+    /// `$_FILES`, read for a form with a file uploading field.
+    files: Json,
     /// `get_posted_data()`, in its order.
     pub(crate) posted: Vec<(String, Json)>,
     pub(crate) meta: Meta,
@@ -134,31 +143,6 @@ fn absint(text: &str) -> u64 {
         .get(..digits)
         .and_then(|d| d.parse().ok())
         .unwrap_or(0)
-}
-
-/// `wpcf7_canonicalize( $text, 'strto=as-is' )` of a text without
-/// entities or half width katakana: full width ASCII and the ideographic
-/// space made narrow, then each run of spaces, tabs and breaks one space.
-fn canonical(text: &str) -> Option<String> {
-    let kana = |c: char| ('\u{ff61}'..='\u{ff9f}').contains(&c);
-    if text.contains('&') || text.chars().any(kana) {
-        return None;
-    }
-    let narrow = text.chars().map(|c| match c {
-        '\u{ff01}'..='\u{ff5e}' => char::from_u32(u32::from(c) - 0xfee0).unwrap_or(c),
-        '\u{3000}' => ' ',
-        c => c,
-    });
-    let mut out = String::new();
-    let mut in_run = false;
-    for c in narrow {
-        let space = matches!(c, '\r' | '\n' | '\t' | ' ');
-        if !(space && in_run) {
-            out.push(if space { ' ' } else { c });
-        }
-        in_run = space;
-    }
-    Some(out)
 }
 
 /// `wpcf7_flat_join( $value, $separator )`.
@@ -282,11 +266,14 @@ enum Check {
     MaxLength(usize),
     MaxItems(usize),
     Enum(Vec<String>),
+    RequiredFile,
+    File(Vec<String>),
+    MaxFileSize(u64),
 }
 
 impl Check {
-    /// Whether `values`, the field's, pass.
-    fn passes(&self, values: &[String]) -> bool {
+    /// Whether `values` and `files`, the field's, pass.
+    fn passes(&self, values: &[String], files: &[Upload]) -> bool {
         let total = || values.iter().map(|v| code_units(v)).sum::<usize>();
         let newline = |text: &str| text.replace("\r\n", "\n").replace('\r', "\n");
         let numbers = || values.iter().filter(|v| is_number(v)).map(|v| float(v));
@@ -305,6 +292,9 @@ impl Check {
                 let accept: Vec<String> = accept.iter().map(|a| newline(a)).collect();
                 values.iter().all(|v| accept.contains(&newline(v)))
             }
+            Check::RequiredFile => !files.is_empty(),
+            Check::File(accept) => accepts(accept, files),
+            Check::MaxFileSize(max) => within(files, *max),
         }
     }
 }
@@ -326,6 +316,12 @@ impl Rule {
             Check::MinLength(n) => threshold("minlength", n),
             Check::MaxLength(n) => threshold("maxlength", n),
             Check::MaxItems(n) => threshold("maxitems", n),
+            Check::RequiredFile => ("requiredfile", None),
+            Check::File(accept) => {
+                let accept = accept.into_iter().map(Json::Text).collect();
+                ("file", Some(("accept", Json::List(accept))))
+            }
+            Check::MaxFileSize(max) => bound("maxfilesize", max.to_string()),
             Check::Enum(values) => {
                 // `array_values( array_filter( array_unique( $values ) ) )`.
                 let mut accept: Vec<Json> = Vec::new();
@@ -348,14 +344,17 @@ impl Rule {
     }
 }
 
-/// `scan_form_tags()` of a form whose form-tags are all ported.
+/// `scan_form_tags()` of a form whose form-tags are all ported: of
+/// Contact Form 7's types those of `PORTED`, of the types other extensions
+/// add those that upload no file.
 fn ported_tags(form: &ContactForm) -> Result<Vec<FormTag>, String> {
     let tags = scan(&form.form);
-    match tags
-        .iter()
-        .find(|tag| !PORTED.contains(&tag.basetype.as_str()))
-    {
-        Some(tag) => Err(format!("submissions of [{}] are not ported", tag.basetype)),
+    let unported = |tag: &&FormTag| match is_builtin(&tag.kind) {
+        true => !PORTED.contains(&tag.basetype.as_str()),
+        false => supports(&tag.kind, Feature::FileUploading),
+    };
+    match tags.iter().find(unported) {
+        Some(tag) => Err(format!("submissions of [{}] are not ported", tag.kind)),
         None => Ok(tags),
     }
 }
@@ -369,6 +368,7 @@ pub(crate) fn schema(form: &ContactForm) -> Result<Json, String> {
         form,
         tags: ported_tags(form)?,
         post: Json::Map(Vec::new()),
+        files: Json::Map(Vec::new()),
         posted: Vec::new(),
         meta: Meta::default(),
         invalid: Vec::new(),
@@ -401,6 +401,11 @@ impl<'a> Submission<'a> {
         }
         let post = superglobals::post().map_err(why)?;
         let post = Json::parse(&post).unwrap_or(Json::Map(Vec::new()));
+        let uploading = |tag: &FormTag| supports(&tag.kind, Feature::FileUploading);
+        let files = match tags.iter().any(uploading) {
+            true => Json::parse(&superglobals::files().map_err(why)?),
+            false => None,
+        };
         let field = |name: &str| post.get(name).map(|value| sanitize(value).string());
         let remote_ip = server("REMOTE_ADDR")?;
         let ip = remote_ip.parse::<core::net::IpAddr>().is_ok();
@@ -415,6 +420,7 @@ impl<'a> Submission<'a> {
             form,
             tags,
             post,
+            files: files.unwrap_or(Json::Map(Vec::new())),
             posted: Vec::new(),
             meta,
             invalid: Vec::new(),
@@ -435,7 +441,9 @@ impl<'a> Submission<'a> {
         self.tags.iter().find(|tag| tag.name == name)
     }
 
-    /// `setup_posted_data()`.
+    /// `setup_posted_data()`, its data through `wpcf7_posted_data` with the
+    /// form as JSON, as PHP's filters read the current form; an answer
+    /// that is no array keeps the data, where PHP keeps what it answers.
     fn setup_posted_data(&mut self) -> Result<(), String> {
         let entries = match &self.post {
             Json::Map(entries) => entries.clone(),
@@ -448,14 +456,16 @@ impl<'a> Submission<'a> {
             .collect();
         let mut named: Vec<&FormTag> = Vec::new();
         for tag in &self.tags {
-            if supports(&tag.kind, Feature::NameAttr) && !named.iter().any(|t| t.name == tag.name) {
+            let kept =
+                supports(&tag.kind, Feature::NameAttr) && !supports(&tag.kind, Feature::NotForMail);
+            if kept && !named.iter().any(|t| t.name == tag.name) {
                 named.push(tag);
             }
         }
         for tag in named {
             let held = posted.iter().find(|(key, _)| *key == tag.name);
             let mut value = held.map_or(Json::text(""), |(_, value)| value.clone());
-            if ["checkbox", "radio", "select", "acceptance"].contains(&tag.basetype.as_str()) {
+            if supports(&tag.kind, Feature::SelectableValues) {
                 let items = match value {
                     Json::Text(text) if text.is_empty() => Vec::new(),
                     Json::List(_) | Json::Map(_) => value.items().into_iter().cloned().collect(),
@@ -466,7 +476,9 @@ impl<'a> Submission<'a> {
                     .map(|item| self.pipe(&tag.name, item))
                     .collect();
                 value = Json::List(piped?);
-                if tag.has_option("free_text") && tag.basetype != "select" {
+                // Contact Form 7's own `wpcf7_posted_data_{$type}` filters.
+                let own = is_builtin(&tag.kind) && tag.basetype != "select";
+                if own && tag.has_option("free_text") {
                     value = self.free_text(&tag.name, value);
                 }
             }
@@ -475,7 +487,20 @@ impl<'a> Submission<'a> {
                 None => posted.push((tag.name.clone(), value)),
             }
         }
-        self.posted = posted;
+        let form = Value::Json(full_form_json(self.form, &self.tags).encode());
+        let given = Value::Json(Json::Map(posted.clone()).encode());
+        let answer = hooks::filter::<ContactForm7>("wpcf7_posted_data", given, &[form]);
+        self.posted = match answer {
+            Value::Json(json) => match Json::parse(&json) {
+                Some(Json::Map(entries)) => entries,
+                Some(Json::List(items)) => {
+                    let keyed = items.into_iter().enumerate();
+                    keyed.map(|(n, item)| (n.to_string(), item)).collect()
+                }
+                _ => posted,
+            },
+            _ => posted,
+        };
         Ok(())
     }
 
@@ -485,10 +510,10 @@ impl<'a> Submission<'a> {
             return Ok(value.clone());
         };
         let unported = || format!("the value {text:?} needs PHP's canonicalization");
-        let given = canonical(text).ok_or_else(unported)?;
+        let given = canonicalize(text, false, false).ok_or_else(unported)?;
         let tags = self.tags.iter().filter(|tag| tag.name == name);
         for (before, after) in tags.flat_map(|tag| tag.pipes.iter().flatten()) {
-            if canonical(before).ok_or_else(unported)? == given {
+            if canonicalize(before, false, false).ok_or_else(unported)? == given {
                 return Ok(Json::text(after));
             }
         }
@@ -549,6 +574,21 @@ impl<'a> Submission<'a> {
             if tag.kind == "radio" || tag.has_option("exclusive") {
                 rules.push(rule(&tag.name, Check::MaxItems(1), too_many));
             }
+        }
+        for tag in self.of(&["file"]) {
+            if tag.is_required() {
+                rules.push(rule(&tag.name, Check::RequiredFile, required));
+            }
+            let options = tag.get_options("filetypes", Pattern::Any);
+            let accept = acceptable_filetypes(&options);
+            let accept = accept.split(',').map(String::from).collect();
+            let error = Error::Message("upload_file_type_invalid");
+            rules.push(rule(&tag.name, Check::File(accept), error));
+            let limit = tag
+                .get_limit_option()
+                .ok_or("a file size limit past PHP's integers")?;
+            let error = Error::Message("upload_file_too_large");
+            rules.push(rule(&tag.name, Check::MaxFileSize(limit), error));
         }
         for tag in self.of(&["number", "range"]) {
             if tag.is_required() {
@@ -663,7 +703,11 @@ impl<'a> Submission<'a> {
     pub(crate) fn validate(&mut self) -> Result<(), String> {
         for rule in self.rules()? {
             let known = self.invalid.iter().any(|(name, ..)| *name == rule.field);
-            if known || rule.check.passes(&get_all(&self.post, &rule.field)) {
+            let (values, files) = (
+                get_all(&self.post, &rule.field),
+                sent(&self.files, &rule.field),
+            );
+            if known || rule.check.passes(&values, &files) {
                 continue;
             }
             let id = self.tag(&rule.field).and_then(idref);
@@ -671,6 +715,59 @@ impl<'a> Submission<'a> {
             self.invalid.push((rule.field, reason, id));
         }
         Ok(())
+    }
+
+    /// `invalidate( $tag, $reason )`: the first reason of a field kept.
+    fn invalidate(&mut self, tag: &FormTag, reason: String) {
+        if !self.invalid.iter().any(|(name, ..)| *name == tag.name) {
+            self.invalid.push((tag.name.clone(), reason, idref(tag)));
+        }
+    }
+
+    /// `wpcf7_quiz_validation_filter()`: the answer's hash against the one
+    /// the form was printed with.
+    pub(crate) fn quiz(&mut self, tag: &FormTag) -> Result<(), String> {
+        let posted = |name: &str| match self.post.get(name).map(sanitize) {
+            None => Ok(String::new()),
+            Some(Json::Text(text)) => Ok(text),
+            Some(_) => Err(format!("an array posted as {name}")),
+        };
+        let answer = posted(&tag.name)?;
+        let expected = posted(&format!("_wpcf7_quiz_answer_{}", tag.name))?;
+        if expected != crate::tags::quiz_hash(&answer)? {
+            let reason = self.message("quiz_answer_not_correct")?;
+            self.invalidate(tag, reason);
+        }
+        Ok(())
+    }
+
+    /// `unship_uploaded_files()`, whether a field is invalid: a file field
+    /// whose upload PHP failed is, with `upload_failed_php_error`. A file
+    /// that came, which PHP would keep in its temporary folder and the mail
+    /// may attach, is not ported: the host's mail sends no attachment.
+    pub(crate) fn unship(&mut self) -> Result<bool, String> {
+        let mut kept = false;
+        let tags: Vec<FormTag> = self.tags.to_vec();
+        for tag in tags
+            .iter()
+            .filter(|tag| supports(&tag.kind, Feature::FileUploading))
+        {
+            let known = self.invalid.iter().any(|(name, ..)| *name == tag.name);
+            if known || !self.files.get(&tag.name).is_some_and(Json::truthy) {
+                continue;
+            }
+            let uploads = uploads(&self.files, &tag.name);
+            if uploads.iter().any(|file| ![0, 4].contains(&file.error)) {
+                let reason = self.message("upload_failed_php_error")?;
+                self.invalidate(tag, reason);
+            } else if uploads.iter().any(|file| !file.tmp_name.is_empty()) {
+                kept = true;
+            }
+        }
+        match kept && self.invalid.is_empty() {
+            true => Err("uploaded files, kept and attached to mail, are not ported".into()),
+            false => Ok(!self.invalid.is_empty()),
+        }
     }
 
     /// `wpcf7_acceptance_filter()`: every acceptance not optional checked,
@@ -688,17 +785,9 @@ impl<'a> Submission<'a> {
             })
     }
 
-    /// `spam()`: a short user agent, or a word of the disallowed list in
-    /// the posted data or the client's details. The nonce is checked only
-    /// for `subscribers_only`, whose submitters `submit()` let through and
-    /// this skips.
-    pub(crate) fn spam(&self) -> Result<bool, String> {
-        if self.form.is_true("subscribers_only") {
-            return Ok(false);
-        }
-        if self.meta.user_agent.len() < 2 {
-            return Ok(true);
-        }
+    /// `wpcf7_disallowed_list()`: a word of the disallowed list in the
+    /// posted data or the client's details.
+    pub(crate) fn disallowed(&self) -> Result<bool, String> {
         let keys = match options::get("disallowed_keys").map_err(why)? {
             Some(Value::Text(text)) => text,
             Some(Value::Int(n)) => n.to_string(),

@@ -14,7 +14,7 @@ publish.workspace = true
 
 [dev-dependencies]
 # esc_html as the component runs it, and the goldens' JSON.
-hyscribe-sdk = { path = "../../../../../../../HyScribe/crates/hyscribe-sdk" }
+hyscribe-sdk = { workspace = true }
 serde_json = { version = "=1.0.154", default-features = false, features = ["alloc"] }
 
 [lints.rust]

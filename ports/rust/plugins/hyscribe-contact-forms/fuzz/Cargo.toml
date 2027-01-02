@@ -3,6 +3,8 @@
 #   cargo +nightly fuzz run scan
 #   cargo +nightly fuzz run form
 #   cargo +nightly fuzz run admin
+#   cargo +nightly fuzz run verify
+#   cargo +nightly fuzz run files
 [package]
 name = "hyscribe-plugin-contact-forms-fuzz"
 version = "0.0.0"
@@ -36,6 +38,20 @@ bench = false
 [[bin]]
 name = "admin"
 path = "fuzz_targets/admin.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "verify"
+path = "fuzz_targets/verify.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "files"
+path = "fuzz_targets/files.rs"
 test = false
 doc = false
 bench = false

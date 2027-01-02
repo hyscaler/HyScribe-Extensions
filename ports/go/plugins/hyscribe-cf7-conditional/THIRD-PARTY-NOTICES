@@ -1,0 +1,13 @@
+Third party notices for the files of Conditional Fields for Contact Form 7 2.8.11 this package ships unchanged in public/.
+
+Conditional Fields for Contact Form 7 is by Jules Colle, under the GNU General Public License, version 2 or any later version. Its plugin header states "License: GPL v2 or later" with the licence's URI https://www.gnu.org/licenses/gpl-2.0.html, its readme.txt "License: GPLv2 or later", and the notice in conditional-fields.php grants the licence "either version 2 of the License, or (at your option) any later version". The archive holds no copyright line of its own.
+
+public/js/scripts.js is the front end script that shows and hides the groups, public/style.css its style, public/admin-style.css the admin style, public/js/scripts_admin_all_pages.js the admin script that dismisses the plugin's notices and public/js/scripts_admin.js the conditions editor's script, which builds the rules from the text and back. None bundles third party code. admin-style.css names a source map, admin-style.css.map, which is not shipped.
+
+The port's own code, in extension.wasm, is AGPL-3.0-or-later (LICENSE), a licence version 3 of the GPL allows it to be combined with; it is a translation of the plugin's PHP.
+
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.

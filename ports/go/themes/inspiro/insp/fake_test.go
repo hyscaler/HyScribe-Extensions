@@ -168,6 +168,9 @@ func (h *fake) Print(name string, args ...V) (string, error) {
 		return escURL(args[0].String()), nil
 	}
 	switch name {
+	case "comment_form":
+		// Core's form of the post, which the port rewrites: no placeholder.
+		return raw(h.need("print", name, args)).String(), nil
 	case "wp_body_open":
 		// The theme's own callback, then what plugins and core add.
 		return OwnAction(name) + h.hole(""), nil
@@ -212,11 +215,18 @@ func (h *fake) Get(name string, args ...V) (V, error) {
 var menuID = regexp.MustCompile(`<ul id="(menu-[^"]*)"`)
 var itemID = regexp.MustCompile(`<li(?: id="menu-item-[0-9]+")?`)
 
+// granted are the context reads the host answers for this theme, by the
+// manifest or with no grant of their own; it denies every other name.
+var granted = []string{"admin_url", "esc_url", "get_post_field", "get_terms", "get_the_terms", "wp_kses", "wp_kses_post", "wp_strip_all_tags"}
+
 // pure are the context functions the fake answers itself: esc_url() as it
 // treats the fixtures' URLs, the others leaving the theme's text unchanged.
 var pure = []string{"esc_url", "wp_kses", "wp_kses_post", "wp_strip_all_tags"}
 
 func (h *fake) Context(name string, args ...V) (V, error) {
+	if !slices.Contains(granted, name) {
+		return V{}, fmt.Errorf("%s is not a context read an extension may make", name)
+	}
 	if r, ok := h.fact("context", name, args); ok {
 		return raw(r), nil
 	}

@@ -39,12 +39,6 @@ fn posted_text_is_cleaned_as_php_cleans_it() {
     assert_eq!(absint(" -12x"), 12);
     assert_eq!(absint("+3"), 3);
     assert_eq!(absint("x"), 0);
-    assert_eq!(
-        canonical("a \t\r\n b\u{3000}\u{3000}c\u{ff21}").as_deref(),
-        Some("a b cA")
-    );
-    assert_eq!(canonical("&amp;"), None);
-    assert_eq!(canonical("\u{ff71}"), None);
     assert_eq!(code_units("a\r\nb\r😀"), 6);
     assert_eq!(sanitize_unit_tag("wpcf7-f1_o2!é"), "wpcf7-f1_o2");
 }
@@ -107,9 +101,9 @@ fn values_are_checked_as_the_schema_s_rules_check_them() {
     assert_eq!(sub.validate(), Ok(()));
     assert!(sub.invalid.is_empty());
     assert_eq!(threshold(Some("12".into())), Some(12));
-    assert!(Check::Enum(vec!["a\r\nb".into()]).passes(&["a\nb".into()]));
-    assert!(!Check::MinLength(3).passes(&["ab".into()]));
-    assert!(Check::MinLength(3).passes(&[]));
+    assert!(Check::Enum(vec!["a\r\nb".into()]).passes(&["a\nb".into()], &[]));
+    assert!(!Check::MinLength(3).passes(&["ab".into()], &[]));
+    assert!(Check::MinLength(3).passes(&[], &[]));
 }
 
 #[test]
@@ -195,7 +189,7 @@ fn acceptance_and_spam_checks_follow_php() {
     let site = host(r#"{"t":"Hello Viagra"}"#, "agent");
     let spam = |keys: Value| {
         site.state(|state| state.options.insert("disallowed_keys".into(), keys));
-        Submission::new(&form).unwrap().spam()
+        crate::rest::spam(&Submission::new(&form).unwrap())
     };
     assert_eq!(spam(Value::Text("x\n  viagra  \n".into())), Ok(true));
     assert_eq!(
@@ -213,15 +207,18 @@ fn acceptance_and_spam_checks_follow_php() {
             .insert("HTTP_USER_AGENT".into(), Some(b"ab".to_vec()));
     });
     assert_eq!(
-        Submission::new(&form).unwrap().spam(),
+        crate::rest::spam(&Submission::new(&form).unwrap()),
         Ok(false),
         "two characters"
     );
     site.state(|state| state.fails.insert("options.get"));
-    assert!(Submission::new(&form).unwrap().spam().is_err());
+    assert!(crate::rest::spam(&Submission::new(&form).unwrap()).is_err());
     let subscribers = self::form(text, "subscribers_only: on");
     site.state(|state| state.server.insert("HTTP_USER_AGENT".into(), None));
-    assert_eq!(Submission::new(&subscribers).unwrap().spam(), Ok(false));
+    assert_eq!(
+        crate::rest::spam(&Submission::new(&subscribers).unwrap()),
+        Ok(false)
+    );
 }
 
 #[test]
@@ -361,7 +358,7 @@ fn numbers_are_read_as_number_rule_reads_them() {
     ] {
         assert_eq!(is_number(text), valid, "{text}");
     }
-    let passes = |check: Check, value: &str| check.passes(&[value.into()]);
+    let passes = |check: Check, value: &str| check.passes(&[value.into()], &[]);
     let (min, max) = (
         || Check::MinNumber("-1".into()),
         || Check::MaxNumber("2.5".into()),
@@ -372,7 +369,7 @@ fn numbers_are_read_as_number_rule_reads_them() {
     assert_eq!(within("25e-1"), (true, true));
     assert_eq!(within("1e1"), (true, false));
     assert_eq!(within("word"), (true, true));
-    assert!(!Check::Number.passes(&["1".into(), "word".into()]));
+    assert!(!Check::Number.passes(&["1".into(), "word".into()], &[]));
 }
 
 #[test]
@@ -408,4 +405,51 @@ fn number_and_range_fields_have_their_rules_after_the_checkboxes() {
         "s enum ",
     ];
     assert_eq!(rules, expected);
+}
+
+#[test]
+fn types_other_extensions_add_are_submitted_unless_they_upload() {
+    let host = host(r#"{"u":"x","w":"y","n":"z"}"#, "agent");
+    let types = r#"{"upload":{"name-attr":true,"file-uploading":true},"wide":true,"note":{"name-attr":true,"not-for-mail":true}}"#;
+    host.add("hyscribe_wpcf7_form_tag_types", 10, |_| {
+        Value::Json(types.into())
+    });
+    crate::form_tag::forget_added();
+    assert_eq!(
+        Submission::new(&form("[upload u]", "")).err().as_deref(),
+        Some("submissions of [upload] are not ported")
+    );
+    let both = form("[wide w] [note n]", "");
+    let sub = Submission::new(&both).unwrap();
+    assert_eq!(value_of(&sub, "w"), "\"y\"");
+    assert_eq!(value_of(&sub, "n"), "\"z\"", "kept as posted");
+    let answer = std::rc::Rc::new(std::cell::RefCell::new(Value::Json("[\"a\"]".into())));
+    let given = answer.clone();
+    host.add("wpcf7_posted_data", 10, move |_| given.borrow().clone());
+    let wide = form("[wide w]", "");
+    let sub = Submission::new(&wide).unwrap();
+    assert_eq!(
+        sub.posted,
+        [("0".to_string(), Json::text("a"))],
+        "a list's keys"
+    );
+    for kept in [Value::Json("true".into()), Value::Text("x".into())] {
+        *answer.borrow_mut() = kept;
+        let sub = Submission::new(&wide).unwrap();
+        assert_eq!(value_of(&sub, "w"), "\"y\"");
+    }
+    crate::form_tag::forget_added();
+}
+
+#[test]
+fn the_disallowed_list_is_read_after_wpcf7_spam() {
+    let host = std::rc::Rc::new(host(r#"{"t":"x"}"#, "agent"));
+    let failing = std::rc::Rc::downgrade(&host);
+    host.add("wpcf7_spam", 10, move |args| {
+        let failing = failing.upgrade().unwrap();
+        failing.state(|state| state.fails.insert("options.get"));
+        args[0].clone()
+    });
+    let plain = form("[text t]", "");
+    assert!(crate::rest::spam(&Submission::new(&plain).unwrap()).is_err());
 }

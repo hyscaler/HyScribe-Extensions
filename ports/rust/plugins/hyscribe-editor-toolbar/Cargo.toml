@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # HyScribe Editor Toolbar, a drop-in port for Advanced Editor Tools 5.10.1
 # (`tinymce-advanced`). The original: https://downloads.wordpress.org/plugin/tinymce-advanced.5.10.1.zip,
-# SHA-256 3f3447ed2d29e63e4cfbdd70fb4be9cac032d2103365a499e23726b72ec56a5b.
+# SHA-256 d82aed60e1898756d9b0d5cc74d7ed05d2414d3e733f140c6d0a6ebdf0e74181.
 # Licence statements found: the plugin header says "License: GPL2" with the URI
 # https://www.gnu.org/licenses/gpl-2.0.html, and readme.txt says "License: GPLv2";
 # the notice in tinymce-advanced.php says "either version 2 of the License, or
@@ -37,8 +37,9 @@ crate-type = ["cdylib", "rlib"]
 # The settings and the editor's arrays are PHP arrays as JSON, whose key order matters.
 serde = { version = "=1.0.229", default-features = false, features = ["alloc"] }
 serde_json = { version = "=1.0.154", default-features = false, features = ["alloc", "raw_value"] }
-# Until the SDK is published, a checkout of HyScribe beside this repository.
-hyscribe-sdk = { path = "../../../../../HyScribe/crates/hyscribe-sdk" }
+# The workspace's: until the SDK is published, a checkout of HyScribe
+# beside this repository, through deps/HyScribe.
+hyscribe-sdk = { workspace = true }
 
 [lints.rust]
 unsafe_code = "deny"

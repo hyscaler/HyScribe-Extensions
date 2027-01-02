@@ -243,6 +243,7 @@ name = "hyscribe-plugin-block-kit"
 version = "3.0.4"
 dependencies = [
  "hyscribe-sdk",
+ "serde_json",
 ]
 
 [[package]]
@@ -250,6 +251,15 @@ name = "hyscribe-plugin-block-library"
 version = "2.20.7"
 dependencies = [
  "hyscribe-sdk",
+ "serde_json",
+]
+
+[[package]]
+name = "hyscribe-plugin-cf7-honeypot"
+version = "3.10.0"
+dependencies = [
+ "hyscribe-sdk",
+ "serde",
  "serde_json",
 ]
 
@@ -344,6 +354,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyscribe-plugin-header-footer-scripts"
+version = "2.4.2"
+dependencies = [
+ "hyscribe-sdk",
+ "serde_json",
+]
+
+[[package]]
 name = "hyscribe-plugin-maintenance-mode"
 version = "4.33.0"
 dependencies = [
@@ -431,7 +449,7 @@ dependencies = [
 
 [[package]]
 name = "hyscribe-sdk"
-version = "0.2.10"
+version = "0.2.17"
 dependencies = [
  "askama",
  "dlmalloc",
@@ -444,6 +462,15 @@ version = "3.6.1"
 dependencies = [
  "askama",
  "hyscribe-sdk",
+ "spin",
+]
+
+[[package]]
+name = "hyscribe-theme-generatepress-child-example"
+version = "0.1.0"
+dependencies = [
+ "hyscribe-sdk",
+ "hyscribe-theme-generatepress",
 ]
 
 [[package]]
@@ -606,6 +633,12 @@ dependencies = [
  "serde_core",
  "zmij",
 ]
+
+[[package]]
+name = "spin"
+version = "0.12.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0134f9043ed38b087ac4f7d4af44c79e2c9e5094421fe3164f435ce585953b10"
 
 [[package]]
 name = "syn"

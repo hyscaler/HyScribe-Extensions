@@ -4,6 +4,7 @@ package gb
 
 import (
 	"strconv"
+	"strings"
 )
 
 // Env is what the CSS of a request reads: the options, the text direction
@@ -22,6 +23,7 @@ type Env struct {
 
 	excerpting   map[int64]bool
 	looperQueued bool
+	gp           *bool
 }
 
 // NewEnv is a request's state.
@@ -44,7 +46,13 @@ func (e *Env) Option(name string) V {
 	return ParseArgs(stored, defaults).Get(name)
 }
 
-func (e *Env) storeID(block, id string) { e.ids[block] = append(e.ids[block], id) }
+// storeID keeps copies of the block's short name and its id: both are a
+// part of the callback's arguments, which the next callback's take the
+// place of.
+func (e *Env) storeID(block, id string) {
+	block = strings.Clone(block)
+	e.ids[block] = append(e.ids[block], strings.Clone(id))
+}
 
 func (e *Env) idExists(block, id string) bool {
 	for _, x := range e.ids[block] {
@@ -85,7 +93,7 @@ func (e *Env) Defaults() V {
 		return e.defaults
 	}
 	d := Map(
-		"container", withGlobalDefaults(containerDefaults(e.Option("container_width"))),
+		"container", withGlobalDefaults(containerDefaults(e.blockContainerWidth())),
 		"buttonContainer", withGlobalDefaults(buttonContainerDefaults()),
 		"button", withGlobalDefaults(buttonDefaults()),
 		"gridContainer", withGlobalDefaults(gridDefaults()),
@@ -107,15 +115,24 @@ func (e *Env) Defaults() V {
 
 // shapeDefaults are generateblocks_get_default_styles()'s shape divider.
 func (e *Env) shapeDefaults() V {
-	styles := e.Host.Apply("generateblocks_default_block_styles", Map(
+	return e.defaultStyles().At("container", "shapeDividers")
+}
+
+// defaultStyles is generateblocks_get_default_styles(): with GeneratePress
+// active it also has the headline styles of the theme's typography.
+func (e *Env) defaultStyles() V {
+	styles := Map(
 		"button", Map("backgroundColor", "#0366d6", "textColor", "#ffffff", "backgroundColorHover", "#222222", "textColorHover", "#ffffff",
 			"spacing", Map("paddingTop", "15px", "paddingRight", "20px", "paddingBottom", "15px", "paddingLeft", "20px"), "display", "inline-flex"),
 		"container", Map("gridItemPaddingTop", "", "gridItemPaddingRight", "", "gridItemPaddingBottom", "", "gridItemPaddingLeft", "",
 			"bgImageSize", "full", "shapeDividers", Map("shape", "gb-waves-1", "location", "bottom", "height", 200, "heightTablet", "",
 				"heightMobile", "", "width", 100, "widthTablet", "", "widthMobile", "", "flipHorizontally", false, "zindex", "",
 				"color", "#000000", "colorOpacity", 1)),
-	))
-	return styles.At("container", "shapeDividers")
+	)
+	if e.generatePress() {
+		styles.Set("headline", e.headlineStyles())
+	}
+	return e.Host.Apply("generateblocks_default_block_styles", styles)
 }
 
 // lt is PHP 8's $v < $n for a number n.

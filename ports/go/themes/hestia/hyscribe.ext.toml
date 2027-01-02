@@ -5,16 +5,13 @@
 [extension]
 kind = "theme"
 id = "hestia"
-version = "3.3.11"
-sdk = "0.8"
+version = "3.3.11-1"
+sdk = "0.9"
 compatibility = "partial"
 license = "AGPL-3.0-or-later"
 
 [options]
-read = [
-  "theme_mods_hestia", "show_on_front", "page_on_front", "page_for_posts", "fresh_site", "date_format",
-  "require_name_email", "show_avatars", "hestia_load_shim", "hestia_install",
-]
+read = ["theme_mods_hestia", "fresh_site", "require_name_email", "hestia_load_shim", "hestia_install"]
 
 [meta]
 read = ["hestia_layout_select", "hestia_header_layout", "hestia_disable_navigation", "hestia_disable_footer", "_wp_attachment_image_alt"]

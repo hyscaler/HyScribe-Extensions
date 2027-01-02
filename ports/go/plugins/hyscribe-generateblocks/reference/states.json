@@ -5,6 +5,18 @@
    "container_width": 1240
   }
  },
+ "gp": {
+  "template": "generatepress",
+  "stylesheet": "generatepress"
+ },
+ "gpset": {
+  "template": "generatepress",
+  "stylesheet": "generatepress",
+  "generate_settings": {
+   "container_width": 1340,
+   "heading_1_margin_bottom": "33"
+  }
+ },
  "widgets": {
   "widget_block": {
    "2": {

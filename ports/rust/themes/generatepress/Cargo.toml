@@ -31,14 +31,26 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[lib]
-crate-type = ["cdylib", "rlib"]
+# A library, so a child theme's crate can build this theme's code into its
+# own component (ADR 0023, "Child classic themes"): build.sh makes this
+# theme's own component with `cargo rustc --crate-type cdylib`, as cargo
+# would otherwise build a dependency's cdylib too, without an allocator.
+[features]
+default = ["component"]
+# This theme's own exports (`theme!`), its allocator and panic handler; a
+# child theme's crate depends on this one with `default-features = false`
+# and exports itself.
+component = []
 
 [dependencies]
 # `config` reads askama.toml, where the SDK's escaper is named (ADR 0023).
 askama = { version = "=0.16.1", default-features = false, features = ["alloc", "derive", "config"] }
-# Until the SDK is published, a checkout of HyScribe beside this repository.
-hyscribe-sdk = { path = "../../../../../HyScribe/crates/hyscribe-sdk", features = ["theme"] }
+# A lock for the reads kept in a request (src/once.rs), safe where the crate
+# denies `unsafe`; MIT.
+spin = { version = "=0.12.3", default-features = false, features = ["spin_mutex"] }
+# The workspace's: until the SDK is published, a checkout of HyScribe
+# beside this repository, through deps/HyScribe.
+hyscribe-sdk = { workspace = true, features = ["theme"] }
 
 # The workspace's lints, with `unsafe_code` denied rather than forbidden:
 # the component's exports, which the SDK's `theme!` writes for wasm32 only,

@@ -34,7 +34,7 @@ impl<const N: usize> Held<N> {
     }
 
     /// Holds `text`, or answers why it does not fit.
-    fn put(&self, text: &str) -> Result<(), String> {
+    pub(crate) fn put(&self, text: &str) -> Result<(), String> {
         if text.len() > N {
             return Err(format!("a submission of {} bytes is not held", text.len()));
         }
@@ -46,12 +46,12 @@ impl<const N: usize> Held<N> {
     }
 
     /// Nothing held.
-    fn clear(&self) {
+    pub(crate) fn clear(&self) {
         self.len.store(0, Ordering::Relaxed);
     }
 
     /// The text held.
-    fn get(&self) -> String {
+    pub(crate) fn get(&self) -> String {
         let len = self.len.load(Ordering::Relaxed);
         let bytes = self.bytes.iter().take(len);
         let bytes: Vec<u8> = bytes.map(|cell| cell.load(Ordering::Relaxed)).collect();

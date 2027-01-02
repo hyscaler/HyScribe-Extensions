@@ -297,3 +297,144 @@ fn entries_are_written_with_prepared_statements() {
         assert!(statements.contains(piece), "{piece}: {statements}");
     }
 }
+
+fn column(name: &str, values: &[&str]) -> Answer {
+    let rows = values
+        .iter()
+        .map(|v| vec![Some(v.as_bytes().to_vec())])
+        .collect();
+    Ok((String::new(), vec![name.into()], rows, 0, 0, None))
+}
+
+/// By ID a page's IDs are read first, then those entries alone.
+#[test]
+fn a_page_by_id_reads_its_ids_first() {
+    let test = test();
+    test.state(|state| {
+        state.answers.extend([
+            column("form_id", &["9", "x", "8"]),
+            rows(&[["8", "7", "v", "d"], ["9", "7", "v", "d"]]),
+            column("form_id", &[]),
+        ]);
+    });
+    let host = Host::read();
+    let order = Order {
+        by_date: false,
+        asc: false,
+    };
+    let ids: Vec<u64> = host
+        .entries(7, Some("%a%"), order, 100, 100)
+        .iter()
+        .map(|e| e.id)
+        .collect();
+    assert_eq!(ids, [9, 8]);
+    assert!(host.entries(7, None, order, 0, 100).is_empty());
+    let statements = statements(&test);
+    for piece in [
+        "SELECT form_id FROM wp_db7_forms WHERE form_post_id = %d",
+        " ORDER BY form_id DESC",
+        "SELECT * FROM wp_db7_forms WHERE form_id IN (%d, %d)",
+    ] {
+        assert!(statements.contains(piece), "{piece}: {statements}");
+    }
+}
+
+#[test]
+fn the_forms_are_counted_in_one_statement() {
+    let test = test();
+    test.state(|state| {
+        let counted = (
+            String::new(),
+            vec!["form_post_id".into(), "COUNT(*)".into()],
+            vec![
+                vec![Some(b"7".to_vec()), Some(b"3".to_vec())],
+                vec![Some(b"8".to_vec()), None],
+            ],
+            0,
+            0,
+            None,
+        );
+        state.answers.push_back(Ok(counted));
+    });
+    let host = Host::read();
+    assert_eq!(host.counts(&[]), []);
+    assert_eq!(host.counts(&[7, 8]), [(7, 3)]);
+    let statements = statements(&test);
+    let piece = "SELECT form_post_id, COUNT(*) FROM wp_db7_forms WHERE form_post_id IN (%d, %d) GROUP BY form_post_id";
+    assert!(statements.contains(piece), "{statements}");
+    test.state(|state| state.fails.insert("db.query"));
+    assert_eq!(host.counts(&[7]), []);
+}
+
+#[test]
+fn only_whole_counts_are_read() {
+    let numbered = Results::Numbered(vec![
+        vec![],
+        vec![Some(b"5".to_vec())],
+        vec![None, Some(b"2".to_vec())],
+        vec![Some(b"6".to_vec()), Some(b"x".to_vec())],
+        vec![Some(b"4".to_vec()), Some(b"1".to_vec())],
+    ]);
+    assert_eq!(counted(numbered), [(4, 1)]);
+    assert_eq!(counted(Results::Rows(Vec::new())), []);
+}
+
+#[test]
+fn an_export_reads_below_the_last_entry_and_knows_a_failure() {
+    let test = test();
+    test.state(|state| {
+        state.answers.extend([
+            rows(&[["9", "7", "v", "d"]]),
+            Ok((
+                String::new(),
+                Vec::new(),
+                Vec::new(),
+                0,
+                0,
+                Some("too large".into()),
+            )),
+        ]);
+    });
+    let host = Host::read();
+    assert_eq!(host.below(7, 10, 0, 5).unwrap()[0].id, 9);
+    assert_eq!(host.below(7, 10, 0, 5), None);
+    let statements = statements(&test);
+    let piece = "SELECT * FROM wp_db7_forms WHERE form_post_id = %d AND form_id < %d AND form_id >= %d ORDER BY form_id DESC LIMIT %d";
+    assert!(statements.contains(piece), "{statements}");
+}
+
+#[test]
+fn an_export_keeps_its_file_and_state_through_the_host() {
+    let test = test();
+    test.state(|state| {
+        state.user = 4;
+        state.now = 1_798_000_000;
+    });
+    let host = Host::read();
+    assert_eq!((host.user(), host.time()), (4, 1_798_000_000));
+    assert_eq!(host.hrtime(), 1_798_000_000_000_000_000);
+    assert_eq!(host.token().unwrap(), "000102030405060708090a0b0c0d0e0f");
+    assert!(host.set_transient("cfdb7_export_x", &Val::Int(3), 3600));
+    assert_eq!(host.transient("cfdb7_export_x"), Some(Val::Int(3)));
+    host.delete_transient("cfdb7_export_x");
+    assert_eq!(host.transient("cfdb7_export_x"), None);
+    assert_eq!(host.append("cfdb7_exports/a.csv", b"ab", false), Some(2));
+    assert_eq!(host.append("cfdb7_exports/a.csv", b"c", false), Some(3));
+    assert_eq!(host.files(), [("a.csv".to_string(), 3, 1_798_000_000)]);
+    host.remove("cfdb7_exports/a.csv");
+    assert!(host.files().is_empty());
+    test.state(|state| {
+        for call in [
+            "random.random-bytes",
+            "files.list",
+            "files.append",
+            "clock.time",
+        ] {
+            state.fails.insert(call);
+        }
+    });
+    assert_eq!(host.token(), None);
+    assert!(host.files().is_empty());
+    assert_eq!(host.append("cfdb7_exports/a.csv", b"c", false), None);
+    assert_eq!(host.time(), 0);
+}

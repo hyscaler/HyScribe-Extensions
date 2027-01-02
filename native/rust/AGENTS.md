@@ -6,7 +6,7 @@ Step-by-step guides: [writing a plugin](https://github.com/hyscaler/HyScribe/blo
 
 ## Differences from a port
 
-- Folders are `native/rust/plugins/<id>` and `native/rust/themes/<id>`; the SDK path is the same depth, `../../../../../HyScribe/crates/hyscribe-sdk`.
+- Folders are `native/rust/plugins/<id>` and `native/rust/themes/<id>`; the SDK is the workspace's, `hyscribe-sdk = { workspace = true }`, as in a port.
 - No upstream archive: `build.sh` pins nothing to download, and the package holds only the manifest, the component, the licence and the extension's own assets.
 - No `replaces`, no PHP oracle goldens unless the extension mimics WordPress behaviour; its tests are its own specification.
 - The extension has its own version (semantic versioning) and its own licence in its manifest and `Cargo.toml`. The default is AGPL-3.0-or-later with the SPDX header on every source file.

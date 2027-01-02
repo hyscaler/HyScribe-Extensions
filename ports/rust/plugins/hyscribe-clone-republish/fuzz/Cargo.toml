@@ -16,7 +16,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 hyscribe-plugin-clone-republish = { path = ".." }
-hyscribe-sdk = { path = "../../../../../../HyScribe/crates/hyscribe-sdk" }
+hyscribe-sdk = { path = "../../../../../deps/HyScribe/crates/hyscribe-sdk" }
 
 [[bin]]
 name = "meta_keys"

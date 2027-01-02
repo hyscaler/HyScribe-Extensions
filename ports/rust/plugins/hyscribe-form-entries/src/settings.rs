@@ -9,6 +9,7 @@ use alloc::vec::Vec;
 
 use hyscribe_sdk::format::{esc_attr, esc_html};
 
+use crate::admin;
 use crate::php::{Key, Val};
 
 /// The Settings submenu's slug.
@@ -60,10 +61,10 @@ pub fn page(fields: &str, sections: &str, submit: &str) -> String {
 }
 
 /// `cfdb7_settings_link()`: Submissions first, as `array_unshift()` puts it,
-/// the integer keys numbered again.
-pub fn links(links: &Val) -> Val {
-    let first = "<a href=\"admin.php?page=cfdb7-list.php\">Submissions</a>";
-    let mut entries = Vec::from([(Key::Int(0), Val::str(first))]);
+/// the integer keys numbered again, linking to the page registered as `slug`.
+pub fn links(links: &Val, slug: &str) -> Val {
+    let first = format!("<a href=\"{}\">Submissions</a>", admin::link(slug, ""));
+    let mut entries = Vec::from([(Key::Int(0), Val::Str(first))]);
     let mut next = 1;
     for (key, value) in links.entries() {
         let key = match key {

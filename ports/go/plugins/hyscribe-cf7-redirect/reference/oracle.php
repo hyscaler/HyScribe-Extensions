@@ -39,6 +39,48 @@ if ( is_dir( '/tmp/cf7r-golden' ) && 'cli' !== PHP_SAPI ) {
 		},
 		1
 	);
+	// The first read of the form's properties in a submission, before and
+	// after Redirection's filter, and the validation's invalid fields
+	// before and after its wpcf7_validate filter.
+	$cf7r_logged = array();
+	$cf7r_once   = static function ( $key, $value ) use ( $cf7r_log, &$cf7r_logged ) {
+		if ( ! isset( $cf7r_logged[ $key ] ) ) {
+			$cf7r_logged[ $key ] = true;
+			$cf7r_log( $key, $value );
+		}
+	};
+	add_filter(
+		'wpcf7_contact_form_properties',
+		function ( $properties ) use ( $cf7r_once ) {
+			$cf7r_once( 'properties_before', $properties['form'] ?? null );
+			return $properties;
+		},
+		1
+	);
+	add_filter(
+		'wpcf7_contact_form_properties',
+		function ( $properties ) use ( $cf7r_once ) {
+			$cf7r_once( 'properties_after', $properties['form'] ?? null );
+			return $properties;
+		},
+		PHP_INT_MAX
+	);
+	add_filter(
+		'wpcf7_validate',
+		function ( $result ) use ( $cf7r_log ) {
+			$cf7r_log( 'invalid_before', (object) $result->get_invalid_fields() );
+			return $result;
+		},
+		1
+	);
+	add_filter(
+		'wpcf7_validate',
+		function ( $result ) use ( $cf7r_log ) {
+			$cf7r_log( 'invalid_after', (object) $result->get_invalid_fields() );
+			return $result;
+		},
+		PHP_INT_MAX
+	);
 	add_filter(
 		'wpcf7_feedback_response',
 		function ( $response ) use ( $cf7r_log ) {

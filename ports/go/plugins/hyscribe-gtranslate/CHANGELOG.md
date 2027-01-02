@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## 5.0.2-1 (unreleased)
+
+Drop-in port for GTranslate 5.0.2 by Translate AI Multilingual Solutions (GTranslate Inc.), GPLv2 or later.
+
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later, where the block renders, the package's `public/` files are served, the settings form saves and a block theme's pages print the floating selector on `wp_footer`.
+
 ## 5.0.2 (Unreleased)
 
 Drop-in port for GTranslate 5.0.2 by Translate AI Multilingual Solutions (GTranslate Inc.), GPLv2 or later.

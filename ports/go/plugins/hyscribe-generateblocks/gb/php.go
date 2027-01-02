@@ -75,6 +75,8 @@ func Map(pairs ...any) V {
 			v = S(x)
 		case int:
 			v = I(int64(x))
+		case int64:
+			v = I(x)
 		case bool:
 			v = B(x)
 		case float64:
@@ -544,10 +546,17 @@ func Merge(arrays ...V) V {
 }
 
 // ParseArgs is wp_parse_args( $args, $defaults ) of two arrays.
+//
+// The result is sized for both at once: the block defaults hold some 200
+// keys, and growing their copy for each block's own keys took more memory
+// than the copy.
 func ParseArgs(args, defaults V) V {
-	out := defaults.Copy()
-	if out.K != Arr {
-		out = NewArray()
+	keys := keysOf(defaults)
+	n := len(keys) + len(keysOf(args))
+	out := V{K: Arr, A: &Array{Keys: make([]string, len(keys), n), Vals: make([]V, len(keys), n)}}
+	copy(out.A.Keys, keys)
+	for i := range keys {
+		out.A.Vals[i] = defaults.A.Vals[i].Copy()
 	}
 	for i, k := range keysOf(args) {
 		out.Set(k, args.A.Vals[i].Copy())

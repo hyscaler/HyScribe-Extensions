@@ -2,6 +2,13 @@
 
 Every release note of this port carries the credit line below.
 
+## 1.0.152-1 (unreleased)
+
+Drop-in port for Royal Elementor Kit 1.0.152 by WP Royal, GNU General Public License v3 or later.
+
+- Asks for less: `thread_comments` and `page_comments` are read only, and `date_format` and `stylesheet`, which every theme may read, are no longer asked for.
+- Built for SDK 0.9, so it needs HyScribe 0.2.9 or later.
+
 ## 1.0.152 (Unreleased)
 
 Drop-in port for Royal Elementor Kit 1.0.152 by WP Royal, GNU General Public License v3 or later.

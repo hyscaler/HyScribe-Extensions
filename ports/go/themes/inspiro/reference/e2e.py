@@ -4,16 +4,20 @@
 # active: for each golden page whose state only mods and options make, the
 # mods PHP read and the options are stored, and the theme's parts of the
 # page (body classes, its inline CSS and fonts link, and everything from
-# <div id="page"> to its end) are compared with PHP's. Prints a count and
-# each difference's first lines; exits 1 on any.
+# <div id="page"> to its end) are compared with PHP's. Then every published
+# post is asked of both, as a visitor and as a returning commenter: the status
+# and the comment form. Prints a count and each difference's first lines;
+# exits 1 on any.
 import difflib
 import gzip
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 BASE, HOST, PHP_BASE, FIXTURE, WORK, DOCKER, DB, NAME = sys.argv[1:9]
@@ -76,13 +80,59 @@ def parts(page):
     return out
 
 
-def fetch(url):
-    req = urllib.request.Request(BASE + url, headers={"Host": HOST})
+def fetch(url, base=BASE, headers=None):
+    req = urllib.request.Request(base + url, headers=headers or {"Host": HOST})
     try:
         with urllib.request.urlopen(req) as r:
             return r.status, r.read().decode("utf-8", "surrogateescape")
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode("utf-8", "surrogateescape")
+
+
+def cookie_header(site, cookies):
+    cookie_hash = hashlib.md5(site.encode()).hexdigest()
+    return "; ".join("%s_%s=%s" % (name, cookie_hash, urllib.parse.quote(value, safe="")) for name, value in cookies.items())
+
+
+SITE = sql("SELECT option_value FROM wp_options WHERE option_name = 'siteurl';").rstrip("\n")
+
+
+def localize(page):
+    page = page.replace(urllib.parse.quote(PHP_BASE, safe=""), urllib.parse.quote("http://" + HOST, safe=""))
+    return page.replace(PHP_BASE.replace("/", "\\/"), "http:\\/\\/" + HOST).replace(PHP_BASE, "http://" + HOST)
+
+
+def respond(page):
+    """The last comment form: comments.php's, after any form in the content."""
+    page = page.split("<!--inspiro-facts ")[0]
+    a, b = page.rfind('<div id="respond"'), page.rfind("</div><!-- #respond -->")
+    return page[a:b] if a >= 0 and b >= 0 else ""
+
+
+def singles():
+    ids = sql("SELECT ID FROM wp_posts WHERE post_type = 'post' AND post_status = 'publish' ORDER BY ID;").split()
+    forms = same = 0
+    failed = []
+    for cookies in ({}, variants["commenter"]["cookies"]):
+        for post in ids:
+            url = "/?p=" + post
+            headers = {"Host": HOST}
+            php_headers = {"X-HyScribe-Options": "template=inspiro&stylesheet=inspiro"}
+            if cookies:
+                headers["Cookie"] = cookie_header(SITE, cookies)
+                php_headers["Cookie"] = cookie_header(PHP_BASE, cookies)
+            status, page = fetch(url, headers=headers)
+            php_status, php = fetch(url, PHP_BASE, php_headers)
+            want, got = respond(localize(php)), respond(page)
+            forms += bool(want)
+            if status == 200 and php_status == 200 and want == got:
+                same += 1
+                continue
+            failed.append("%s%s: status %d, PHP's %d" % (url, " commenter" if cookies else "", status, php_status))
+            failed.extend(list(difflib.unified_diff(want.splitlines(), got.splitlines(), "PHP", "host", lineterm="", n=0))[:12])
+    print("\n".join(failed[:60]))
+    print("%s: %d of %d single post views answer 200 with PHP's comment form (%d with a form)" % (FIXTURE, same, 2 * len(ids), forms))
+    return bool(ids) and same == 2 * len(ids)
 
 
 rows = []
@@ -101,14 +151,17 @@ for c in rows:
         skipped += 1
         continue
     facts = json.loads(unescape(c[3]))
-    php = unescape(c[4]).replace(PHP_BASE.replace("/", "\\/"), "http:\\/\\/" + HOST).replace(PHP_BASE, "http://" + HOST)
+    php = localize(unescape(c[4]))
     option("theme_mods_inspiro", facts["mods"])
     kept = {}
     for k, v in (state.get("options") or {}).items():
         was = sql("SELECT option_value FROM wp_options WHERE option_name = %s;" % quote(k))
         kept[k] = was[:-1] if was else None
         option(k, v)
-    status, page = fetch(url)
+    headers = {"Host": HOST}
+    if state.get("cookies"):
+        headers["Cookie"] = cookie_header(SITE, state["cookies"])
+    status, page = fetch(url, headers=headers)
     for k, v in kept.items():
         option(k, v)
     pages += 1
@@ -141,4 +194,5 @@ for sig, cases in sorted(differ.items(), key=lambda x: -len(x[1])):
         continue
     print("%d pages: %s\n    e.g. %s %s\n      PHP:  %s\n      host: %s" % (len(cases), sig, variant, url, w, g))
 print("%s: %d of %d pages match PHP's theme parts (%d states left out: filters or post meta)" % (FIXTURE, same, pages, skipped))
-sys.exit(1 if same != pages else 0)
+posts = singles()
+sys.exit(1 if same != pages or not posts else 0)

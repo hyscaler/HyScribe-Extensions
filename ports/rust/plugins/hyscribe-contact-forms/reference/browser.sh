@@ -9,6 +9,17 @@
 # JavaScript on and off. The tags of the scripts and the stylesheet, the
 # requests to the feedback route, the answers, the form's status, the
 # messages shown and the console's errors must be the same on both sides.
+# Then the form of quiz, count, reflection, output and file fields of
+# browser-tags.sql on its own page: its markup, the count and reflections
+# as a person types and the quiz answered wrong and right
+# (<side>-fields.json, compared), and the same right answer with a file
+# chosen (<side>-fields-file.json, kept for the report: HyScribe answers
+# a submission that uploads a file 501).
+# Then the form editor as the administrator: the admin scripts and styles,
+# each tab, each form-tag dialog and the text it inserts, the unsaved
+# changes alert and the dry run (php-admin.json, hyscribe-admin.json), and
+# the `_form` meta after a save of the form as it is and after a save with
+# a text field's tag inserted (<side>-form-save.txt, <side>-form-save-tag.txt).
 #   reference/browser.sh <HyScribe checkout> <release archive> <package> [report folder]
 # The checkout gives db.sh and php.sh (start nothing yourself; this script
 # runs a fresh db.sh up for each side and removes its containers after),
@@ -44,6 +55,7 @@ HS_NAME="$NAME-hyscribe-$PORT"
 SITE=wp.test
 URL="http://$SITE"
 PAGE='/?page_id=100'
+TAGS_PAGE='/?page_id=9102'
 sha=888061ac9498860ea6576ef1f82548e2ecbf55bb8dfaa0631f16149605d1247a
 zip="${CF7_ZIP:-$root/target/original/contact-form-7.6.2.6.zip}"
 echo "$sha  $zip" | sha256sum --check --status \
@@ -57,12 +69,12 @@ cleanup() {
   "$DOCKER" rm -fv "$PHP_NAME" "$HS_NAME" >/dev/null 2>&1 || true
   "$HYSCRIBE/reference/default-install/db.sh" down >/dev/null 2>&1 || true
   # Files the containers' root wrote.
-  "$DOCKER" run --rm -v "$work:/work" "$IMAGE" rm -rf /work/hyscribe >/dev/null 2>&1 || true
+  "$DOCKER" run --rm -v "$work:/work" "$IMAGE" rm -rf /work/hyscribe /work/uploads >/dev/null 2>&1 || true
   rm -rf "$work"
 }
 trap cleanup EXIT
 unzip -q -d "$work" "$zip"
-rm -f "$OUT"/*.json "$OUT"/*.log
+rm -f "$OUT"/*.json "$OUT"/*.log "$OUT"/*.txt
 
 # Rootless Docker maps the container's root to the caller.
 AS_USER=(--user "$(id -u):$(id -g)")
@@ -80,6 +92,20 @@ wait_for() {
     sleep 1
   done
 }
+# The first form's `_form` meta as the database holds it.
+stored_form() {
+  "$DOCKER" exec -i "$DB" mariadb -uroot -preference-only -N --raw wordpress -e \
+    "SELECT m.meta_value FROM wp_postmeta m JOIN wp_posts p ON p.ID = m.post_id
+     WHERE p.post_type = 'wpcf7_contact_form' AND m.meta_key = '_form' ORDER BY p.ID LIMIT 1"
+}
+# The form editor on a side: <side> <admin.php's path>.
+editor() {
+  browser admin "$URL" "$2" "/out/$1-admin.json" check
+  for phase in save save-tag; do
+    browser admin "$URL" "$2" "/out/$1-admin-$phase.json" "$phase"
+    stored_form > "$OUT/$1-form-$phase.txt"
+  done
+}
 # A fresh fixture with the page of the form, the same rows on both sides.
 fresh() {
   "$HYSCRIBE/reference/default-install/db.sh" up >/dev/null
@@ -88,7 +114,10 @@ fresh() {
 
 echo "PHP WordPress"
 fresh
-HYSCRIBE_PHP_CONTAINER="$PHP_NAME" HYSCRIBE_PHP_PORT="$((PORT + 1))" HYSCRIBE_PHP_HOME="$URL" HYSCRIBE_PHP_ALIAS="$SITE" \
+# A writable uploads folder of the run's own, for the file field's upload.
+mkdir -p "$work/uploads"
+chmod 777 "$work/uploads"
+HYSCRIBE_PHP_UPLOADS="$work/uploads" HYSCRIBE_PHP_CONTAINER="$PHP_NAME" HYSCRIBE_PHP_PORT="$((PORT + 1))" HYSCRIBE_PHP_HOME="$URL" HYSCRIBE_PHP_ALIAS="$SITE" \
   HYSCRIBE_PHP_EXTRA="define( 'DISABLE_WP_CRON', true ); define( 'AUTOMATIC_UPDATER_DISABLED', true ); define( 'WP_HTTP_BLOCK_EXTERNAL', true );" \
   "$HYSCRIBE/reference/default-install/php.sh" up >/dev/null
 WP=/var/www/html
@@ -100,7 +129,10 @@ WP=/var/www/html
 "$DOCKER" exec -i -w "$WP" "$PHP_NAME" php -r \
   "require 'wp-load.php'; wp_set_current_user( 1 ); var_dump( activate_plugin( 'contact-form-7/wp-contact-form-7.php' ) );" > "$OUT/php-activate.log"
 wait_for PHP
+"$DOCKER" exec -i "$DB" mariadb -uroot -preference-only wordpress < "$here/browser-tags.sql"
 browser check "$URL" "$PAGE" /out/php.json
+browser fields "$URL" "$TAGS_PAGE" /out/php-fields.json /out/php-fields-file.json
+editor php /wp-admin/admin.php
 "$DOCKER" exec "$PHP_NAME" sh -c 'cat /tmp/cf7-browser-mail.log 2>/dev/null' > "$OUT/php-mail.log" || true
 "$DOCKER" rm -fv "$PHP_NAME" >/dev/null
 
@@ -121,19 +153,34 @@ cp "$here/browser.py" "$home/browser.py"
 } > "$home/.env"
 chmod 600 "$home/.env"
 # HyScribe refuses root: the container copies the folder, gives it to user
-# 1000 and drops to it, starts the relay, installs the package and serves.
+# 1000 and drops to it, starts the relay, installs the package, approves
+# its permissions as an administrator does on its Permissions screen and
+# serves.
 "$DOCKER" run -d --name "$HS_NAME" --network "$NETWORK" --network-alias "$SITE" \
   --sysctl net.ipv4.ip_unprivileged_port_start=0 -v "$home:/seed:ro" "$IMAGE" sh -c \
   'cp -r /seed /run/hyscribe && chown -R 1000:1000 /run/hyscribe && cd /run/hyscribe &&
    exec setpriv --reuid=1000 --regid=1000 --clear-groups sh -c "
      python3 -I browser.py sink 2525 /run/hyscribe/mail.log &
-     ./hyscribe plugin install --unsigned package.hyx && exec ./hyscribe start"' >/dev/null
+     ./hyscribe plugin install --unsigned package.hyx &&
+     ./hyscribe plugin grants hyscribe-contact-forms --approve-all && exec ./hyscribe start"' >/dev/null
 wait_for HyScribe
 browser activate "$URL" /out/hyscribe-activate.json
+"$DOCKER" exec -i "$DB" mariadb -uroot -preference-only wordpress < "$here/browser-tags.sql"
 browser check "$URL" "$PAGE" /out/hyscribe.json
+browser fields "$URL" "$TAGS_PAGE" /out/hyscribe-fields.json /out/hyscribe-fields-file.json
+editor hyscribe /hs-admin/admin
 "$DOCKER" exec "$HS_NAME" sh -c 'cat /run/hyscribe/mail.log 2>/dev/null' > "$OUT/hyscribe-mail.log" || true
 "$DOCKER" logs "$HS_NAME" > "$OUT/hyscribe.log" 2>&1 || true
 "$DOCKER" exec "$HS_NAME" sh -c 'cat /run/hyscribe/logs/*.log 2>/dev/null' >> "$OUT/hyscribe.log" || true
 "$DOCKER" rm -fv "$HS_NAME" >/dev/null
 
-browser compare /out/php.json /out/hyscribe.json
+status=0
+for result in '' -fields -admin -admin-save -admin-save-tag; do
+  echo "compare$result"
+  browser compare "/out/php$result.json" "/out/hyscribe$result.json" || status=1
+done
+for phase in save save-tag; do
+  echo "_form after $phase"
+  diff "$OUT/php-form-$phase.txt" "$OUT/hyscribe-form-$phase.txt" && echo 'PHP and HyScribe match' || status=1
+done
+exit "$status"
