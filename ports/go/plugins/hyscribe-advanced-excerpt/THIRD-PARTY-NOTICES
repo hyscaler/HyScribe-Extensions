@@ -1,0 +1,11 @@
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+This HyScribe package does not ship any files from the Advanced Excerpt 4.5
+WordPress plugin archive. The port's own code, in extension.wasm, is
+AGPL-3.0-or-later (LICENSE).
+
+Advanced Excerpt 4.5
+  Source:  https://downloads.wordpress.org/plugin/advanced-excerpt.4.5.zip
+  Licence: GPL-2.0-or-later (readme.txt: "License: GPLv2 or later";
+           plugin header: "License: GPL-2.0+")
+  Author:  WPKube

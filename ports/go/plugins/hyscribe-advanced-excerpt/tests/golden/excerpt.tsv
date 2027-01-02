@@ -1,0 +1,13 @@
+plain	text_excerpt	{"input":"Hello world this is a test of the excerpt function with enough words to trim","length":10,"type":"words","finish":"exact","output":"Hello world this is a test of the excerpt function"}
+chars	text_excerpt	{"input":"Hello world this is a test","length":10,"type":"characters","finish":"exact","output":"Hello world"}
+word	text_excerpt	{"input":"Hello world this is a test","length":10,"type":"characters","finish":"word","output":"Hello world"}
+sentence	text_excerpt	{"input":"Hello world. This is second. Third here.","length":5,"type":"words","finish":"sentence","output":"Hello world. This is second. Third here."}
+html	text_excerpt	{"input":"<p>Hello <b>world</b> this is <em>a</em> test of the excerpt</p>","length":5,"type":"words","finish":"exact","output":"<p>Hello <b>world</b> this is <em>a</em></p>"}
+short	text_excerpt	{"input":"Short text.","length":100,"type":"words","finish":"exact","output":"Short text."}
+empty	text_excerpt	{"input":"","length":10,"type":"words","finish":"exact","output":""}
+with_link	text_add_more	{"text":"<p>Hello World</p>","ellipsis":"&hellip;","read_more":"Read more","new_tab":false,"sr":false,"output":"<p>Hello World&hellip; <a href=\"https://wordpress.test/test-post/\" class=\"read-more\">Read more </a></p>"}
+no_link	text_add_more	{"text":"<p>Hello World</p>","ellipsis":"&hellip;","read_more":false,"new_tab":false,"sr":false,"output":"<p>Hello World&hellip;</p>"}
+new_tab	text_add_more	{"text":"<p>Hello World</p>","ellipsis":"&hellip;","read_more":"Continue","new_tab":true,"sr":false,"output":"<p>Hello World&hellip; <a href=\"https://wordpress.test/test-post/\" class=\"read-more\" target=\"_blank\">Continue </a></p>"}
+sr	text_add_more	{"text":"<p>Hello World</p>","ellipsis":"&hellip;","read_more":"Read more","new_tab":false,"sr":true,"output":"<p>Hello World&hellip; <a href=\"https://wordpress.test/test-post/\" class=\"read-more\">Read more <span class=\"screen-reader-text\"> &#8220;Test Post&#8221;</span></a></p>"}
+no_p	text_add_more	{"text":"Hello World","ellipsis":"&hellip;","read_more":"Read more","new_tab":false,"sr":false,"output":"Hello World&hellip; <a href=\"https://wordpress.test/test-post/\" class=\"read-more\">Read more </a>"}
+custom_ell	text_add_more	{"text":"<p>Hello</p>","ellipsis":"...","read_more":"More","new_tab":false,"sr":false,"output":"<p>Hello... <a href=\"https://wordpress.test/test-post/\" class=\"read-more\">More </a></p>"}
