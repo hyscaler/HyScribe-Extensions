@@ -43,7 +43,7 @@ A GenerateBlocks menu leads to `admin.php?page=generateblocks-settings`, a serve
 
 A save keeps every other key of the option, such as Pro's, as GenerateBlocks's settings route does. With GeneratePress active the width is the theme's, shown and not saved. Only users with `manage_options` see the screen or save it.
 
-On HyScribe 0.2.14 and 0.2.15 a save is stored, but the address `options.php` then sends the browser to (`admin.php?page=generateblocks-settings&settings-updated=true`) answers 501, "Not handled by HyScribe": it serves a plugin's page with `settings-updated` only under the Settings menu. Open the screen again from the menu to see the saved values. A host that serves it shows the screen with "Settings saved.". (hyscaler/HyScribe#139)
+On HyScribe 0.2.14 and 0.2.15 a save is stored, but the address `options.php` then sends the browser to (`admin.php?page=generateblocks-settings&settings-updated=true`) answers 501, "Not handled by HyScribe": it serves a plugin's page with `settings-updated` only under the Settings menu. Open the screen again from the menu to see the saved values. HyScribe 0.2.18 serves it, with "Settings saved." (hyscaler/HyScribe#139).
 
 Where it differs from PHP:
 

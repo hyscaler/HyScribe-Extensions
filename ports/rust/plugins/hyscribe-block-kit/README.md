@@ -42,7 +42,7 @@ Known differences on the settings screen:
 
 - the Instagram token can only be changed on a WordPress site for now, and the screen says so under its field. Getwid stores it encrypted with AES-256-CTR under the site's salt (`wp_salt()`) through the filter `pre_update_option_getwid_instagram_token`; an extension can neither read the salt nor encrypt with it, and HyScribe does not fire `pre_update_option_{name}`, so rather than store a secret in clear where PHP never would, the port does not register the token and options.php leaves its row as it is (the stored refresh error with it). The field shows the stored value as is: a token PHP stored shows encrypted, where PHP shows it decrypted
 - a row whose stored value is the default Getwid registers for it (the empty Google Maps key, token or section width that Getwid's page views write as autoloaded) keeps `autoload` `on` when saved, where PHP's `update_option()` adds it again as `auto`: HyScribe's `register_setting()` takes no `default` (hyscaler/HyScribe#153, which also covers `show_in_rest`)
-- after Save, a page under options-general may answer 501 although the values are stored (hyscaler/HyScribe#139, accepted for this release); the run of `reference/browser.sh` on HyScribe 0.2.15 did not meet it
+- before HyScribe 0.2.18, the page Save leads to may answer 501 although the values are stored (hyscaler/HyScribe#139); HyScribe 0.2.18 serves it
 - external script URLs are a host limit (hyscaler/HyScribe#151); the screen loads none
 - the Post Templates tab links to `edit.php?post_type=getwid_template_part`, whose post type is not ported
 
