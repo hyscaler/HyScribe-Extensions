@@ -36,6 +36,10 @@ use save::Submission;
 /// The capability CFDB7 gives administrators.
 pub const CAPABILITY: &str = "cfdb7_access";
 
+/// The menu's capability: CFDB7 falls back to `manage_options` for a user
+/// without [`CAPABILITY`], which a host taking [`admin::SLUG`] reads as either.
+pub const MENU_CAPABILITY: &str = "cfdb7_access|manage_options";
+
 /// The roles WordPress makes, which deactivation takes the capability from.
 const ROLES: [&str; 5] = [
     "administrator",
@@ -181,17 +185,18 @@ fn schema(table: &str, charset: &str) -> String {
     )
 }
 
-/// The Contact Forms menu, under [`admin::SLUG`] or, when the host refuses
-/// it as no page slug, [`admin::PLAIN_SLUG`], and the Submissions link to
-/// the one taken. Requests run in instances `init` did not, so the link's
+/// The Contact Forms menu, under [`admin::SLUG`] for [`MENU_CAPABILITY`] or,
+/// when the host refuses it as no page slug (HyScribe before 0.2.18, which
+/// also takes no joined capability), under [`admin::PLAIN_SLUG`] for
+/// [`CAPABILITY`], and the Submissions link to the one taken. Requests run in instances `init` did not, so the link's
 /// slug is carried by which callback is on its filter. A page the host
 /// refuses otherwise leaves the rest working.
-fn add_pages(mut menu: impl FnMut(&str) -> Result<(), SdkError>) -> Result<(), SdkError> {
+fn add_pages(mut menu: impl FnMut(&str, &str) -> Result<(), SdkError>) -> Result<(), SdkError> {
     let (mut slug, mut link) = (admin::SLUG, Cb::Links);
-    let mut added = menu(slug);
+    let mut added = menu(slug, MENU_CAPABILITY);
     if matches!(&added, Err(SdkError::Invalid(why)) if why.ends_with("is not a page slug")) {
         (slug, link) = (admin::PLAIN_SLUG, Cb::PlainLinks);
-        added = menu(slug);
+        added = menu(slug, CAPABILITY);
     }
     let _refused = added.and_then(|()| {
         pages::add_submenu_page(
@@ -235,11 +240,11 @@ impl Plugin for FormEntries {
                 export,
                 "{}",
             ),
-            add_pages(|slug| {
+            add_pages(|slug, capability| {
                 pages::add_menu_page(
                     "Contact Forms",
                     "Contact Forms",
-                    CAPABILITY,
+                    capability,
                     slug,
                     Cb::Page,
                     "dashicons-list-view",

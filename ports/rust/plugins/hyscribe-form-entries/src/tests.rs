@@ -59,13 +59,14 @@ fn a_page_the_host_refuses_leaves_the_rest_working() {
 }
 
 /// `add_pages()` over a host whose menu call answers `first` for the PHP
-/// slug: the slugs tried, the pages left and the Submissions link.
+/// slug: the slugs tried with their capabilities, the pages left and the
+/// Submissions link.
 fn registered(first: Result<(), SdkError>) -> (Vec<String>, Vec<Option<String>>, String) {
     let host = host();
     host.state(|state| state.registering = true);
     let mut tried = Vec::new();
-    add_pages(|slug| {
-        tried.push(slug.to_string());
+    add_pages(|slug, capability| {
+        tried.push(format!("{slug} {capability}"));
         match slug == admin::SLUG {
             true => first.clone(),
             false => Ok(()),
@@ -84,7 +85,7 @@ fn registered(first: Result<(), SdkError>) -> (Vec<String>, Vec<Option<String>>,
 #[test]
 fn a_host_that_takes_the_php_slug_has_the_pages_and_link_under_it() {
     let (tried, parents, links) = registered(Ok(()));
-    assert_eq!(tried, ["cfdb7-list.php"]);
+    assert_eq!(tried, ["cfdb7-list.php cfdb7_access|manage_options"]);
     assert_eq!(parents, [Some("cfdb7-list.php".to_string())]);
     assert!(
         links.contains(r#"admin.php?page=cfdb7-list.php\""#),
@@ -96,7 +97,13 @@ fn a_host_that_takes_the_php_slug_has_the_pages_and_link_under_it() {
 fn a_host_that_refuses_the_php_slug_has_them_without_it() {
     let why = "cfdb7-list.php is not a page slug";
     let (tried, parents, links) = registered(Err(SdkError::Invalid(why.into())));
-    assert_eq!(tried, ["cfdb7-list.php", "cfdb7-list"]);
+    assert_eq!(
+        tried,
+        [
+            "cfdb7-list.php cfdb7_access|manage_options",
+            "cfdb7-list cfdb7_access"
+        ]
+    );
     assert_eq!(parents, [Some("cfdb7-list".to_string())]);
     assert!(links.contains(r#"admin.php?page=cfdb7-list\""#), "{links}");
 }
@@ -108,7 +115,7 @@ fn another_refusal_of_the_menu_tries_no_other_slug() {
         SdkError::Failed("broken".into()),
     ] {
         let (tried, parents, links) = registered(Err(error));
-        assert_eq!(tried, ["cfdb7-list.php"]);
+        assert_eq!(tried, ["cfdb7-list.php cfdb7_access|manage_options"]);
         assert!(parents.is_empty());
         assert!(links.contains("page=cfdb7-list.php"), "{links}");
     }

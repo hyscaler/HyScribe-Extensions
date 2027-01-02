@@ -32,10 +32,9 @@ Contact Form CFDB7 1.4.5 as a plugin component (`hyscribe-plugin-form-entries`, 
 
 ## Not yet ported
 
-- HyScribe takes no `.php` in an admin page's slug (hyscaler/HyScribe#84), so the Contact Forms page is `admin?page=cfdb7-list` rather than PHP's `admin?page=cfdb7-list.php`, and a bookmark or link made for PHP's address does not open it. The port asks for `cfdb7-list.php` first, so a host that takes it has PHP's address. The page hook and screen ID, `toplevel_page_cfdb7-list`, are PHP's either way.
+- HyScribe before 0.2.18 takes no `.php` in an admin page's slug (hyscaler/HyScribe#84), so there the Contact Forms page is `admin?page=cfdb7-list` rather than PHP's `admin?page=cfdb7-list.php`, a bookmark or link made for PHP's address does not open it, and the menu needs `cfdb7_access`, without CFDB7's fallback to `manage_options`. HyScribe 0.2.18 and later have PHP's address and the fallback. The page hook and screen ID, `toplevel_page_cfdb7-list`, are PHP's either way.
 - Uploaded files are not copied to `uploads/cfdb7_uploads/`, so a file field is stored under its `{name}cfdb7_file` key with an empty name, and deleting an entry removes no file. The activation does not make that folder or its `index.php`, and `cfdb7_before_file_copy` is not applied.
 - The `cfdb7_database` filter, which hands out `$wpdb`, cannot cross to an extension.
-- The menu needs `cfdb7_access`: CFDB7's fallback to `manage_options` for a user without it is not ported.
 - A page number past the last page is shown as the last page, not redirected; the check that Contact Form 7 is active and network activation on multisite are left out.
 - The export answers on the Contact Forms page, where its link points, not on any admin request as CFDB7's `init` check does. Its download comes after the Preparing your export page, where PHP sends the file in the first answer, and with the host's download headers (`text/csv;charset=UTF-8`, the host's cache headers), not PHP's `Expires` and `Last-Modified`.
 - Not ported by choice: the review notice, the add-ons page, the premium features section and its `settings.css`. Texts are English only.

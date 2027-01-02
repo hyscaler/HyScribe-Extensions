@@ -2,6 +2,12 @@
 
 Every release note of this port carries the credit line below.
 
+## 1.4.5-4 (unreleased)
+
+Drop-in port for Contact Form CFDB7 1.4.5 by Arshid, GPL-2.0-or-later.
+
+- On HyScribe 0.2.18 and later, which takes a `.php` page slug (hyscaler/HyScribe#84), the Contact Forms page is PHP's `admin?page=cfdb7-list.php`, and its menu shows to a user with `cfdb7_access` or `manage_options`, as CFDB7's fallback for a user without `cfdb7_access` does. An earlier host keeps `cfdb7-list` and `cfdb7_access` alone.
+
 ## 1.4.5-3 (unreleased)
 
 Drop-in port for Contact Form CFDB7 1.4.5 by Arshid, GPL-2.0-or-later.
