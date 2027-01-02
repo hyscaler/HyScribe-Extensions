@@ -11,7 +11,7 @@ import (
 func TestGoldenActivate(t *testing.T) {
 	rows, err := readTSV("../tests/golden/activate.tsv")
 	if err != nil {
-		t.Skipf("no golden file: %v", err)
+		t.Fatalf("golden file: %v", err)
 	}
 	if len(rows) == 0 {
 		t.Error("activate.tsv is empty")
@@ -21,7 +21,7 @@ func TestGoldenActivate(t *testing.T) {
 func TestGoldenDefaults(t *testing.T) {
 	rows, err := readTSV("../tests/golden/defaults.tsv")
 	if err != nil {
-		t.Skipf("no golden file: %v", err)
+		t.Fatalf("golden file: %v", err)
 	}
 	if len(rows) == 0 {
 		t.Error("defaults.tsv is empty")
@@ -31,7 +31,7 @@ func TestGoldenDefaults(t *testing.T) {
 func TestGoldenLink(t *testing.T) {
 	rows, err := readTSV("../tests/golden/link.tsv")
 	if err != nil {
-		t.Skipf("no golden file: %v", err)
+		t.Fatalf("golden file: %v", err)
 	}
 	for _, row := range rows {
 		if len(row) < 3 {
@@ -54,7 +54,7 @@ func TestGoldenLink(t *testing.T) {
 func TestGoldenShortcode(t *testing.T) {
 	rows, err := readTSV("../tests/golden/shortcode.tsv")
 	if err != nil {
-		t.Skipf("no golden file: %v", err)
+		t.Fatalf("golden file: %v", err)
 	}
 	if len(rows) == 0 {
 		t.Error("shortcode.tsv is empty")
