@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The pages golden.sh records, by their URI. Each line is a URI the
+# default install serves.
+/
+/sample-page/
+/hello-world/
+/?page_id=2
+/?p=1
+/?s=hello
+/?s=nonexistent
+/?cat=1
+/?author=1
+/?m=2024
+/?feed=rss2
+/?post_type=post
+/wp-login.php
