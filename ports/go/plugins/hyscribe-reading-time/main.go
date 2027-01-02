@@ -85,6 +85,13 @@ func fromHost(v hs.Value) string {
 		return v.F3
 	case hs.KindInt:
 		return intStr(v.F1)
+	case hs.KindBool:
+		if v.F1 != 0 {
+			return "1"
+		}
+		return ""
+	case hs.KindFloat:
+		return intStr(int64(v.F2))
 	}
 	return ""
 }
