@@ -1,0 +1,2 @@
+object	links	{"settings":"<a href=\"https://wordpress.test/wp-admin/themes.php?page=simple-custom-css.php\">Add CSS</a>","deactivate":"<a href=\"x\">Deactivate</a>"}
+empty	links	{"settings":"<a href=\"https://wordpress.test/wp-admin/themes.php?page=simple-custom-css.php\">Add CSS</a>"}
